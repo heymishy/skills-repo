@@ -52082,6 +52082,39 @@
           "dorStatus": "not-started"
         }
       ]
+    },
+    {
+      "slug": "2026-12-06-journey-product-ownership-fix",
+      "id": "2026-12-06-journey-product-ownership-fix",
+      "name": "A customer journey can only refer to your own product",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-06T08:22:26.809Z",
+      "stories": [
+        {
+          "id": "jpo-s1",
+          "slug": "jpo-s1",
+          "name": "A customer journey can only refer to your own product",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 4,
+          "acVerified": 4,
+          "updatedAt": "2026-12-06T08:22:27.046Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 9,
+            "passing": 9,
+            "artefact": "artefacts/2026-12-06-journey-product-ownership-fix/test-plans/jpo-s1-test-plan.md"
+          },
+          "dorStatus": "signed-off"
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
