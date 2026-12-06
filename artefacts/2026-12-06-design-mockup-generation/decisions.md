@@ -61,3 +61,33 @@ Feature: `2026-12-06-design-mockup-generation`. Entries are appended as decision
 - **Context:** a small model followed no planted instruction in a story file or saved web page, with or without data labelling, but each was run once.
 - **Decision:** generation is read-only, input is labelled as data with any instructions found reported to the user, output is a single HTML file shown only in the sandbox, and the user approves before it reaches stories. A repeatable multi-run injection check is required before release. Category: ARCH.
 - **Rationale:** one run each cannot show a rate. Limiting what a successful injection can do holds whatever the model does. Evidence: `spikes/repo-text-as-instructions-outcome.md`.
+
+## 2026-12-07 — Definition: walking skeleton, 4 epics, 13 stories
+
+- **Context:** the discovery has 19 numbered scope items plus 1a and names a first slice and follow-ups; `/definition` makes the final slicing.
+- **Decision:** walking skeleton, chosen by the operator ("2") on the recommendation that the spikes had already settled the technical risks and the open question is whether the method works end to end. Epic 1 is the skeleton and its safe handling (dmg-s1 to dmg-s5), epic 2 is reach and measurement (dmg-s6 to dmg-s8), epic 3 is the sandboxed web UI preview (dmg-s9), epic 4 is the follow-ups (dmg-s10 to dmg-s13).
+- **Rationale:** a thin run that works through the skill instructions alone proves the method before any web UI is built, and the pane then reuses the same saved files.
+
+## 2026-12-07 — Skill method versus application code (ADR-027)
+
+- **Context:** the method runs in a pipeline session, and the preview runs in the live web UI. ADR-027 reserves skills for operator-run pipeline sessions and puts live user-triggered features in `src/web-ui/`, and names a mechanism that is both as its revisit case.
+- **Decision:** the method is in `skills/design/SKILL.md` (dmg-s1) and the preview pane is application code (dmg-s9). The pane reads only the saved files the method writes, so there is no second copy of the method in code. The frame's sandbox and policy are built in one place (ADR-028).
+- **Rationale:** keeps both routes behaving the same and keeps the safety-critical recipe in a single module.
+
+## 2026-12-07 — SCOPE: dmg-s8 (record depth, time, rounds and cost) is not a numbered MVP item
+
+- **Context:** dmg-s8 comes from the Directional Success Indicators and the benefit metrics (Metric 4, Meta Metric 1, Meta Metric 2), not from one of the 19 numbered scope items. Item 9 saves the approved version; none of the items saves time, rounds or cost.
+- **Decision:** pending the operator's answer at the scope check. Recommended: add to MVP scope, because three metrics cannot be measured without it.
+- **Rationale:** recorded here so the scope accumulator's note does not stay silent.
+
+## 2026-12-07 — Open question for Definition of Ready: a pipeline-state field for approved mock-ups
+
+- **Context:** counting Metric 2 from artefacts alone is possible, but a field in `pipeline-state.json` would make it cheaper. A new field is a structural change under ADR-011 and needs its own chain.
+- **Decision:** not decided. dmg-s4 and dmg-s8 record in the feature's artefacts. Revisit at the Definition of Ready for dmg-s8.
+- **Rationale:** avoids a structural state change inside a skill-instruction story.
+
+## 2026-12-07 — Open check: can the command-line route run a design step?
+
+- **Context:** the 2026-12-06 decision "The method lives in the skill instructions" said this had not been checked.
+- **Decision:** carried into dmg-s7 AC6, which requires either a working CLI route or a recorded gap with what would close it.
+- **Rationale:** the discovery's item 11 promises both routes behave the same, and that cannot be promised until it is checked.

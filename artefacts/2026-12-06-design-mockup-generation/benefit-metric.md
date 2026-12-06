@@ -113,18 +113,18 @@ No separate security owner is named. The platform has one operator, so both are 
 
 ## Metric Coverage Matrix
 
-Populated by `/definition` after stories are written.
+Populated by `/definition` on 2026-12-07 after the 13 stories were written. Metric 1 is also rated by the operator against the comparison product for five named screens at their definitions of done; that rating is not a story.
 
 | Metric | Stories that move it | Coverage status |
 |--------|---------------------|-----------------|
-| Metric 1: screens judged as good as or better than the comparison product | To be added at /definition | Gap |
-| Metric 2: UI features with an approved mock-up before stories | To be added at /definition | Gap |
-| Metric 3: built screen matches the approved mock-up | To be added at /definition | Gap |
-| Metric 4: time to an approved mock-up | To be added at /definition | Gap |
-| Meta Metric 1: options differ in substance | To be added at /definition | Gap |
-| Meta Metric 2: cost of a full first pass | To be added at /definition | Gap |
-| Tier 3: safe-display controls hold | To be added at /definition | Gap |
-| Tier 3: planted instructions not followed | To be added at /definition | Gap |
+| Metric 1: screens judged as good as or better than the comparison product | dmg-s1, dmg-s4, dmg-s5, dmg-s9, dmg-s11 | Covered |
+| Metric 2: UI features with an approved mock-up before stories | dmg-s1, dmg-s4, dmg-s7 | Covered |
+| Metric 3: built screen matches the approved mock-up | dmg-s2, dmg-s4, dmg-s12, dmg-s13 | Covered |
+| Metric 4: time to an approved mock-up | dmg-s1, dmg-s5, dmg-s6, dmg-s8 | Covered |
+| Meta Metric 1: options differ in substance | dmg-s1, dmg-s8, dmg-s10, dmg-s11 | Covered |
+| Meta Metric 2: cost of a full first pass | dmg-s1, dmg-s6, dmg-s8 | Covered |
+| Tier 3: safe-display controls hold | dmg-s9 | Covered |
+| Tier 3: planted instructions not followed | dmg-s3 | Covered |
 
 ---
 
