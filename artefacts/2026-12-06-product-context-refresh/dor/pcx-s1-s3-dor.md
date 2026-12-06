@@ -4,7 +4,7 @@
 **Test plan references:** `../test-plans/pcx-s1-test-plan.md`, `../test-plans/pcx-s3-test-plan.md`
 **Assessed by:** Claude Code (agent)
 **Date:** 2026-12-06
-**Status:** Assessed. **Operator sign-off pending.** The operator's "Yes please" started the work on these two stories; it was not a sign-off. The implementation already exists on branch `chore/pcx-product-context` and the pull request is a draft, so nothing can merge before sign-off.
+**Status:** Signed off by the operator on 2026-12-06 ("Signing off the dor", in reply to the question "Sign off the DoR for pcx-s1 and pcx-s3?"). Proceed: Yes. The earlier "Yes please" had started the work and was not a sign-off. The pull request stays a draft until the operator asks for it to be marked ready.
 
 ## Hard blocks
 
