@@ -52586,10 +52586,10 @@
               "slug": "dmg-s3",
               "name": "Treat repository and web text as labelled data, with a repeatable injection check",
               "stage": "review",
-              "health": "red",
-              "reviewStatus": "has-findings",
-              "highFindings": 1,
-              "updatedAt": "2026-12-06T18:52:45.055Z"
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-06T19:02:13.877Z"
             },
             {
               "slug": "dmg-s4",
