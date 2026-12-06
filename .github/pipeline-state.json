@@ -52082,6 +52082,40 @@
           "dorStatus": "not-started"
         }
       ]
+    },
+    {
+      "slug": "2026-12-06-canvas-apply-changes-fix",
+      "id": "2026-12-06-canvas-apply-changes-fix",
+      "name": "Story map \"Apply changes\" saves the changes",
+      "track": "short",
+      "stage": "branch-complete",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-06T01:46:05.263Z",
+      "stories": [
+        {
+          "id": "cac-s1",
+          "slug": "cac-s1",
+          "name": "\"Apply changes\" on the story map saves the changes",
+          "stage": "branch-complete",
+          "health": "green",
+          "acTotal": 5,
+          "acVerified": 5,
+          "updatedAt": "2026-12-06T01:46:05.265Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 23,
+            "passing": 23,
+            "artefact": "artefacts/2026-12-06-canvas-apply-changes-fix/test-plans/cac-s1-test-plan.md"
+          },
+          "dorStatus": "signed-off",
+          "prStatus": "draft"
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

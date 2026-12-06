@@ -121,6 +121,11 @@
       "reason": "Passes alone and in the suite; adds under 0.1 percentage point of server statements beyond the core, or its capability is already represented."
     },
     {
+      "file": "tests/e2e/cac-s1-apply-changes.spec.js",
+      "capability": "definition-canvas",
+      "lane": "core"
+    },
+    {
       "file": "tests/e2e/csd-s1-data-model-diagram.spec.js",
       "capability": "diagrams",
       "lane": "core"
