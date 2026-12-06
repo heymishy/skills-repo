@@ -81,9 +81,11 @@ For stories with a `design.system` context tag, design system component usage is
 
 ---
 
-## 10. The platform does not generate design artefacts
+## 10. The platform helps generate design mock-ups as a guide
 
-The platform validates that design artefacts exist and meet declared standards. It does not produce wireframes, design tokens, or visual specifications.
+Changed 2026-12-06 (operator decision; previously "The platform does not generate design artefacts").
+
+The platform helps produce mock-ups as a guide, starting from existing screens or from an idea. Bringing in a design (an uploaded image or a design-tool link) is optional, never required. A generated mock-up is a proposal: a person approves it before it guides any build. The platform also validates that design artefacts, generated or supplied, meet declared standards. It uses the declared design system and does not replace it or a designer's judgement.
 
 ---
 

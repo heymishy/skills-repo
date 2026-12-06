@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story map pane options</title>
+<style>
+:root{--bg:#0B0D10;--surface:#0E1013;--surface-2:#161A1F;--line:#23272E;--line-2:#1A1D22;--ink:#F5F6F7;--ink-2:#B4BAC2;--muted:#9AA1AB;--accent:#3B82F6;--accent-soft:#152238;--accent-ink:#93C5FD;--warn:#F59E0B;--warn-soft:#2A2011;--danger:#F87171;--danger-soft:#2A1416;--success:#34D399;--sans:'Inter Tight',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+body.light{--bg:#FAFAFA;--surface:#FFFFFF;--surface-2:#F2F3F5;--line:#E4E7EB;--line-2:#E4E7EB;--ink:#14171A;--ink-2:#3F454C;--muted:#6B7280;--accent:#2563EB;--accent-soft:#EFF4FF;--accent-ink:#1D4ED8;--warn:#B45309;--warn-soft:#FEF3C7;--danger:#B91C1C;--danger-soft:#FEE2E2;--success:#15803D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 var(--sans);padding:12px}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:transparent;border:1px solid var(--line);border-radius:7px;padding:4px 9px;min-height:28px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+select,input{background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:4px 8px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+.bar label{color:var(--muted);font-size:12px}
+.note{color:var(--muted);font-size:12px;margin:0 0 10px;max-width:640px}
+.pane{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;max-width:100%}
+.head{padding:8px 12px;background:var(--line-2);border-bottom:1px solid var(--line);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.scroll{height:392px;overflow:auto;position:relative}
+.phone .scroll{height:auto;max-height:520px}
+.tools{position:sticky;top:0;left:0;z-index:3;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{font:11px var(--mono);border-radius:6px;padding:2px 7px;background:var(--accent-soft);color:var(--accent-ink);white-space:nowrap}
+.pill.new{background:var(--warn-soft);color:var(--warn)}
+.apply{margin-left:auto;background:var(--accent);border-color:var(--accent);color:#0B0D10;font-weight:600}
+body.light .apply{color:#fff}
+.msg{margin:8px 12px;padding:8px 10px;border:1px solid var(--danger);background:var(--danger-soft);color:var(--danger);border-radius:8px}
+.empty{padding:24px 16px;color:var(--muted)}
+.card{border:1px dashed var(--muted);border-radius:8px;padding:8px;background:var(--surface);display:flex;flex-direction:column;gap:5px}
+.card.op{border-style:solid;border-color:var(--warn)}
+.card.sel{outline:2px solid var(--accent)}
+.meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font:11px var(--mono);color:var(--muted)}
+.title{background:none;border:0;padding:0;text-align:left;font-size:13px;min-height:0;width:100%}
+.mv{display:flex;gap:4px;margin-left:auto}
+.mv button{font-size:11px;padding:2px 8px;min-width:28px}
+.add{border-style:dashed;color:var(--muted);width:100%}
+.lock{padding:10px;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:12px;background:repeating-linear-gradient(45deg,transparent,transparent 6px,var(--surface-2) 6px,var(--surface-2) 12px)}
+.phase{padding:10px 12px 2px;font:600 11px var(--mono);text-transform:uppercase;color:var(--muted)}
+.ehd{width:100%;display:flex;gap:8px;align-items:center;text-align:left;border:0;border-bottom:2px solid var(--accent);border-radius:0;padding:6px 0}
+.ehd .n{flex:1;min-width:0;font-weight:600}
+/* A */
+.grid{display:grid;grid-auto-flow:column;grid-auto-columns:200px;gap:8px;padding:8px 12px;align-items:start;width:max-content}
+.col{display:flex;flex-direction:column;gap:6px}
+/* B */
+.sec{padding:4px 12px 8px}
+.list{display:flex;flex-direction:column;gap:6px;padding-top:6px}
+/* C */
+.rail{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.rail button{font:11px var(--mono)}
+.rail button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.diag{border-top:5px solid var(--line)}
+.diag p{margin:0;padding:14px 12px;color:var(--muted);font-size:12px}
+.status{min-height:18px;color:var(--ink-2);font-size:12px;margin:8px 0;max-width:600px}
+</style>
+</head>
+<body>
+<div class="bar">
+<label>Option <select id="opt"><option value="A">A: Repaired columns</option><option value="B" selected>B: Stacked outline</option><option value="C">C: Epic picker and one epic</option></select></label>
+<label>State <select id="st"><option value="main">Main</option><option value="empty">Empty</option><option value="error">Error</option><option value="phone">Phone (375px)</option></select></label>
+<label>Data <select id="data"><option value="typ">Typical: 2 epics, 5 stories</option><option value="big">Large: 9 epics, 22 stories</option></select></label>
+<label>Pane width <select id="w"><option value="515">515px (1280px window)</option><option value="600">600px (1440px window)</option></select></label>
+<label><input type="checkbox" id="later" checked> Show a later phase</label>
+<button id="theme">Light or dark</button>
+</div>
+<p class="note">Mock with invented story titles. Move buttons and Apply only change this page. Pane widths are calculated from the layout code, not measured in the running product.</p>
+<div id="pane" class="pane"></div>
+<div class="status" role="status" aria-live="polite" id="status"></div>
+<script>
+var names=['Capture and import','Review and approval','Notifications','Search and filtering','Reporting','Permissions','Billing','Audit history','Settings'];
+var verbs=['Upload a source file and see it listed against the current piece of work','Show a clear message when an uploaded file cannot be read, with a way to retry','Keep the order a person chose after the page is reloaded or the session resumes','Record who approved each change and when, so that it can be traced later','Filter the list by status and keep the filter when moving between pages'];
+function make(kind){var counts=kind==='big'?[5,4,3,2,2,2,2,1,1]:[3,2];var k=0;return counts.map(function(c,i){var s=[];for(var j=0;j<c;j++,k++)s.push({id:'ep'+(i+1)+'-s'+(j+1),t:verbs[k%verbs.length],cx:[1,2,2,1,3][k%5]});return{n:i+1,name:names[i],s:s}})}
+var model,pending=0,cur=0,open={},adding=null,sel=null;
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function reset(){model=make($('data').value);pending=0;cur=0;open={};adding=null;sel=null;if($('data').value==='big')for(var i=2;i<9;i++)open[i]=false;render();$('status').textContent=''}
+function card(e,s,i,len){var k=e+'.'+i;return '<div class="card'+(s.op?' op':'')+(sel===k?' sel':'')+'"><div class="meta"><span class="pill'+(s.op?' new':'')+'">'+(s.op?'new':'model')+'</span><span>'+esc(s.id)+'</span>'+(s.cx?'<span>C:'+s.cx+'</span>':'')+'<span class="mv">'+
+'<button data-a="up" data-k="'+k+'" aria-label="Move '+esc(s.id)+' up"'+(i===0?' disabled':'')+'>&#8593;</button><button data-a="down" data-k="'+k+'" aria-label="Move '+esc(s.id)+' down"'+(i===len-1?' disabled':'')+'>&#8595;</button></span></div>'+
+'<button class="title" data-a="open" data-k="'+k+'" aria-expanded="'+(sel===k)+'">'+esc(s.t)+'</button>'+(sel===k?'<div class="meta">Story detail opens here in a dialog in the product.</div>':'')+'</div>'}
+function addUI(e){return adding===e?'<input id="newt" data-e="'+e+'" aria-label="New story title for '+esc(model[e].name)+'" placeholder="Story title (Enter adds, Escape cancels)">':'<button class="add" data-a="add" data-e="'+e+'">+ Add story to '+esc(model[e].name)+'</button>'}
+function cards(e){var s=model[e].s;return s.map(function(x,i){return card(e,x,i,s.length)}).join('')+addUI(e)}
+function hd(e,exp){var p=model[e];return '<button class="ehd" data-a="'+(exp===undefined?'rename':'toggle')+'" data-e="'+e+'"'+(exp===undefined?'':' aria-expanded="'+exp+'"')+'>'+(exp===undefined?'':'<span aria-hidden="true">'+(exp?'&#9662;':'&#9656;')+'</span>')+'<span class="pill">E'+p.n+'</span><span class="n">'+esc(p.name)+'</span><span class="meta">'+p.s.length+(p.s.length===1?' story':' stories')+'</span></button>'}
+var lockText='Not yet defined — awaits Phase 2’s Definition pass';
+function render(){
+var o=$('opt').value,st=$('st').value,later=$('later').checked,pane=$('pane');
+pane.className='pane'+(st==='phone'?' phone':'');
+pane.style.width=(st==='phone'?335:+$('w').value)+'px';
+var h='<div class="head">Story map</div><div class="scroll">';
+if(st==='empty'){h+='<div class="empty">Story map will appear here as epics and stories are generated.</div>'}
+else{
+var count=model.reduce(function(a,e){return a+e.s.length},0);
+h+='<div class="tools"><span class="meta">'+model.length+' epics · '+count+' stories</span><span class="pill">walking skeleton</span><button class="apply" data-a="apply"'+(pending||st==='error'?'':' disabled')+'>Apply changes ('+(st==='error'?Math.max(pending,2):pending)+' pending)</button></div>';
+if(st==='error')h+='<div class="msg" role="alert">A model turn is in progress — apply changes after the turn completes. Your pending changes are kept.</div>';
+if(o==='A'){h+='<div class="phase">Phase 1 (current)</div><div class="grid">'+model.map(function(_,e){return '<div class="col">'+hd(e)+cards(e)+'</div>'}).join('')+'</div>';
+if(later)h+='<div class="phase">Phase 2</div><div class="grid">'+model.map(function(){return '<div class="lock">'+lockText+'</div>'}).join('')+'</div>'}
+else if(o==='B'){h+='<div class="phase">Phase 1 (current)</div>'+model.map(function(_,e){var x=open[e]!==false;return '<div class="sec">'+hd(e,x)+(x?'<div class="list">'+cards(e)+'</div>':'')+'</div>'}).join('');
+if(later)h+='<div class="phase">Phase 2</div><div class="sec"><div class="lock">'+lockText+'</div></div>'}
+else{h+='<div class="rail" role="group" aria-label="Choose epic">'+model.map(function(p,e){return '<button data-a="pick" data-e="'+e+'" aria-pressed="'+(e===cur)+'">E'+p.n+' ('+p.s.length+')</button>'}).join('')+'</div><div class="phase">Phase 1 (current)</div><div class="sec">'+hd(cur)+'<div class="list">'+cards(cur)+'</div></div>';
+if(later)h+='<div class="phase">Phase 2</div><div class="sec"><div class="lock">'+lockText+'</div></div>'}
+}
+h+='</div><div class="diag"><div class="head">Diagrams</div><p>Diagrams will appear here as the session progresses.</p></div>';
+pane.innerHTML=h;
+var n=$('newt');if(n)n.focus();
+}
+function say(t){$('status').textContent=t}
+$('pane').addEventListener('click',function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var a=b.dataset.a,e=+b.dataset.e,k=b.dataset.k,focus=null;
+if(a==='up'||a==='down'){var p=k.split('.').map(Number),s=model[p[0]].s,i=p[1],j=a==='up'?i-1:i+1,x=s[i];s[i]=s[j];s[j]=x;pending++;sel=null;say(x.id+' moved to position '+(j+1)+' of '+s.length+'. Not saved until you apply.');var d=a;if(j===0)d='down';if(j===s.length-1)d='up';focus='[data-a="'+d+'"][data-k="'+p[0]+'.'+j+'"]'}
+else if(a==='open'){sel=sel===k?null:k;focus='[data-a="open"][data-k="'+k+'"]'}
+else if(a==='add'){adding=e}
+else if(a==='toggle'){open[e]=open[e]===false;focus='[data-a="toggle"][data-e="'+e+'"]'}
+else if(a==='pick'){cur=e;adding=null;sel=null;focus='[data-a="pick"][data-e="'+e+'"]'}
+else if(a==='rename'){say('Epic names are set by the Definition skill — return to the chat to rename.');return}
+else if(a==='apply'){pending=0;say('Mock only: the product would send the changes and redraw the map from the saved artefact.')}
+render();if(focus){var f=document.querySelector(focus);if(f)f.focus()}});
+$('pane').addEventListener('keydown',function(ev){var n=ev.target;if(n.id!=='newt')return;var e=+n.dataset.e;
+if(ev.key==='Enter'&&n.value.trim()){ev.preventDefault();model[e].s.push({id:'unsaved',t:n.value.trim(),op:true});pending++;adding=null;render();say('Story added. Not saved until you apply.')}
+else if(ev.key==='Escape'){adding=null;render();var f=document.querySelector('[data-a="add"][data-e="'+e+'"]');if(f)f.focus()}});
+['opt','st','w','later'].forEach(function(i){$(i).addEventListener('change',function(){adding=null;sel=null;render()})});
+$('data').addEventListener('change',reset);
+$('theme').addEventListener('click',function(){document.body.classList.toggle('light')});
+reset();
+</script>
+</body>
+</html>

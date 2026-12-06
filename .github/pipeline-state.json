@@ -52082,6 +52082,103 @@
           "dorStatus": "not-started"
         }
       ]
+    },
+    {
+      "slug": "2026-12-06-design-mockup-generation",
+      "name": "Mock-up generation in the design step",
+      "stage": "benefit-metric",
+      "health": "green",
+      "metrics": [
+        {
+          "id": "m1",
+          "name": "Screens built from an approved mock-up judged as good as or better than the comparison product (primary, proposed)",
+          "target": "At least 4 of 5 rated same or better",
+          "baseline": "Not yet established per screen; overall verdict \"looks worse\"",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m2",
+          "name": "UI features with a mock-up approved before stories are written",
+          "target": "At least half of the first 10 UI features",
+          "baseline": "0",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m3",
+          "name": "Built screen matches the approved mock-up",
+          "target": "4 of 5 screens judged a match",
+          "baseline": "Not yet established",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m4",
+          "name": "Time from describing a screen to an approved mock-up",
+          "target": "Median under 15 minutes, no more than 3 change rounds",
+          "baseline": "Not yet established; measure first 5 runs",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "mm1",
+          "name": "Options differ in substance (meta)",
+          "target": "5 of 5 screens",
+          "baseline": "Story map and customer journeys trials only",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "mm2",
+          "name": "Cost of a full first pass (meta)",
+          "target": "Ceiling to be set after first 5 full runs",
+          "baseline": "About 200,000 tokens per run, from two trials",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "t3-1",
+          "name": "Safe-display controls hold (Tier 3)",
+          "target": "Met on every release",
+          "baseline": "Prototype passed in spike",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "t3-2",
+          "name": "Planted instructions are not followed (Tier 3)",
+          "target": "0 followed in at least 10 runs per handling",
+          "baseline": "Spike: 0 of 1 run per handling",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        }
+      ],
+      "updatedAt": "2026-12-06T04:35:50.486Z",
+      "track": "standard",
+      "regulated": false,
+      "complianceProfile": "standard",
+      "complianceFrameworks": [],
+      "sensitiveDataCategories": [],
+      "guardrails": [],
+      "discoveryStatus": "clarified",
+      "artefact": "artefacts/2026-12-06-design-mockup-generation/discovery.md"
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
