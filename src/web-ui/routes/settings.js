@@ -350,6 +350,19 @@ function renderCreditsTab(rows, csrfToken, opts) {
     ? '<div id="credits-error" class="sw-credits-error" role="alert">' + _escapeHtml(opts.errorMessage) + '</div>'
     : '<div id="credits-error" class="sw-credits-error" role="alert" hidden></div>';
 
+  // flr-s2: one page of tenants, with a "Showing x to y of N tenants" line and Previous/Next links (creditsPage=N).
+  var pg = opts.pager || null;
+  var pager = '';
+  if (pg && (pg.total > pg.pageSize || pg.page > 1)) {
+    var firstRow = (rows || []).length ? (pg.page - 1) * pg.pageSize + 1 : 0;
+    var lastRow = (rows || []).length ? (pg.page - 1) * pg.pageSize + rows.length : 0;
+    pager = '<nav class="sw-credits-pager" aria-label="Tenant pages"><p class="sw-muted-note">Showing ' + firstRow + ' to ' + lastRow +
+      ' of ' + pg.total + ' tenants. ' +
+      (pg.page > 1 ? '<a href="?creditsPage=' + (pg.page - 1) + '">Previous</a> ' : '') +
+      (lastRow < pg.total ? '<a href="?creditsPage=' + (pg.page + 1) + '">Next</a>' : '') +
+      '</p></nav>';
+  }
+
   var tableRows = (rows || []).map(function(r) {
     return (
       '<tr>' +
@@ -384,6 +397,7 @@ function renderCreditsTab(rows, csrfToken, opts) {
             '.catch(function(){if(errEl){errEl.textContent="Request failed";errEl.hidden=false;}});' +
         '});' +
       '});' +
+    'window.addEventListener("load",function(){if(/[?&]creditsPage=/.test(location.search)&&typeof swShowSettingsTab==="function"){swShowSettingsTab("credits");}});' +
     '})()</script>';
 
   return (
@@ -391,10 +405,12 @@ function renderCreditsTab(rows, csrfToken, opts) {
       '<div class="sw-card sw-card--lg">' +
         '<div class="sw-section-title">Tenant credit balances</div>' +
         errorBanner +
+        pager +
         '<table class="sw-table">' +
           '<thead><tr><th>Tenant ID</th><th>Balance</th><th>Top-up</th></tr></thead>' +
           '<tbody>' + tableRows + '</tbody>' +
         '</table>' +
+        pager +
       '</div>' +
       creditsJs +
     '</div>'
@@ -604,7 +620,7 @@ function renderSettingsPage(opts) {
     // isAdmin is true. A non-admin request never even has creditsRows/csrfToken
     // populated (see handleGetSettings below), so there is nothing to hide
     // client-side -- the tab and its data are absent from the response entirely.
-    (isAdmin ? renderCreditsTab(opts.creditsRows || [], csrfToken, { errorMessage: opts.creditsError }) : '') +
+    (isAdmin ? renderCreditsTab(opts.creditsRows || [], csrfToken, { errorMessage: opts.creditsError, pager: opts.creditsPager }) : '') +
     // d3 (AC1/AC2/AC4): real, server-gated Impersonate audit content -- only
     // ever built when isAdmin is true, same data-fetch-layer gating as
     // Credits above (c3 precedent) -- a non-admin request never has
@@ -715,8 +731,12 @@ function createSettingsHandlers(pool) {
     // the server-side gate is enforced at the data-fetch step, not just in
     // the markup.
     var creditsRows = [];
+    var creditsPager = null;
     if (isAdmin) {
-      creditsRows = await _credits.getAllTenantBalances();
+      // flr-s2: one page of tenants through the canonical builder, not every tenant.
+      var creditsView = await _credits.getTenantBalancesView(req.query && req.query.creditsPage);
+      creditsRows = creditsView.rows;
+      creditsPager = { page: creditsView.page, pageSize: creditsView.pageSize, total: creditsView.total };
     }
 
     // d3 (AC1/AC2/AC4): fetch real audit rows ONLY when isAdmin is true --
@@ -755,6 +775,7 @@ function createSettingsHandlers(pool) {
       planState: planState,
       csrfToken: csrfToken,
       creditsRows: creditsRows,
+      creditsPager: creditsPager,
       impersonation: impersonationOpts,
       impersonationAuditRows: impersonationAuditRows,
       impersonationStartEnabled: impersonationStartEnabled,
