@@ -226,7 +226,10 @@ withAuth('canvas-edit POST 200 with a valid reorder writes audit entry (dic.5)',
       pendingAdds: [],
     },
   });
-  expect(res.status()).toBe(200);
+  // cac-s1: the seeded session has no saved artefact, so nothing can be written.
+  // This used to return 200 while discarding the change. The successful path is
+  // asserted against a real file in tests/check-cac-s1-apply-changes.js.
+  expect(res.status()).toBe(500);
   const body = await res.json();
-  expect(body.ok).toBe(true);
+  expect(body.error).toContain('no saved artefact');
 });

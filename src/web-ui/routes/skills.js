@@ -2998,17 +2998,199 @@ function writeAuditEntry(session, entry) {
   session.auditLog.push(entry);
 }
 
-async function realApplyCanvasEdits(session) {
+// cac-s1: applying canvas edits to the definition artefact. Story blocks are
+// moved or inserted as whole lines, never regenerated from parsed fields, so
+// text the story map does not read survives. The three formats and the epic
+// numbering mirror parseDefinitionArtefact() in the chat page script.
+
+/** Index of the first line after `from` that matches `re`, or the line count. */
+function _nextLine(lines, from, re) {
+  for (let i = from + 1; i < lines.length; i++) { if (re.test(lines[i])) return i; }
+  return lines.length;
+}
+
+/** Drops trailing blank lines and `---` separators from a block's end index. */
+function _trimEnd(lines, start, end) {
+  while (end > start + 1 && /^\s*(---)?\s*$/.test(lines[end - 1])) end--;
+  return end;
+}
+
+function _slugify(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+/** @returns {{format:string, epics:Array<object>}} epics in story map order, each with its story blocks */
+function _readStoryBlocks(lines) {
+  const md = lines.join('\n');
+  const block = function(id, start, stopRe) {
+    return { id: id, start: start, end: _trimEnd(lines, start, _nextLine(lines, start, stopRe)) };
+  };
+
+  if (/^# Epic \d+/m.test(md) || /^# Story [a-z][a-z0-9.-]*\.\d+/im.test(md)) {
+    const epics = [];
+    lines.forEach(function(line, i) {
+      if (!/^# Epic \d+/.test(line)) return;
+      const end = _nextLine(lines, i, /^# /);
+      const epic = { num: String(epics.length + 1), start: i, end: end, ids: [], listEnd: -1, stories: [] };
+      let inList = false;
+      for (let j = i + 1; j < end; j++) {
+        if (/^## /.test(lines[j])) { inList = /^## Stories in this epic/.test(lines[j]); if (inList) epic.listEnd = j + 1; continue; }
+        const m = inList && lines[j].match(/[-*]?\s*([a-z][a-z0-9.-]*\.\d+)/i);
+        if (m) { epic.ids.push(m[1].toLowerCase()); epic.listEnd = j + 1; }
+      }
+      epics.push(epic);
+    });
+    lines.forEach(function(line, i) {
+      const m = line.match(/^# Story ([a-z][a-z0-9.-]*\.\d+)\s*[—-]\s*.+$/i);
+      if (!m || !epics.length) return;
+      const id = m[1].toLowerCase();
+      const owner = epics.find(function(e) { return e.ids.indexOf(id) !== -1; }) || epics[epics.length - 1];
+      owner.stories.push(block(id, i, /^# /));
+    });
+    return { format: 'C', epics: epics };
+  }
+
+  if (/\n## [a-z][a-z0-9.-]*\.\d+\s*[—-]/i.test(md)) {
+    const order = [];
+    const addSlug = function(slug) { if (slug && order.indexOf(slug) === -1) order.push(slug); };
+    const table = md.match(/## Epic structure([\s\S]*?)(?=\n## [^E]|\n## E(?!pic)|$)/);
+    if (table) {
+      table[1].split('\n').forEach(function(row) {
+        const cols = row.split('|').map(function(c) { return c.trim(); }).filter(Boolean);
+        if (cols.length >= 2 && /^Epic \d+/.test(cols[0]) && !/^[-:]+$/.test(cols[1])) addSlug(cols[1]);
+      });
+    }
+    lines.forEach(function(line) {
+      const m = line.match(/^## Epic (\d+.*)$/);
+      if (m) addSlug(_slugify(m[1].replace(/^\d+[:\-—\s]+/, '')));
+    });
+    const bySlug = {};
+    lines.forEach(function(line, i) {
+      const m = line.match(/^## ([a-z][a-z0-9.-]*\.\d+)\s*[—-]\s*.+$/i);
+      if (!m) return;
+      const b = block(m[1], i, /^##? /);
+      const em = lines.slice(i, b.end).join('\n').match(/\*\*Epic:\*\*\s*([a-z][a-z0-9-]*)/i);
+      const slug = em ? em[1] : 'uncategorised';
+      (bySlug[slug] = bySlug[slug] || []).push(b);
+    });
+    Object.keys(bySlug).forEach(addSlug);
+    return { format: 'B', epics: order.map(function(slug, i) {
+      return { num: String(i + 1), slug: slug, stories: bySlug[slug] || [] };
+    }) };
+  }
+
+  const epics = [];
+  lines.forEach(function(line, i) {
+    const m = line.match(/^## Epic (\d+)/);
+    if (!m) return;
+    const end = _nextLine(lines, i, /^##? /);
+    const stories = [];
+    for (let j = i + 1; j < end; j++) {
+      if (!/^### /.test(lines[j])) continue;
+      const id = lines[j].slice(4).match(/^([a-z][a-z0-9.-]*)/i);
+      stories.push(block(id ? id[1] : 'S' + (stories.length + 1), j, /^#{1,3} /));
+    }
+    epics.push({ num: m[1], start: i, end: end, stories: stories });
+  });
+  return { format: 'A', epics: epics };
+}
+
+/** Next free story id, keeping the shape of the epic's last story id. */
+function _newStoryId(doc, epic) {
+  const used = new Set();
+  doc.epics.forEach(function(e) { e.stories.forEach(function(s) { used.add(s.id.toLowerCase()); }); });
+  const last = epic.stories.length ? epic.stories[epic.stories.length - 1].id : '';
+  const m = last.match(/^(.*?)(\d+)$/);
+  const prefix = m ? m[1] : 'op' + epic.num + '.';
+  let n = m ? Number(m[2]) + 1 : 1;
+  while (used.has((prefix + n).toLowerCase())) n++;
+  return prefix + n;
+}
+
+function _addStory(lines, edit) {
+  const doc = _readStoryBlocks(lines);
+  const epic = doc.epics.find(function(e) { return 'epic-' + e.num === edit.epicId; });
+  if (!epic) throw new Error('Unknown epic: the story could not be added.');
+  // Untrusted input: one line only, so a title cannot create headings.
+  const title = String(edit.title || '').replace(/\s+/g, ' ').trim();
+  if (!title) throw new Error('A new story needs a title.');
+  const id = _newStoryId(doc, epic);
+  const last = epic.stories[epic.stories.length - 1];
+  let block;
+  let at;
+  if (doc.format === 'A') {
+    block = ['### ' + id + ' — ' + title];
+    at = last ? last.end : _trimEnd(lines, epic.start, epic.end);
+  } else if (doc.format === 'B') {
+    block = ['## ' + id + ' — ' + title, '**Epic:** ' + epic.slug];
+    at = last ? last.end : _trimEnd(lines, 0, lines.length);
+  } else {
+    block = ['# Story ' + id + ' — ' + title];
+    at = last ? last.end : _trimEnd(lines, 0, lines.length);
+  }
+  lines.splice.apply(lines, [at, 0, ''].concat(block));
+  if (doc.format === 'C') {
+    // Every epic's list sits above the story blocks, so these indexes still hold.
+    if (epic.listEnd !== -1) lines.splice(epic.listEnd, 0, '- ' + id);
+    else lines.splice(_trimEnd(lines, epic.start, _nextLine(lines, epic.start, /^# /)), 0, '', '## Stories in this epic', '- ' + id);
+  }
+  return id;
+}
+
+function _reorderStory(lines, edit, addedIds) {
+  const doc = _readStoryBlocks(lines);
+  const epic = doc.epics.find(function(e) { return 'epic-' + e.num === edit.epicId; });
+  const cardId = String(edit.cardId || '');
+  const wanted = (addedIds.get(cardId) || cardId.slice(cardId.indexOf('_') + 1)).toLowerCase();
+  const from = epic ? epic.stories.findIndex(function(s) { return s.id.toLowerCase() === wanted; }) : -1;
+  if (from === -1) throw new Error('Unknown story or epic: the new order could not be saved.');
+  const to = edit.newIndex;
+  if (!Number.isInteger(to) || to < 0 || to >= epic.stories.length) throw new Error('Invalid position for story.');
+  const texts = epic.stories.map(function(s) { return lines.slice(s.start, s.end); });
+  texts.splice(to, 0, texts.splice(from, 1)[0]);
+  // Write back into the same slots, last first so earlier indexes stay valid.
+  for (let i = epic.stories.length - 1; i >= 0; i--) {
+    const slot = epic.stories[i];
+    lines.splice.apply(lines, [slot.start, slot.end - slot.start].concat(texts[i]));
+  }
+}
+
+/**
+ * @param {string} content - definition artefact markdown
+ * @param {{pendingReorder:Array, pendingAdds:Array}} changes
+ * @returns {string} the changed markdown; throws if any change cannot be applied
+ */
+function applyCanvasChangesToMarkdown(content, changes) {
+  const eol = content.indexOf('\r\n') !== -1 ? '\r\n' : '\n';
+  const lines = content.split(/\r?\n/);
+  const addedIds = new Map();
+  changes.pendingAdds.forEach(function(a) { addedIds.set(a.cardId, _addStory(lines, a)); });
+  changes.pendingReorder.forEach(function(r) { _reorderStory(lines, r, addedIds); });
+  return lines.join(eol);
+}
+
+async function realApplyCanvasEdits(session, changes) {
   const fs = require('fs');
   const pathMod = require('path');
   const artefactPath = session.artefactPath;
-  const content = session.artefactContent || '';
-  if (artefactPath) {
-    fs.writeFileSync(artefactPath, content, 'utf8');
-    const diskContent = fs.readFileSync(artefactPath, 'utf8');
-    return { artefactPath: artefactPath, updatedAt: new Date().toISOString(), artefactContent: diskContent };
+  const edits = {
+    pendingReorder: (changes && changes.pendingReorder) || [],
+    pendingAdds: (changes && changes.pendingAdds) || []
+  };
+  const hasEdits = edits.pendingReorder.length + edits.pendingAdds.length > 0;
+  if (!artefactPath) {
+    if (hasEdits) throw new Error('There is no saved artefact to change yet.');
+    return { artefactPath: null, updatedAt: new Date().toISOString(), artefactContent: session.artefactContent || '' };
   }
-  return { artefactPath: null, updatedAt: new Date().toISOString(), artefactContent: content };
+  // Same root as the auto-save that wrote the artefact.
+  const absPath = pathMod.resolve(_artefactSaveRoot(), artefactPath);
+  const current = fs.existsSync(absPath) ? fs.readFileSync(absPath, 'utf8') : (session.artefactContent || '');
+  const next = hasEdits ? applyCanvasChangesToMarkdown(current, edits) : current;
+  fs.mkdirSync(pathMod.dirname(absPath), { recursive: true });
+  fs.writeFileSync(absPath, next, 'utf8');
+  const diskContent = fs.readFileSync(absPath, 'utf8');
+  session.artefactContent = diskContent;
+  return { artefactPath: artefactPath, updatedAt: new Date().toISOString(), artefactContent: diskContent };
 }
 setApplyCanvasEdits(realApplyCanvasEdits);
 
@@ -4670,6 +4852,8 @@ function _renderChatPage(skillName, sessionId, session, backUrl, navContext, csr
     '    var _dmAp = document.getElementById("artefact-panel");',
     '    if (_dmAp) {',
     '      _dmAp.addEventListener("click", function(e) {',
+    // cac-s1: delegated, because every redraw replaces the Apply button.
+    '        if (e.target && e.target.closest && e.target.closest("#dm-apply-btn")) { applyChanges(); return; }',
     '        var btn = e.target && e.target.closest ? e.target.closest(".dm-card") : null;',
     '        if (!btn) return;',
     '        var ei = parseInt(btn.getAttribute("data-ei") || "0", 10);',
@@ -4677,8 +4861,6 @@ function _renderChatPage(skillName, sessionId, session, backUrl, navContext, csr
     '        if (window.dmOpenStory) window.dmOpenStory(ei, si);',
     '      });',
     '      initCanvasInteractivity();',
-    '      var _applyBtn = document.getElementById("dm-apply-btn");',
-    '      if (_applyBtn) _applyBtn.addEventListener("click", applyChanges);',
     '    }',
     '  }',
     '})();',
