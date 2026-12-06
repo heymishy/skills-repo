@@ -99,15 +99,16 @@ const EXPECTED_TESTS = () => [
   specTitle('bri-s3.3-multi-user-tenant-journey.spec.js', /test\('(AC1: admin \(alice\) succeeds[^']*)'/),
   specTitle('a1-staging-auth-stub.spec.js', /test\('(AC1: GitHub OAuth stub[^']*)'/)
 ];
-test('S5 the ledger has exactly the two flaky tests with owner, tracking issue #1181 and a 14-day review; flake-check passes and shows both as tracked under --strict', () => {
+test('S5 the ledger holds the bri-s3.3 flake (the a1 entry was removed by flr-s1) with owner, tracking issue #1181 and a valid review; flake-check passes and shows it as tracked under --strict', () => {
   const ledger = JSON.parse(read('tests/e2e/flake-ledger.json'));
-  const expected = EXPECTED_TESTS();
+  // flr-s1: the a1 entry was removed once its fix merged (artefacts/2026-12-06-flake-ledger-review/decisions.md).
+  const expected = EXPECTED_TESTS().slice(0, 1);
   assert.deepStrictEqual(ledger.entries.map((e) => e.test).sort(), expected.slice().sort(), 'ledger names must equal the spec files and titles');
   ledger.entries.forEach((e) => {
     assert.strictEqual(e.owner, 'heymishy');
     assert.ok(/#1181|issues\/1181/.test(e.issue), 'issue names #1181: ' + e.issue);
     assert.strictEqual(e.firstSeen, '2026-11-21');
-    assert.strictEqual(e.reviewBy, '2026-12-05');
+    assert.ok(e.reviewBy, 'a review date (its 14-day limit is checked by flake-check --check below)');
     assert.ok(e.note && e.note.length > 40, 'a note with the first failure and how often');
   });
   const chk = spawnSync(process.execPath, [path.join(root, 'scripts', 'flake-check.js'), '--check'], { cwd: root, encoding: 'utf8' });
