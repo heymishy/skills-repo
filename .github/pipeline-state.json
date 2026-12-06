@@ -52059,7 +52059,7 @@
       "health": "green",
       "metrics": [],
       "guardrails": [],
-      "updatedAt": "2026-12-06T06:38:04.876Z",
+      "updatedAt": "2026-12-06T06:58:12.043Z",
       "stories": [
         {
           "id": "flr-s1",
@@ -52069,7 +52069,7 @@
           "health": "green",
           "acTotal": 8,
           "acVerified": 8,
-          "updatedAt": "2026-12-06T06:38:04.876Z",
+          "updatedAt": "2026-12-06T06:55:53.801Z",
           "blocker": "",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
@@ -52078,6 +52078,27 @@
             "totalTests": 26,
             "passing": 26,
             "artefact": "artefacts/2026-12-06-flake-ledger-review/test-plans/flr-s1-test-plan.md"
+          },
+          "dorStatus": "signed-off",
+          "prStatus": "merged"
+        },
+        {
+          "id": "flr-s2",
+          "slug": "flr-s2",
+          "name": "The Settings Credits tab does not slow down as tenants grow",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 7,
+          "acVerified": 7,
+          "updatedAt": "2026-12-06T06:58:12.043Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 16,
+            "passing": 16,
+            "artefact": "artefacts/2026-12-06-flake-ledger-review/test-plans/flr-s2-test-plan.md"
           },
           "dorStatus": "not-started"
         }

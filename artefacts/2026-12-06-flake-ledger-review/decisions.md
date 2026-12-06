@@ -19,3 +19,9 @@ Feature: `2026-12-06-flake-ledger-review`.
 - **Context:** the policy said a review date "is moved with a reason", but the check rejected any date more than 14 days after `firstSeen`, so it could not be done without falsifying `firstSeen`.
 - **Decision:** add optional `lastReviewed` and `reviewReason` fields. The 14-day limit runs from the later of `firstSeen` and `lastReviewed`. A `lastReviewed` without a `reviewReason` fails the check.
 - **Rationale:** keeps the first sighting true, keeps the 14-day discipline, and makes each extension leave a written reason.
+
+## 2026-12-06 — One canonical builder for a page of tenant balances, and the Settings tab reopens itself
+
+- **Context:** flr-s1 gave `/admin/credits` its own page size and page parser. The Settings Credits tab had the same unbounded load, and a second copy would drift (ADR-028 says a derived structure has exactly one canonical builder).
+- **Decision:** `credits.getTenantBalancesView` (with `TENANT_PAGE_SIZE` and `parseTenantPage`) is the only place the page size, the parsing and the paging window are defined; both pages use it. Settings uses the query key `creditsPage` so it cannot collide with other Settings query values such as `error`. Because Settings renders all tabs in one page, the Credits panel's script reopens the Credits tab after a Previous or Next reload.
+- **Rationale:** keeps the two pages consistent, and stops the pager from dropping an admin back onto Profile.

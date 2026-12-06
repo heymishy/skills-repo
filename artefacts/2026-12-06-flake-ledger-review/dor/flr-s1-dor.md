@@ -4,7 +4,7 @@
 **Test plan reference:** `../test-plans/flr-s1-test-plan.md`
 **Assessed by:** Claude Code (agent)
 **Date:** 2026-12-06
-**Status:** Assessed. **Operator sign-off pending.** The operator asked for the story to be written, the cause investigated and then the fix made ("Write story and do investigation first and then fix"); that is a go-ahead for the work, not a Definition of Ready sign-off. The pull request is a draft and stays one until the operator signs off and asks for it to be marked ready.
+**Status:** Signed off by the operator on 2026-12-06 ("signing off 1", in reply to the question "Sign off the DoR for flr-s1?"). Proceed: Yes. **The order matters and is recorded as it happened:** pull request #1187 was merged first (merge commit `1bf3e7947`, 06:53 UTC) and the sign-off was given after it, so the sign-off was retrospective and did not gate the merge. The earlier instruction ("Write story and do investigation first and then fix") was a go-ahead for the work, not a sign-off.
 
 ## Hard blocks
 
