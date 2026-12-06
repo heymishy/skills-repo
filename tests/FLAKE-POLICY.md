@@ -18,10 +18,11 @@ Retries inside a single run (the Playwright retry setting) are off in this repos
 - `firstSeen`: the date the flake was first recorded.
 - `owner`: the person who will fix it.
 - `issue`: the tracking issue.
-- `reviewBy`: the date by which the owner reviews it. It must be no more than 14 days after `firstSeen`.
+- `reviewBy`: the date by which the owner reviews it. It must be no more than 14 days after `firstSeen`, or after `lastReviewed` when the entry has been reviewed.
 - `note`: the first failure's message, and how often it has been seen.
+- `lastReviewed` and `reviewReason` (optional, always together): set when an overdue entry is reviewed and kept. `lastReviewed` is the date of the review (not before `firstSeen`, not in the future) and `reviewReason` says why the flake is still open and what will close it.
 
-`node scripts/flake-check.js --check` fails on an incomplete entry, on a `reviewBy` more than 14 days after `firstSeen`, and on a `reviewBy` that has passed. An overdue flake is either fixed, or its review date is moved with a reason in `note`.
+`node scripts/flake-check.js --check` fails on an incomplete entry, on a `reviewBy` more than 14 days after `firstSeen` (or after `lastReviewed`), on a `lastReviewed` without a `reviewReason`, and on a `reviewBy` that has passed. An overdue flake is either fixed and its entry removed, or reviewed: set `lastReviewed` to the review date, write the `reviewReason`, and move `reviewBy` to no more than 14 days after `lastReviewed`. `firstSeen` is never changed, because it is the record of the first sighting.
 
 ## Quarantine is not a flake entry
 

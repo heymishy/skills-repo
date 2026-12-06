@@ -52051,6 +52051,39 @@
       ]
     },
     {
+      "slug": "2026-12-06-flake-ledger-review",
+      "id": "2026-12-06-flake-ledger-review",
+      "name": "The admin credits page scales with tenants and the flake ledger is up to date",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-06T06:38:04.876Z",
+      "stories": [
+        {
+          "id": "flr-s1",
+          "slug": "flr-s1",
+          "name": "The admin credits page does not slow down as tenants grow, and the flake ledger is brought up to date",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 8,
+          "acVerified": 8,
+          "updatedAt": "2026-12-06T06:38:04.876Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 26,
+            "passing": 26,
+            "artefact": "artefacts/2026-12-06-flake-ledger-review/test-plans/flr-s1-test-plan.md"
+          },
+          "dorStatus": "not-started"
+        }
+      ]
+    },
+    {
       "slug": "2026-12-06-canvas-apply-changes-fix",
       "id": "2026-12-06-canvas-apply-changes-fix",
       "name": "Story map \"Apply changes\" saves the changes",

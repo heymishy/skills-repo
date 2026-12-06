@@ -28,8 +28,16 @@ function validateLedger(ledger, today) {
       if (!e[k]) problems.push('"' + name + '": missing ' + k);
     });
     if (!e.firstSeen) problems.push('"' + name + '": missing firstSeen');
-    if (e.firstSeen && e.reviewBy && daysBetween(e.firstSeen, e.reviewBy) > MAX_DAYS) {
-      problems.push('"' + name + '": reviewBy is more than ' + MAX_DAYS + ' days after firstSeen');
+    // flr-s1: an overdue entry is re-dated by recording lastReviewed and a reviewReason. firstSeen stays the true
+    // first sighting, and the 14-day limit runs from the later of firstSeen and lastReviewed.
+    if (e.lastReviewed) {
+      if (!e.reviewReason) problems.push('"' + name + '": lastReviewed without a reviewReason');
+      if (e.firstSeen && e.lastReviewed < e.firstSeen) problems.push('"' + name + '": lastReviewed ' + e.lastReviewed + ' is before firstSeen');
+      if (today && e.lastReviewed > today) problems.push('"' + name + '": lastReviewed ' + e.lastReviewed + ' is in the future (after today)');
+    }
+    const basis = e.lastReviewed && (!e.firstSeen || e.lastReviewed > e.firstSeen) ? 'lastReviewed' : 'firstSeen';
+    if (e[basis] && e.reviewBy && daysBetween(e[basis], e.reviewBy) > MAX_DAYS) {
+      problems.push('"' + name + '": reviewBy is more than ' + MAX_DAYS + ' days after ' + basis);
     }
     if (e.reviewBy && today && e.reviewBy < today) {
       problems.push('"' + name + '": review date ' + e.reviewBy + ' has passed (overdue)');

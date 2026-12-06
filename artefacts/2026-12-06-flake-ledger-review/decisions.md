@@ -1,0 +1,21 @@
+# Decisions: Flake ledger review and the admin credits page
+
+Feature: `2026-12-06-flake-ledger-review`.
+
+## 2026-12-06 — Fix the cause of the bri-s3.3 flake in the page, not by quarantine or a longer wait
+
+- **Context:** the `/admin/credits` call took 6.5 s with 7,477 tenant rows because the page runs a query per tenant and renders a form set per tenant. The operator chose to investigate first and then fix.
+- **Decision:** paginate the page (50 per page) and fetch plan states for the page's tenants in one query. Keep the retry in the staging steps unchanged.
+- **Rationale:** the cost was linear in tenants, so any timeout or wait would fail again as the table grows.
+
+## 2026-12-06 — The a1 ledger entry is removed
+
+- **Context:** no failure since 2026-11-19; the cold-start budget fix (sfx-s1, #1184) merged 2026-11-22 and run 44992728956 passed after it.
+- **Decision:** remove the entry. If it recurs, the flaky-test report in the step summary lists it as a flake with no entry.
+- **Rationale:** the ledger exists to track unfixed flakes. The evidence after the fix is thin (one clean run), which is why the removal is recorded here.
+
+## 2026-12-06 — An overdue entry can be re-dated with a recorded reason
+
+- **Context:** the policy said a review date "is moved with a reason", but the check rejected any date more than 14 days after `firstSeen`, so it could not be done without falsifying `firstSeen`.
+- **Decision:** add optional `lastReviewed` and `reviewReason` fields. The 14-day limit runs from the later of `firstSeen` and `lastReviewed`. A `lastReviewed` without a `reviewReason` fails the check.
+- **Rationale:** keeps the first sighting true, keeps the 14-day discipline, and makes each extension leave a written reason.
