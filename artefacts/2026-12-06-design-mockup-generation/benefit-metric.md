@@ -138,7 +138,7 @@ Populated by `/definition` on 2026-12-07 after the 13 stories were written. Metr
 
 ## Open items for the owner to confirm
 
-- Whether Metric 1 is the right primary metric. It reflects the original problem (the interface looks poor next to the fork), but it is subjective and depends on a comparison product being available.
+- Confirmed by the operator on 2026-12-07: Metric 1 stays the primary metric. It reflects the original problem (the interface looks poor next to the fork), but it is subjective and depends on a comparison product being available.
 - Independent review. Owner, reviewer, business owner and tech lead are all one person, so the metrics are agreed but not independently checked. Revisit when a second person joins.
 - The five screens for Metric 1, listed before any is built.
 - Whether the scope stays at "new UI features" for Metric 2, or also counts redesigns of existing screens such as the story map.

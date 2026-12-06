@@ -44,6 +44,7 @@ MVP = minimum viable product.
 18. How the step is reached: the pipeline offers it when a feature adds or changes a screen, and the user can also start it themselves at any point before stories. The offer must not depend on this repository's folder layout (`src/web-ui/`). It is decided from what the user's own project says about its user interface: the feature's discovery and stories, an optional list of user-interface paths or conventions in the project's `.github/context.yml`, and, where the project already has one, the design-system flag (`hasDesignSystemTrack`). If none of these is available, the step asks "does this feature add or change a screen?" and takes the answer. Skipping is always allowed.
 17. Two run depths, chosen by the user at the start. The full run does the design spike and proposes the options. The light run skips the spike and proposes the options from the intent, the screen and the user's design system, and says that no research was done. Revisions after a choice edit the chosen option and never re-run the research. The step shows which depth was used, and the saved approval records it.
 16. The preview is shown at the width the screen really has (for example a half-width pane), as well as full width and phone width.
+20. Each run records its depth, the time taken, the number of change rounds and the cost, in the feature's artefacts, so that the time-to-approval and cost metrics can be measured. Added to MVP scope at definition on 2026-12-07 (story dmg-s8), by the operator's decision.
 
 ### First slice and follow-ups
 
