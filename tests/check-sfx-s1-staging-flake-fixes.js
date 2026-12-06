@@ -84,8 +84,8 @@ const dg = load('tests/e2e/fixtures/admin-credits-diagnostics.js');
 {
   const ledger = JSON.parse(read('tests/e2e/flake-ledger.json'));
   const bri = ledger.entries.find(function (e) { return /^bri-s3\.3/.test(e.test); });
-  ok(!!bri && /2026-11-21/.test(bri.note) && /44880044029/.test(bri.note) && bri.firstSeen === '2026-11-21' && bri.reviewBy === '2026-12-05',
-    'F17 (AC4): the bri-s3.3 ledger note records the 2026-11-21 occurrence (run 44880044029), dates unchanged');
+  ok(!!bri && /2026-11-21/.test(bri.note) && /44880044029/.test(bri.note) && bri.firstSeen === '2026-11-21' && !!bri.reviewBy,
+    'F17 (AC4): the bri-s3.3 ledger note records the 2026-11-21 occurrence (run 44880044029), first sighting unchanged');
   const chk = spawnSync(process.execPath, [path.join(root, 'scripts', 'flake-check.js'), '--check'], { cwd: root, encoding: 'utf8' });
   const sfr = spawnSync(process.execPath, [path.join(root, 'tests', 'check-sfr-s1-staging-flake-retries.js')], { cwd: root, encoding: 'utf8' });
   ok(chk.status === 0 && sfr.status === 0, 'F18 (AC4): flake-check --check and check-sfr-s1 still pass' + (chk.status === 0 && sfr.status === 0 ? '' : ' (exit ' + chk.status + ' / ' + sfr.status + ')'));

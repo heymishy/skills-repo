@@ -1,21 +1,15 @@
 {
-  "description": "The only list of flaky browser tests. An entry needs test, firstSeen, owner, issue and reviewBy; reviewBy must be no more than 14 days after firstSeen. See tests/FLAKE-POLICY.md. Quarantined specs are in capability-matrix.json, not here.",
+  "description": "The only list of flaky browser tests. An entry needs test, firstSeen, owner, issue and reviewBy; reviewBy must be no more than 14 days after firstSeen, or after lastReviewed once the entry has been reviewed (lastReviewed and reviewReason go together). See tests/FLAKE-POLICY.md. Quarantined specs are in capability-matrix.json, not here.",
   "entries": [
     {
       "test": "bri-s3.3-multi-user-tenant-journey.spec.js > AC1: admin (alice) succeeds on role-gated feature, engineer (bob) is denied",
       "owner": "heymishy",
       "issue": "https://github.com/heymishy/skills-repo/issues/1181",
       "firstSeen": "2026-11-21",
-      "reviewBy": "2026-12-05",
-      "note": "GET /admin/credits (spec lines 159 to 160) failed in the staging smoke step on 2026-11-19 as \"apiRequestContext.get: aborted\" after the server had answered 200 OK (run 44583265861) and on 2026-11-20 as an expect(...).toBe failure at line 160 (run 44800060471); earlier noted as a benign gateway blip on the staging host. Two attributed failures in the 2026-11-19 to 2026-11-21 window (a third smoke failure on 2026-11-19, run 44583170710, could not be attributed to a test). Cause not established. Tracking issue #1181. Third attributed occurrence: on 2026-11-21 the staging smoke run 44880044029 failed this test's first attempt at line 160 (alice's GET /admin/credits was not 200) and passed on the retry, so the retry setting (sfr-s1) cleared it. From sfx-s1 the spec prints the status, elapsed time and tenant row count of each /admin/credits call."
-    },
-    {
-      "test": "a1-staging-auth-stub.spec.js > AC1: GitHub OAuth stub creates a real staging user and a valid session",
-      "owner": "heymishy",
-      "issue": "https://github.com/heymishy/skills-repo/issues/1181",
-      "firstSeen": "2026-11-21",
-      "reviewBy": "2026-12-05",
-      "note": "Failed in the post-deploy confirmation on 2026-11-19 (run 44468809588): \"auth stub round-trip must complete in under 5s (NFR-Performance)\", a fixed wall-clock threshold against live staging. Seen once in the 2026-11-19 to 2026-11-21 window. Cause not established; a measured threshold may be the fix. Tracking issue #1181."
+      "reviewBy": "2026-12-20",
+      "note": "GET /admin/credits (spec lines 159 to 160) failed in the staging smoke step on 2026-11-19 as \"apiRequestContext.get: aborted\" after the server had answered 200 OK (run 44583265861) and on 2026-11-20 as an expect(...).toBe failure at line 160 (run 44800060471); earlier noted as a benign gateway blip on the staging host. Two attributed failures in the 2026-11-19 to 2026-11-21 window (a third smoke failure on 2026-11-19, run 44583170710, could not be attributed to a test). Cause not established. Tracking issue #1181. Third attributed occurrence: on 2026-11-21 the staging smoke run 44880044029 failed this test's first attempt at line 160 (alice's GET /admin/credits was not 200) and passed on the retry, so the retry setting (sfr-s1) cleared it. From sfx-s1 the spec prints the status, elapsed time and tenant row count of each /admin/credits call.",
+      "lastReviewed": "2026-12-06",
+      "reviewReason": "Still open. It passed only on retry on 2026-11-21 (run 44880044029), and run 44992728956 (2026-11-22) logged the admin call at 6549 ms with 7477 tenant rows. The cause is the page: one plan query per tenant and a form set per row. flr-s1 paginates the page (50 per page) and reads plan states in one query. Remove this entry after clean staging runs show the call well under that time. The a1 entry was removed in the same change because its fix (sfx-s1, #1184) merged and it has not failed since 2026-11-19."
     }
   ]
 }

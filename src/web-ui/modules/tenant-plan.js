@@ -107,6 +107,31 @@ async function getPlanState(tenantId) {
 }
 
 /**
+ * flr-s1: read the plan state of many tenants in one query (the admin credits page used to
+ * run one query per tenant). Same contract as getPlanState: a tenant with no row gets the
+ * trial/active default, and an unwired adapter or a failed read fails open to that default
+ * for every tenant rather than throwing.
+ * @param {string[]} tenantIds
+ * @returns {Promise<Object<string, {plan:string, status:string}>>} keyed by tenant id
+ */
+async function getPlanStates(tenantIds) {
+  var ids = Array.isArray(tenantIds) ? tenantIds : [];
+  var out = {};
+  ids.forEach(function (t) { out[t] = Object.assign({}, DEFAULT_PLAN_STATE); });
+  if (!ids.length) return out;
+  try {
+    var db = requirePlanStateAdapter();
+    var result = await db.query('SELECT tenant_id, plan, status FROM tenant_plan WHERE tenant_id = ANY($1::text[])', [ids]);
+    (result.rows || []).forEach(function (r) {
+      if (Object.prototype.hasOwnProperty.call(out, r.tenant_id)) out[r.tenant_id] = { plan: r.plan, status: r.status };
+    });
+  } catch (err) {
+    // Fail open to the defaults already set above, exactly as getPlanState does.
+  }
+  return out;
+}
+
+/**
  * Test-only helper: clear all tracked plan state back to default trial/active.
  * Issues a DELETE against the wired adapter (fail-open — a no-op, not a
  * throw, when no adapter is wired, so callers that never wire one don't break).
@@ -183,6 +208,7 @@ module.exports = {
   checkJourneyCap,
   setCapReader,
   getPlanState,
+  getPlanStates,
   setPlanState,
   resetPlanState,
   setPlanStateAdapter,
