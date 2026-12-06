@@ -261,7 +261,10 @@ async function main() {
       assert.strictEqual(r.code, 0, r.stderr);
       assert.ok(r.stdout.indexOf(FAKE_KEY) === -1 && r.stderr.indexOf(FAKE_KEY) === -1, 'key never printed');
       assert.ok(r.stdout.indexOf('tfhc-s1') !== -1, 'real seeded record still surfaced');
-      assert.strictEqual(mock.calls.length, 1, 'only the one real record with a linkedFeature is looked up');
+      // One lookup per committed record that has a linkedFeature. The count comes from the file itself, so adding a
+      // deferral record that links a feature (as design-mockup-generation did) does not break this test.
+      const withFeature = JSON.parse(fs.readFileSync(realIncidents, 'utf8')).filter((x) => x && x.linkedFeature).length;
+      assert.strictEqual(mock.calls.length, withFeature, 'only records with a linkedFeature are looked up');
     } finally { mock.server.close(); fs.unlinkSync(copy); }
     assert.strictEqual(sha(realIncidents), before, 'real workspace/incidents.json untouched');
   });
