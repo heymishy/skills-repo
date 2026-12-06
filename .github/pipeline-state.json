@@ -52049,6 +52049,98 @@
           "prStatus": "merged"
         }
       ]
+    },
+    {
+      "slug": "2026-12-06-product-context-refresh",
+      "id": "2026-12-06-product-context-refresh",
+      "name": "Product context files describe the platform as it is",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-06T05:50:36.662Z",
+      "stories": [
+        {
+          "id": "pcx-s1",
+          "slug": "pcx-s1",
+          "name": "The tech stack file describes the platform as it is",
+          "health": "green",
+          "acTotal": 6,
+          "acVerified": 6,
+          "updatedAt": "2026-12-06T05:50:36.662Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition-of-ready",
+          "dorStatus": "not-started",
+          "testPlan": {
+            "status": "written",
+            "totalTests": 24,
+            "passing": 24,
+            "artefact": "artefacts/2026-12-06-product-context-refresh/test-plans/pcx-s1-test-plan.md"
+          }
+        },
+        {
+          "id": "pcx-s2",
+          "slug": "pcx-s2",
+          "name": "One architecture decision register, with no clashing numbers",
+          "health": "green",
+          "acTotal": 6,
+          "acVerified": 0,
+          "updatedAt": "2026-12-06T05:50:36.662Z",
+          "blocker": "Waiting on decision D2",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition"
+        },
+        {
+          "id": "pcx-s3",
+          "slug": "pcx-s3",
+          "name": "The roadmap describes where the platform is and where it is going",
+          "health": "green",
+          "acTotal": 6,
+          "acVerified": 6,
+          "updatedAt": "2026-12-06T05:50:36.662Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition-of-ready",
+          "dorStatus": "not-started",
+          "testPlan": {
+            "status": "written",
+            "totalTests": 8,
+            "passing": 8,
+            "artefact": "artefacts/2026-12-06-product-context-refresh/test-plans/pcx-s3-test-plan.md"
+          }
+        },
+        {
+          "id": "pcx-s4",
+          "slug": "pcx-s4",
+          "name": "The constraints say what they mean and match how they are enforced",
+          "health": "green",
+          "acTotal": 6,
+          "acVerified": 0,
+          "updatedAt": "2026-12-06T05:50:36.662Z",
+          "blocker": "Waiting on decisions D1 and D3",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition"
+        },
+        {
+          "id": "pcx-s5",
+          "slug": "pcx-s5",
+          "name": "The mission covers the hosted product and the current reactive-work status",
+          "health": "green",
+          "acTotal": 4,
+          "acVerified": 0,
+          "updatedAt": "2026-12-06T05:50:36.662Z",
+          "blocker": "Waiting on decision D1",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition"
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
