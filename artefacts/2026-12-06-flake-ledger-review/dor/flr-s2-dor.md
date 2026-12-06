@@ -4,7 +4,7 @@
 **Test plan reference:** `../test-plans/flr-s2-test-plan.md`
 **Assessed by:** Claude Code (agent)
 **Date:** 2026-12-06
-**Status:** Assessed. **Operator sign-off pending.** The operator's "3 yes" answered the question "Do you want the Settings Credits tab done as its own story?", which authorises writing and building the story; it is not a Definition of Ready sign-off. The pull request is a draft and stays one until the operator signs off and asks for it to be marked ready.
+**Status:** Signed off by the operator on 2026-12-06 ("sif/approved", in reply to the question "Sign off the DoR for flr-s2?"). Proceed: Yes. The earlier "3 yes" only authorised writing and building the story; this is the separate sign-off, given before the pull request merges. The pull request is still a draft until the operator asks for it to be marked ready.
 
 ## Hard blocks
 
