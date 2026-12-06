@@ -65,6 +65,9 @@ exemption_labels:
 # Note: pipeline features that follow a non-standard track (short, defect, library, spike)
 # are auto-exempted via tracks_without_discovery below — no manual entry needed here.
 reference_dirs:
+  # 2026-12-06: research and spikes for the UX/CX review; it has decisions, research and spikes but no discovery.md of its own
+  # (the follow-on feature is 2026-12-06-design-mockup-generation). Remove this entry if it is ever taken to /discovery.
+  - 2026-12-06-ux-cx-research-spike
   - 2026-04-18-skills-platform-phase4-revised
   - 2026-04-19-skills-platform-phase4-opus
   - 2026-04-26-portfolio-sequencing

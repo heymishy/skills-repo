@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up: design step, version 2</title>
+<style>
+:root{--bg:#0B0D10;--surface:#0E1013;--surface-2:#161A1F;--line:#23272E;--ink:#F5F6F7;--ink-2:#B4BAC2;--muted:#9AA1AB;--accent:#3B82F6;--accent-soft:#152238;--success:#34D399;--success-soft:#0F2318;--warn:#F59E0B;--warn-soft:#2A2011}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Inter Tight',system-ui,sans-serif}
+button{font:inherit;cursor:pointer;background:transparent;color:var(--ink-2);border:1px solid var(--line);border-radius:7px;padding:6px 12px;font-size:12.5px}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.demo{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:8px 16px;background:var(--warn-soft);border-bottom:1px dashed var(--warn);font-size:12px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid var(--line);color:var(--muted)}
+.pill{font:500 11px ui-monospace,monospace;border-radius:6px;padding:2px 8px;background:var(--warn-soft);color:var(--warn)}.pill.ok{background:var(--success-soft);color:var(--success)}
+.split{display:flex;gap:12px;padding:12px;align-items:stretch}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:10px;min-width:0}
+.left{flex:0 0 30%;padding:14px;display:flex;flex-direction:column;gap:14px}.right{flex:1;padding:14px;display:flex;flex-direction:column;gap:12px}
+.who{font-size:12px;color:var(--muted)}.me{background:var(--surface-2);border-radius:8px;padding:8px 12px}
+.box{border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13px;color:var(--ink-2)}.box b{color:var(--ink)}.box.warn{border-color:var(--warn)}
+.box ul{margin:4px 0 0;padding-left:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.cards button{text-align:left;padding:10px 12px;line-height:1.5}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+iframe{width:100%;height:430px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+iframe.mobile{width:375px;max-width:100%;align-self:center}
+@media(max-width:768px){.split{flex-direction:column}.left{flex:none}}
+</style>
+</head>
+<body>
+<div class="demo" role="group" aria-label="Walkthrough controls"><strong>Walkthrough (not part of the product):</strong><span id="nav"></span></div>
+<div class="top"><span>Customer journeys feature › <b style="color:var(--ink)">Design</b></span><span class="pill" id="status"></span></div>
+<div class="split">
+  <section class="pane left" aria-label="Conversation" id="chat" aria-live="polite"></section>
+  <section class="pane right" aria-label="Design" id="work"></section>
+</div>
+<script>
+var STEPS=[['pick','1 Choose'],['intent','2 Intent and data'],['spike','3 Design spike'],['options','4 Compare'],['revise','5 Revise'],['done','6 Approved'],['idea','New idea'],['stop','Not enough to draw']];
+var OPT={
+ a:{n:'A · Compact table',rec:1,best:'Finding and opening a journey quickly.',cost:'Little sense of coverage.',intent:'Keeps all approved intent.'},
+ b:{n:'B · Grouped by product',best:'Working one product at a time.',cost:'Product moves from each row to a heading.',intent:'Changes how journeys relate to products.'},
+ c:{n:'C · Coverage overview',best:'Seeing stages and health across journeys.',cost:'More to read on each item.',intent:'Puts health on the list; the design record places it on the journey page.'}};
+var s={step:'options',opt:'a',view:'main',size:'typical',compact:false};
+
+function screen(){
+  var names=['New customer signs up','Renewing a plan','Reporting a problem','Inviting a teammate','Exporting data','Closing an account'];
+  var n=s.size==='large'?18:3, list=[];
+  for(var i=0;i<n;i++) list.push({name:names[i%6]+(i>5?' ('+(i+1)+')':''),product:['Web app','Mobile app'][i%2],stages:[5,5,3,0][i%4]});
+  var pad=s.compact?'6px 10px':'12px 14px';
+  var css='body{margin:0;display:flex;background:#0B0D10;color:#F5F6F7;font:13px/1.5 system-ui,sans-serif}nav{width:130px;border-right:1px solid #23272E;min-height:100vh;padding:14px;color:#9AA1AB}main{flex:1;padding:18px;min-width:0}h1{font-size:18px;margin:0}.h{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:14px;flex-wrap:wrap}.b{background:#3B82F6;color:#0B0D10;border:0;border-radius:7px;padding:7px 12px;font-weight:600}.card{border:1px solid #23272E;border-radius:10px;background:#0E1013;margin-bottom:10px}table{width:100%;border-collapse:collapse}th{text-align:left;font-size:10.5px;text-transform:uppercase;color:#9AA1AB;padding:8px 14px}td,.r{padding:'+pad+';border-top:1px solid #1A1D22;overflow-wrap:anywhere}.m{color:#9AA1AB;font-size:12px}.c{text-align:center;padding:36px 16px}.st{display:flex;gap:3px;margin-top:6px}.st i{height:5px;flex:1;border-radius:3px;background:#23272E}.st i.on{background:#3B82F6}@media(max-width:500px){nav{display:none}}';
+  var body;
+  if(s.view==='empty') body='<div class="card c"><b>No journeys yet</b><p class="m">A journey maps the stages a customer goes through.</p><button class="b">New journey</button></div>';
+  else if(s.view==='error') body='<div class="card c" style="border-color:#F87171"><b>We couldn’t load your journeys</b><p class="m">Try again in a moment.</p></div>';
+  else if(s.opt==='a') body='<div class="card"><table><tr><th>Journey</th><th>Product</th><th>Stages</th></tr>'+list.map(function(j){return '<tr><td><b>'+j.name+'</b></td><td class="m">'+j.product+'</td><td class="m">'+j.stages+'</td></tr>';}).join('')+'</table></div>';
+  else if(s.opt==='b') body=['Web app','Mobile app'].map(function(p){return '<div class="h" style="margin:0 0 6px"><b>'+p+'</b><button class="b">Add journey</button></div><div class="card">'+list.filter(function(j){return j.product===p;}).map(function(j){return '<div class="r">'+j.name+' <span class="m">· '+j.stages+' stages</span></div>';}).join('')+'</div>';}).join('');
+  else body=list.map(function(j){var d='';for(var k=0;k<5;k++)d+='<i class="'+(k<j.stages?'on':'')+'"></i>';return '<div class="card"><div class="r" style="border:0"><b>'+j.name+'</b> <span class="m">'+j.product+' · '+(j.stages?j.stages+' stages':'needs stages')+'</span><div class="st">'+d+'</div></div></div>';}).join('');
+  return '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style><nav>Skills<br><br>Org board<br>Signals<br><b style="color:#F5F6F7">Journeys</b></nav><main><div class="h"><h1>Customer journeys</h1>'+(s.view==='main'?'<button class="b">New journey</button>':'')+'</div>'+body+'</main>';
+}
+
+function say(who,t){return '<div><div class="who">'+who+'</div><div class="'+(who==='You'?'me':'')+'">'+t+'</div></div>';}
+function box(title,items,cls){return '<div class="box '+(cls||'')+'"><b>'+title+'</b><ul>'+items.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ul></div>';}
+
+function render(){
+  var p=s.step, chat='', work='';
+  var showing=['options','revise','done'].indexOf(p)>-1;
+  if(p==='pick'){chat=say('Platform','Which screen are we designing?');work='<button data-step="intent" class="primary">Customer journeys list (existing screen)</button><button data-step="idea">Describe a new screen</button><button>Skip design</button>';}
+  if(p==='intent'){chat=say('You','The customer journeys list.')+say('Platform','Here is what I think this screen is for. Correct me before I design.');
+    work=box('Main task (inferred from the feature’s discovery and stories)',['See your journeys, open one, or create one'])+box('Read',['Discovery, benefit metrics, decisions and design record','The two stories that touch this screen','The page’s code and your design system'])+box('Data on this screen',['Name, description, product, stage count','Real sizes unknown: no database was queried, so samples are assumed'],'warn')+'<div class="row"><button>That is not the main task</button><button class="primary" data-step="spike">Yes, run the design spike</button></div>';}
+  if(p==='spike'){chat=say('Platform','Running a design spike. It is a bounded side task and takes a few minutes.');
+    work=box('In progress',['✓ Intent and decisions','✓ Current screen from code','Researching practice for lists like this','Drafting options and checking each against intent'])+'<button data-step="options">Show results</button>';}
+  if(showing){
+    var o=OPT[s.opt];
+    chat=say('Platform','Three options. I recommend A: it needs no new data and drops nothing you approved.');
+    if(p!=='options') chat+=say('You','Go with '+s.opt.toUpperCase()+'.')+(s.compact?say('You','Make it more compact.')+say('Platform','Done.'):'');
+    if(p==='done') chat+=say('Platform','Approved and saved with the feature. Stories will cite it and the coding agent will receive it.');
+    if(p==='options') work+='<div class="cards">'+Object.keys(OPT).map(function(k){var x=OPT[k];return '<button data-opt="'+k+'" aria-pressed="'+(s.opt===k)+'"><b>'+x.n+'</b>'+(x.rec?' <span class="pill ok">recommended</span>':'')+'<br>Best for: '+x.best+'<br>Gives up: '+x.cost+'<br>Intent: '+x.intent+'</button>';}).join('')+'</div>';
+    if(p!=='done'&&s.opt!=='a') work+='<div class="box warn"><b>This option changes approved intent.</b> '+o.intent+' Choosing it records a decision for you to confirm.</div>';
+    work+='<div class="row"><span>'+[['view','main','Main'],['view','empty','Empty'],['view','error','Error'],['view','mobile','Phone']].map(function(b){return '<button data-view="'+b[1]+'" aria-pressed="'+(s.view===b[1])+'">'+b[2]+'</button>';}).join(' ')+'</span><span>'+['typical','large'].map(function(z){return '<button data-size="'+z+'" aria-pressed="'+(s.size===z)+'">'+(z==='typical'?'3 journeys':'18 journeys')+'</button>';}).join(' ')+'</span></div><div class="who">Shown inside the real page, at the width it has there</div><iframe id="pv" sandbox="" title="Isolated mock-up preview"></iframe>';
+    if(p==='options') work+=box('Problems in today’s screen, tracked separately from design (reported by the spike, not checked)',['Buttons are unstyled','Submitting twice creates duplicates','Enter does not submit the form'],'warn')+'<button class="primary" data-step="revise">Continue with '+s.opt.toUpperCase()+'</button>';
+    if(p==='revise') work+='<div class="row"><button data-compact="1">“Make it more compact”</button><button class="primary" data-step="done">Approve</button></div>';
+    if(p==='done') work+=box('Saved with the feature',['Approved option '+s.opt.toUpperCase()+' and its states','Research sources and the options not chosen','Any change to intent, as a decision','Problems found, as candidate fix stories']);
+  }
+  if(p==='idea'){chat=say('You','A screen where a team sees what is waiting on them.')+say('Platform','No code exists yet, so nothing here can be checked against it. Who opens this screen, and what do they do first?');
+    work=box('Not yet tried',['This path is in the plan but the method has not been run on a new screen'],'warn');}
+  if(p==='stop'){chat=say('Platform','I can’t tell what this screen is for from the artefacts or code, so I have not drawn a guess.');work='<button data-step="intent">Tell me the main task</button><button>Add a screenshot (optional)</button><button>Continue without a design</button>';}
+  document.getElementById('nav').innerHTML=STEPS.map(function(x){return '<button data-step="'+x[0]+'" aria-pressed="'+(p===x[0])+'">'+x[1]+'</button>';}).join(' ');
+  document.getElementById('chat').innerHTML=chat;
+  document.getElementById('work').innerHTML=work;
+  var st=document.getElementById('status');st.textContent=p==='done'?'Approved':showing?'Draft · not approved':'No design yet';st.className='pill'+(p==='done'?' ok':'');
+  var f=document.getElementById('pv');
+  if(f){var v=s.view;if(v==='mobile'){f.className='mobile';s.view='main';}f.srcdoc=screen();s.view=v;}
+}
+document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+  if(d.step)s.step=d.step;else if(d.opt)s.opt=d.opt;else if(d.view)s.view=d.view;else if(d.size)s.size=d.size;else if(d.compact)s.compact=true;else return;render();});
+render();
+</script>
+</body>
+</html>

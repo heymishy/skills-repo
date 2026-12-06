@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up step in a Claude Code session: transcript</title>
+<style>
+:root{--bg:#0B0D10;--surface:#0E1013;--surface-2:#161A1F;--line:#23272E;--ink:#E6E8EB;--ink-2:#9AA1AB;--accent:#3B82F6;--ok:#34D399;--warn:#F5B544}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:20px;margin:0 0 4px}
+.lede{color:var(--ink-2);margin:0 0 20px}
+.note{border-left:3px solid var(--accent);background:var(--surface);padding:8px 12px;margin:16px 0;color:var(--ink-2);font-size:13.5px}
+.note b{color:var(--ink)}
+.step{margin:22px 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.msg{border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:8px 0;background:var(--surface);overflow-wrap:anywhere}
+.msg.you{background:var(--surface-2);border-color:#2E3440}
+.who{font-size:12px;color:var(--ink-2);display:block;margin-bottom:4px}
+.msg.you .who{color:var(--accent)}
+.msg p{margin:4px 0}
+.msg ul{margin:4px 0;padding-left:20px}
+code{font:13px ui-monospace,Consolas,monospace;background:var(--surface-2);padding:1px 5px;border-radius:4px}
+.tool{font:13px ui-monospace,Consolas,monospace;color:var(--ink-2);border:1px dashed var(--line);border-radius:6px;padding:6px 10px;margin:8px 0;overflow-wrap:anywhere}
+.tool b{color:var(--ok);font-weight:600}
+.file{border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:10px 0}
+.file header{background:var(--surface-2);padding:6px 12px;font:12.5px ui-monospace,Consolas,monospace;color:var(--ink-2);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;padding:8px 8px 0;background:var(--surface);flex-wrap:wrap}
+.tabs span{padding:6px 12px;border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;font-size:13px;color:var(--ink-2)}
+.tabs span.on{background:var(--surface-2);color:var(--ink)}
+.pane{background:var(--surface-2);padding:12px;font-size:13.5px}
+.row{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0;flex-wrap:wrap}
+.row:last-child{border:0}
+.m{font:12px ui-monospace,Consolas,monospace;color:var(--ink-2)}
+.pill{font:12px ui-monospace,Consolas,monospace;padding:1px 7px;border-radius:7px;background:var(--bg);color:var(--ink-2)}
+.pill.hi{background:#3A2E12;color:var(--warn)}
+.gap{margin-top:28px;border-top:1px solid var(--line);padding-top:14px}
+.gap h2{font-size:16px;margin:0 0 6px}
+.gap li{margin:4px 0}
+@media(max-width:600px){main{padding:16px 10px 48px}}
+</style>
+</head>
+<body>
+<main>
+<h1>The mock-up step in a Claude Code session</h1>
+<p class="lede">A worked example of the experience, using the story map feature's real artefacts (<code>artefacts/2026-06-28-definition-canvas/</code>, 5 stories, no epics). This is a mock-up of the conversation, not a recording. The step numbers match the walk-through in chat.</p>
+
+<div class="note"><b>What differs from the web UI:</b> there is no preview pane. The options are one standalone HTML file that you open yourself, and revisions mean saving a new copy and refreshing the browser.</div>
+
+<div class="step">1. The offer</div>
+<div class="msg"><span class="who">Claude Code</span>
+<p>Benefit metrics for the story map feature are active. The discovery says this feature changes the <code>/definition</code> right pane, which is a screen.</p>
+<p>Do you want a mock-up before stories are written? You can skip it.</p>
+<ul><li><b>Full run:</b> I research good practice for dense lists like this, then propose 2 to 3 options. About 4 minutes.</li><li><b>Light run:</b> options only, no research. Faster and cheaper, and I will say that no research was done.</li></ul>
+</div>
+<div class="msg you"><span class="who">You</span><p>Full run.</p></div>
+
+<div class="step">2. Intent check</div>
+<div class="msg"><span class="who">Claude Code</span>
+<p>I read the discovery, the benefit metrics, <code>decisions.md</code> and the 5 story files, plus the current pane's code.</p>
+<p>One thing to confirm before I draw anything: an approved decision says reordering stories must stay possible, but nothing says whether epics are shown as columns. Should options be allowed to change the column layout?</p>
+<p class="m">What I read: 4 artefacts, 5 stories, 1 code file (collapsed unless you ask).</p>
+</div>
+<div class="msg you"><span class="who">You</span><p>Yes, allowed, but tell me when one does.</p></div>
+
+<div class="step">3. The spike</div>
+<div class="tool"><b>Agent</b> design spike: research practice for dense work-item lists; compare against current pane. Bounded: reports back, then ends.</div>
+<div class="msg"><span class="who">Claude Code</span><p>The spike is back. It found the current pane has 5 stories under one heading with no way to tell which need attention, and cites 3 sources (listed in the file). Saved to <code>research/story-map-spike/spike.md</code>.</p></div>
+
+<div class="step">4. The options</div>
+<div class="tool"><b>Write</b> artefacts/2026-06-28-definition-canvas/reference/mockup-story-map.html</div>
+<div class="msg"><span class="who">Claude Code</span>
+<p>Open <code>C:\Users\you\project\artefacts\2026-06-28-definition-canvas\reference\mockup-story-map.html</code> in your browser. Three options, each with the real stories as sample data, shown at full, half and phone width:</p>
+<div class="file">
+<header><span>mockup-story-map.html</span><span>opens in your browser</span></header>
+<div class="tabs"><span class="on">Stacked outline (recommended)</span><span>Summary with pills</span><span>Shape map</span></div>
+<div class="pane">
+<div class="row"><span class="m">1.1</span><span>Open the canvas from a session</span><span class="pill">cx 1</span></div>
+<div class="row"><span class="m">1.2</span><span>Apply changes to the saved artefact</span><span class="pill hi">cx 3</span><span class="pill hi">unstable</span></div>
+<div class="row"><span class="m">1.3</span><span>Reorder stories</span><span class="pill">cx 2</span></div>
+</div>
+</div>
+<ul>
+<li><b>Stacked outline</b> keeps move controls. Best if reordering matters most. Gives up seeing all epics at once. Recommended, because the approved intent says reordering stays.</li>
+<li><b>Summary with pills</b> collapses epics to a count and a "to check" pill. Best for large features. Gives up some reading until you open an epic.</li>
+<li><b>Shape map</b> is a tile per story. Best for spotting risk and size. Gives up titles until you select a tile. Drops the epic columns, as you allowed.</li>
+</ul>
+<p>Tell me a name to open it fresh, or ask for changes.</p>
+</div>
+
+<div class="step">5. Choosing and revising</div>
+<div class="msg you"><span class="who">You</span><p>Stacked outline, but show "to check" on the story rows the way the pills do.</p></div>
+<div class="tool"><b>Edit</b> mockup-story-map.html: Stacked outline only. Research not re-run.</div>
+<div class="msg"><span class="who">Claude Code</span><p>Done. Refresh the page. The other two options are untouched and still in the file.</p></div>
+
+<div class="step">6. Approval</div>
+<div class="msg"><span class="who">Claude Code</span>
+<p>Before you approve:</p>
+<ul><li><b>Not found in the code:</b> the "to check" rule (complexity 3 or unstable) is my addition.</li><li><b>New behaviour, needs its own story:</b> showing "to check" on story rows.</li></ul>
+<p>Approve this? It will be saved with the research and the two options not chosen, recording a full run.</p>
+</div>
+<div class="msg you"><span class="who">You</span><p>Approved.</p></div>
+
+<div class="step">7. Hand-off</div>
+<div class="tool"><b>Write</b> decisions.md entry · pipeline state updated ✅ · stories will reference <code>reference/mockup-story-map.html</code></div>
+
+<section class="gap">
+<h2>What this example shows about the weaker spots</h2>
+<ul>
+<li>You switch between chat and browser and refresh after each revision.</li>
+<li>The half-width view has to be in the file, because a file opens full width.</li>
+<li>The file path is printed in full so you can open it in one step.</li>
+<li>The example is a mock-up of the conversation, so nothing here has been run.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

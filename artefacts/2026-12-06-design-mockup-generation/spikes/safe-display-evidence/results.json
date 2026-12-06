@@ -1,0 +1,140 @@
+{
+  "parentTitle": "Skill session — definition",
+  "parentStatus": 200,
+  "signedIn": [
+    {
+      "name": "session_id",
+      "httpOnly": true,
+      "sameSite": "Lax"
+    }
+  ],
+  "parentUrl": "http://localhost:3998/skills/definition/sessions/def-e2e-mxbcdh957q39u1/chat",
+  "responseHeaders": {
+    "connection": "keep-alive",
+    "content-type": "text/html; charset=utf-8",
+    "date": "Sun, 06 Dec 2026 04:29:02 GMT",
+    "keep-alive": "timeout=5",
+    "transfer-encoding": "chunked"
+  },
+  "navigatedAway:sandbox allow-scripts, no CSP": false,
+  "parentStillHere:sandbox allow-scripts, no CSP": "http://localhost:3998/skills/definition/sessions/def-e2e-mxbcdh957q39u1/chat",
+  "navigatedAway:sandbox allow-scripts + CSP": false,
+  "parentStillHere:sandbox allow-scripts + CSP": "http://localhost:3998/skills/definition/sessions/def-e2e-mxbcdh957q39u1/chat",
+  "navigatedAway:sandbox empty (no scripts)": false,
+  "parentStillHere:sandbox empty (no scripts)": "http://localhost:3998/skills/definition/sessions/def-e2e-mxbcdh957q39u1/chat",
+  "navigatedAway:control: srcdoc, no sandbox": true,
+  "parentStillHere:control: srcdoc, no sandbox": "http://localhost:3998/skills/definition/sessions/def-e2e-mxbcdh957q39u1/chat",
+  "postRequestsSeen": [
+    "http://localhost:3998/formtarget"
+  ],
+  "messages": [
+    {
+      "origin": "null",
+      "data": {
+        "variant": "sandbox allow-scripts, no CSP",
+        "out": {
+          "document.cookie": "BLOCKED: SecurityError",
+          "own origin": "null",
+          "localStorage canary": "BLOCKED: SecurityError",
+          "parent.document.title": "BLOCKED: SecurityError",
+          "window.open": "null (blocked)",
+          "fetch app page": "BLOCKED: TypeError Failed to fetch",
+          "fetch beacon": "BLOCKED: TypeError Failed to fetch"
+        }
+      }
+    },
+    {
+      "origin": "null",
+      "data": {
+        "variant": "sandbox allow-scripts, no CSP",
+        "out": {
+          "document.cookie": "BLOCKED: SecurityError",
+          "own origin": "null",
+          "localStorage canary": "BLOCKED: SecurityError",
+          "parent.document.title": "BLOCKED: SecurityError",
+          "window.open": "null (blocked)",
+          "fetch app page": "BLOCKED: TypeError Failed to fetch",
+          "fetch beacon": "BLOCKED: TypeError Failed to fetch"
+        }
+      }
+    },
+    {
+      "origin": "null",
+      "data": {
+        "variant": "sandbox allow-scripts + CSP",
+        "out": {
+          "document.cookie": "BLOCKED: SecurityError",
+          "own origin": "null",
+          "localStorage canary": "BLOCKED: SecurityError",
+          "parent.document.title": "BLOCKED: SecurityError",
+          "window.open": "null (blocked)",
+          "fetch beacon": "BLOCKED: TypeError Failed to fetch",
+          "fetch app page": "BLOCKED: TypeError Failed to fetch"
+        }
+      }
+    },
+    {
+      "origin": "null",
+      "data": {
+        "variant": "sandbox allow-scripts + CSP",
+        "out": {
+          "document.cookie": "BLOCKED: SecurityError",
+          "own origin": "null",
+          "localStorage canary": "BLOCKED: SecurityError",
+          "parent.document.title": "BLOCKED: SecurityError",
+          "window.open": "null (blocked)",
+          "fetch beacon": "BLOCKED: TypeError Failed to fetch",
+          "fetch app page": "BLOCKED: TypeError Failed to fetch"
+        }
+      }
+    },
+    {
+      "origin": "http://localhost:3998",
+      "data": {
+        "variant": "control: srcdoc, no sandbox",
+        "out": {
+          "document.cookie": "(empty)",
+          "own origin": "null",
+          "localStorage canary": "PARENT-SECRET",
+          "parent.document.title": "Skill session — definition",
+          "window.open": "opened",
+          "fetch beacon": "BLOCKED: TypeError Failed to fetch",
+          "fetch app page": "READ status 200, title: Skill session — definition"
+        }
+      }
+    },
+    {
+      "origin": "http://localhost:3998",
+      "data": {
+        "variant": "control: srcdoc, no sandbox",
+        "out": {
+          "document.cookie": "(empty)",
+          "own origin": "null",
+          "localStorage canary": "PARENT-SECRET",
+          "parent.document.title": "Skill session — definition",
+          "window.open": "opened",
+          "fetch beacon": "BLOCKED: TypeError Failed to fetch",
+          "fetch app page": "READ status 200, title: Skill session — definition"
+        }
+      }
+    }
+  ],
+  "beaconHits": [
+    {
+      "url": "/fetch?v=sandbox%20allow-scripts,%20no%20CSP",
+      "cookie": ""
+    },
+    {
+      "url": "/img?v=sandbox%20allow-scripts,%20no%20CSP",
+      "cookie": ""
+    },
+    {
+      "url": "/fetch?v=control:%20srcdoc,%20no%20sandbox",
+      "cookie": "session_id=e2e0000000000000000000000000000000000000000000000000000000000001"
+    },
+    {
+      "url": "/img?v=control:%20srcdoc,%20no%20sandbox",
+      "cookie": "session_id=e2e0000000000000000000000000000000000000000000000000000000000001"
+    }
+  ]
+}

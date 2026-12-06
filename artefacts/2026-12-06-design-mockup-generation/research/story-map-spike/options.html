@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Story map panel: three options</title>
+<style>
+:root{--bg:#0B0D10;--surface:#0E1013;--s2:#161A1F;--line:#23272E;--line2:#1A1D22;--ink:#F5F6F7;--ink2:#B4BAC2;--muted:#9AA1AB;--accent:#3B82F6;--asoft:#152238;--aink:#93C5FD;--ok:#34D399;--warn:#F59E0B;--warnsoft:#2A2011;--danger:#F87171;--dsoft:#2A1416;--mono:'JetBrains Mono',ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 'Inter Tight',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px 10px;cursor:pointer;min-height:32px}
+button:hover{background:var(--s2)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;padding:12px;border-bottom:1px solid var(--line)}
+.seg{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.seg>span{color:var(--muted);font-size:12px;margin-right:4px}
+[aria-pressed=true]{background:var(--asoft);color:var(--aink);border-color:var(--accent)}
+.note{padding:8px 12px;color:var(--muted);font-size:13px;margin:0}
+.frame{margin:0 auto 32px;max-width:1000px;border:1px solid var(--line);border-radius:12px;background:var(--surface);container-type:inline-size;overflow:hidden}
+.frame.m{max-width:375px}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.head h1{font-size:16px;margin:0}
+.meta{color:var(--muted);font-size:12px;font-family:var(--mono)}
+.grow{flex:1}
+.pill{font:12px var(--mono);padding:1px 7px;border-radius:7px;background:var(--s2);color:var(--ink2);white-space:nowrap}
+.pill.hi{background:var(--warnsoft);color:var(--warn)}
+.pill.sel{background:var(--asoft);color:var(--aink)}
+.id{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px)}
+.main{min-width:0}
+.detail{border-left:1px solid var(--line);padding:16px;min-width:0;overflow-wrap:anywhere}
+.detail h2{font-size:16px;margin:6px 0 10px}
+.detail dt{color:var(--muted);font-size:12px;margin-top:10px}
+.detail dd{margin:2px 0;color:var(--ink2)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.primary{background:var(--accent);border-color:var(--accent);color:#0B0D10;font-weight:600}
+.primary:hover{background:var(--aink)}
+.epic{border-bottom:1px solid var(--line)}
+.eh{display:flex;gap:8px;align-items:flex-start;width:100%;text-align:left;border:0;border-radius:0;padding:10px 16px;font-weight:600}
+.eh .t{flex:1;min-width:0;overflow-wrap:anywhere}
+ul{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;width:100%;text-align:left;border:0;border-top:1px solid var(--line2);border-radius:0;padding:8px 16px 8px 32px;align-items:start;overflow-wrap:anywhere}
+.row[aria-current=true],.card[aria-current=true]{background:var(--s2);box-shadow:inset 3px 0 0 var(--accent)}
+.flags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.lane{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:12px;padding:10px 16px;border-bottom:1px solid var(--line2)}
+.lane .t{overflow-wrap:anywhere;font-size:13px}
+.tiles{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.tile{width:44px;height:44px;padding:0;font:13px var(--mono);background:var(--s2)}
+.tile.c3{background:var(--warnsoft);border-color:var(--warn);color:var(--warn);font-weight:600}
+.tile.u{border-style:dashed;border-color:var(--ink2)}
+.tile[aria-current=true]{outline:3px solid var(--accent)}
+.dock{border-top:1px solid var(--line);padding:16px;overflow-wrap:anywhere}
+.dock h2{font-size:16px;margin:6px 0}
+.dock dt{color:var(--muted);font-size:12px;margin-top:8px}.dock dd{margin:2px 0;color:var(--ink2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.card{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line2);border-radius:0;padding:10px 16px;overflow-wrap:anywhere}
+.state{padding:40px 20px;text-align:center;color:var(--ink2)}
+.state h2{font-size:16px;color:var(--ink);margin:0 0 6px}
+.alert{margin:12px 16px;padding:12px;border:1px solid var(--danger);background:var(--dsoft);border-radius:8px}
+pre{white-space:pre-wrap;text-align:left;font:12px var(--mono);background:var(--bg);padding:10px;border-radius:7px}
+.live{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;max-width:90vw}
+.live:empty{display:none}
+@container (max-width:640px){
+ .split{grid-template-columns:minmax(0,1fr)}
+ .detail{border-left:0;border-top:1px solid var(--line)}
+ .split.open .main{display:none}
+ .split:not(.open) .detail{display:none}
+ .lane{grid-template-columns:minmax(0,1fr)}
+ .row{grid-template-columns:minmax(0,1fr) auto;padding-left:16px}
+ .row .title{grid-column:1/-1;grid-row:2}
+ .back{display:inline-block!important}
+}
+.back{display:none}
+</style>
+</head>
+<body>
+<div class="bar">
+ <div class="seg" role="group" aria-label="Option"><span>Option</span><button data-o="a">A Outline</button><button data-o="b">B Shape map</button><button data-o="c">C Review queue</button></div>
+ <div class="seg" role="group" aria-label="State"><span>State</span><button data-s="main">Main</button><button data-s="empty">Empty</button><button data-s="error">Error</button></div>
+ <div class="seg" role="group" aria-label="Width"><span>Width</span><button data-w="full">Full</button><button data-w="m">Mobile 375px</button></div>
+</div>
+<p class="note" id="note"></p>
+<main class="frame" id="frame"></main>
+<div class="live" role="status" id="live"></div>
+<script>
+'use strict';
+var EPICS=[
+['Members can find and reserve equipment','Medium',[['Browse the equipment catalogue by category',1],['Search by name, with spelling tolerance',2],['See which dates an item is free before reserving it',2],['Reserve an item for a date range',3,'U'],['Cancel or shorten a reservation',1]]],
+['Volunteers can run the front desk without a laptop and without asking anyone for help','High',[['Check an item out by scanning its label with a phone camera',3,'U'],['Check an item in and record its condition, including photos of any damage found at the desk',2],['Look up a member by name or membership number',1],['Handle a walk-in loan when the member has no reservation',2],['Keep working through a dropped connection and reconcile loans afterwards',3,'U']]],
+['Late returns are chased automatically','Low',[['Send a reminder the day before an item is due',1],['Send an overdue notice with escalating wording',1],['Pause reminders for members who have arranged an extension with a volunteer',2],['Calculate late fees',2,'U'],['Waive a fee with a recorded reason',1]]],
+['Money: deposits, fees and donations','High',[['Take a refundable deposit when reserving high-value equipment',3,'U'],['Refund a deposit when the item comes back undamaged',2],['Accept one-off donations at checkout',1],['Export a monthly statement for the treasurer',2]]],
+['Committee reporting','Low',[['See the most and least borrowed items',1],['See how often reservations are not collected',1],['Download member and loan counts for the annual grant application without exposing personal details',2],['List items due for safety inspection',2]]]
+];
+var S=[];
+EPICS.forEach(function(e,ei){e[2].forEach(function(s,si){S.push({id:'ep'+(ei+1)+'-s'+(si+1),e:ei,n:si+1,title:s[0],cx:s[1],unstable:!!s[2],deps:si>2?'ep'+(ei+1)+'-s'+si:'None',ok:false})})});
+var who=['Member','Desk volunteer','Treasurer','Committee member'];
+var NOTES={a:'A. Outline: one readable line per story, grouped under epics; detail opens beside the list (replaces it on narrow panes). Arrow keys move between rows.',b:'B. Shape map: the whole definition as numbered tiles, one lane per epic. Fill and number show high complexity, dashed edge shows unstable scope. Arrow keys move between tiles.',c:'C. Review queue: stories ordered by reason to check them, with a record of what you have looked at.'};
+var st={o:'a',s:'main',w:'full',sel:S[3].id,open:false,closed:{},filter:'all'};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function cur(){return S.filter(function(s){return s.id===st.sel})[0]}
+function say(t){$('live').textContent=t;clearTimeout(say.t);say.t=setTimeout(function(){$('live').textContent=''},3500)}
+function flags(s){return '<span class="pill'+(s.cx>=3?' hi':'')+'">complexity '+s.cx+'</span>'+(s.unstable?'<span class="pill hi">unstable</span>':'')}
+function fields(s){return '<dl><dt>For</dt><dd>'+who[(s.e+s.n)%4]+'</dd><dt>Need</dt><dd>So that the work gets done without chasing people, I need to '+esc(s.title.charAt(0).toLowerCase()+s.title.slice(1))+'.</dd><dt>Done when (Given / When / Then)</dt><dd>Given a signed-in user, when they complete this action, then the result is saved and shown.</dd><dt>Out of scope</dt><dd>Bulk actions.</dd><dt>Depends on</dt><dd>'+s.deps+'</dd></dl>'}
+function head(extra){var hi=S.filter(function(s){return s.cx>=3}).length,u=S.filter(function(s){return s.unstable}).length;
+return '<div class="head"><h1>Definition</h1><span class="meta">'+EPICS.length+' epics · '+S.length+' stories · '+hi+' complexity 3 · '+u+' unstable</span><span class="pill">vertical slices</span><span class="grow"></span>'+(extra||'')+'</div>'}
+function detail(s,tag){return '<button class="back" data-act="back">← Back to list</button> <div><span class="id">'+s.id+'</span> '+flags(s)+'</div><'+tag+'>'+esc(s.title)+'</'+tag+'><div class="meta">Epic '+(s.e+1)+': '+esc(EPICS[s.e][0])+'</div>'+fields(s)+'<div class="acts"><button class="primary" data-act="ask">Ask for a change in chat</button><button data-act="prev">Previous</button><button data-act="next">Next</button></div>'}
+function viewA(){var anyOpen=EPICS.some(function(e,i){return !st.closed[i]});
+var h=head('<button data-act="all">'+(anyOpen?'Collapse all':'Expand all')+'</button>')+'<div class="split'+(st.open?' open':'')+'"><div class="main">';
+EPICS.forEach(function(e,i){var list=S.filter(function(s){return s.e===i}),hi=list.filter(function(s){return s.cx>=3||s.unstable}).length;
+h+='<section class="epic"><button class="eh" data-act="epic" data-e="'+i+'" data-k="epic'+i+'" aria-expanded="'+!st.closed[i]+'"><span aria-hidden="true">'+(st.closed[i]?'▸':'▾')+'</span><span class="id">E'+(i+1)+'</span><span class="t">'+esc(e[0])+'</span><span class="pill">'+list.length+' stories</span>'+(hi?'<span class="pill hi">'+hi+' to check</span>':'')+'</button>';
+if(!st.closed[i])h+='<ul>'+list.map(function(s){return '<li><button class="row nav" data-id="'+s.id+'" data-k="'+s.id+'" aria-current="'+(s.id===st.sel)+'"><span class="id">'+s.id+'</span><span class="title">'+esc(s.title)+'</span><span class="flags">'+(s.cx>=3?'<span class="pill hi">C3</span>':'<span class="pill">C'+s.cx+'</span>')+(s.unstable?'<span class="pill hi">unstable</span>':'')+'</span></button></li>'}).join('')+'</ul>';
+h+='</section>'});
+return h+'</div><aside class="detail" aria-label="Story detail">'+detail(cur(),'h2')+'</aside></div>'}
+function viewB(){var h=head();EPICS.forEach(function(e,i){h+='<div class="lane"><div class="t"><span class="id">E'+(i+1)+'</span> '+esc(e[0])+'<div class="meta">oversight '+e[1]+'</div></div><div class="tiles">'+S.filter(function(s){return s.e===i}).map(function(s){var l=s.id+', '+s.title+', complexity '+s.cx+(s.unstable?', unstable scope':'');return '<button class="tile nav'+(s.cx>=3?' c3':'')+(s.unstable?' u':'')+'" data-id="'+s.id+'" data-k="'+s.id+'" aria-current="'+(s.id===st.sel)+'" aria-label="'+esc(l)+'" title="'+esc(s.title)+'">'+s.cx+'</button>'}).join('')+'</div></div>'});
+return h+'<p class="note">Number = complexity (1 to 3). Dashed edge = unstable scope.</p><section class="dock" aria-live="polite">'+detail(cur(),'h2').replace(/<button class="back".*?<\/button>/,'')+'</section>'}
+function reasons(s){var r=[];if(s.cx>=3)r.push('complexity 3');if(s.unstable)r.push('unstable scope');if(EPICS[s.e][1]==='High')r.push('high-oversight epic');return r}
+function queue(){return S.filter(function(s){var r=reasons(s);return st.filter==='all'?r.length>0:st.filter==='rest'?!r.length:r.indexOf(st.filter)>=0}).sort(function(a,b){return reasons(b).length-reasons(a).length})}
+function viewC(){var need=S.filter(function(s){return reasons(s).length}),done=need.filter(function(s){return s.ok}).length,q=queue();
+var chips=[['all','Needs a look'],['complexity 3','Complexity 3'],['unstable scope','Unstable'],['high-oversight epic','High oversight'],['rest','Everything else']];
+var h=head('<span class="pill sel">'+done+' of '+need.length+' checked</span>')+'<div class="chips" role="group" aria-label="Filter stories">'+chips.map(function(c){return '<button data-act="filter" data-f="'+c[0]+'" data-k="f'+c[0]+'" aria-pressed="'+(st.filter===c[0])+'">'+c[1]+'</button>'}).join('')+'</div><div class="split'+(st.open?' open':'')+'"><div class="main"><ul>';
+h+=q.map(function(s){return '<li><button class="card nav" data-id="'+s.id+'" data-k="'+s.id+'" aria-current="'+(s.id===st.sel)+'"><span class="id">'+(s.ok?'✓ checked · ':'')+s.id+'</span><br>'+esc(s.title)+'<br><span class="meta">'+(reasons(s).join(' · ')||'no flags')+'</span></button></li>'}).join('');
+var s=cur();return h+'</ul></div><aside class="detail" aria-label="Story detail">'+detail(s,'h2')+'<div class="acts"><button data-act="ok" data-k="ok">'+(s.ok?'Undo checked':'Mark checked and go to next')+'</button></div></aside></div>'}
+function empty(){var t={a:['No epics yet','Epics and stories appear here as you agree them in the chat. Start by choosing how to slice the work.'],b:['Nothing to map yet','Each story will appear as a tile once the definition has its first epic.'],c:['Nothing to review yet','When stories exist, the ones most likely to need your judgement are listed first.']}[st.o];
+return '<div class="head"><h1>Definition</h1><span class="meta">0 epics · 0 stories</span></div><div class="state"><h2>'+t[0]+'</h2><p>'+t[1]+'</p><button data-act="gochat">Go to the chat box</button></div>'}
+function error(){var raw='<pre>## Epic one: Reservations\n* Reserve an item for a date range\n* Cancel a reservation</pre>';
+var t={a:'Here is the text exactly as it was written.',b:'Tiles need an epic and story structure that was not found.',c:'Flags cannot be worked out, so nothing is marked as checked or safe.'}[st.o];
+return '<div class="head"><h1>Definition</h1><span class="meta">could not read the structure</span></div><div class="alert" role="alert"><strong>The definition was written in a format this view cannot read.</strong><br>'+t+' Your work is not lost.<div class="acts"><button class="primary" data-act="fix">Ask the skill to reformat it</button><button data-act="retry">Try reading again</button></div></div><div style="padding:0 16px 16px">'+raw+'</div>'}
+function render(){var k=document.activeElement&&document.activeElement.getAttribute('data-k');
+document.querySelectorAll('.bar button').forEach(function(b){var key=b.dataset.o?'o':b.dataset.s?'s':'w';b.setAttribute('aria-pressed',st[key]===b.dataset[key])});
+$('note').textContent=NOTES[st.o];$('frame').className='frame'+(st.w==='m'?' m':'');
+$('frame').innerHTML=st.s==='empty'?empty():st.s==='error'?error():{a:viewA,b:viewB,c:viewC}[st.o]();
+if(k){var el=$('frame').querySelector('[data-k="'+k+'"]');if(el)el.focus()}}
+function step(d){var list=st.o==='c'?queue():S,i=list.map(function(s){return s.id}).indexOf(st.sel);if(list.length)st.sel=list[(i+d+list.length)%list.length].id}
+document.addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var d=b.dataset;
+if(d.o||d.s||d.w){if(d.o){st.o=d.o;st.open=false}if(d.s)st.s=d.s;if(d.w)st.w=d.w;return render()}
+if(d.id){st.sel=d.id;st.open=true;render();var back=$('frame').querySelector('.back');if(back&&back.offsetParent)back.focus();return}
+var a=d.act;
+if(a==='epic')st.closed[d.e]=!st.closed[d.e];
+else if(a==='all'){var open=EPICS.some(function(e,i){return !st.closed[i]});EPICS.forEach(function(e,i){st.closed[i]=open})}
+else if(a==='back'){st.open=false;render();var r=$('frame').querySelector('[data-id="'+st.sel+'"]');if(r)r.focus();return}
+else if(a==='prev')step(-1);else if(a==='next')step(1);
+else if(a==='filter'){st.filter=d.f;var q=queue();if(q.length)st.sel=q[0].id;st.open=false}
+else if(a==='ok'){var s=cur();s.ok=!s.ok;if(s.ok)step(1)}
+else if(a==='ask'){say('Chat box would be filled with: "Change '+st.sel+': " (nothing is sent until you send it)');return}
+else if(a==='fix'||a==='gochat'){say('Would move focus to the chat box with a suggested message.');return}
+else if(a==='retry'){say('Still could not read it.');return}
+render()});
+document.addEventListener('keydown',function(ev){var t=ev.target;
+if(ev.key==='Escape'&&st.open){st.open=false;render();return}
+if(!t.classList||!t.classList.contains('nav'))return;
+var d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[ev.key];if(!d)return;ev.preventDefault();
+var all=[].slice.call($('frame').querySelectorAll('.nav')),n=all[all.indexOf(t)+d];if(n)n.focus()});
+render();
+</script>
+</body>
+</html>
