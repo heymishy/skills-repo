@@ -46,6 +46,21 @@ async function handlePostJourneys(req, res, _next, pool) {
     return;
   }
 
+  // jpo-s1 -- a journey may only refer to a product that belongs to the signed-in account.
+  // An unknown product and another account's product get the identical 400, so existence is not revealed.
+  // The submitted identifier is never logged or echoed.
+  if (productId) {
+    var own = await pool.query(
+      `SELECT product_id FROM products WHERE product_id = $1 AND tenant_id = $2`,
+      [productId, tenantId]
+    );
+    if (!own.rows || !own.rows.length) {
+      if (res.status) { res.status(400).json({ error: 'product not found' }); }
+      else { res.writeHead(400, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'product not found' })); }
+      return;
+    }
+  }
+
   // AC3: req.body's own tenantId (if any) is never used -- only req.session.tenantId.
   var r = await pool.query(
     `INSERT INTO customer_journeys (tenant_id, name, description, product_id)
@@ -2468,7 +2483,7 @@ async function handleGetCustomerJourneysList(req, res, _next, pool) {
   var jr = await pool.query(
     `SELECT cj.id, cj.name, cj.description, cj.product_id, p.name AS product_name
      FROM customer_journeys cj
-     LEFT JOIN products p ON cj.product_id = p.product_id
+     LEFT JOIN products p ON cj.product_id = p.product_id AND p.tenant_id = cj.tenant_id
      WHERE cj.tenant_id = $1
      ORDER BY cj.created_at DESC`,
     [tenantId]
