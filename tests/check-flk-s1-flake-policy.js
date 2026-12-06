@@ -75,6 +75,43 @@ test('T6 the committed ledger is valid and the policy is in place on master', fu
   assert.ok(fs.existsSync(path.join(root, 'tests', 'FLAKE-POLICY.md')));
 });
 
+// flr-s1: an overdue entry can be re-dated, with the review recorded. The 14-day limit then runs from the later of
+// firstSeen and lastReviewed, so firstSeen stays a true record of the first sighting.
+test('T7 a re-dated entry is valid when it records lastReviewed and a reason, and reviewBy is within 14 days of lastReviewed', function () {
+  const e = entry({ lastReviewed: '2026-11-20', reviewReason: 'the fix is merged; waiting for clean staging runs', reviewBy: '2026-12-04' });
+  assert.deepStrictEqual(fc.validateLedger({ entries: [e] }, TODAY), []);
+});
+
+test('T8 lastReviewed without a reviewReason is named', function () {
+  const e = entry({ lastReviewed: '2026-11-20', reviewBy: '2026-12-04' });
+  const problems = fc.validateLedger({ entries: [e] }, TODAY);
+  assert.ok(problems.some(function (p) { return /reviewReason/.test(p); }), JSON.stringify(problems));
+});
+
+test('T9 a review date more than 14 days after lastReviewed is named', function () {
+  const e = entry({ lastReviewed: '2026-11-20', reviewReason: 'x reason', reviewBy: '2026-12-05' });
+  const problems = fc.validateLedger({ entries: [e] }, TODAY);
+  assert.ok(problems.some(function (p) { return /14 days/.test(p); }), JSON.stringify(problems));
+});
+
+test('T10 lastReviewed before firstSeen, or after today, is named', function () {
+  const before = fc.validateLedger({ entries: [entry({ lastReviewed: '2026-11-10', reviewReason: 'x reason', reviewBy: '2026-12-02' })] }, TODAY);
+  assert.ok(before.some(function (p) { return /lastReviewed/.test(p) && /before/.test(p); }), JSON.stringify(before));
+  const after = fc.validateLedger({ entries: [entry({ lastReviewed: '2026-11-25', reviewReason: 'x reason', reviewBy: '2026-12-02' })] }, TODAY);
+  assert.ok(after.some(function (p) { return /lastReviewed/.test(p) && /future|after today/.test(p); }), JSON.stringify(after));
+});
+
+test('T11 a re-dated entry whose new review date has passed is overdue again', function () {
+  const e = entry({ lastReviewed: '2026-11-20', reviewReason: 'x reason', reviewBy: '2026-12-04' });
+  const problems = fc.validateLedger({ entries: [e] }, '2026-12-10');
+  assert.ok(problems.some(function (p) { return /overdue|has passed/.test(p); }), JSON.stringify(problems));
+});
+
+test('T12 the policy explains how an overdue entry is re-dated', function () {
+  const text = fs.readFileSync(path.join(root, 'tests', 'FLAKE-POLICY.md'), 'utf8');
+  assert.ok(/lastReviewed/.test(text) && /reviewReason/.test(text), 'names lastReviewed and reviewReason');
+});
+
 (function main() {
   let passed = 0, failed = 0;
   for (const t of tests) {

@@ -109,6 +109,34 @@ async function getAllTenantBalances() {
 }
 
 /**
+ * flr-s1: one page of tenant balances, ordered by tenant_id, for the admin page.
+ * limit and offset are passed as parameters, never built into the SQL text.
+ * @param {number} limit
+ * @param {number} offset
+ * @returns {Promise<Array<{tenant_id: string, balance: number}>>}
+ */
+async function getTenantBalancesPage(limit, offset) {
+  const db = requireAdapter();
+  const result = await db.query(
+    'SELECT tenant_id, balance FROM credits ORDER BY tenant_id LIMIT $1 OFFSET $2',
+    [limit, offset]
+  );
+  return result.rows;
+}
+
+/**
+ * flr-s1: how many tenants have a credits row, for the admin page's "Showing x to y of n" line.
+ * Returns null when the database gives no count (the caller then falls back to the rows it has).
+ * @returns {Promise<number|null>}
+ */
+async function countTenantBalances() {
+  const db = requireAdapter();
+  const result = await db.query('SELECT COUNT(*)::int AS n FROM credits');
+  const n = result && result.rows && result.rows[0] ? Number(result.rows[0].n) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
  * Return all known tenant/account identifiers (allowlist for admin adjustments).
  * catc-s1: Previously queried `credits` alone -- circular with the exact bug
  * cuf-s1 fixed, since it excluded every tenant who does not yet have a
@@ -196,6 +224,8 @@ module.exports = {
   adjustBalance,
   setCreditsAdapter,
   getAllTenantBalances,
+  getTenantBalancesPage,
+  countTenantBalances,
   getValidTenantIds,
   adjustBalanceWithAudit,
   getAuditLog,
