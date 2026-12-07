@@ -7,7 +7,7 @@
 // arl-s5 — adjust now writes an immutable audit row via adjustBalanceWithAudit
 // (tenant_id, admin_id, delta, balance_before, balance_after, created_at).
 
-const { getTenantBalancesPage, countTenantBalances, getValidTenantIds, adjustBalanceWithAudit } = require('../modules/credits');
+const { getTenantBalancesView, getValidTenantIds, adjustBalanceWithAudit } = require('../modules/credits');
 // sec-perf-s3: session-scoped CSRF (Cross-Site Request Forgery) protection.
 const { generateCsrfToken, csrfField, csrfGuard } = require('../middleware/csrf');
 // acps-s1: reuse the shared design-system page shell (renderShell) instead of
@@ -28,16 +28,8 @@ const { renderShellWithNav } = require('./products');
 // top-ups (adjustBalanceWithAudit, below) never touch tenant_plan at all.
 const { getPlanStates, setPlanState } = require('../modules/tenant-plan');
 
-// flr-s1: the page used to load every tenant and run one plan query per tenant, so its cost grew with the
-// number of tenants (6.5 s for 7,477 rows on staging, the bri-s3.3 flake). It now shows one page of
-// PAGE_SIZE tenants and reads their plan states in one query.
-const PAGE_SIZE = 50;
-
-/** A positive whole number from the query string, or 1. Anything else (text, 0, negative, decimal) is page 1. */
-function parsePage(raw) {
-  const s = Array.isArray(raw) ? raw[0] : raw;
-  return typeof s === 'string' && /^[1-9][0-9]{0,8}$/.test(s) ? Number(s) : 1;
-}
+// flr-s1/flr-s2: the page shows one page of tenants (50) and reads their plan states in one query. The page size,
+// the page parsing and the paging window come from credits.getTenantBalancesView, the one canonical builder.
 
 const VALID_PLANS = ['trial', 'paid'];
 const VALID_STATUSES = ['active', 'past_due', 'canceled'];
@@ -78,13 +70,10 @@ function _readBody(req) {
  * GET /admin/credits — render admin credits page showing all tenant balances.
  */
 async function adminCreditsGet(req, res, pool) {
-  const requested = parsePage(req.query && req.query.page);
-  const counted = await countTenantBalances();
-  // A past-the-end page shows the last page. Without a count (the database gave none), trust the request.
-  const lastPage = counted === null ? requested : Math.max(1, Math.ceil(counted / PAGE_SIZE));
-  const page = Math.min(requested, lastPage);
-  const rows = await getTenantBalancesPage(PAGE_SIZE, (page - 1) * PAGE_SIZE);
-  const total = counted === null ? rows.length : counted;
+  const view = await getTenantBalancesView(req.query && req.query.page);
+  const rows = view.rows;
+  const page = view.page;
+  const total = view.total;
   // sec-perf-s3 AC1: session-scoped CSRF token, embedded in every adjust form below.
   const csrfToken = await generateCsrfToken(req);
 
@@ -147,9 +136,9 @@ async function adminCreditsGet(req, res, pool) {
     );
   }).join('\n');
 
-  const first = rows.length ? (page - 1) * PAGE_SIZE + 1 : 0;
-  const last = rows.length ? (page - 1) * PAGE_SIZE + rows.length : 0;
-  const pager = total > PAGE_SIZE || page > 1
+  const first = rows.length ? (page - 1) * view.pageSize + 1 : 0;
+  const last = rows.length ? (page - 1) * view.pageSize + rows.length : 0;
+  const pager = total > view.pageSize || page > 1
     ? '<nav aria-label="Tenant pages"><p>Showing ' + first + ' to ' + last + ' of ' + total + ' tenants. ' +
       (page > 1 ? '<a href="?page=' + (page - 1) + '">Previous</a> ' : '') +
       (last < total ? '<a href="?page=' + (page + 1) + '">Next</a>' : '') +

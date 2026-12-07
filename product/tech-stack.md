@@ -1,13 +1,15 @@
 # Product: Skills Platform — Tech Stack and File Structure
 
 **Document type:** Product reference — technical architecture and file layout
-**Last updated:** 2026-05-14 (Web UI layer added — Phase 5 active delivery)
+**Last updated:** 2026-12-06 (refreshed against the repository by story pcx-s1, `artefacts/2026-12-06-product-context-refresh/`)
+
+**Sections reviewed in this refresh:** Architectural framing, Repository structure, Runtime dependencies, Web UI layer, E2E test infrastructure. **Not reviewed** (written April to May 2026 and may be stale): Surface adapter interface, `standards/index.yml`, `context.yml` example, Workspace primitives, Decision trace schema, MCP server configuration, Phase 4 enforcement architecture.
 
 ---
 
 ## Architectural framing
 
-The skills platform is a file-system-native governed instruction delivery system. No proprietary runtime, no hosted service, no vendor dependency in the critical path. Every structural element is a file in a git repository.
+The skills platform has two parts. The governance layer (skills, standards, templates, artefacts, pipeline state) is file-system-native: every structural element is a file in a git repository, and agents run on standard continuous integration (CI) with no hosted agent service. The web product (`wuce`, under `src/web-ui/`) is a hosted web service on Fly with Postgres, Redis, Stripe billing, PostHog analytics and email, used by teams through a browser. How these two relate to constraint 11 (no persistent agent runtime dependency) is being clarified; see `artefacts/2026-12-06-product-context-refresh/decisions.md`, decision D1.
 
 ### Harness engineering vocabulary
 
@@ -26,54 +28,31 @@ The field has coalesced around "harness engineering" as the practice of configur
 
 ### Platform repository (core tier)
 
+Top-level folders as of 2026-12-06:
+
 ```
-skills-platform/
-├── copilot-instructions.md          # Always-on base layer
-├── skills/
-│   ├── core/                        # Core SKILL.md files — platform maintainer owned
-│   │   ├── discovery.md
-│   │   ├── spike.md
-│   │   ├── bootstrap.md
-│   │   ├── tdd.md
-│   │   ├── release.md
-│   │   ├── benefit-metric.md
-│   │   ├── token-optimization.md
-│   │   ├── trace.md
-│   │   └── ... (41 skills total)
-│   └── POLICY.md                    # Core policy floors
-├── standards/
-│   ├── index.yml                    # Routing table
-│   ├── software-engineering/
-│   │   ├── core.md
-│   │   └── POLICY.md
-│   ├── security-engineering/
-│   │   ├── core.md
-│   │   └── POLICY.md
-│   ├── quality-assurance/
-│   │   ├── core.md
-│   │   ├── saas-gui-variant.md
-│   │   ├── manual-variant.md
-│   │   └── POLICY.md
-│   └── ... (all 11 disciplines)
-├── surfaces/
-│   ├── interface.md                 # execute(surface, context) → result contract
-│   ├── git-native.md               # Reference implementation
-│   ├── iac.md
-│   ├── saas-api.md
-│   ├── saas-gui.md
-│   ├── m365-admin.md
-│   └── manual.md
-├── workspace/
-│   ├── state.json                   # Durable structured state — dual purpose
-│   ├── learnings.md                 # Rendered view — generated from state.json
-│   ├── suite.json                   # Living eval regression suite
-│   ├── results.tsv                  # Performance watermark history
-│   ├── traces/                      # Assurance agent traces (queryable)
-│   └── proposals/                   # Improvement agent proposed diffs
-├── MODEL-RISK.md
-├── decisions.md
-└── context.yml
+skills-repo/
+├── skills/<name>/SKILL.md           # One folder per skill (the instruction set an agent follows)
+├── standards/                       # Discipline standards, routed by standards/index.yml, each with POLICY.md floors
+├── templates/                       # Artefact templates (discovery, story, test-plan, benefit-metric, decision-log, ...)
+├── src/                             # Product and governance code: web-ui/ (wuce), enforcement/, improvement-agent/,
+│                                    #   trace-registry/, surface-adapter/, approval-channel/, teams-bot/, and others
+├── scripts/                         # Check, build, deploy and pipeline scripts (run-all-tests.js, register-deferral.js, ...)
+├── tests/                           # Unit and check scripts (tests/check-*.js are discovered automatically); tests/e2e/ holds Playwright specs
+├── artefacts/                       # One folder per feature: discovery, stories, test plans, DoR, decisions, research
+├── workspace/                       # Session state, learnings, capture log, incident records, eval results
+├── product/                         # Standing product context: mission, roadmap, constraints, tech-stack, decisions
+├── docs/                            # As-built references, runbooks, onboarding, model risk
+├── .github/                         # context.yml, pipeline-state.json, architecture-guardrails.md, workflows/, copilot-instructions.md
+├── bin/ and cli/                    # The `skills` command-line interface (advance, gate-advance, and others)
+├── dashboards/, fleet/, contexts/, eval-config/
+├── Dockerfile, fly.toml, fly.staging.toml   # Deployment of the web product (production and staging on Fly)
+└── package.json
 ```
+
+Skill count (folders containing a SKILL.md): 52
+
+The authoritative list of skills is the `skills/` folder itself. Earlier versions of this file showed a different layout (skills inside a core subfolder, a surfaces folder and a decisions file at the repository root); none of that matched the repository.
 
 ---
 
@@ -340,66 +319,73 @@ mcp:
 
 ---
 
-## Web UI layer (Phase 5 — added 2026-05-14)
+## Runtime dependencies
 
-The platform includes a browser-accessible skill session interface delivered as a zero-dependency Node.js HTTP server. This layer is the primary Phase 5 delivery.
+Runtime dependencies in `package.json` as of 2026-12-06, and what each is used for. A check script (`tests/check-pcx-s1-tech-stack.js`) fails if a runtime dependency is missing from this table.
 
-### Architecture
+| Dependency | Used for |
+|---|---|
+| `@upstash/redis` | Redis client for the session store and capture nonces (`src/web-ui/adapters/session-redis.js`, `capture-nonce-store.js`) |
+| `bcrypt` | Password hashing for email and password sign-in (`src/web-ui/modules/password.js`) |
+| `drawflow` | The node canvas used by the customer journeys pages (`src/web-ui/routes/journey.js`, `journeys.js`) |
+| `mermaid` | Diagram rendering in the as-built diagram pages (`src/web-ui/routes/as-built-diagrams.js`) |
+| `passport` | Authentication middleware framework for the magic-link strategy (`src/web-ui/auth/magic-link-strategy.js`) |
+| `passport-magic-login` | Email magic-link sign-in (`src/web-ui/auth/magic-link-strategy.js`) |
+| `pg` | Postgres client for journeys, ideas, the sync log and exports (`src/web-ui/adapters/journey-store-pg.js`, `sync-log.js`, `ideas-store-pg.js`) |
+| `pino` | Structured logging (`src/web-ui/logger.js`) |
+| `posthog-node` | Analytics, feature flags and error capture (`src/web-ui/modules/posthog-config.js`, `error-capture.js`) |
+| `resend` | Sending email (sign-in links) from `src/web-ui/server.js` |
+| `stripe` | Billing: checkout, webhook and portal (`src/web-ui/modules/stripe-client.js`) |
 
-```
-Browser
-  │
-  │  GET  /skills                                 — skill picker
-  │  POST /api/skills/:name/sessions              → 303 /skills/:name/sessions/:id/chat
-  │  GET  /skills/:name/sessions/:id/chat         ← initial model turn fired server-side
-  │  POST /api/skills/:name/sessions/:id/turn-stream  (SSE streaming)
-  │  GET  /skills/:name/sessions/:id/commit-preview
-  │  POST /api/skills/:name/sessions/:id/commit
-  │  GET  /skills/:name/sessions/:id/result
-  │
-  ▼
-src/web-ui/server.js              — raw Node.js http.createServer(); zero Express dependency
-  │
-  ├── routes/skills.js            — skill session handlers; session state (_sessionStore Map)
-  │     ├── buildSystemPrompt()   — assembles copilot-instructions.md + SKILL.md + product context
-  │     ├── registerHtmlSession() — creates session entry
-  │     ├── htmlSubmitTurn()      — non-streaming turn processor
-  │     └── handlePostTurnStreamHtml() — SSE streaming turn processor
-  │
-  ├── modules/skill-turn-executor.js
-  │     ├── skillTurnExecutor()        — single-turn GitHub Copilot Chat Completions call
-  │     ├── skillTurnExecutorStream()  — streaming version (SSE)
-  │     └── getActiveModel()           — reads WUCE_TURN_MODEL env var
-  │
-  └── GitHub Copilot Chat Completions API
-        POST https://api.githubcopilot.com/chat/completions
-        Authorization: Bearer <GITHUB_TOKEN>
-```
+Development dependencies: `@playwright/test` (browser tests) and `jsdom`.
 
-### Runtime constraints
+---
 
-- **Node.js CommonJS only** — `require()`, no ES modules, no TypeScript
-- **No Express** — `http.createServer()` with URL matching via `pathname.match()` in the server router
-- **Zero new npm dependencies** — `https`, `fs`, `path`, `os`, `crypto` built-ins only
-- **No persistence** — session state lives in a `Map` for the lifetime of the Node process
-- **Injectable adapters (D37)** — every external dependency wired via a setter function; default stubs throw (never return null/undefined). (Corrected 2026-07-09: previously mislabeled "D37/ADR-009" — the real `ADR-009` in `.github/architecture-guardrails.md` governs evaluation/write-back workflow trigger separation, an unrelated topic. D37 is defined in `CLAUDE.md`'s "Injectable adapter rule" and doesn't need an ADR pairing.)
-- **`req.session.accessToken` is canonical** — the GitHub OAuth token is always at this key; never `req.session.token`
+## Web UI layer (wuce)
 
-### Model-first architecture
+The platform includes a browser product, `wuce`, delivered as a Node.js HTTP server with no web framework (`http.createServer()`, route matching in `src/web-ui/server.js`, and string-built HTML pages). It started in May 2026 as a skill session interface and is now a multi-tenant hosted product.
 
-The model receives the full SKILL.md as its system prompt and drives the entire conversation — asking questions and producing the artefact itself. The earlier form-based Q&A architecture (wuce/dsq artefacts) has been superseded by this approach. See `docs/web-ui-skill-session-as-built.md` for the authoritative as-built reference.
+### What it covers
+
+The authoritative route list is the files in `src/web-ui/routes/` (41 at the time of writing). By layer:
+
+- **Authentication and accounts:** GitHub OAuth, Google OAuth, email and password, email magic link, account linking, client login (`auth.js`, `auth-email.js`, `account-linking.js`, `client-login.js`).
+- **Billing:** Stripe checkout, webhook and portal (`billing.js`).
+- **Tenants and roles:** application-layer tenant isolation (ADR-025 in `.github/architecture-guardrails.md`), per-person roles, team management, organisation activation, impersonation, admin credit tools (`team-management.js`, `org-activation.js`, `org-conversion.js`, `impersonation.js`, `admin-credits.js`).
+- **Skill sessions:** model-driven chat sessions for each skill, streaming responses, artefact preview, commit and sign-off (`skills.js`, `artefact.js`, `execute.js`, `sign-off.js`, `annotation.js`, `export.js`).
+- **Products and features:** products, features, the dashboard and kanban views, pods, product repositories (`products.js`, `features.js`, `dashboard.js`, `pods.js`, `product-repo.js`).
+- **Customer journeys:** journeys and their stages, with a node canvas (`journey.js`, `journeys.js`).
+- **Playback and capture:** feature playback evidence and automated capture (`playback.js`, `playback-evidence.js`, `capture-worker-auth.js`).
+- **Signals and diagrams:** the signals panel and as-built diagrams (`signals.js`, `signals-panel.js`, `as-built-diagrams.js`, `as-built-system-architecture.js`).
+- **Public pages and health:** landing, public, health and version (`landing.js`, `public.js`, `health.js`, `version.js`).
+
+### Deployment shape
+
+- **Hosting:** Fly. Production is the `skills-framework` app (`fly.toml`) and staging is `wuce-staging` (`fly.staging.toml`), both in the Sydney region, built from the repository `Dockerfile`. The deploy workflow is `.github/workflows/staging-deploy.yml`; read it for the promotion path to production.
+- **Data:** Postgres through `pg` and Redis through Upstash. The roadmap's commercialisation track names Neon for staging Postgres. Whether an in-memory fallback still exists when Redis is not configured was not re-verified in this refresh.
+- **Models:** the turn executor (`src/modules/skill-turn-executor.js`) calls both `api.anthropic.com` and `api.githubcopilot.com`. Which is used when, and model routing, are set in configuration; this file does not describe them.
+- **Other services:** Stripe (billing), PostHog (analytics, feature flags, error capture) and Resend (email).
+
+### Runtime rules that still hold
+
+- Node.js CommonJS only: `require()`, no ES modules, no TypeScript.
+- No web framework such as Express: `http.createServer()` with route matching in the server.
+- Injectable adapters (D37): every external dependency is wired through a setter, and default stubs throw rather than return null. The rule is defined in `CLAUDE.md`.
+- `req.session.accessToken` is the canonical field for the GitHub token; never `req.session.token`.
+- Full-page handlers use `renderShellWithNav` (see `.github/architecture-guardrails.md` and `web-ui-patterns.md`).
 
 ### Key source files
 
 | File | Purpose |
 |------|---------|
-| `src/web-ui/server.js` | HTTP server entry point; URL dispatch |
-| `src/web-ui/routes/skills.js` | Skill session handlers; session state |
-| `src/web-ui/modules/skill-turn-executor.js` | GitHub Copilot Chat Completions caller |
-| `src/web-ui/skill-launcher.js` | Skill picker and session initialisation |
-| `src/web-ui/public/` | Static assets (HTML, CSS, JS) |
-| `docs/web-ui-skill-session-as-built.md` | Authoritative as-built reference for enterprise port |
-| `docs/web-ui-file-index.md` | Complete file index for web-UI layer |
+| `src/web-ui/server.js` | HTTP server entry point and dependency wiring |
+| `src/web-ui/routes/` | Route handlers by area (see above) |
+| `src/web-ui/adapters/` | Injectable adapters for storage, fetching and writing |
+| `src/web-ui/modules/` | Billing, analytics, passwords, error capture and similar modules |
+| `src/modules/skill-turn-executor.js` | Model call for a skill turn, streaming and non-streaming |
+| `src/web-ui/public/` | Static assets |
+| `docs/web-ui-skill-session-as-built.md` | As-built reference for the skill session layer (written May 2026; not re-verified) |
+| `docs/web-ui-file-index.md` | File index for the web UI layer (not re-verified) |
 
 The PAT value never appears in any tracked file. The MCP proxy fetches it from the secrets store at call time using the `secretRef` name.
 
@@ -420,6 +406,7 @@ The PAT value never appears in any tracked file. The MCP proxy fetches it from t
 | 2026-04-09 | MCP configuration — credentials moved to secrets store; `secretRef` pattern replaces inline credential | §MCP |
 | 2026-04-07 | Harness engineering vocabulary; workspace/ directory; workspace primitives initial set | All |
 | 2026-04-21 | Phase 4 enforcement architecture section added — shared governance package (ADR-013), enforcement spoke adapters, `pipeline-state.json` formal fields | §Phase 4 enforcement (new) |
+| 2026-12-06 | Refreshed against the repository (pcx-s1): framing, repository structure, runtime dependencies table, Web UI layer, E2E infrastructure and CI jobs; corrected the claims that nothing is hosted, that there are no dependencies, that nothing is persisted, and the skill count; unreviewed sections are listed at the top | §Framing, §Repository structure, §Runtime dependencies, §Web UI layer, §E2E |
 
 ---
 
@@ -495,32 +482,34 @@ The web UI feature (wuce) introduces a Playwright-based E2E test layer as a comp
 ### File structure
 
 ```
-playwright.config.js              # Runner config at repo root — testDir: 'tests/e2e'
+playwright.config.js              # Runner config at repo root; testDir is tests/e2e/, the webServer starts src/web-ui/server.js in NODE_ENV=test
 tests/e2e/
-├── fixtures/
-│   └── auth.js                   # Auth bypass fixture (test.extend; NODE_ENV=test guard)
-├── smoke.spec.js                 # Infrastructure smoke tests (2 tests)
-├── skill-launcher.spec.js        # wuce.13 E2E specs (stubs → filled by E3/E4 subagents)
-├── artefact-preview.spec.js      # wuce.14 E2E specs (stubs → filled by E3/E4 subagents)
-├── artefact-writeback.spec.js    # wuce.15 E2E specs (stubs → filled by E3/E4 subagents)
-└── session-persistence.spec.js   # wuce.16 E2E specs (stubs → filled by E3/E4 subagents)
+├── fixtures/                     # Auth bypass and staging auth fixtures
+├── *.spec.js                     # About 100 Playwright specs (one or more per story)
+└── capability-matrix.json        # Registry of specs; a spec not registered here fails a CI check
 ```
 
 ### npm scripts
 
 | Script | Purpose |
 |--------|---------|
-| `npm run test:e2e` | Run full E2E suite (Playwright, headless Chromium) |
+| `npm run test:e2e` | Run the full local E2E suite (Playwright, headless Chromium) against a test-mode server |
 | `npm run test:e2e:ui` | Open Playwright UI mode for local debugging |
-| `npm test` | Unit + integration chain only — never includes Playwright |
+| `npm test` | Unit and check-script chain only (`scripts/run-all-tests.js`); never includes Playwright |
 
 ### Auth bypass pattern
 
-The auth bypass for E2E tests is a Playwright `test.extend` fixture in `tests/e2e/fixtures/auth.js`. It injects a synthetic session cookie (`{ userId: 'e2e-test-user', login: 'e2e-tester' }`) into each test request before `page.goto()`. The bypass is guarded by `NODE_ENV=test` and cannot be activated by configuration error in production environments. It does not modify any `src/` production files.
+The auth bypass is a Playwright fixture in `tests/e2e/fixtures/auth.js`. It injects a synthetic `session_id` cookie and re-seeds the session through `GET /test/session` before each test. The `/test/*` endpoints are available only when `NODE_ENV=test` (or with a staging bypass secret and header). It does not modify any production `src/` file.
 
 ### CI integration
 
-E2E tests run via `.github/workflows/e2e.yml` on pull_request events. The gate is opt-in (`audit.e2e_tests: true` in `context.yml`) and non-fatal (`continue-on-error: true`) in v1 — failures appear as a visible PR status signal but do not block merge. Playwright traces and screenshots on failure are uploaded via `actions/upload-artifact` with 7-day retention.
+Three Playwright jobs live in `.github/workflows/e2e.yml`, switched on by flags in `.github/context.yml`:
+
+- `e2e` (`audit.e2e_tests: true`) runs the local suite against a mocked test server on every pull request. It is non-blocking: the run step uses `continue-on-error: true`, so failures appear as a signal and do not block merge.
+- `scenario-a-staging-e2e` (`audit.staging_e2e_scenario_a: true`) runs real-staging scenario A and is **blocking**.
+- `scenario-b-staging-e2e` (`audit.staging_e2e_scenario_b: true`) runs real-staging scenario B and is **blocking**.
+
+Playwright traces and screenshots on failure are uploaded as artefacts.
 
 ### Governing decision
 

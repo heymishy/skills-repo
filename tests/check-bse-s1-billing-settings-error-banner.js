@@ -195,9 +195,10 @@ async function testAC3UnrecognizedOrMaliciousErrorParamShowsNoBannerAndNeverRefl
 
 async function testAC4BillingAndCreditsBannersAreIsolatedForAdminUser() {
   var credits = freshRequire(CREDITS_PATH);
-  var originalGetAllTenantBalances = credits.getAllTenantBalances;
-  credits.getAllTenantBalances = async function() {
-    return [{ tenant_id: 'tenant-f', balance: 42 }];
+  var originalGetTenantBalancesView = credits.getTenantBalancesView;
+  // flr-s2: Settings reads one page through getTenantBalancesView (it used to call getAllTenantBalances).
+  credits.getTenantBalancesView = async function() {
+    return { rows: [{ tenant_id: 'tenant-f', balance: 42 }], page: 1, pageSize: 50, total: 1, lastPage: 1 };
   };
 
   // isAdmin=true also fetches impersonation audit rows (d3) -- wire the D37
@@ -245,7 +246,7 @@ async function testAC4BillingAndCreditsBannersAreIsolatedForAdminUser() {
     // its defining markers are still present and untouched.
     assert.ok(body.indexOf('document.querySelectorAll(".sw-credits-form")') !== -1, 'creditsJs script content unchanged');
   } finally {
-    credits.getAllTenantBalances = originalGetAllTenantBalances;
+    credits.getTenantBalancesView = originalGetTenantBalancesView;
   }
 }
 

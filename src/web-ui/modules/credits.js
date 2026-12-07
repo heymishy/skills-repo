@@ -136,6 +136,31 @@ async function countTenantBalances() {
   return Number.isFinite(n) ? n : null;
 }
 
+// flr-s2: ONE canonical builder for a page of tenant balances (ADR-028). /admin/credits and the Settings Credits tab
+// both read the page size, the page parsing and the paging window from here.
+const TENANT_PAGE_SIZE = 50;
+
+/** A positive whole number from a query-string value, or 1. Anything else (text, 0, negative, decimal) is page 1. */
+function parseTenantPage(raw) {
+  const s = Array.isArray(raw) ? raw[0] : raw;
+  return typeof s === 'string' && /^[1-9][0-9]{0,8}$/.test(s) ? Number(s) : 1;
+}
+
+/**
+ * One page of tenant balances plus the window around it. A page past the end becomes the last page. When the database
+ * gives no count, the rows already read stand in for the total and the requested page is trusted.
+ * @param {*} rawPage the raw query-string value
+ * @returns {Promise<{rows: Array<{tenant_id: string, balance: number}>, page: number, pageSize: number, total: number, lastPage: number}>}
+ */
+async function getTenantBalancesView(rawPage) {
+  const requested = parseTenantPage(rawPage);
+  const counted = await countTenantBalances();
+  const lastPage = counted === null ? requested : Math.max(1, Math.ceil(counted / TENANT_PAGE_SIZE));
+  const page = Math.min(requested, lastPage);
+  const rows = await getTenantBalancesPage(TENANT_PAGE_SIZE, (page - 1) * TENANT_PAGE_SIZE);
+  return { rows: rows, page: page, pageSize: TENANT_PAGE_SIZE, total: counted === null ? rows.length : counted, lastPage: lastPage };
+}
+
 /**
  * Return all known tenant/account identifiers (allowlist for admin adjustments).
  * catc-s1: Previously queried `credits` alone -- circular with the exact bug
@@ -226,6 +251,8 @@ module.exports = {
   getAllTenantBalances,
   getTenantBalancesPage,
   countTenantBalances,
+  getTenantBalancesView,
+  TENANT_PAGE_SIZE,
   getValidTenantIds,
   adjustBalanceWithAudit,
   getAuditLog,

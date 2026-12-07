@@ -78,6 +78,7 @@ Feature: `2026-12-06-design-mockup-generation`. Entries are appended as decision
 
 - **Context:** dmg-s8 comes from the Directional Success Indicators and the benefit metrics (Metric 4, Meta Metric 1, Meta Metric 2), not from one of the 19 numbered scope items. Item 9 saves the approved version; none of the items saves time, rounds or cost.
 - **Decision:** added to MVP scope by the operator ("1 yes", 2026-12-07). The discovery now lists it as item 20.
+- **Decision:** pending the operator's answer at the scope check. Recommended: add to MVP scope, because three metrics cannot be measured without it.
 - **Rationale:** recorded here so the scope accumulator's note does not stay silent.
 
 ## 2026-12-07 — Open question for Definition of Ready: a pipeline-state field for approved mock-ups

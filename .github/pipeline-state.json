@@ -52059,7 +52059,7 @@
       "health": "green",
       "metrics": [],
       "guardrails": [],
-      "updatedAt": "2026-12-06T06:38:04.876Z",
+      "updatedAt": "2026-12-06T06:58:12.043Z",
       "stories": [
         {
           "id": "flr-s1",
@@ -52069,7 +52069,7 @@
           "health": "green",
           "acTotal": 8,
           "acVerified": 8,
-          "updatedAt": "2026-12-06T06:38:04.876Z",
+          "updatedAt": "2026-12-06T06:55:53.801Z",
           "blocker": "",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
@@ -52079,7 +52079,187 @@
             "passing": 26,
             "artefact": "artefacts/2026-12-06-flake-ledger-review/test-plans/flr-s1-test-plan.md"
           },
-          "dorStatus": "not-started"
+          "dorStatus": "signed-off",
+          "prStatus": "merged"
+        },
+        {
+          "id": "flr-s2",
+          "slug": "flr-s2",
+          "name": "The Settings Credits tab does not slow down as tenants grow",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 7,
+          "acVerified": 7,
+          "updatedAt": "2026-12-06T08:20:30.358Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 16,
+            "passing": 16,
+            "artefact": "artefacts/2026-12-06-flake-ledger-review/test-plans/flr-s2-test-plan.md"
+          },
+          "dorStatus": "signed-off"
+        }
+      ]
+    },
+    {
+      "slug": "2026-12-06-canvas-apply-changes-fix",
+      "id": "2026-12-06-canvas-apply-changes-fix",
+      "name": "Story map \"Apply changes\" saves the changes",
+      "track": "short",
+      "stage": "branch-complete",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-06T01:46:05.263Z",
+      "stories": [
+        {
+          "id": "cac-s1",
+          "slug": "cac-s1",
+          "name": "\"Apply changes\" on the story map saves the changes",
+          "stage": "branch-complete",
+          "health": "green",
+          "acTotal": 5,
+          "acVerified": 5,
+          "updatedAt": "2026-12-06T01:46:05.265Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 23,
+            "passing": 23,
+            "artefact": "artefacts/2026-12-06-canvas-apply-changes-fix/test-plans/cac-s1-test-plan.md"
+          },
+          "dorStatus": "signed-off",
+          "prStatus": "draft"
+        }
+      ]
+    },
+    {
+      "slug": "2026-12-06-journey-product-ownership-fix",
+      "id": "2026-12-06-journey-product-ownership-fix",
+      "name": "A customer journey can only refer to your own product",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-06T08:22:26.809Z",
+      "stories": [
+        {
+          "id": "jpo-s1",
+          "slug": "jpo-s1",
+          "name": "A customer journey can only refer to your own product",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 4,
+          "acVerified": 4,
+          "updatedAt": "2026-12-06T08:22:27.046Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 9,
+            "passing": 9,
+            "artefact": "artefacts/2026-12-06-journey-product-ownership-fix/test-plans/jpo-s1-test-plan.md"
+          },
+          "dorStatus": "signed-off"
+        }
+      ]
+    },
+    {
+      "slug": "2026-12-06-product-context-refresh",
+      "id": "2026-12-06-product-context-refresh",
+      "name": "Product context files describe the platform as it is",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-06T05:50:36.662Z",
+      "stories": [
+        {
+          "id": "pcx-s1",
+          "slug": "pcx-s1",
+          "name": "The tech stack file describes the platform as it is",
+          "health": "green",
+          "acTotal": 6,
+          "acVerified": 6,
+          "updatedAt": "2026-12-06T05:56:22.812Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition-of-ready",
+          "dorStatus": "signed-off",
+          "testPlan": {
+            "status": "written",
+            "totalTests": 24,
+            "passing": 24,
+            "artefact": "artefacts/2026-12-06-product-context-refresh/test-plans/pcx-s1-test-plan.md"
+          }
+        },
+        {
+          "id": "pcx-s2",
+          "slug": "pcx-s2",
+          "name": "One architecture decision register, with no clashing numbers",
+          "health": "green",
+          "acTotal": 6,
+          "acVerified": 0,
+          "updatedAt": "2026-12-06T05:50:36.662Z",
+          "blocker": "Waiting on decision D2",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition"
+        },
+        {
+          "id": "pcx-s3",
+          "slug": "pcx-s3",
+          "name": "The roadmap describes where the platform is and where it is going",
+          "health": "green",
+          "acTotal": 6,
+          "acVerified": 6,
+          "updatedAt": "2026-12-06T05:56:23.087Z",
+          "blocker": "",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition-of-ready",
+          "dorStatus": "signed-off",
+          "testPlan": {
+            "status": "written",
+            "totalTests": 8,
+            "passing": 8,
+            "artefact": "artefacts/2026-12-06-product-context-refresh/test-plans/pcx-s3-test-plan.md"
+          }
+        },
+        {
+          "id": "pcx-s4",
+          "slug": "pcx-s4",
+          "name": "The constraints say what they mean and match how they are enforced",
+          "health": "green",
+          "acTotal": 6,
+          "acVerified": 0,
+          "updatedAt": "2026-12-06T05:50:36.662Z",
+          "blocker": "Waiting on decisions D1 and D3",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition"
+        },
+        {
+          "id": "pcx-s5",
+          "slug": "pcx-s5",
+          "name": "The mission covers the hosted product and the current reactive-work status",
+          "health": "green",
+          "acTotal": 4,
+          "acVerified": 0,
+          "updatedAt": "2026-12-06T05:50:36.662Z",
+          "blocker": "Waiting on decision D1",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "stage": "definition"
         }
       ]
     },
