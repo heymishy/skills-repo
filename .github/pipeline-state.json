@@ -52684,10 +52684,11 @@
               "slug": "dmg-s9",
               "name": "Show the chosen option in a sandboxed preview beside the chat, and test it against a hostile mock-up",
               "stage": "review",
-              "health": "green",
+              "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-07T06:54:11.454Z"
+              "updatedAt": "2026-12-07T20:15:55.417Z",
+              "blocker": "Spike REDESIGN - epic 3 needs code reading, research and durable drafts in the web UI before this story"
             }
           ]
         },
@@ -52727,10 +52728,11 @@
               "slug": "dmg-s13",
               "name": "Show the preview at the width the screen really has",
               "stage": "review",
-              "health": "green",
+              "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-07T05:02:11.410Z"
+              "updatedAt": "2026-12-07T20:15:55.592Z",
+              "blocker": "Spike REDESIGN - epic 3 needs code reading, research and durable drafts in the web UI before this story"
             }
           ]
         }
