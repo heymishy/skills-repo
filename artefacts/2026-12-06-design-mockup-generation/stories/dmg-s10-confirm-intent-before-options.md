@@ -19,6 +19,7 @@ So that **options are not drawn against a misread intent, which keeps Meta Metri
 
 - ADR-027 and ADR-011 as for dmg-s1.
 - `product/constraints.md` item 7: one question at a time, and no question when there is nothing to ask.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
 
 ## Dependencies
 

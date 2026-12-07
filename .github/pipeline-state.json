@@ -52313,10 +52313,10 @@
           "id": "ADR-003",
           "category": "adr",
           "label": "Schema-first: fields defined before use",
-          "status": "not-met",
-          "evidence": "dmg-s7 1-M1: the context.yml field is not defined by an acceptance criterion",
+          "status": "met",
+          "evidence": "Run 2: dmg-s7 AC7 defines the context.yml field before use",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-06T18:54:13.911Z"
+          "assessedAt": "2026-12-07T05:02:19.939Z"
         },
         {
           "id": "ADR-004",
@@ -52550,10 +52550,10 @@
           "id": "ADR-025",
           "category": "adr",
           "label": "Multi-tenancy is enforced at the application layer via tenant_id scoping (HTTP-layer guard + storage/session/DB namespacing) — not schema-per-tenant or database-per-tenant; delivered as 6 sequenced phases; retroactively formalises the decision previously mis-cited as ADR-030",
-          "status": "not-met",
-          "evidence": "dmg-s9 1-M1: the owner check is not expressed in account terms and the source of saved files is unstated",
+          "status": "met",
+          "evidence": "Run 2: dmg-s9 AC6 is written in account terms",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-06T18:54:13.911Z"
+          "assessedAt": "2026-12-07T05:02:19.939Z"
         }
       ],
       "discoveryStatus": "clarified",
@@ -52568,19 +52568,19 @@
               "slug": "dmg-s1",
               "name": "Take a described screen to an approved mock-up with a standalone preview",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:51:14.931Z"
+              "updatedAt": "2026-12-07T05:02:10.167Z"
             },
             {
               "slug": "dmg-s2",
               "name": "List what was not found, and never draw a guess",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:52:44.878Z"
+              "updatedAt": "2026-12-07T05:02:10.339Z"
             },
             {
               "slug": "dmg-s3",
@@ -52595,19 +52595,19 @@
               "slug": "dmg-s4",
               "name": "Give the approved mock-up to the stories and the coding agent, and review the built screen against it",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:52:45.230Z"
+              "updatedAt": "2026-12-07T05:02:10.528Z"
             },
             {
               "slug": "dmg-s5",
               "name": "Revise the chosen option exactly, with stable option names",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:52:45.413Z"
+              "updatedAt": "2026-12-07T05:02:10.689Z"
             }
           ]
         },
@@ -52629,19 +52629,19 @@
               "slug": "dmg-s7",
               "name": "Offer the design step when a feature adds or changes a screen, independent of this repository layout",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:52:45.755Z"
+              "updatedAt": "2026-12-07T05:02:10.876Z"
             },
             {
               "slug": "dmg-s8",
               "name": "Record depth, time, change rounds and cost with every approval",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:52:45.939Z"
+              "updatedAt": "2026-12-07T05:02:11.050Z"
             }
           ]
         },
@@ -52657,7 +52657,7 @@
               "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:53:53.913Z"
+              "updatedAt": "2026-12-07T05:02:11.589Z"
             }
           ]
         },
@@ -52688,19 +52688,19 @@
               "slug": "dmg-s12",
               "name": "List defects found in the existing screen as separate work",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:53:21.200Z"
+              "updatedAt": "2026-12-07T05:02:11.225Z"
             },
             {
               "slug": "dmg-s13",
               "name": "Show the preview at the width the screen really has",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T18:53:54.091Z"
+              "updatedAt": "2026-12-07T05:02:11.410Z"
             }
           ]
         }

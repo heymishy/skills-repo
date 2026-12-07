@@ -19,6 +19,7 @@ So that **I can keep the time to an approved mock-up down (Metric 4) and the cre
 
 - ADR-027 and ADR-011 as for dmg-s1.
 - One question at a time (`product/constraints.md` item 7): the depth question is asked once, at the start, with a stated default.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
 
 ## Dependencies
 
@@ -27,7 +28,7 @@ So that **I can keep the time to an approved mock-up down (Metric 4) and the cre
 
 ## Acceptance Criteria
 
-**AC1:** Given the design step starts, When it asks how to run, Then it offers the full run and the light run in one question, says in a sentence what each costs and skips, and states which is the default.
+**AC1:** Given the design step starts, When it asks how to run, Then it offers the full run and the light run in one question, says in a sentence what each costs and skips, and states that the full run is the default.
 
 **AC2:** Given the full run is chosen, When the step runs, Then the design spike runs and options are proposed as in dmg-s1.
 

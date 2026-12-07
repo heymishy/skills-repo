@@ -24,11 +24,14 @@ So that **a mock-up is approved before any story is written, which moves Metric 
 - Item 10: a generated mock-up is a proposal and a person approves it before it guides any build.
 - Item 7: one question at a time.
 - Skill-contract and hash checks for SKILL.md files must still pass.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
+- ADR-028 (one canonical builder): the content security policy and the list of widths live in one template file under `templates/` (its path is settled at Definition of Ready). The skill tells the agent to copy it, the preview pane and its test read from it, and the saved mock-up declares its own widths so the pane builds none. This is the decision of 2026-12-07 in `decisions.md`.
 
 ## Dependencies
 
 - **Upstream:** None. This is the skeleton.
 - **Downstream:** dmg-s2, dmg-s3, dmg-s4 and dmg-s5 extend it; epic 2 and epic 3 build on its saved artefacts.
+- **Release gate:** dmg-s1, dmg-s2 and dmg-s3 ship together. dmg-s1 is not released without dmg-s3, because the step reads untrusted web pages.
 
 ## Acceptance Criteria
 
@@ -46,11 +49,13 @@ So that **a mock-up is approved before any story is written, which moves Metric 
 
 **AC7:** Given a chosen option, When the user asks for a change in plain words, Then the change is applied, a new copy is saved and its full path printed. (Editing exactly rather than redrawing is dmg-s5.)
 
-**AC8:** Given the user approves, When approval is recorded, Then the approved version, the research and the options not chosen are saved with the feature's artefacts, and the record names who approved and when.
+**AC8:** Given the user approves, When approval is recorded, Then the approved version, the research and the options not chosen (each option as its own standalone file) are saved with the feature's artefacts, and the record names who approved and when.
 
-**AC9:** Given options have been shown and before one is chosen, When the step reaches the choice, Then it asks someone other than the generator whether they can tell the options apart and say what each gives up, and the answer is saved with the approval.
+**AC9:** Given options have been shown and before one is chosen, When the step reaches the choice, Then it asks the user, who is someone other than the model that generated the options, whether they can tell the options apart and say what each gives up, and the answer is saved with the approval together with whether that user also wrote the feature's discovery.
 
 **AC10:** Given an agent reading `skills/design/SKILL.md` without the web UI, When it follows the step, Then the whole of AC1 to AC9 can be completed with no web UI code involved.
+
+**AC11:** Given the standalone file, When it is saved, Then it carries the content security policy and declares its own list of widths, both copied from the single template named in Architecture Constraints, and a check on a saved file finds no network source and no reference to an outside address.
 
 ## Out of Scope
 

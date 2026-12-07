@@ -1,7 +1,7 @@
 ## Story: Record depth, time, change rounds and cost with every approval
 
 **Epic reference:** `artefacts/2026-12-06-design-mockup-generation/epics/dmg-e2-reach-and-size-the-step.md`
-**Discovery reference:** `artefacts/2026-12-06-design-mockup-generation/discovery.md` (item 9, and the success indicators)
+**Discovery reference:** `artefacts/2026-12-06-design-mockup-generation/discovery.md` (item 20, and item 9)
 **Benefit-metric reference:** `artefacts/2026-12-06-design-mockup-generation/benefit-metric.md`
 
 ## User Story
@@ -20,6 +20,8 @@ So that **Metric 4 (time to an approved mock-up), Meta Metric 1 (options differ 
 - ADR-011: any new field in `pipeline-state.json` is a structural change and needs its own chain; this story records in the feature's artefacts and leaves a question for Definition of Ready on whether a field is wanted.
 - `.github/pipeline-timings.jsonl` and its writer `scripts/lib/pipeline-timings.js` already exist; the story reuses them where they fit instead of adding a second timing mechanism (ADR-028).
 - ADR-025: records carry no other account's data.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
+- The approval record is its own JSON file; `.github/pipeline-timings.jsonl` records the time of a skill run, not an approval, so it is not used for it. No field is added to `.github/pipeline-state.json` (decision of 2026-12-07).
 
 ## Dependencies
 
@@ -30,13 +32,15 @@ So that **Metric 4 (time to an approved mock-up), Meta Metric 1 (options differ 
 
 **AC1:** Given an approval, When it is saved, Then the record contains the run depth, the time the step started and the time of approval, and the number of change rounds.
 
-**AC2:** Given a run, When the record is saved, Then it contains the model tokens and credits used by the first pass and, separately, by each revision round.
+**AC2:** Given a run, When the record is saved, Then it contains the model tokens and credits used by the first pass and, separately, by each revision round, each figure marked with its source: the web UI's credits record, the session's usage figure where the route provides one, or entered by hand by the operator at approval and marked as such.
 
 **AC3:** Given the reviewer's answer to whether the options could be told apart (dmg-s1 AC9), When the record is saved, Then that answer is in it.
 
 **AC4:** Given five or more records, When the owner asks for a summary, Then the median minutes, the median change rounds and the tokens per first pass and per revision can be read from the records without a person re-adding them.
 
 **AC5:** Given a figure cannot be measured in a particular route (for example credits where no credit system is in use), When the record is saved, Then it says "not measured" for that figure and does not leave a blank or a zero.
+
+**AC6:** Given an approval, When the record is saved, Then it is one small JSON file in the feature folder, `design-record.json`, next to the offer record, and the summary in AC4 is printed by a script whose path is named in the Definition of Ready contract.
 
 ## Out of Scope
 
@@ -53,5 +57,5 @@ So that **Metric 4 (time to an approved mock-up), Meta Metric 1 (options differ 
 
 ## Complexity Rating
 
-**Rating:** 1
+**Rating:** 2
 **Scope stability:** Stable
