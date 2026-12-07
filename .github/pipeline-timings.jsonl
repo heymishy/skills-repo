@@ -53,3 +53,6 @@
 {"skill":"test-plan","featureSlug":"2026-11-15-products-list-page","storySlug":"pls-s1","stage":"test-plan","timestamp":"2026-11-15T07:28:11.776Z","startedAt":"2026-11-15T07:16:31.775Z","durationMs":700001}
 {"skill":"definition-of-ready","featureSlug":"2026-11-15-products-list-page","storySlug":"pls-s1","stage":"definition-of-ready","timestamp":"2026-11-15T07:28:11.777Z","startedAt":"2026-11-15T07:16:31.777Z","durationMs":700000}
 {"skill":"benefit-metric","featureSlug":"2026-12-06-design-mockup-generation","storySlug":null,"stage":"benefit-metric","timestamp":"2026-12-06T04:35:55.370Z","startedAt":"2026-12-06T04:34:56Z","durationMs":59370}
+{"skill":"test-plan","featureSlug":"2026-12-06-design-mockup-generation","storySlug":"dmg-s1","stage":"test-plan","timestamp":"2026-12-07T06:56:26.095Z"}
+{"skill":"test-plan","featureSlug":"2026-12-06-design-mockup-generation","storySlug":"dmg-s2","stage":"test-plan","timestamp":"2026-12-07T06:56:26.226Z"}
+{"skill":"test-plan","featureSlug":"2026-12-06-design-mockup-generation","storySlug":"dmg-s3","stage":"test-plan","timestamp":"2026-12-07T06:56:26.365Z"}

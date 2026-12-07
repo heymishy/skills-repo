@@ -52567,29 +52567,59 @@
             {
               "slug": "dmg-s1",
               "name": "Take a described screen to an approved mock-up with a standalone preview",
-              "stage": "review",
+              "stage": "test-plan",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-07T05:02:10.167Z"
+              "updatedAt": "2026-12-07T06:56:26.065Z",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 25,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s1-described-screen-to-approved-mockup-test-plan.md"
+              },
+              "acTotal": 11,
+              "acVerified": 0,
+              "hasLayoutDependentGaps": true,
+              "e2eToolingRequired": true
             },
             {
               "slug": "dmg-s2",
               "name": "List what was not found, and never draw a guess",
-              "stage": "review",
+              "stage": "test-plan",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-07T05:02:10.339Z"
+              "updatedAt": "2026-12-07T06:56:26.194Z",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 12,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s2-list-what-was-not-found-never-guess-test-plan.md"
+              },
+              "acTotal": 6,
+              "acVerified": 0,
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
             },
             {
               "slug": "dmg-s3",
               "name": "Treat repository and web text as labelled data, with a repeatable injection check",
-              "stage": "review",
+              "stage": "test-plan",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-06T19:02:13.877Z"
+              "updatedAt": "2026-12-07T06:56:26.332Z",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 19,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s3-labelled-data-and-injection-check-test-plan.md"
+              },
+              "acTotal": 7,
+              "acVerified": 0,
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
             },
             {
               "slug": "dmg-s4",
@@ -52654,10 +52684,10 @@
               "slug": "dmg-s9",
               "name": "Show the chosen option in a sandboxed preview beside the chat, and test it against a hostile mock-up",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-07T05:02:11.589Z"
+              "updatedAt": "2026-12-07T06:54:11.454Z"
             }
           ]
         },
