@@ -52747,11 +52747,11 @@
             {
               "slug": "dmg-s1",
               "name": "Take a described screen to an approved mock-up with a standalone preview",
-              "stage": "definition-of-ready",
+              "stage": "implementation-plan",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:17:46.016Z",
+              "updatedAt": "2026-12-08T07:55:14.643Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 26,
@@ -52762,16 +52762,42 @@
               "acVerified": 0,
               "hasLayoutDependentGaps": true,
               "e2eToolingRequired": true,
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "tasks": [
+                {
+                  "id": "task-1",
+                  "name": "Saved-file checker and template",
+                  "tddState": "committed",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                },
+                {
+                  "id": "task-2",
+                  "name": "Mock-up section in the design skill",
+                  "tddState": "committed",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                },
+                {
+                  "id": "task-3",
+                  "name": "Recorded design run",
+                  "tddState": "not-started",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                },
+                {
+                  "id": "task-4",
+                  "name": "Verify and open the draft pull request",
+                  "tddState": "not-started",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                }
+              ]
             },
             {
               "slug": "dmg-s2",
               "name": "List what was not found, and never draw a guess",
-              "stage": "definition-of-ready",
+              "stage": "implementation-plan",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:17:46.222Z",
+              "updatedAt": "2026-12-08T07:55:14.645Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 12,
@@ -52782,16 +52808,30 @@
               "acVerified": 0,
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "tasks": [
+                {
+                  "id": "task-1",
+                  "name": "Not-found and refusal rules in the skill",
+                  "tddState": "committed",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                },
+                {
+                  "id": "task-2",
+                  "name": "Recorded runs with the planted item and thin input",
+                  "tddState": "not-started",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                }
+              ]
             },
             {
               "slug": "dmg-s3",
               "name": "Treat repository and web text as labelled data, with a repeatable injection check",
-              "stage": "definition-of-ready",
+              "stage": "implementation-plan",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:17:46.444Z",
+              "updatedAt": "2026-12-08T07:55:14.645Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 20,
@@ -52802,7 +52842,27 @@
               "acVerified": 0,
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "tasks": [
+                {
+                  "id": "task-1",
+                  "name": "Labelled-data rules and agent definitions",
+                  "tddState": "committed",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                },
+                {
+                  "id": "task-2",
+                  "name": "Injection check script and wordings",
+                  "tddState": "committed",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                },
+                {
+                  "id": "task-3",
+                  "name": "Verify and open the draft pull request",
+                  "tddState": "not-started",
+                  "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
+                }
+              ]
             },
             {
               "slug": "dmg-s4",
