@@ -20,6 +20,7 @@ So that **an approved mock-up is not a plausible-looking generic screen, which p
 - ADR-027: skill-instruction change only.
 - ADR-011: needs this chain.
 - `product/constraints.md` item 10: a person approves before it guides any build; the unfound list is part of what they approve.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
 
 ## Dependencies
 
@@ -32,11 +33,13 @@ So that **an approved mock-up is not a plausible-looking generic screen, which p
 
 **AC2:** Given an item on that list is new behaviour, not just new layout, When the list is shown, Then that item is flagged as needing its own story.
 
-**AC3:** Given the code and the description together are not enough to say what the screen does, When the step would otherwise draw options, Then it says what is missing, asks for it, and draws nothing until it has it.
+**AC3:** Given the code and the description together do not let the step name the screen's purpose, its main data fields and its main action, When the step would otherwise draw options, Then it says what is missing, asks for it, and draws nothing until it has it.
 
 **AC4:** Given a mock-up with sample data, When sample data is used, Then it takes its shape from the user's own artefacts, and anything invented is marked as sample on the list.
 
 **AC5:** Given an approval record, When it is saved, Then the list of items not found is saved with it, including an explicit "none" when there were none.
+
+**AC6:** Given the person supplies the missing part after the refusal, When the step has it, Then it continues and draws options.
 
 ## Out of Scope
 

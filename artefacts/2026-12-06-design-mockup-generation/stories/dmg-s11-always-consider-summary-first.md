@@ -19,6 +19,7 @@ So that **the screens that look worst next to the comparison product get a real 
 
 - ADR-027 and ADR-011 as for dmg-s1.
 - Design system rules: the option uses the project's components where they exist.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
 
 ## Dependencies
 

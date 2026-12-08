@@ -20,6 +20,7 @@ So that **I reach an approved mock-up in few rounds of change, which moves Metri
 - ADR-027: skill-instruction change; the saved files are plain files in the feature folder.
 - ADR-011: needs this chain.
 - The feature's `decisions.md` entry of 2026-12-06, "A chosen design is carried forward exactly", is the decision this story implements.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
 
 ## Dependencies
 
@@ -28,11 +29,11 @@ So that **I reach an approved mock-up in few rounds of change, which moves Metri
 
 ## Acceptance Criteria
 
-**AC1:** Given options have been shown, When they are saved, Then each has a stable name and a saved picture that stays the same for the life of the feature, and later messages can refer to an option by that name.
+**AC1:** Given options have been shown, When they are saved, Then each has a stable name and its own saved standalone file, named by that name, that stays the same for the life of the feature, and later messages can refer to an option by that name.
 
-**AC2:** Given a chosen option and a change request, When the change is applied, Then the previous copy is kept, a new copy is saved, and the step prints a list of what changed.
+**AC2:** Given a chosen option and a change request, When the change is applied, Then the previous copy is kept, a new copy is saved named with the option's stable name and a revision number, and the step prints a list of what changed.
 
-**AC3:** Given the new copy, When it is compared with the previous copy, Then the only differences are in the parts the request touched, and any other difference is reported to the user.
+**AC3:** Given the new copy, When it is compared line by line with the previous copy, Then every changed region maps to a line of the printed list of changes, and any region that does not is reported to the user.
 
 **AC4:** Given a revision, When it runs, Then it does not re-run the design spike and does not re-propose the options.
 

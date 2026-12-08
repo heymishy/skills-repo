@@ -77,6 +77,7 @@ Feature: `2026-12-06-design-mockup-generation`. Entries are appended as decision
 ## 2026-12-07 — SCOPE: dmg-s8 (record depth, time, rounds and cost) is not a numbered MVP item
 
 - **Context:** dmg-s8 comes from the Directional Success Indicators and the benefit metrics (Metric 4, Meta Metric 1, Meta Metric 2), not from one of the 19 numbered scope items. Item 9 saves the approved version; none of the items saves time, rounds or cost.
+- **Decision:** added to MVP scope by the operator ("1 yes", 2026-12-07). The discovery now lists it as item 20.
 - **Decision:** pending the operator's answer at the scope check. Recommended: add to MVP scope, because three metrics cannot be measured without it.
 - **Rationale:** recorded here so the scope accumulator's note does not stay silent.
 
@@ -91,3 +92,15 @@ Feature: `2026-12-06-design-mockup-generation`. Entries are appended as decision
 - **Context:** the 2026-12-06 decision "The method lives in the skill instructions" said this had not been checked.
 - **Decision:** carried into dmg-s7 AC6, which requires either a working CLI route or a recorded gap with what would close it.
 - **Rationale:** the discovery's item 11 promises both routes behave the same, and that cannot be promised until it is checked.
+
+## 2026-12-07 — Review run 1: six decisions
+
+- **Context:** the first review of the 13 stories left questions that only the operator could settle. The operator answered "Agree" to all six recommendations.
+- **Decision:** (1) Skill behaviour is verified by a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text. (2) NOT SETTLED. The agreed wording was that the web UI pane reads saved mock-ups through the signed-in user's own repository access and keeps no server copy. While applying it the agent found that its citation of ADR-029 was wrong: ADR-029 makes the local filesystem checkout canonical for artefact content, and the repository's disk-canonicity rule writes an artefact to server disk before anything is committed, so drafts and revisions would not yet be in the user's repository. Only the uncontested parts are applied (account scoping under ADR-025, the user's own token for write-back under ADR-020). The source of the files waits for the operator. (3) The record of offers and declines is one small file per feature, `design-offer.json`, written by dmg-s7 and read by dmg-s4 and dmg-s8; no field is added to `pipeline-state.json`, which also closes the open question of 2026-12-07 about that field. (4) Cost figures come from the web UI's credits record where it exists, otherwise from the session's usage figure, otherwise entered by hand at approval and marked as such. (5) The details of a security defect found while reading a screen go to a private note outside the repository or a private security advisory; the artefacts hold only an identifier, and such a defect never goes through the deferral mechanism. (6) The content security policy and the list of widths live in one template file; the saved mock-up declares its own widths and the pane reads them from it.
+- **Rationale:** each choice uses what already exists (the user's repository access, the feature folder, the credits record, a template file), adds no structural state change, and keeps one source for anything two stories rely on (ADR-028).
+
+## 2026-12-07 — Where the preview pane reads saved mock-ups from (settles review decision 2)
+
+- **Context:** decision 2 of review run 1 was left unsettled because the agent's citation of ADR-029 was wrong. The agent put a corrected recommendation and the operator answered "Yes".
+- **Decision:** the pane reads saved mock-ups from the server working folder where the web UI session writes them. The application returns a mock-up only to an account that can read the feature and rejects a path outside the feature's design folder. Write-back to the user's repository after approval uses the user's own token. A test with two accounts proves the separation.
+- **Rationale:** ADR-029 makes the local filesystem checkout canonical, and drafts and revisions are on disk before anything is committed. Separate per-account folders are not configured on any known deployment, so the account check in the application carries the isolation (ADR-025).

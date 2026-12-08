@@ -18,10 +18,11 @@ So that **I judge the mock-up as it will look when built, which moves Metric 3 (
 
 ## Architecture Constraints
 
-- ADR-028: the width list is built in one place, shared by the standalone file (dmg-s1) and the pane (dmg-s9).
+- ADR-028: the saved mock-up file is the single source of the width list. It declares its widths (dmg-s1 AC11) and the pane reads them from it and builds none of its own.
 - ADR-027: the pane part is application code under `src/web-ui/`.
 - Design system: mandatory 768 pixel responsive behaviour per pattern.
 - Sandbox recipe from dmg-s9 is unchanged by this story.
+- Layout-dependent ACs (AC1 and AC3) are classified at Definition of Ready: the pane's frame width is asserted in the automated browser test that dmg-s9 already needs.
 
 ## Dependencies
 
@@ -30,11 +31,13 @@ So that **I judge the mock-up as it will look when built, which moves Metric 3 (
 
 ## Acceptance Criteria
 
-**AC1:** Given the screen's real width is known from its code, its layout rules or the person, When the preview is shown, Then it offers that width as well as full and phone width, labelled with the width in pixels.
+**AC1:** Given the screen's real width is known from its code, its layout rules or the person, When the preview is shown, Then it offers that width as well as full and phone width, labelled with the width in pixels; when the sources disagree, the person's answer wins, then the layout rules, then the code.
 
 **AC2:** Given the real width cannot be determined, When the preview is shown, Then it says so, asks the person once, and shows the default widths until answered.
 
-**AC3:** Given the real width is shown in the standalone file and in the pane, When the same mock-up is opened in both, Then the same widths are offered.
+**AC3:** Given a saved mock-up that declares its widths, When it is opened in the pane, Then the pane offers exactly the widths the file declares.
+
+**AC4:** Given an approval, When it is saved, Then the width used is saved with it in the record from dmg-s8.
 
 ## Out of Scope
 
@@ -50,5 +53,5 @@ So that **I judge the mock-up as it will look when built, which moves Metric 3 (
 
 ## Complexity Rating
 
-**Rating:** 1
+**Rating:** 2
 **Scope stability:** Stable

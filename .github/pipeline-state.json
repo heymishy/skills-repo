@@ -52406,7 +52406,10 @@
           "id": "MC-SEC-03",
           "category": "mandatory-constraint",
           "label": "Viz reads local JSON only — no external fetch calls",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "The feature does not touch the pipeline visualiser",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "MC-CORRECT-01",
@@ -52430,13 +52433,19 @@
           "id": "MC-SELF-01",
           "category": "mandatory-constraint",
           "label": "dashboards/pipeline-viz.html renders without build step, server, or network",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "The feature does not touch the pipeline visualiser",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "MC-SELF-02",
           "category": "mandatory-constraint",
           "label": "No npm devDependencies in dashboards/pipeline-viz.html runtime",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "The feature does not touch the pipeline visualiser",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "MC-CONSIST-01",
@@ -52454,7 +52463,10 @@
           "id": "MC-A11Y-01",
           "category": "mandatory-constraint",
           "label": "Interactive elements keyboard-accessible",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "Stories with interactive controls carry keyboard-operation NFRs (dmg-s1, s9, s11, s13)",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "MC-A11Y-02",
@@ -52466,7 +52478,10 @@
           "id": "ADR-001",
           "category": "adr",
           "label": "Single-file viz, no build step",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "The feature does not touch the pipeline visualiser",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "ADR-002",
@@ -52478,13 +52493,19 @@
           "id": "ADR-003",
           "category": "adr",
           "label": "Schema-first: fields defined before use",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "Run 2: dmg-s7 AC7 defines the context.yml field before use",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-07T05:02:19.939Z"
         },
         {
           "id": "ADR-004",
           "category": "adr",
           "label": "context.yml is the single config source of truth",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "dmg-s7 puts the optional interface-path list in .github/context.yml only",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "ADR-005",
@@ -52514,7 +52535,10 @@
           "id": "PAT-01",
           "category": "pattern",
           "label": "Single-file HTML viz architecture",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "The feature does not touch the pipeline visualiser",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "PAT-02",
@@ -52568,7 +52592,10 @@
           "id": "AP-03",
           "category": "anti-pattern",
           "label": "External CDN dependencies in viz at runtime",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "The feature does not touch the pipeline visualiser",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "AP-04",
@@ -52580,7 +52607,10 @@
           "id": "AP-05",
           "category": "anti-pattern",
           "label": "Committing viz changes without passing check-viz-syntax.js",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "The feature does not touch the pipeline visualiser",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "AP-06",
@@ -52646,13 +52676,19 @@
           "id": "ADR-011",
           "category": "adr",
           "label": "Artefact-first: new SKILL.md files, src/ modules, governance check scripts, dashboard behavioural changes, copilot-instructions behavioural changes, and structural pipeline-state.json changes require a story artefact before or alongside the commit",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "All 13 stories cite the story chain (ADR-011); no violation found in run 1",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "ADR-012",
           "category": "adr",
           "label": "Platform-agnostic architecture: prefer portable multi-VCS implementations over vendor-specific optimisations; adapters enable platform adaptation without fragmentation",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "dmg-s7 decides the offer from the project's own description, not this repository's layout",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-06T18:54:13.911Z"
         },
         {
           "id": "ADR-013",
@@ -52694,7 +52730,10 @@
           "id": "ADR-025",
           "category": "adr",
           "label": "Multi-tenancy is enforced at the application layer via tenant_id scoping (HTTP-layer guard + storage/session/DB namespacing) — not schema-per-tenant or database-per-tenant; delivered as 6 sequenced phases; retroactively formalises the decision previously mis-cited as ADR-030",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "Run 2: dmg-s9 AC6 is written in account terms",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-07T05:02:19.939Z"
         }
       ],
       "discoveryStatus": "clarified",
@@ -52708,32 +52747,77 @@
             {
               "slug": "dmg-s1",
               "name": "Take a described screen to an approved mock-up with a standalone preview",
-              "stage": "definition",
-              "health": "green"
+              "stage": "test-plan",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T06:56:26.065Z",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 25,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s1-described-screen-to-approved-mockup-test-plan.md"
+              },
+              "acTotal": 11,
+              "acVerified": 0,
+              "hasLayoutDependentGaps": true,
+              "e2eToolingRequired": true
             },
             {
               "slug": "dmg-s2",
               "name": "List what was not found, and never draw a guess",
-              "stage": "definition",
-              "health": "green"
+              "stage": "test-plan",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T06:56:26.194Z",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 12,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s2-list-what-was-not-found-never-guess-test-plan.md"
+              },
+              "acTotal": 6,
+              "acVerified": 0,
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
             },
             {
               "slug": "dmg-s3",
               "name": "Treat repository and web text as labelled data, with a repeatable injection check",
-              "stage": "definition",
-              "health": "green"
+              "stage": "test-plan",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T06:56:26.332Z",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 19,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s3-labelled-data-and-injection-check-test-plan.md"
+              },
+              "acTotal": 7,
+              "acVerified": 0,
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
             },
             {
               "slug": "dmg-s4",
               "name": "Give the approved mock-up to the stories and the coding agent, and review the built screen against it",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T05:02:10.528Z"
             },
             {
               "slug": "dmg-s5",
               "name": "Revise the chosen option exactly, with stable option names",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T05:02:10.689Z"
             }
           ]
         },
@@ -52745,20 +52829,29 @@
             {
               "slug": "dmg-s6",
               "name": "Choose a full run or a light run, and see which was used",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-06T18:52:45.582Z"
             },
             {
               "slug": "dmg-s7",
               "name": "Offer the design step when a feature adds or changes a screen, independent of this repository layout",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T05:02:10.876Z"
             },
             {
               "slug": "dmg-s8",
               "name": "Record depth, time, change rounds and cost with every approval",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T05:02:11.050Z"
             }
           ]
         },
@@ -52770,8 +52863,12 @@
             {
               "slug": "dmg-s9",
               "name": "Show the chosen option in a sandboxed preview beside the chat, and test it against a hostile mock-up",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T20:15:55.417Z",
+              "blocker": "Spike REDESIGN - epic 3 needs code reading, research and durable drafts in the web UI before this story"
             }
           ]
         },
@@ -52783,26 +52880,39 @@
             {
               "slug": "dmg-s10",
               "name": "Let the person confirm the intent before any option is drawn",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-06T18:53:20.826Z"
             },
             {
               "slug": "dmg-s11",
               "name": "Always consider a summary-first option for dense screens",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-06T18:53:21.017Z"
             },
             {
               "slug": "dmg-s12",
               "name": "List defects found in the existing screen as separate work",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T05:02:11.225Z"
             },
             {
               "slug": "dmg-s13",
               "name": "Show the preview at the width the screen really has",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-07T20:15:55.592Z",
+              "blocker": "Spike REDESIGN - epic 3 needs code reading, research and durable drafts in the web UI before this story"
             }
           ]
         }

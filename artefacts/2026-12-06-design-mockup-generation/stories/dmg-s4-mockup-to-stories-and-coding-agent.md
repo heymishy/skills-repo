@@ -21,10 +21,11 @@ So that **the screen that is built matches what was approved, which moves Metric
 - `product/constraints.md` item 8: the mock-up is referenced by path, not embedded in a skill file.
 - Item 9: where the story has `hasDesignSystemTrack: true`, the existing H-DESIGN check still applies; this story adds to it and does not replace it.
 - `.github/architecture-guardrails.md` mandates that DoR contracts must not contradict the test plan; the mock-up path is added to the contract, not an exclusion.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
 
 ## Dependencies
 
-- **Upstream:** dmg-s1 (an approved, saved mock-up) and dmg-s2 (the not-found list).
+- **Upstream:** dmg-s1 (an approved, saved mock-up), dmg-s2 (the not-found list). dmg-s7 (epic 2) supplies the offer record that AC6 reads; the rest of this story does not wait for it.
 - **Downstream:** none.
 
 ## Acceptance Criteria
@@ -37,9 +38,11 @@ So that **the screen that is built matches what was approved, which moves Metric
 
 **AC4:** Given a story whose screen was built from an approved mock-up, When its definition of done is written, Then it contains a side-by-side review at the same width, with each difference listed as accepted or fixed, and a verdict of match or no match.
 
-**AC5:** Given the review, When it is recorded, Then the reviewer is someone other than the person who generated the mock-up where one exists, and otherwise the owner, and the record says which.
+**AC5:** Given the review, When it is recorded, Then the reviewer is someone other than the person who generated the mock-up where one exists, and otherwise the owner, and the record says which and whether that person also approved the mock-up.
 
-**AC6:** Given a feature with an approved mock-up, When the feature is counted for Metric 2, Then the count is made from the saved approval, not from a reviewer's recollection.
+**AC6:** Given a feature with an approved mock-up, When the feature is counted for Metric 2, Then approvals are counted from the saved approval and the features that add or change a screen from their design offer records (dmg-s7), not from a reviewer's recollection, a feature with no offer record is not counted, and no field is added to `.github/pipeline-state.json`.
+
+**AC7:** Given a mock-up path that resolves outside the feature's folder, When it is about to be written into a story or an instruction, Then it is rejected and not written.
 
 ## Out of Scope
 

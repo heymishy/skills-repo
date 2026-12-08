@@ -22,6 +22,8 @@ So that **UI features reach a mock-up before stories, which moves Metric 2 (UI f
 - ADR-027 and ADR-011.
 - `product/constraints.md` item 7: if the offer cannot be decided, one question is asked.
 - `hasDesignSystemTrack` is used where the project already has it; it is not made mandatory.
+- Verification of skill behaviour (decision of 2026-12-07 in `decisions.md`): a recorded fixture run of the step against one small sample feature, checked against a short checklist of expected outputs, plus a structural check on the skill text like the existing skill-contract checks.
+- ADR-003 (schema first): the `context.yml` field is defined by AC7 before the offer logic reads it. The offer record `design-offer.json` is also read by dmg-s4 for the Metric 2 count.
 
 ## Dependencies
 
@@ -37,11 +39,15 @@ So that **UI features reach a mock-up before stories, which moves Metric 2 (UI f
 
 **AC3:** Given a project whose user interface is not under `src/web-ui/`, When the offer is decided, Then no part of the decision depends on that path.
 
-**AC4:** Given the offer is shown, When the user declines, Then the pipeline continues with no penalty, and the decline is recorded so it is not re-offered in the same feature.
+**AC4:** Given the offer is shown, When the user declines, Then the pipeline continues with no penalty, and the decline is recorded in the feature's `design-offer.json` (feature slug, date, offered, declined or accepted, and the source that triggered the offer), and a second run in the same feature reads it and does not re-offer.
 
 **AC5:** Given the user wants the step before stories without being offered it, When they ask for it, Then it starts.
 
 **AC6:** Given the command-line interface, When this story is delivered, Then either the CLI offers and runs the step as the skill instructions describe, or the gap is recorded in `decisions.md` with what would close it, and the web and skill routes still behave as above.
+
+**AC7:** Given the optional list of interface paths or conventions in `.github/context.yml`, When the offer reads it, Then the field is named and shaped in the schema before it is used and documented where `context.yml` is documented, and a path outside the repository is rejected with a message and not read.
+
+**AC8:** Given an offer is accepted or declined, the question in AC2 is answered, or the user starts the step themselves, When that happens, Then `design-offer.json` is written with the outcome, so that every feature that adds or changes a screen has a record to be counted.
 
 ## Out of Scope
 

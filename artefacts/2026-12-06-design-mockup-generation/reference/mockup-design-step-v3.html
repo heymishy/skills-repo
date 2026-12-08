@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Mock-up: design step, version 3</title>
+<style>
+:root{--bg:#0B0D10;--surface:#0E1013;--s2:#161A1F;--line:#23272E;--ink:#F5F6F7;--ink2:#B4BAC2;--muted:#9AA1AB;--accent:#3B82F6;--asoft:#152238;--aink:#93C5FD;--ok:#34D399;--oksoft:#0F2318;--warn:#F59E0B;--wsoft:#2A2011;--sans:"Inter Tight",system-ui,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:8px;border:1px solid var(--line);background:transparent;padding:7px 14px;font-weight:500}
+button:hover{background:var(--s2)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#06101f;font-weight:600}
+button[aria-pressed="true"]{background:var(--asoft);border-color:var(--accent);color:var(--aink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--aink);outline-offset:2px}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:16px;margin:0 0 8px}
+p{margin:0 0 8px;color:var(--ink2)}
+.walk{background:var(--wsoft);color:#FCD34D;font:12px var(--mono);padding:6px 16px;border-bottom:1px solid var(--line)}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:12px 24px;border-bottom:1px solid var(--line)}
+.steps{display:flex;flex-wrap:wrap;gap:4px}
+.steps button{border-color:transparent;color:var(--muted);padding:5px 12px}
+.steps button[aria-current="step"]{background:#1E1B4B;color:#fff}
+.pill{display:inline-block;font:11px var(--mono);padding:2px 8px;border-radius:6px;background:var(--s2);color:var(--ink2)}
+.pill.ok{background:var(--oksoft);color:var(--ok)}.pill.warn{background:var(--wsoft);color:var(--warn)}.pill.acc{background:var(--asoft);color:var(--aink)}
+main{max-width:1280px;margin:0 auto;padding:24px}
+section.screen{display:none}section.screen.on{display:block}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+dl{display:grid;grid-template-columns:130px 1fr;gap:8px 12px;margin:0}dt{color:var(--muted)}dd{margin:0}
+details summary{cursor:pointer;color:var(--aink)}
+textarea{width:100%;background:var(--bg);border:1px solid #2E333B;border-radius:8px;padding:10px;resize:vertical}
+ul{margin:0;padding-left:18px;color:var(--ink2)}li{margin-bottom:4px}
+.bar{height:4px;background:var(--s2);border-radius:2px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;background:var(--accent)}
+/* the sample screen being designed */
+.app{background:#fff;color:#14171A;border-radius:8px;padding:14px;min-height:190px;font-size:12px;container-type:inline-size;position:relative}
+.app h3{font-size:14px;margin:0 0 8px}
+.app table{width:100%;border-collapse:collapse}.app th{text-align:left;font-size:10px;text-transform:uppercase;color:#6B7280}.app th,.app td{padding:6px 4px;border-bottom:1px solid #E4E7EB}
+.tag{display:inline-block;border-radius:5px;padding:1px 6px;background:#EFF4FF;color:#1D4ED8;font:10px var(--mono)}
+.tag.p{background:#FEF3C7;color:#92400E}
+.cta{display:inline-block;background:#2563EB;color:#fff;border-radius:6px;padding:4px 10px;font-weight:600;border:0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.col{background:#F2F3F5;border-radius:8px;padding:8px}.person{background:#fff;border:1px solid #E4E7EB;border-radius:6px;padding:6px;margin-top:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}.stat{border:1px solid #E4E7EB;border-radius:8px;padding:8px}.stat b{display:block;font-size:20px}
+@container (max-width:330px){.cols,.stats{grid-template-columns:1fr}.hide-narrow{display:none}}
+.option{display:flex;flex-direction:column;gap:10px}.option.chosen{border-color:var(--accent)}
+.skel{border-radius:8px;background:var(--s2);height:190px;display:flex;align-items:center;justify-content:center;color:var(--muted);text-align:center;padding:16px}
+.stage{background:var(--s2);border-radius:12px;padding:16px;overflow:auto}
+.frame{margin:0 auto;transition:width .2s}
+.target{outline:1px dashed transparent;cursor:crosshair}
+.picking .target{outline-color:#2563EB}
+.picking .target:hover{background:#EFF4FF}
+.dot{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#F59E0B;color:#14171A;font:600 10px var(--mono);margin-left:4px}
+.ver{display:block;width:100%;text-align:left;margin-bottom:6px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);border-radius:8px;padding:10px 16px;display:none;max-width:90vw}
+@media (max-width:768px){.two,.three{grid-template-columns:1fr}main{padding:16px}dl{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.frame{transition:none}}
+</style>
+</head>
+<body>
+<div class="walk">Walkthrough, not the product. All names and numbers are invented sample data. Use the five steps to move through it.</div>
+<header>
+  <div><strong>Team access</strong> <span class="pill">design step</span></div>
+  <nav class="steps" aria-label="Design step progress">
+    <button data-go="brief" aria-current="step">1 Brief</button>
+    <button data-go="draw">2 Drawing</button>
+    <button data-go="compare">3 Compare</button>
+    <button data-go="refine">4 Refine</button>
+    <button data-go="done">5 Approved</button>
+  </nav>
+</header>
+<main>
+
+<section class="screen on" id="brief" aria-labelledby="h-brief">
+  <div class="two">
+    <div class="card">
+      <h1 id="h-brief">Here is what I think this screen is for</h1>
+      <p>Read from your discovery, metrics, decisions and the current screen. Fix anything wrong now; options are judged against this.</p>
+      <dl>
+        <dt>Who</dt><dd>A team lead adding or removing people</dd>
+        <dt>Main job</dt><dd>See who has access and change a role</dd>
+        <dt>Must keep</dt><dd>Only admins can change roles <span class="pill">decision 4</span></dd>
+        <dt>Success</dt><dd>Invite a teammate in under a minute <span class="pill">metric 2</span></dd>
+      </dl>
+      <p style="margin-top:16px"><strong style="color:var(--ink)">One thing I could not find:</strong> do pending invites need their own list?</p>
+      <div class="row" role="group" aria-label="Pending invites">
+        <button aria-pressed="true" class="choice">Show them with members</button>
+        <button aria-pressed="false" class="choice">Separate list</button>
+      </div>
+      <details style="margin-top:16px"><summary>What I read (6 files)</summary><ul><li>discovery.md, benefit-metric.md, decisions.md</li><li>routes/team.js, views/team-table.js</li><li>DESIGN.md (your design system)</li></ul></details>
+    </div>
+    <div class="card">
+      <h2>How thorough?</h2>
+      <p><strong style="color:var(--ink)">Full run</strong> researches good practice first, then draws three options. About 4 minutes.</p>
+      <p><strong style="color:var(--ink)">Light run</strong> skips research and says so on the approval.</p>
+      <div class="row" style="margin:12px 0"><button class="primary" id="start">Draw options</button><button data-go="draw">Light run</button></div>
+      <p style="font-size:12px">The credit estimate would show here before you start. No figure yet: it has not been measured.</p>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="draw" aria-labelledby="h-draw">
+  <h1 id="h-draw">Drawing your options</h1>
+  <p aria-live="polite" id="status">Researching how good tools handle team access.</p>
+  <div class="bar"><i id="prog"></i></div>
+  <p style="font-size:12px">You can leave this page. The work is saved and each option appears as soon as it is ready.</p>
+  <div class="three" style="margin-top:16px">
+    <div class="card option" id="s1"><div class="skel">Option A is being drawn</div></div>
+    <div class="card option" id="s2"><div class="skel">Option B waits for research</div></div>
+    <div class="card option" id="s3"><div class="skel">Option C waits for research</div></div>
+  </div>
+  <div class="row" style="margin-top:16px"><button data-go="compare">Compare options</button></div>
+</section>
+
+<section class="screen" id="compare" aria-labelledby="h-compare">
+  <div class="row between"><div><h1 id="h-compare">Three different ways to do it</h1><p>Each one changes how the screen works, not only how it looks.</p></div><details><summary>Research and sources</summary><p style="max-width:360px">The saved research and its links would open here.</p></details></div>
+  <div class="three">
+    <article class="card option" data-name="Table">
+      <div class="row between"><h2>A · Table</h2><span class="pill acc">recommended</span></div>
+      <div class="app" id="optA"><h3>Team access</h3><table><tr><th>Person</th><th>Role</th></tr><tr><td>Ana Reyes</td><td><span class="tag">Admin</span></td></tr><tr><td>Jo Park</td><td><span class="tag">Editor</span></td></tr><tr><td>sam@example.com</td><td><span class="tag p">Invited</span></td></tr></table><p style="margin-top:8px"><span class="cta">Invite</span></p></div>
+      <p><strong style="color:var(--ink)">Best for</strong> changing roles quickly.<br><strong style="color:var(--ink)">Gives up</strong> an at-a-glance view of who can do what.</p>
+      <button class="pick">Choose Table</button>
+    </article>
+    <article class="card option" data-name="By role">
+      <h2>B · By role</h2>
+      <div class="app"><h3>Team access</h3><div class="cols"><div class="col">Admins<div class="person">Ana Reyes</div></div><div class="col">Editors<div class="person">Jo Park</div></div><div class="col">Invited<div class="person">sam@</div></div></div></div>
+      <p><strong style="color:var(--ink)">Best for</strong> seeing who holds each permission.<br><strong style="color:var(--ink)">Gives up</strong> room when the team passes about 20.</p>
+      <button class="pick">Choose By role</button>
+    </article>
+    <article class="card option" data-name="Summary first">
+      <h2>C · Summary first</h2>
+      <div class="app"><h3>Team access</h3><div class="stats"><div class="stat"><b>1</b>admin</div><div class="stat"><b>1</b>editor</div><div class="stat"><b>1</b>waiting</div></div><span class="cta">Invite</span> <u>See everyone</u></div>
+      <p><strong style="color:var(--ink)">Best for</strong> large teams and a quick health check.<br><strong style="color:var(--ink)">Gives up</strong> one click before any role change.</p>
+      <button class="pick">Choose Summary first</button>
+    </article>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="row between"><span>Can you tell these apart, and say what each gives up?</span><div class="row"><button class="choice" aria-pressed="false">Yes</button><button class="choice" aria-pressed="false">Not really, try again</button></div></div></div>
+</section>
+
+<section class="screen" id="refine" aria-labelledby="h-refine">
+  <h1 id="h-refine">Refine: <span id="chosen">Table</span></h1>
+  <p>Point at a part and say what to change, or just type. Only that part is edited.</p>
+  <div class="row between" style="margin-bottom:12px">
+    <div class="row" role="group" aria-label="State"><button class="state" data-s="main" aria-pressed="true">Main</button><button class="state" data-s="empty" aria-pressed="false">Empty</button><button class="state" data-s="error" aria-pressed="false">Error</button></div>
+    <div class="row" role="group" aria-label="Width"><button class="width" data-w="100%" aria-pressed="true">Full</button><button class="width" data-w="520px" aria-pressed="false">Half, as it ships</button><button class="width" data-w="320px" aria-pressed="false">Phone</button></div>
+  </div>
+  <div class="two">
+    <div>
+      <div class="stage"><div class="frame" id="frame" style="width:100%"><div class="app" id="live"></div></div></div>
+      <div class="card" style="margin-top:12px">
+        <div class="row between" style="margin-bottom:8px"><span id="about" class="pill">About: the whole screen</span><button id="point" aria-pressed="false">Point at a part</button></div>
+        <label for="ask" style="position:absolute;left:-9999px">Describe the change</label>
+        <textarea id="ask" rows="2" placeholder="e.g. let me filter by role"></textarea>
+        <div class="row" style="margin-top:8px"><button class="primary" id="apply">Change it</button><button class="quick">Make invite the main action</button><button class="quick">Show last active</button></div>
+      </div>
+    </div>
+    <aside>
+      <div class="card"><h2>Before you approve</h2><p><span class="pill warn">needs its own story</span><br>"Resend invite" does not exist in your code.</p><p id="gap-active" hidden><span class="pill warn">needs its own story</span><br>"Last active" is not recorded in your code.</p><p><span class="pill">sample</span><br>Names and emails are invented.</p><p><span class="pill ok">checked</span><br>Text contrast, control labels, your design tokens. <em>Shown as intended behaviour; not built.</em></p></div>
+      <div class="card" style="margin-top:12px"><h2>Versions</h2><div id="versions"></div></div>
+      <button class="primary" data-go="done" style="width:100%;margin-top:12px">Approve this version</button>
+    </aside>
+  </div>
+</section>
+
+<section class="screen" id="done" aria-labelledby="h-done">
+  <div class="card" style="max-width:720px;margin:0 auto">
+    <span class="pill ok">approved</span>
+    <h1 id="h-done" style="margin-top:8px">This is what gets built</h1>
+    <dl><dt>Approved</dt><dd><span id="appr">Table, version 1</span></dd><dt>Saved</dt><dd>The mock-up, the research and the options you passed over</dd><dt>Next</dt><dd>Stories link to it and the coding agent receives it</dd><dt>Follow-up</dt><dd id="follow">1 new story suggested: resend invite</dd></dl>
+    <div class="row" style="margin-top:16px"><button class="primary">Write the stories</button><button data-go="refine">Go back and change something</button></div>
+    <p style="margin-top:12px;font-size:12px">When the screen ships, you will be asked to compare it with this, side by side.</p>
+  </div>
+</section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+(function(){
+var $=function(s){return document.querySelector(s)},$$=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+var versions=[{label:'1 · first drawing',extra:[]}],current=0,state='main',about='the whole screen',timers=[];
+function go(id){$$('.screen').forEach(function(s){s.classList.toggle('on',s.id===id)});$$('.steps button').forEach(function(b){if(b.dataset.go===id)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});if(id==='refine')render();if(id==='done'){$('#appr').textContent=$('#chosen').textContent+', version '+(current+1);$('#follow').textContent=versions[current].extra.indexOf('active')>-1?'2 new stories suggested: resend invite, last active':'1 new story suggested: resend invite'}window.scrollTo(0,0)}
+function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(function(){e.style.display='none'},3200)}
+function el(tag,text,cls){var e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+  var live=$('#live'),v=versions[current];live.textContent='';$('#gap-active').hidden=v.extra.indexOf('active')<0;
+  var h=el('h3','Team access','target');h.dataset.part='the heading';live.appendChild(h);
+  if(state==='empty'){live.appendChild(el('p','Just you so far. Invite a teammate to share the work.'));}
+  else if(state==='error'){live.appendChild(el('p','We could not load your team. Nothing was changed.'));live.appendChild(el('span','Try again','cta'));return}
+  else{
+    var t=el('table'),rows=[['Person','Role'],['Ana Reyes','Admin','today'],['Jo Park','Editor','3 days ago'],['sam@example.com','Invited','—']];
+    var active=v.extra.indexOf('active')>-1;
+    rows.forEach(function(r,i){var tr=el('tr',null,'target');tr.dataset.part=i?'the row for '+r[0]:'the table headings';tr.appendChild(el(i?'td':'th',r[0]));var td=el(i?'td':'th');if(i){td.appendChild(el('span',r[1],r[1]==='Invited'?'tag p':'tag'));if(r[1]==='Invited'){td.appendChild(el('u',' Resend'));var d=el('span','!','dot');d.title='Not in your code';td.appendChild(d)}}else td.textContent=r[1];tr.appendChild(td);if(active)tr.appendChild(el(i?'td':'th',i?r[2]:'Last active','hide-narrow'));t.appendChild(tr)});
+    live.appendChild(t);
+  }
+  var big=v.extra.indexOf('invite')>-1;
+  var b=el('span',big?'+ Invite a teammate':'Invite','cta target');b.dataset.part='the Invite button';if(big){b.style.display='block';b.style.textAlign='center';b.style.padding='9px'}b.style.marginTop='8px';if(!big)b.style.display='inline-block';live.appendChild(b);
+}
+function drawVersions(){var box=$('#versions');box.textContent='';versions.forEach(function(v,i){var b=el('button',v.label,'ver');b.setAttribute('aria-pressed',i===current);b.onclick=function(){current=i;drawVersions();render()};box.appendChild(b)})}
+function change(text){
+  if(!text.trim()){toast('Say what you would like changed.');return}
+  var extra=versions[current].extra.slice(),low=text.toLowerCase();
+  if(low.indexOf('invite')>-1&&low.indexOf('main')>-1)extra.push('invite');
+  else if(low.indexOf('active')>-1)extra.push('active');
+  else{toast('This walkthrough only acts on the two suggested changes.');return}
+  versions.push({label:(versions.length+1)+' · '+text.slice(0,34),extra:extra});current=versions.length-1;state='main';press('.state','s','main');drawVersions();render();$('#ask').value='';toast('Changed '+about+'. Nothing else was touched. Version '+versions.length+' saved.');
+}
+function press(sel,key,val){$$(sel).forEach(function(b){b.setAttribute('aria-pressed',b.dataset[key]===val)})}
+function drawing(){
+  timers.forEach(clearTimeout);timers=[];
+  var steps=[[300,15,'Researching how good tools handle team access.'],[1500,45,'Option A is ready. Drawing B.'],[2700,75,'Option B is ready. Drawing C.'],[3900,100,'All three are ready.']];
+  steps.forEach(function(s,i){timers.push(setTimeout(function(){$('#prog').style.width=s[1]+'%';$('#status').textContent=s[2];if(i>0){var slot=$('#s'+i);slot.textContent='';var src=$$('#compare .option')[i-1];slot.appendChild(el('h2',src.querySelector('h2').textContent));slot.appendChild(src.querySelector('.app').cloneNode(true))}},s[0]))});
+}
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){go(b.dataset.go);if(b.dataset.go==='draw')drawing()})});
+$('#start').onclick=function(){go('draw');drawing()};
+$$('.choice').forEach(function(b){b.onclick=function(){$$('.choice').filter(function(o){return o.parentNode===b.parentNode}).forEach(function(o){o.setAttribute('aria-pressed',o===b)})}});
+$$('.pick').forEach(function(b){b.onclick=function(){var c=b.closest('.option');$('#chosen').textContent=c.dataset.name;go('refine');if(c.dataset.name!=='Table')toast('This walkthrough shows refinement on the Table option only.')}});
+$$('.state').forEach(function(b){b.onclick=function(){state=b.dataset.s;press('.state','s',state);render()}});
+$$('.width').forEach(function(b){b.onclick=function(){$('#frame').style.width=b.dataset.w;press('.width','w',b.dataset.w)}});
+function setPicking(on){$('#point').setAttribute('aria-pressed',on);$('#live').classList.toggle('picking',on);$$('#live .target').forEach(function(t){if(on)t.setAttribute('tabindex','0');else t.removeAttribute('tabindex')})}
+$('#point').onclick=function(){setPicking($('#point').getAttribute('aria-pressed')!=='true')};
+function pick(e){if(!$('#live').classList.contains('picking'))return;var t=e.target.closest('.target');if(!t)return;about=t.dataset.part;$('#about').textContent='About: '+about;setPicking(false);$('#ask').focus()}
+$('#live').addEventListener('click',pick);
+$('#live').addEventListener('keydown',function(e){if(e.key==='Enter')pick(e)});
+$('#apply').onclick=function(){change($('#ask').value)};
+$$('.quick').forEach(function(b){b.onclick=function(){change(b.textContent)}});
+drawVersions();render();
+})();
+</script>
+</body>
+</html>

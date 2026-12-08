@@ -3158,3 +3158,8 @@ Append-only. One entry per signal. Never truncate or overwrite prior entries.
   signal-type: assumption-invalidated
   signal-text: A reviewed story assumed a single GitHub Actions concurrency group serialises simultaneous runs without loss; in fact only one run can be pending per group and an older pending run is cancelled, so a per-issue group with cancel-in-progress false is needed. Reviews read the story's own logic but not the platform semantics it depends on.
   source: agent-auto
+- date: 2026-12-07
+  session-phase: test-plan
+  signal-type: gap
+  signal-text: The design mock-up stories assume the step can research the web and read code in the web UI, but web UI model requests carry no tools and no code in src/ runs the file-read markers its prompt describes.
+  source: agent-auto

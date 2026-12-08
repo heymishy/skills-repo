@@ -3608,3 +3608,14 @@ Every skill that writes `pipeline-state.json` at a checkpoint documents the same
 **What happened:** one flaky check (`a1` AC1) was the first request a freshly deployed app receives, so its single 5-second budget included the cold start; the fix gives that first call a 15-second cold-start budget and keeps the 5-second requirement on a second, warm call. The other (`bri-s3.3` AC1, `/admin/credits`) had no measurement of its time or tenant count, so a product change would have been a guess; the test now prints status, elapsed time and tenant row count and changes no assertion.
 
 **Rule:** (1) Split a flake's budget by the thing that causes the variance (cold versus warm) instead of raising one number. (2) For a flake whose cause is unmeasured, add evidence capture, not a retry or a speculative product fix, and record the decision in `decisions.md`. (3) A quiet retry inside a test hides the evidence; the global retry already covers a one-off.
+
+---
+
+## D66 - A test that counts data it does not own will break the day someone else adds data; seeding from a document must anchor on the real block, not a mention of it
+
+**Date:** 2026-12-07
+**Observed at:** `design-mockup-generation` (pull request 1190), definition pass.
+
+**What happened:** (1) Adding five deferral records to `workspace/incidents.json` failed `check-ddft-s3`, which hard-coded "one incident has a linked feature"; the check was coupled to the live data file, so an unrelated feature's bookkeeping broke CI. (2) Seeding the guardrails from `architecture-guardrails.md` returned 0 items because the search matched a prose sentence naming the fenced block before the block itself; anchoring on the newline-delimited fence fixed it (51 seeded). (3) The definition pass had no recorded start time, so no timing line was written rather than inventing a duration.
+
+**Rule:** (1) A check that reads a live data file must compute its expected value from that file, or use its own fixture. (2) When extracting a fenced block from a document, anchor on the fence at line start, and fail loudly on zero items. (3) Record a skill's start time when the skill begins; a missing timing line is better than an invented one.
