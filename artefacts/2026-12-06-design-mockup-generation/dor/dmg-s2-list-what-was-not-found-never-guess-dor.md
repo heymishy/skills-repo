@@ -1,11 +1,12 @@
 ## Definition of Ready: List what was not found, and never draw a guess
 
-**Story reference:** `artefacts/2026-12-06-design-mockup-generation/stories/dmg-s2-list-what-was-not-found-never-guess.md`
-**Test plan reference:** `artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s2-list-what-was-not-found-never-guess-test-plan.md`
+**Story reference:** artefacts/2026-12-06-design-mockup-generation/stories/dmg-s2-list-what-was-not-found-never-guess.md
+**Test plan reference:** artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s2-list-what-was-not-found-never-guess-test-plan.md
+**Review artefact:** artefacts/2026-12-06-design-mockup-generation/review/dmg-s2-list-what-was-not-found-never-guess-review-2.md
 **Verification script:** `artefacts/2026-12-06-design-mockup-generation/verification-scripts/dmg-s2-list-what-was-not-found-never-guess-verification.md` (4 scenarios)
 **Assessed by:** Claude (agent)
 **Date:** 2026-12-08
-**Outcome:** Hard blocks pass. NOT signed off yet.
+**Outcome:** PROCEED. Hard blocks pass and the operator signed off on 2026-12-08.
 
 ---
 
@@ -36,7 +37,7 @@
 | W1 Non-functional requirements identified | Pass |
 | W2 Scope stability declared | Pass |
 | W3 MEDIUM review findings acknowledged | Pass, none open |
-| W4 Verification script reviewed by a domain expert | OPEN: awaiting the operator |
+| W4 Verification script reviewed by a domain expert | Risk accepted 2026-12-08: not confirmed as read (decisions.md) |
 | W5 No unaddressed uncertain gaps | Pass |
 
 ## Standards injection
@@ -46,7 +47,7 @@ The story has no `domain` field, so none is injected.
 ```
 ## Coding Agent Instructions
 
-Proceed: No, until the sign-off below is recorded
+Proceed: Yes
 Story: List what was not found, and never draw a guess — artefacts/2026-12-06-design-mockup-generation/stories/dmg-s2-list-what-was-not-found-never-guess.md
 Test plan: artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s2-list-what-was-not-found-never-guess-test-plan.md
 Contract: artefacts/2026-12-06-design-mockup-generation/dor/dmg-s2-list-what-was-not-found-never-guess-dor-contract.md
@@ -70,4 +71,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** Yes (epic oversight)
-**Signed off by:** Pending
+**Signed off by:** Hamish King, Platform Owner and tech lead, 2026-12-08 ("Yes all signed off")

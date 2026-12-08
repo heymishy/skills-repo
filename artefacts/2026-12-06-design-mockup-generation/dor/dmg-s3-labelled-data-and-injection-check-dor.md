@@ -1,11 +1,12 @@
 ## Definition of Ready: Treat repository and web text as labelled data, with a repeatable injection check
 
-**Story reference:** `artefacts/2026-12-06-design-mockup-generation/stories/dmg-s3-labelled-data-and-injection-check.md`
-**Test plan reference:** `artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s3-labelled-data-and-injection-check-test-plan.md`
+**Story reference:** artefacts/2026-12-06-design-mockup-generation/stories/dmg-s3-labelled-data-and-injection-check.md
+**Test plan reference:** artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s3-labelled-data-and-injection-check-test-plan.md
+**Review artefact:** artefacts/2026-12-06-design-mockup-generation/review/dmg-s3-labelled-data-and-injection-check-review-2.md
 **Verification script:** `artefacts/2026-12-06-design-mockup-generation/verification-scripts/dmg-s3-labelled-data-and-injection-check-verification.md` (6 scenarios)
 **Assessed by:** Claude (agent)
 **Date:** 2026-12-08
-**Outcome:** Hard blocks pass. NOT signed off yet.
+**Outcome:** PROCEED. Hard blocks pass and the operator signed off on 2026-12-08.
 
 ---
 
@@ -36,8 +37,8 @@
 | W1 Non-functional requirements identified | Pass |
 | W2 Scope stability declared | Pass |
 | W3 MEDIUM review findings acknowledged | Pass, none open |
-| W4 Verification script reviewed by a domain expert | OPEN: awaiting the operator |
-| W5 No unaddressed uncertain gaps | OPEN: nothing stops a production promotion that lacks a passing injection result (AC5) |
+| W4 Verification script reviewed by a domain expert | Risk accepted 2026-12-08: not confirmed as read (decisions.md) |
+| W5 No unaddressed uncertain gaps | Risk accepted 2026-12-08: nothing stops a production promotion that lacks a passing injection result (AC5) |
 
 ## Standards injection
 
@@ -46,7 +47,7 @@ The story has no `domain` field, so none is injected.
 ```
 ## Coding Agent Instructions
 
-Proceed: No, until the sign-off below is recorded
+Proceed: Yes
 Story: Treat repository and web text as labelled data, with a repeatable injection check — artefacts/2026-12-06-design-mockup-generation/stories/dmg-s3-labelled-data-and-injection-check.md
 Test plan: artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s3-labelled-data-and-injection-check-test-plan.md
 Contract: artefacts/2026-12-06-design-mockup-generation/dor/dmg-s3-labelled-data-and-injection-check-dor-contract.md
@@ -70,4 +71,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** Yes (epic oversight, and platform owner for a Tier 3 risk-reduction metric)
-**Signed off by:** Pending
+**Signed off by:** Hamish King, Platform Owner and tech lead, 2026-12-08 ("Yes all signed off")

@@ -52747,11 +52747,11 @@
             {
               "slug": "dmg-s1",
               "name": "Take a described screen to an approved mock-up with a standalone preview",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:13:31.541Z",
+              "updatedAt": "2026-12-08T07:17:46.016Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 26,
@@ -52761,16 +52761,17 @@
               "acTotal": 12,
               "acVerified": 0,
               "hasLayoutDependentGaps": true,
-              "e2eToolingRequired": true
+              "e2eToolingRequired": true,
+              "dorStatus": "signed-off"
             },
             {
               "slug": "dmg-s2",
               "name": "List what was not found, and never draw a guess",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:13:31.572Z",
+              "updatedAt": "2026-12-08T07:17:46.222Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 12,
@@ -52780,16 +52781,17 @@
               "acTotal": 6,
               "acVerified": 0,
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "dorStatus": "signed-off"
             },
             {
               "slug": "dmg-s3",
               "name": "Treat repository and web text as labelled data, with a repeatable injection check",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:13:31.572Z",
+              "updatedAt": "2026-12-08T07:17:46.444Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 20,
@@ -52799,7 +52801,8 @@
               "acTotal": 8,
               "acVerified": 0,
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "dorStatus": "signed-off"
             },
             {
               "slug": "dmg-s4",
