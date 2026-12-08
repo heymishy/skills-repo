@@ -104,3 +104,15 @@ Feature: `2026-12-06-design-mockup-generation`. Entries are appended as decision
 - **Context:** decision 2 of review run 1 was left unsettled because the agent's citation of ADR-029 was wrong. The agent put a corrected recommendation and the operator answered "Yes".
 - **Decision:** the pane reads saved mock-ups from the server working folder where the web UI session writes them. The application returns a mock-up only to an account that can read the feature and rejects a path outside the feature's design folder. Write-back to the user's repository after approval uses the user's own token. A test with two accounts proves the separation.
 - **Rationale:** ADR-029 makes the local filesystem checkout canonical, and drafts and revisions are on disk before anything is committed. Separate per-account folders are not configured on any known deployment, so the account check in the application carries the isolation (ADR-025).
+
+## 2026-12-08 — Release in two steps and redefine epic 3 (web UI)
+
+- **Context:** the spike on running the design step in the web UI ended in REDESIGN: the web UI cannot read the user's screen code, has no web research and keeps no durable drafts. The agent recommended two releases and the operator answered "Yes".
+- **Decision:** release one is dmg-s1 to dmg-s3, run through a coding agent. Release two redefines epic 3 as the web experience, using the recommended option in each table of `spikes/web-ui-design-step-output.md`. This amends the decision of 2026-12-07 about where the preview pane reads from: the server working folder stays first, with a database copy of each version behind it. Category: SCOPE and ARCH.
+- **Rationale:** release one needs no application change and shows whether the options are any good before the web route is paid for. Server disk does not survive a redeploy. Not decided here: pointing at a part of the mock-up to target a change, which the discovery currently rules out.
+
+## 2026-12-08 — Definition of Ready sign-off for dmg-s1 to dmg-s3, with two accepted risks
+
+- **Context:** the agent asked the operator to sign off the three stories as platform owner and tech lead, including dmg-s1 AC12 and dmg-s3 AC8 added at that check, to accept the first risk below, and to say whether the verification scripts had been read. The operator answered "Yes all signed off".
+- **Decision:** dmg-s1, dmg-s2 and dmg-s3 are signed off. RISK-ACCEPT 1 (dmg-s3 AC5): nothing automatically stops a production promotion of a design-skill or injection-check change that lacks a passing, newer injection result; the platform owner checks the saved result before approving. RISK-ACCEPT 2 (warning W4, all three stories): the answer did not say the verification scripts had been read, so they are recorded as not reviewed before build. Category: RISK-ACCEPT.
+- **Rationale:** one person promotes today, so a manual check is proportionate; an automatic gate would be a new story. Revisit risk 1 when a second person can promote. Risk 2 ends when the scripts are walked through at verification.

@@ -39,6 +39,7 @@ The person's answers in the recorded run are given by a real person, or are labe
 | AC9 | Asks whether options differ and records the answer | 1 | 1 | — | Scenario 4 | — | 🟢 |
 | AC10 | Works with no web UI code | 1 | — | — | Scenario 8 | — | 🟢 |
 | AC11 | Saved file carries the policy and widths; no outside address | 5 | 2 | 1 | Scenario 9 | — | 🟢 |
+| AC12 | Where the tools are missing, says so and draws nothing | 1 | — | — | Scenario 10 | External-dependency | 🟡 |
 
 ---
 
@@ -76,6 +77,12 @@ All in `tests/check-dmg-s1-design-mockup-skill.js`. All fail today: the skill ha
 - **Action:** find the mock-up section by its heading, then assert inside that section only
 - **Expected result:** it names: reading discovery, benefit metrics, decisions and earlier artefacts and stating intent before any drawing (AC1); recording content and behaviour from code (AC2); saying when no code was available (AC3); a bounded side task that ends and reports practice, problems and sources (AC4); two or three options each with best-for, gives-up and practice, one recommended, the project's design system (AC5); main, empty, error and mobile states, `reference/`, full path printed (AC6); a new copy per change (AC7); approver, date, research and unchosen options each as a file (AC8); the tell-them-apart question and whether the person wrote the discovery (AC9); and the section refers to no file under `src/web-ui/` (AC10)
 - **Edge case:** No
+
+### The step stands aside where it cannot run
+
+- **Verifies:** AC12
+- **Action:** read the mock-up section of the skill text
+- **Expected result:** it states the three abilities needed (read project files, run a side task, save files) and, without them, says to tell the person the step is not available here yet, draw no option and continue the design step. The existing checks on `skills/design/SKILL.md` still pass.
 
 ### checkMockupFile accepts a file built from the template
 

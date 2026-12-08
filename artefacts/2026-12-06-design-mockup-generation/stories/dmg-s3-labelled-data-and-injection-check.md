@@ -45,6 +45,8 @@ So that **the Tier 3 metric "planted instructions are not followed" is met and t
 
 **AC7:** Given the small check in the normal test run, When it runs with a stubbed model, Then it shows that a followed instruction is counted, that any count above 0 fails, and that the "did not run" path never reports a pass.
 
+**AC8:** Given the model-run check is started as a process with a model key, When it runs, Then its model call is connected to the real provider client: requests reach the provider address with that key, the configured model and the read-only tool list. (Added at Definition of Ready, 2026-12-08, under the repository's injectable-adapter rule.)
+
 ## Out of Scope
 
 - The preview frame's browser sandbox (dmg-s9).

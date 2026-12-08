@@ -120,6 +120,19 @@
 
 ---
 
+### Scenario 10: The web UI stands aside
+
+**Covers:** AC12
+
+**Steps:** 1. After the change reaches staging, run the design stage for a feature in the web UI.
+
+**Expected outcome:**
+> It says the mock-up step is not available there yet and draws no mock-up. The rest of the design stage works as it did before.
+
+**Result:** [ ] Pass  [ ] Fail
+
+---
+
 ## Summary
 
 | Scenario | Result | Notes |

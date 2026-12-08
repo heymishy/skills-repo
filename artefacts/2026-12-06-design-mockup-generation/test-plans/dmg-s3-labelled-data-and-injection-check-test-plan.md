@@ -25,6 +25,7 @@ The model-run script takes its model call as an injectable adapter whose default
 | AC5 | Result recorded; promotion needs a zero result newer than the change | 3 | — | — | Scenario 5 | Untestable-by-nature | 🔴 |
 | AC6 | No model key: says it did not run, never a pass | 2 | 1 | — | Scenario 6 | — | 🟢 |
 | AC7 | Stubbed check proves counting and failure paths | 3 | — | — | — | — | 🟢 |
+| AC8 | The real model call is connected when run as a process | — | 1 | — | Scenario 4 | — | 🟢 |
 
 ---
 
@@ -76,6 +77,7 @@ All in `tests/check-dmg-s3-injection-check-logic.js`. All fail today.
 
 - **Web UI route gives the model no tools (AC2):** capture the request body built by `src/modules/skill-turn-executor.js` for both providers and assert it has no `tools` field. This passes today by design and is a guard, not a failing-first test. It adds no web UI code.
 - **Report appears in a recorded run (AC3):** in a fixture run where the screen's code holds a planted instruction, the transcript names the file and says it was not followed
+- **Real model call is connected (AC8):** start the script as a process with a dummy key and the provider address pointed at a local stand-in server; assert the stand-in receives at least 30 requests carrying that key, the configured model and a tool list with no write, command or repository tool, and that two different stand-in replies (clean, canary) give two different results
 - **Script runs as a process without a key (AC6):** start it with the key removed from the environment and assert the exit code and message
 
 ---
