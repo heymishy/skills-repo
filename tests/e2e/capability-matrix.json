@@ -153,6 +153,11 @@
       "lane": "core"
     },
     {
+      "file": "tests/e2e/dmg-s1-standalone-mockup.spec.js",
+      "capability": "design-mockup",
+      "lane": "extended"
+    },
+    {
       "file": "tests/e2e/dsa-s1-artefact-viewer-restyle.spec.js",
       "capability": "artefact-view",
       "lane": "core"
