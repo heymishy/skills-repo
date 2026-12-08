@@ -52751,14 +52751,14 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-07T06:56:26.065Z",
+              "updatedAt": "2026-12-08T07:13:31.541Z",
               "testPlan": {
                 "status": "written",
-                "totalTests": 25,
+                "totalTests": 26,
                 "passing": 0,
                 "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s1-described-screen-to-approved-mockup-test-plan.md"
               },
-              "acTotal": 11,
+              "acTotal": 12,
               "acVerified": 0,
               "hasLayoutDependentGaps": true,
               "e2eToolingRequired": true
@@ -52770,7 +52770,7 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-07T06:56:26.194Z",
+              "updatedAt": "2026-12-08T07:13:31.572Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 12,
@@ -52789,14 +52789,14 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-07T06:56:26.332Z",
+              "updatedAt": "2026-12-08T07:13:31.572Z",
               "testPlan": {
                 "status": "written",
-                "totalTests": 19,
+                "totalTests": 20,
                 "passing": 0,
                 "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s3-labelled-data-and-injection-check-test-plan.md"
               },
-              "acTotal": 7,
+              "acTotal": 8,
               "acVerified": 0,
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false

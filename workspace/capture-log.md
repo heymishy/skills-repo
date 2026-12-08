@@ -3163,3 +3163,9 @@ Append-only. One entry per signal. Never truncate or overwrite prior entries.
   signal-type: gap
   signal-text: The design mock-up stories assume the step can research the web and read code in the web UI, but web UI model requests carry no tools and no code in src/ runs the file-read markers its prompt describes.
   source: agent-auto
+
+- date: 2026-12-08
+  session-phase: definition-of-ready
+  signal-type: gap
+  signal-text: The web UI ships the same skills/ files as the coding-agent route, so a step released "for the coding agent only" reaches web users unless the skill text itself stands aside where its tools are missing.
+  source: agent-auto

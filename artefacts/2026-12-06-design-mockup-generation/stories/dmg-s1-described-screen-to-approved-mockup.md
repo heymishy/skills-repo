@@ -57,6 +57,8 @@ So that **a mock-up is approved before any story is written, which moves Metric 
 
 **AC11:** Given the standalone file, When it is saved, Then it carries the content security policy and declares its own list of widths, both copied from the single template named in Architecture Constraints, and a check on a saved file finds no network source and no reference to an outside address.
 
+**AC12:** Given the step is loaded somewhere that cannot read project files, run a side task and save files (the web UI today), When the design step runs, Then it says the mock-up step is not available there yet, draws no option, and carries on with the rest of the design step as before. (Added at Definition of Ready, 2026-12-08: the web UI ships the same skill file, and release one is for the coding-agent route only.)
+
 ## Out of Scope
 
 - The preview pane in the web UI (dmg-s9), the light run (dmg-s6) and how the step is offered (dmg-s7). This story is always a full run and always started by the user.
