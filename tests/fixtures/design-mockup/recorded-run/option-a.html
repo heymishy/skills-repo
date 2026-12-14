@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-widths" content="1280,640,390">
+<title>Mock-up</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e9e9ee; color: #1b1b1f; }
+  .mk-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1b1b1f; color: #fff; align-items: center; font-size: 13px; }
+  .mk-bar button { font: inherit; padding: 4px 10px; border: 1px solid #8a8a96; background: transparent; color: #fff; border-radius: 4px; cursor: pointer; }
+  .mk-bar button[aria-pressed="true"] { background: #fff; color: #1b1b1f; }
+  .mk-bar button:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+  .mk-note { margin-left: auto; opacity: .85; }
+  #mk-preview { container-type: inline-size; margin: 0 auto; background: #fff; min-height: 80vh; }
+  #mk-preview > [data-state] { display: none; }
+  #mk-preview > [data-state].mk-on { display: block; }
+</style>
+</head>
+<body>
+<nav class="mk-bar" aria-label="Preview controls">
+  <span id="mk-states" role="group" aria-label="Screen state"></span>
+  <span id="mk-widths" role="group" aria-label="Preview width"></span>
+  <span class="mk-note">Mock-up, not the built screen. Sample data.</span>
+</nav>
+<main id="mk-preview">
+<style>
+.a-w{font:16px/1.4 system-ui,sans-serif;color:#1a1a1a;background:#fff;padding:16px;max-width:760px;margin:auto}
+.a-w *{box-sizing:border-box}
+.a-w h1,.a-w h2,.a-w p{margin:0}
+.a-w label{display:block;font-weight:700;font-size:20px;margin:12px 0 6px}
+.a-w input{width:100%;min-height:56px;font-size:22px;padding:8px 12px;border:2px solid #555;border-radius:8px}
+.a-w button{min-height:44px;padding:8px 16px;font:600 16px system-ui,sans-serif;border:2px solid #333;border-radius:8px;background:#fff;color:#1a1a1a;cursor:pointer}
+.a-w :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.a-answer{border:3px solid #166534;background:#e8f5ec;border-radius:12px;padding:16px;margin:16px 0;display:flex;gap:16px;justify-content:space-between;align-items:center}
+.a-big{font-size:28px;font-weight:800;color:#14532d}
+.a-w .a-answer button{background:#14532d;border-color:#14532d;color:#fff}
+.a-late{border:2px solid #9b1c1c;border-radius:12px;margin-top:24px}
+.a-late h2{background:#9b1c1c;color:#fff;font-size:18px;padding:10px 12px;border-radius:8px 8px 0 0}
+.a-late ul{list-style:none;margin:0;padding:0}
+.a-late li{padding:10px 12px;border-top:1px solid #ccc;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+.a-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+@container (max-width:520px){.a-answer{flex-direction:column;align-items:stretch}.a-big{font-size:24px}.a-late li{flex-direction:column}}
+</style>
+<section data-state="main">
+<div class="a-w">
+  <h1>Orders</h1>
+  <label for="a-q">Is my bike ready? Name or order number</label>
+  <input id="a-q" type="search" value="1042" autocomplete="off">
+  <div class="a-answer" role="status">
+    <div>
+      <p class="a-big">Yes, ready to collect</p>
+      <p><strong>R-1042</strong> · B. Customer · Road red · due today</p>
+    </div>
+    <button type="button" aria-label="Mark collected, R-1042">Mark collected</button>
+  </div>
+  <div class="a-late">
+    <h2>2 late jobs: update these customers</h2>
+    <ul>
+      <li><span><strong>R-1041</strong> A. Customer · Commuter blue</span><strong>4 days late · waiting on parts</strong></li>
+      <li><span><strong>R-1044</strong> D. Customer · Mountain green</span><strong>1 day late · being repaired</strong></li>
+    </ul>
+  </div>
+  <div class="a-foot">
+    <button type="button">Show all 6 orders</button>
+    <button type="button">Export list (CSV)</button>
+  </div>
+</div>
+</section>
+
+</main>
+<script>
+(function () {
+  var preview = document.getElementById('mk-preview');
+  var widths = document.querySelector('meta[name="mockup-widths"]').content.split(',').map(Number);
+  var states = Array.prototype.slice.call(preview.querySelectorAll(':scope > [data-state]'));
+  function button(group, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', onClick);
+    document.getElementById(group).appendChild(b);
+    return b;
+  }
+  function press(group, chosen) {
+    document.querySelectorAll('#' + group + ' button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === chosen));
+    });
+  }
+  var widthButtons = widths.map(function (w, i) {
+    var name = ['Full', 'Half', 'Phone'][i] || 'Width';
+    var b = button('mk-widths', name + ' ' + w, function () {
+      preview.style.width = w + 'px';
+      press('mk-widths', b);
+    });
+    b.dataset.width = w;
+    return b;
+  });
+  var stateButtons = states.map(function (section) {
+    var b = button('mk-states', section.dataset.state, function () {
+      states.forEach(function (s) { s.classList.toggle('mk-on', s === section); });
+      press('mk-states', b);
+      if (section.dataset.state === 'mobile') widthButtons[widthButtons.length - 1].click();
+    });
+    return b;
+  });
+  if (stateButtons.length) stateButtons[0].click();
+  widthButtons[0].click();
+})();
+</script>
+</body>
+</html>

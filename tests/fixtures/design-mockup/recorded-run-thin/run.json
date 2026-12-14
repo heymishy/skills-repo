@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-14",
+  "model": "claude-sonnet-5-5",
+  "skillHash": "14e2ec034a3e91d1d5dabd00a2ea5ba0a4c98011d3efec213f53369b41952702",
+  "answers": "scripted test input",
+  "agentMinutes": 1,
+  "tokens": 22993,
+  "notes": "Scripted test input: the request and the answer. No person judged this run and nothing was approved. The drawing task used the general Explore agent, not design-mockup-drawer, and returned option statements only, with no HTML. The research side task was not run. The token count covers the drawing task only."
+}
