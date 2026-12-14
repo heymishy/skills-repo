@@ -62,3 +62,9 @@ Question: do you approve chosen-v1.html? Answer: "Yes". Question: what name shou
 ## Approval recorded
 
 `approval.md` was written on 2026-12-14 with Hamish King as approver of `chosen-v1.html`.
+
+## Scripted change, added after approval (scripted test input)
+
+This part was not asked for by the approver, who wanted no change. It exists so the test for a saved change has a second version to check. The scripted change is: "Make the group headings larger." The approval above stays on `chosen-v1.html`, and nobody has approved v2.
+
+I applied it, kept `chosen-v1.html` as it was, and saved a new copy. Full path: C:\Users\Hamis\code\skills repo\.worktrees\dmg\tests\fixtures\design-mockup\recorded-run\chosen-v2.html
