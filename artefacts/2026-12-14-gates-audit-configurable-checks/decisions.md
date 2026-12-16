@@ -134,3 +134,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Rationale:** Something a sceptic can look at exists early, and the loop layout is tested while falling back to the winding track is still cheap.
 **Scope notes:** No story goes beyond the discovery scope as amended on 2026-12-17. The tenant's early switch to blocking sits in gac-s11 (epic 4) because it needs tenant rule files.
 **Open before coding:** the check list's completeness is addressed by gac-s1; the CI credential design blocks gac-s14; the read-only access design blocks gac-s15.
+
+---
+
+## 2026-12-17: When a test result stops counting
+
+**Context:** As first written, every gate would read "uncovered" 30 days after any refresh.
+**Decision:** After release a result counts until the model, the test cases or the rule changes, and for at most 90 days. The release-day measure (Metric 1) still requires results no more than 30 days old.
+**Rationale:** The owner chose "A". Keeping 30 days would mean a paid refresh every month; counting only changes could show a sceptic a year-old result.

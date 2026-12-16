@@ -36,7 +36,7 @@ So that **I can weigh the number instead of taking it on trust**.
 
 **AC3:** Given a labelled sample of at least 30 outputs, When agreement is computed, Then the agreement, sample size, labeller and date are saved and shown.
 
-**AC4:** Given a result older than 30 days or from a different model, When it is shown, Then it is labelled old and the gate reads "uncovered".
+**AC4:** Given a result older than 90 days, or produced before the current model, test cases or rule changed, When it is shown after release, Then it is labelled old and the gate reads "uncovered".
 
 **AC5:** Given outputs sampled from at least 5 skills, When the labeller records pass or fail for each, Then the judge's score is not shown until that label is saved.
 

@@ -53625,10 +53625,10 @@
               "slug": "gac-s9",
               "name": "Show each AI check's reliability and whether people have checked the judge",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-16T20:06:04.757Z"
             }
           ]
         },
