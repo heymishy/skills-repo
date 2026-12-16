@@ -105,7 +105,8 @@ function checkCover(root, entry, fail) {
   else if (!claim.text.includes(entry.key + ' FAIL')) fail('codeCheck.text must quote the "' + entry.key + ' FAIL" message');
 }
 
-// Finds the line a reference quotes. A whole trimmed line must equal the quoted text, so commenting a line out breaks it.
+// Finds the line a reference quotes. A whole trimmed line must equal the quoted text, so commenting a line out with a line comment breaks it.
+// A cited line inside a multi-line block comment, or in unreachable code, is not detected.
 // A source (strict) must be at its named line. For evidence the number is a hint when the line occurs only once.
 function resolveReference(root, ref, strict) {
   const resolved = path.resolve(root, ref.file);

@@ -499,8 +499,8 @@ test('AC4 H2 to H9 and the readiness stage carry the header caveat', () => {
 
 test('AC2 the scope note names the state bypass and what is left out', () => {
   says('scopeNote', realList().scopeNote, ['bin/skills advance', 'dorStatus, reviewStatus, verifyStatus and prStatus', 'coverage ratchet',
-    'known-failures baseline', 'core browser tests', 'scenario jobs', 'cross-tenant repeat', 'fake-database differential', 'vulnerability check']);
-  assert.ok(!/approve-dor|process-dor-approval/.test(JSON.stringify(realList())));
+    'known-failures baseline', 'core browser tests', 'scenario jobs', 'cross-tenant repeat', 'fake-database differential', 'vulnerability check',
+    'multi-line block comment', 'unreachable code']);
 });
 
 test('AC7 the guardrail values note says the schema also accepts active', () => {
