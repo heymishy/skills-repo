@@ -110,7 +110,7 @@ From `product/constraints.md`:
 
 Hamish King — Platform Owner — 2026-12-16. The approval was given in conversation as "Yes I don" in reply to "Do you approve the discovery as it now reads, as Hamish King?", read as "Yes, I do".
 
-The amendment of 2026-12-17 is awaiting the owner's approval.
+Amendment of 2026-12-17 (status view and recorded rule checks) approved: Hamish King — Platform Owner — 2026-12-17. The approval was given in conversation as "Yes approved" in reply to "Do you approve the amended discovery, as Hamish King?"
 
 ## Related
 

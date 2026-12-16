@@ -141,7 +141,7 @@ Existing web service and existing shared package; no new service. Tenant CI read
 
 | # | Question | Owner | Blocking definition? |
 |---|----------|-------|----------------------|
-| 1 | The discovery does not include the status view or running and recording rule checks in the web interface. Amend the discovery, or carry them as named additions in the epics? | Hamish King | Yes |
+| 1 | Resolved 2026-12-17: the status view and the recorded rule checks were added to the discovery and the amendment was approved | Hamish King | No |
 | 2 | Is the list of checks complete? Model judgements inside skills are only partly mapped | Hamish King | Yes |
 | 3 | How is a per-tenant CI credential held and granted? | Hamish King | Yes, for the CI stories |
 | 4 | How is read-only access granted (sign-in, signed link or other)? | Hamish King | No; second release step, blocking for its own story |
