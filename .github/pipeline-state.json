@@ -53821,11 +53821,11 @@
           "id": "ils-s1",
           "slug": "ils-s1",
           "name": "A story cannot be marked branch complete without its inner loop artefacts",
-          "stage": "test-plan",
+          "stage": "definition-of-ready",
           "health": "green",
           "acTotal": 8,
           "acVerified": 0,
-          "updatedAt": "2026-12-16T21:36:51.833Z",
+          "updatedAt": "2026-12-16T22:15:02.971Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
@@ -53833,7 +53833,8 @@
             "totalTests": 8,
             "passing": 0,
             "artefact": "artefacts/2026-12-17-inner-loop-enforcement/test-plans/ils-s1-test-plan.md"
-          }
+          },
+          "dorStatus": "signed-off"
         }
       ]
     },
@@ -53852,11 +53853,11 @@
           "id": "rsr-s1",
           "slug": "rsr-s1",
           "name": "Remove the unused comment sign-off route",
-          "stage": "test-plan",
+          "stage": "definition-of-ready",
           "health": "green",
           "acTotal": 3,
           "acVerified": 0,
-          "updatedAt": "2026-12-16T22:11:57.342Z",
+          "updatedAt": "2026-12-16T22:15:03.373Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
@@ -53864,7 +53865,8 @@
             "totalTests": 3,
             "passing": 0,
             "artefact": "artefacts/2026-12-17-remove-comment-sign-off/test-plans/rsr-s1-test-plan.md"
-          }
+          },
+          "dorStatus": "signed-off"
         }
       ]
     }

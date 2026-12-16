@@ -35,7 +35,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner signs off
+Proceed: Yes
 Story: Remove the unused comment sign-off route - artefacts/2026-12-17-remove-comment-sign-off/stories/rsr-s1.md
 Test plan: artefacts/2026-12-17-remove-comment-sign-off/test-plans/rsr-s1-test-plan.md
 
@@ -51,4 +51,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** Awaiting the owner's confirmation
+**Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Yes" to "As engineering lead, do you sign off ils-s1 and rsr-s1 to be built?"

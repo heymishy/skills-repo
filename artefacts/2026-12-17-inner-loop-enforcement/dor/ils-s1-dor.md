@@ -35,7 +35,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner signs off
+Proceed: Yes
 Story: A story cannot be marked branch complete without its inner loop artefacts - artefacts/2026-12-17-inner-loop-enforcement/stories/ils-s1.md
 Test plan: artefacts/2026-12-17-inner-loop-enforcement/test-plans/ils-s1-test-plan.md
 
@@ -51,4 +51,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** Awaiting the owner's confirmation
+**Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Yes" to "As engineering lead, do you sign off ils-s1 and rsr-s1 to be built?"
