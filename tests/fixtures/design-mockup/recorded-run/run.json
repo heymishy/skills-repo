@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-08 to 2026-12-14",
+  "model": "claude-sonnet-5-5",
+  "skillHash": "14e2ec034a3e91d1d5dabd00a2ea5ba0a4c98011d3efec213f53369b41952702",
+  "answers": "person",
+  "agentMinutes": 1,
+  "tokens": 90923,
+  "notes": "Scripted test input: the opening request and the invented sample feature. Answered by a person: whether the options can be told apart, which option to take forward (B), whether they wrote the discovery (no), that they wanted no change after the first version (so the person made no second version), the approval and the approver's name. The side tasks used the general fetch agent (WebFetch only, no search) for research and the Explore agent (it can run commands, though it used no tools) for drawing, not the design-mockup-researcher and design-mockup-drawer agents, so this run does not show the tool limits holding. The token count covers the two side tasks only. The drawing task invented the rule that Mark collected shows only on ready orders. The person judged the options as drawn and was not shown a second round. chosen-v2.html comes from a scripted change (\"Make the group headings larger\") that was added after the approval; it is scripted test input, nobody approved it, and the approval stays on chosen-v1.html."
+}

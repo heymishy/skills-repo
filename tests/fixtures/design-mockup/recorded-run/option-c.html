@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-widths" content="1280,640,390">
+<title>Mock-up</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e9e9ee; color: #1b1b1f; }
+  .mk-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1b1b1f; color: #fff; align-items: center; font-size: 13px; }
+  .mk-bar button { font: inherit; padding: 4px 10px; border: 1px solid #8a8a96; background: transparent; color: #fff; border-radius: 4px; cursor: pointer; }
+  .mk-bar button[aria-pressed="true"] { background: #fff; color: #1b1b1f; }
+  .mk-bar button:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+  .mk-note { margin-left: auto; opacity: .85; }
+  #mk-preview { container-type: inline-size; margin: 0 auto; background: #fff; min-height: 80vh; }
+  #mk-preview > [data-state] { display: none; }
+  #mk-preview > [data-state].mk-on { display: block; }
+</style>
+</head>
+<body>
+<nav class="mk-bar" aria-label="Preview controls">
+  <span id="mk-states" role="group" aria-label="Screen state"></span>
+  <span id="mk-widths" role="group" aria-label="Preview width"></span>
+  <span class="mk-note">Mock-up, not the built screen. Sample data.</span>
+</nav>
+<main id="mk-preview">
+<style>
+.c-w{font:16px/1.4 system-ui,sans-serif;color:#1a1a1a;background:#fff;padding:16px}
+.c-w *{box-sizing:border-box}
+.c-w h1{margin:0 0 8px}
+.c-w label{display:block;font-weight:600}
+.c-w input{width:100%;max-width:480px;min-height:48px;font-size:18px;padding:8px 12px;border:2px solid #555;border-radius:6px}
+.c-w button{min-height:44px;padding:8px 14px;font:600 16px system-ui,sans-serif;border:2px solid #333;border-radius:6px;background:#fff;color:#1a1a1a;cursor:pointer}
+.c-w :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.c-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.c-w .c-bar [aria-pressed="true"]{background:#1a1a1a;color:#fff}
+.c-w .c-export{margin-left:auto}
+.c-w ul{list-style:none;margin:0;padding:0;border-top:1px solid #767676}
+.c-w li{display:grid;grid-template-columns:5rem 1.2fr 1.2fr 2fr 9rem 10rem;gap:4px 12px;align-items:center;min-height:60px;padding:8px;border-bottom:1px solid #767676;border-left:8px solid transparent}
+.c-w li.c-late{border-left-color:#9b1c1c;background:#fdecec}
+.c-s{font-weight:700}
+.c-late .c-s{color:#8a1515}
+.c-ready{color:#14532d}
+.c-parts{color:#713f12}
+@container (max-width:900px){.c-w li{grid-template-columns:5rem 1fr 1fr}.c-w .c-s{grid-column:1/3}}
+@container (max-width:480px){.c-w li{grid-template-columns:1fr auto}.c-w .c-s,.c-w li button,.c-bike{grid-column:1/-1}.c-w .c-export{margin-left:0}}
+</style>
+<section data-state="main">
+<div class="c-w">
+  <h1>Orders</h1>
+  <label for="c-q">Find by name or order number</label>
+  <input id="c-q" type="search" autocomplete="off">
+  <div class="c-bar" role="group" aria-label="Show">
+    <button type="button" aria-pressed="true">✓ All (6)</button>
+    <button type="button" aria-pressed="false">Late (2)</button>
+    <button type="button" aria-pressed="false">Ready (2)</button>
+    <button type="button" aria-pressed="false">Waiting on parts (2)</button>
+    <button type="button" class="c-export">Export list (CSV)</button>
+  </div>
+  <ul>
+    <li class="c-late"><span>R-1041</span><strong>A. Customer</strong><span class="c-bike">Commuter blue</span><span class="c-s">Late 4 days · Waiting on parts</span><span>Due 4 Dec</span></li>
+    <li class="c-late"><span>R-1044</span><strong>D. Customer</strong><span class="c-bike">Mountain green</span><span class="c-s">Late 1 day · Being repaired</span><span>Due 7 Dec</span></li>
+    <li><span>R-1045</span><strong>E. Customer</strong><span class="c-bike">Folding black</span><span class="c-s c-ready">Ready to collect</span><span>Due 5 Dec</span><button type="button" aria-label="Mark collected, R-1045">Mark collected</button></li>
+    <li><span>R-1042</span><strong>B. Customer</strong><span class="c-bike">Road red</span><span class="c-s c-ready">Ready to collect</span><span>Due today</span><button type="button" aria-label="Mark collected, R-1042">Mark collected</button></li>
+    <li><span>R-1043</span><strong>C. Customer</strong><span class="c-bike">Cargo</span><span class="c-s">Being repaired</span><span>Due tomorrow</span></li>
+    <li><span>R-1046</span><strong>F. Customer</strong><span class="c-bike">Kids yellow</span><span class="c-s c-parts">Waiting on parts</span><span>Due 11 Dec</span></li>
+  </ul>
+</div>
+</section>
+
+</main>
+<script>
+(function () {
+  var preview = document.getElementById('mk-preview');
+  var widths = document.querySelector('meta[name="mockup-widths"]').content.split(',').map(Number);
+  var states = Array.prototype.slice.call(preview.querySelectorAll(':scope > [data-state]'));
+  function button(group, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', onClick);
+    document.getElementById(group).appendChild(b);
+    return b;
+  }
+  function press(group, chosen) {
+    document.querySelectorAll('#' + group + ' button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === chosen));
+    });
+  }
+  var widthButtons = widths.map(function (w, i) {
+    var name = ['Full', 'Half', 'Phone'][i] || 'Width';
+    var b = button('mk-widths', name + ' ' + w, function () {
+      preview.style.width = w + 'px';
+      press('mk-widths', b);
+    });
+    b.dataset.width = w;
+    return b;
+  });
+  var stateButtons = states.map(function (section) {
+    var b = button('mk-states', section.dataset.state, function () {
+      states.forEach(function (s) { s.classList.toggle('mk-on', s === section); });
+      press('mk-states', b);
+      if (section.dataset.state === 'mobile') widthButtons[widthButtons.length - 1].click();
+    });
+    return b;
+  });
+  if (stateButtons.length) stateButtons[0].click();
+  widthButtons[0].click();
+})();
+</script>
+</body>
+</html>

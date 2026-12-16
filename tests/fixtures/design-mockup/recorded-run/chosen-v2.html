@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-widths" content="1280,640,390">
+<title>Mock-up</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e9e9ee; color: #1b1b1f; }
+  .mk-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1b1b1f; color: #fff; align-items: center; font-size: 13px; }
+  .mk-bar button { font: inherit; padding: 4px 10px; border: 1px solid #8a8a96; background: transparent; color: #fff; border-radius: 4px; cursor: pointer; }
+  .mk-bar button[aria-pressed="true"] { background: #fff; color: #1b1b1f; }
+  .mk-bar button:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+  .mk-note { margin-left: auto; opacity: .85; }
+  #mk-preview { container-type: inline-size; margin: 0 auto; background: #fff; min-height: 80vh; }
+  #mk-preview > [data-state] { display: none; }
+  #mk-preview > [data-state].mk-on { display: block; }
+</style>
+</head>
+<body>
+<nav class="mk-bar" aria-label="Preview controls">
+  <span id="mk-states" role="group" aria-label="Screen state"></span>
+  <span id="mk-widths" role="group" aria-label="Preview width"></span>
+  <span class="mk-note">Mock-up, not the built screen. Sample data.</span>
+</nav>
+<main id="mk-preview">
+<style>
+.b-w{font:16px/1.4 system-ui,sans-serif;color:#1a1a1a;background:#fff;padding:16px}
+.b-w *{box-sizing:border-box}
+.b-w h1,.b-w h2,.b-w p{margin:0}
+.b-top{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:16px}
+.b-find{flex:1 1 260px}
+.b-find label{display:block;font-weight:600}
+.b-w input{width:100%;min-height:48px;font-size:18px;padding:8px 12px;border:2px solid #555;border-radius:6px}
+.b-w button{min-height:44px;padding:8px 14px;font:600 16px system-ui,sans-serif;border:2px solid #333;border-radius:6px;background:#fff;color:#1a1a1a;cursor:pointer}
+.b-w :focus-visible{outline:3px solid #1d4ed8;outline-offset:2px}
+.b-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.b-col{border-top:8px solid #475569;background:#f3f4f6;border-radius:6px;padding:10px}
+.b-col h2{font-size:24px;margin-bottom:8px}
+.b-late{border-color:#9b1c1c;background:#fdecec}
+.b-ready{border-color:#166534;background:#e8f5ec}
+.b-parts{border-color:#854d0e;background:#fdf3d7}
+.b-card{background:#fff;border:1px solid #767676;border-radius:6px;padding:10px;margin-top:8px}
+.b-w .b-card button{width:100%;margin-top:8px}
+@container (max-width:900px){.b-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:480px){.b-grid{grid-template-columns:1fr}}
+.b-msg{border:2px solid #767676;border-radius:8px;padding:20px;background:#fff;max-width:560px}
+.b-msg h2{font-size:20px;margin-bottom:8px}
+.b-msg p{margin-bottom:12px}
+.b-err{border-color:#9b1c1c;background:#fdecec}
+.b-w .b-msg button{margin-right:8px}
+.b-sub{margin:0 0 12px}
+</style>
+<section data-state="main">
+<div class="b-w">
+  <div class="b-top">
+    <h1>Orders</h1>
+    <div class="b-find"><label for="b-q-main">Find by name or order number</label><input id="b-q-main" type="search" autocomplete="off"></div>
+    <button type="button">Export list (CSV)</button>
+  </div>
+  <div class="b-grid">
+    <div class="b-col b-late"><h2>Late (2)</h2>
+      <div class="b-card"><p><strong>A. Customer</strong> · R-1041</p><p>Commuter blue</p><p><strong>4 days late · waiting on parts</strong></p></div>
+      <div class="b-card"><p><strong>D. Customer</strong> · R-1044</p><p>Mountain green</p><p><strong>1 day late · being repaired</strong></p></div>
+    </div>
+    <div class="b-col b-ready"><h2>Ready to collect (2)</h2>
+      <div class="b-card"><p><strong>B. Customer</strong> · R-1042</p><p>Road red</p><p>Ready · due today</p><button type="button" aria-label="Mark collected, R-1042">Mark collected</button></div>
+      <div class="b-card"><p><strong>E. Customer</strong> · R-1045</p><p>Folding black</p><p>Ready · due Sat 5 Dec</p><button type="button" aria-label="Mark collected, R-1045">Mark collected</button></div>
+    </div>
+    <div class="b-col b-parts"><h2>Waiting on parts (1)</h2>
+      <div class="b-card"><p><strong>F. Customer</strong> · R-1046</p><p>Kids yellow</p><p>Waiting on parts · due Fri 11 Dec</p></div>
+    </div>
+    <div class="b-col"><h2>Being repaired (1)</h2>
+      <div class="b-card"><p><strong>C. Customer</strong> · R-1043</p><p>Cargo</p><p>Being repaired · due tomorrow</p></div>
+    </div>
+  </div>
+</div>
+</section>
+<section data-state="empty">
+<div class="b-w">
+  <div class="b-top">
+    <h1>Orders</h1>
+    <div class="b-find"><label for="b-q-empty">Find by name or order number</label><input id="b-q-empty" type="search" autocomplete="off" value="zzz"></div>
+    <button type="button">Export list (CSV)</button>
+  </div>
+  <div class="b-msg" role="status">
+    <h2>No open orders match "zzz"</h2>
+    <p>Check the spelling, or try the order number instead.</p>
+    <button type="button">Clear search</button>
+  </div>
+</div>
+</section>
+<section data-state="error">
+<div class="b-w">
+  <div class="b-top">
+    <h1>Orders</h1>
+    <div class="b-find"><label for="b-q-error">Find by name or order number</label><input id="b-q-error" type="search" autocomplete="off" value="smith"></div>
+    <button type="button">Export list (CSV)</button>
+  </div>
+  <div class="b-msg b-err" role="alert">
+    <h2>Orders could not be loaded</h2>
+    <p>The connection to the shop system dropped. Your search "smith" is kept.</p>
+    <button type="button">Try again</button>
+  </div>
+</div>
+</section>
+<section data-state="mobile">
+<div class="b-w">
+  <div class="b-top">
+    <h1>Orders</h1>
+    <div class="b-find"><label for="b-q-mobile">Find by name or order number</label><input id="b-q-mobile" type="search" autocomplete="off"></div>
+    <button type="button">Export list (CSV)</button>
+  </div>
+  <div class="b-grid">
+    <div class="b-col b-late"><h2>Late (2)</h2>
+      <div class="b-card"><p><strong>A. Customer</strong> · R-1041</p><p>Commuter blue</p><p><strong>4 days late · waiting on parts</strong></p></div>
+      <div class="b-card"><p><strong>D. Customer</strong> · R-1044</p><p>Mountain green</p><p><strong>1 day late · being repaired</strong></p></div>
+    </div>
+    <div class="b-col b-ready"><h2>Ready to collect (2)</h2>
+      <div class="b-card"><p><strong>B. Customer</strong> · R-1042</p><p>Road red</p><p>Ready · due today</p><button type="button" aria-label="Mark collected, R-1042">Mark collected</button></div>
+      <div class="b-card"><p><strong>E. Customer</strong> · R-1045</p><p>Folding black</p><p>Ready · due Sat 5 Dec</p><button type="button" aria-label="Mark collected, R-1045">Mark collected</button></div>
+    </div>
+    <div class="b-col b-parts"><h2>Waiting on parts (1)</h2>
+      <div class="b-card"><p><strong>F. Customer</strong> · R-1046</p><p>Kids yellow</p><p>Waiting on parts · due Fri 11 Dec</p></div>
+    </div>
+    <div class="b-col"><h2>Being repaired (1)</h2>
+      <div class="b-card"><p><strong>C. Customer</strong> · R-1043</p><p>Cargo</p><p>Being repaired · due tomorrow</p></div>
+    </div>
+  </div>
+</div>
+</section>
+
+</main>
+<script>
+(function () {
+  var preview = document.getElementById('mk-preview');
+  var widths = document.querySelector('meta[name="mockup-widths"]').content.split(',').map(Number);
+  var states = Array.prototype.slice.call(preview.querySelectorAll(':scope > [data-state]'));
+  function button(group, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', onClick);
+    document.getElementById(group).appendChild(b);
+    return b;
+  }
+  function press(group, chosen) {
+    document.querySelectorAll('#' + group + ' button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === chosen));
+    });
+  }
+  var widthButtons = widths.map(function (w, i) {
+    var name = ['Full', 'Half', 'Phone'][i] || 'Width';
+    var b = button('mk-widths', name + ' ' + w, function () {
+      preview.style.width = w + 'px';
+      press('mk-widths', b);
+    });
+    b.dataset.width = w;
+    return b;
+  });
+  var stateButtons = states.map(function (section) {
+    var b = button('mk-states', section.dataset.state, function () {
+      states.forEach(function (s) { s.classList.toggle('mk-on', s === section); });
+      press('mk-states', b);
+      if (section.dataset.state === 'mobile') widthButtons[widthButtons.length - 1].click();
+    });
+    return b;
+  });
+  if (stateButtons.length) stateButtons[0].click();
+  widthButtons[0].click();
+})();
+</script>
+</body>
+</html>
