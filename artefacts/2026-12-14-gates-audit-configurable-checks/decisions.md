@@ -78,3 +78,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - Showing real reliability numbers will persuade sceptics. This is the core hypothesis and it cannot be measured directly.
 
 **Revisit:** settle the completeness of the check list, the reliability of the judge model, how access to the read-only view is granted, and how a per-tenant CI credential is held before `/definition` locks the stories.
+
+---
+
+## 2026-12-17: The gates diagram is drawn as an outer loop with an inner loop (option G)
+
+**Context:** Seven mock-up options were drawn. The owner asked for the big outer circle and small inner circle of the outer and inner loop.
+**Decision:** Take option G forward. If it turns out to be hard to view, revert to option D (the winding track).
+**Rationale:** In the owner's words: "Yes love it. If it ends up being a challenge to view we can revert to d later". It matches how the owner pictures the process. Its known cost is that the required-order lines curve across the picture. The renderer-neutral description of the picture, already decided, keeps a change to option D a change of drawing step only.
+**Revisit if:** the loop view is hard to read in use, or it fails the five-question test (Metric 3 in the benefit-metric artefact).
