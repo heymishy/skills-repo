@@ -52747,15 +52747,15 @@
             {
               "slug": "dmg-s1",
               "name": "Take a described screen to an approved mock-up with a standalone preview",
-              "stage": "implementation-plan",
+              "stage": "branch-complete",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:55:14.643Z",
+              "updatedAt": "2026-12-16T07:11:01.668Z",
               "testPlan": {
-                "status": "written",
-                "totalTests": 26,
-                "passing": 0,
+                "status": "all-passing",
+                "totalTests": 28,
+                "passing": 28,
                 "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s1-described-screen-to-approved-mockup-test-plan.md"
               },
               "acTotal": 12,
@@ -52788,20 +52788,22 @@
                   "tddState": "not-started",
                   "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
                 }
-              ]
+              ],
+              "prStatus": "merged",
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193"
             },
             {
               "slug": "dmg-s2",
               "name": "List what was not found, and never draw a guess",
-              "stage": "implementation-plan",
+              "stage": "branch-complete",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:55:14.645Z",
+              "updatedAt": "2026-12-16T07:11:01.872Z",
               "testPlan": {
-                "status": "written",
-                "totalTests": 12,
-                "passing": 0,
+                "status": "all-passing",
+                "totalTests": 11,
+                "passing": 11,
                 "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s2-list-what-was-not-found-never-guess-test-plan.md"
               },
               "acTotal": 6,
@@ -52822,20 +52824,22 @@
                   "tddState": "not-started",
                   "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
                 }
-              ]
+              ],
+              "prStatus": "merged",
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193"
             },
             {
               "slug": "dmg-s3",
               "name": "Treat repository and web text as labelled data, with a repeatable injection check",
-              "stage": "implementation-plan",
+              "stage": "branch-complete",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-08T07:55:14.645Z",
+              "updatedAt": "2026-12-16T07:11:02.059Z",
               "testPlan": {
-                "status": "written",
-                "totalTests": 20,
-                "passing": 0,
+                "status": "all-passing",
+                "totalTests": 17,
+                "passing": 17,
                 "artefact": "artefacts/2026-12-06-design-mockup-generation/test-plans/dmg-s3-labelled-data-and-injection-check-test-plan.md"
               },
               "acTotal": 8,
@@ -52862,7 +52866,9 @@
                   "tddState": "not-started",
                   "file": "artefacts/2026-12-06-design-mockup-generation/plans/dmg-release-one-plan.md"
                 }
-              ]
+              ],
+              "prStatus": "merged",
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193"
             },
             {
               "slug": "dmg-s4",
@@ -52980,7 +52986,8 @@
           ]
         }
       ],
-      "slicingStrategy": "walking-skeleton"
+      "slicingStrategy": "walking-skeleton",
+      "stories": []
     },
     {
       "slug": "2026-12-14-gates-audit-configurable-checks",

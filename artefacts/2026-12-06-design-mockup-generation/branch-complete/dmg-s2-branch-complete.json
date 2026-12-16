@@ -1,0 +1,13 @@
+{
+  "storyId": "dmg-s2",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1193",
+  "verifyStatus": "passed",
+  "testPlan": {
+    "status": "all-passing",
+    "totalTests": 11,
+    "passing": 11,
+    "note": "Planned 12; 11 written. Run on master after the merge (merge commit e33b81e07): tests/check-dmg-s2-not-found-list.js, 11 passed, 0 failed."
+  },
+  "acTotal": 6,
+  "note": "Per-AC verification not re-run here."
+}

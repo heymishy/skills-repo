@@ -1,0 +1,13 @@
+{
+  "storyId": "dmg-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1193",
+  "verifyStatus": "passed",
+  "testPlan": {
+    "status": "all-passing",
+    "totalTests": 28,
+    "passing": 28,
+    "note": "Planned 26; 28 written. Run on master after the merge (merge commit e33b81e07): tests/check-dmg-s1-design-mockup-skill.js, 28 passed, 0 failed."
+  },
+  "acTotal": 12,
+  "note": "Per-AC verification not re-run here. Layout-dependent ACs are covered by tests/e2e/dmg-s1-standalone-mockup.spec.js (end-to-end browser spec, not run in this record)."
+}

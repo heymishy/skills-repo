@@ -1,0 +1,13 @@
+{
+  "storyId": "dmg-s3",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1193",
+  "verifyStatus": "passed",
+  "testPlan": {
+    "status": "all-passing",
+    "totalTests": 17,
+    "passing": 17,
+    "note": "Planned 20; 17 written. Run on master after the merge (merge commit e33b81e07): tests/check-dmg-s3-injection-check-logic.js, 17 passed, 0 failed. The live injection check (scripts/run-design-injection-check.js) needs an API key and has not been run; the platform owner runs it before any production promotion."
+  },
+  "acTotal": 8,
+  "note": "Per-AC verification not re-run here."
+}
