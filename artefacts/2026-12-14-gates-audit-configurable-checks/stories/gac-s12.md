@@ -1,0 +1,68 @@
+## Story: Edit an AI check's criteria only with passing test cases and an approver
+
+**Story ID:** gac-s12
+**Epic reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/epics/e4-organisations-configure.md`
+**Discovery reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/discovery.md`
+**Benefit-metric reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/benefit-metric.md`
+**Domain:** [web-ui]
+
+## User Story
+
+As a **sceptical lead engineer**,
+I want to **change what an AI verdict is asked to check, and have it take effect only if it scores at least as well as the default**,
+So that **our edit cannot quietly weaken a check**.
+
+## Benefit Linkage
+
+**Metric moved:** Metric 5 (tenants use the configurability); Meta Metric 3 (a tenant's edit can be scored fairly); Tier 3 metric (no model-judged edit takes effect without an approver and passing test cases)
+**How:** It tests whether an edit can be scored fairly and blocks those that fail.
+
+## Architecture Constraints
+
+- Product constraints 3 and 4: no automated agent applies an edit; a named human approves.
+- Constraint 15: criteria are written as outcomes.
+- Model keys from the secrets store (constraint 12).
+
+## Dependencies
+
+- **Upstream:** gac-s11, gac-s7, gac-s8
+- **Downstream:** None
+
+## Acceptance Criteria
+
+**AC1:** Given an edited criterion, When its test cases score below the default on the same cases, Then it does not take effect and the scores are shown.
+
+**AC2:** Given an edit that passes and is approved by the named approver, When applied, Then it is versioned with its test result and hash.
+
+**AC3:** Given an edit to a check with no test cases, When it is submitted, Then it cannot take effect and says why.
+
+**AC4:** Given five prepared edits, three that tighten and two that weaken, When they are scored against a stand-in model in tests, Then both weakening edits are rejected.
+
+**AC5:** Given a request made by an automated agent, When it tries to apply an edit, Then it is refused.
+
+## Out of Scope
+
+- Writing new test cases from the web interface.
+- Editing criteria on the command line.
+
+## NFRs
+
+- **Performance:** Scoring runs outside the web request.
+- **Security:** Approver identity verified; no keys in logs.
+- **Accessibility:** WCAG 2.1 AA.
+- **Audit:** Each attempt and outcome is recorded.
+
+## Complexity Rating
+
+**Rating:** 3
+**Scope stability:** Unstable
+
+## Definition of Ready Pre-check
+
+- [ ] ACs are testable without ambiguity
+- [ ] Out of scope is declared (not "N/A")
+- [ ] Benefit linkage is written (not a technical dependency description)
+- [ ] Complexity rated
+- [ ] No dependency on an incomplete upstream story
+- [ ] NFRs identified (or explicitly "None")
+- [ ] Human oversight level confirmed from parent epic

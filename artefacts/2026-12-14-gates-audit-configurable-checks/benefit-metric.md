@@ -162,18 +162,18 @@ Sign-off required at DoR: Yes
 
 | Metric | Stories that move it | Coverage status |
 |--------|---------------------|-----------------|
-| Metric 1: Checks shown with a current evaluation | To be populated at /definition | Gap until stories exist |
-| Metric 2: The diagram matches what actually runs | To be populated at /definition | Gap until stories exist |
-| Metric 3: A person who did not build it can understand the view | To be populated at /definition | Gap until stories exist |
-| Metric 4: People open the view and come back | To be populated at /definition | Gap until stories exist |
-| Metric 5: Tenants use the configurability | To be populated at /definition | Gap until stories exist |
-| Meta Metric 1: The judge's scores can be cited | To be populated at /definition | Gap until stories exist |
-| Meta Metric 2: The cost of a full refresh | To be populated at /definition | Gap until stories exist |
-| Meta Metric 3: A tenant's edit can be scored fairly | To be populated at /definition | Gap until stories exist |
-| Tier 3: edits below a floor | To be populated at /definition | Gap until stories exist |
-| Tier 3: edits without approver and passing cases | To be populated at /definition | Gap until stories exist |
-| Tier 3: credentials outside the secrets store | To be populated at /definition | Gap until stories exist |
-| Tier 3: exposure through the read-only view | To be populated at /definition | Gap until stories exist |
+| Metric 1: Checks shown with a current evaluation | gac-s1, gac-s7, gac-s8 | Covered |
+| Metric 2: The diagram matches what actually runs | gac-s1, gac-s2, gac-s4, gac-s5, gac-s6, gac-s10, gac-s13, gac-s14 | Covered |
+| Metric 3: A person who did not build it can understand the view | gac-s2, gac-s3, gac-s5, gac-s9, gac-s16 | Covered |
+| Metric 4: People open the view and come back | gac-s2, gac-s3, gac-s5, gac-s15, gac-s16 | Covered |
+| Metric 5: Tenants use the configurability | gac-s10, gac-s11, gac-s12, gac-s13 | Covered |
+| Meta Metric 1: The judge's scores can be cited | gac-s9 | Covered |
+| Meta Metric 2: The cost of a full refresh | gac-s8 | Covered |
+| Meta Metric 3: A tenant's edit can be scored fairly | gac-s12 | Covered |
+| Tier 3: edits below a floor | gac-s10, gac-s11 | Covered |
+| Tier 3: edits without approver and passing cases | gac-s12 | Covered |
+| Tier 3: credentials outside the secrets store | gac-s14 | Covered |
+| Tier 3: exposure through the read-only view | gac-s15, gac-s16 | Covered |
 
 ---
 

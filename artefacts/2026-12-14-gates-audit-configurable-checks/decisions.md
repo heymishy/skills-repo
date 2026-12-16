@@ -124,3 +124,13 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Context:** Someone has to move a newly run web check from warning to blocking.
 **Decision:** The platform owner switches each check to blocking for everyone. A tenant's named approver can turn blocking on earlier for their own organisation, and cannot turn it back to warning after the platform's switch.
 **Rationale:** The owner chose the first option. It fits the rule that tenants may tighten and never weaken (product constraint 2).
+
+---
+
+## 2026-12-17: Definition - walking skeleton, five epics, sixteen stories
+
+**Context:** The design was decomposed at /definition.
+**Decision:** Walking skeleton slicing, five epics, sixteen stories (gac-s1 to gac-s16), one release. The owner answered "Yes" to the proposed slicing and to the proposed grouping. A split into two releases after epic 2 was mentioned as an option and was not chosen.
+**Rationale:** Something a sceptic can look at exists early, and the loop layout is tested while falling back to the winding track is still cheap.
+**Scope notes:** No story goes beyond the discovery scope as amended on 2026-12-17. The tenant's early switch to blocking sits in gac-s11 (epic 4) because it needs tenant rule files.
+**Open before coding:** the check list's completeness is addressed by gac-s1; the CI credential design blocks gac-s14; the read-only access design blocks gac-s15.
