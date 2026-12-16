@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Check list: every gate and check, with where each comes from",
+  "type": "object",
+  "required": ["schemaVersion", "scopeNote", "auditedSkills", "exclusions", "entries"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "type": "integer", "enum": [1] },
+    "scopeNote": { "type": "string" },
+    "auditedSkills": { "type": "array", "items": { "type": "string" } },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["source", "reason"],
+        "additionalProperties": false,
+        "properties": { "source": { "$ref": "#/definitions/reference" }, "reason": { "type": "string" } }
+      }
+    },
+    "entries": { "type": "array", "items": { "$ref": "#/definitions/entry" } }
+  },
+  "definitions": {
+    "reference": {
+      "type": "object",
+      "required": ["file", "line", "text"],
+      "additionalProperties": false,
+      "properties": { "file": { "type": "string" }, "line": { "type": "integer" }, "text": { "type": "string" } }
+    },
+    "surfaceReference": {
+      "type": "object",
+      "required": ["surface", "file", "line", "text"],
+      "additionalProperties": false,
+      "properties": {
+        "surface": { "type": "string", "enum": ["cli", "web"] },
+        "file": { "type": "string" },
+        "line": { "type": "integer" },
+        "text": { "type": "string" }
+      }
+    },
+    "entry": {
+      "type": "object",
+      "allOf": [
+        {
+          "if": { "required": ["type"], "properties": { "type": { "enum": ["gate", "gated-stage", "hard-block"] } } },
+          "then": { "required": ["key"] }
+        },
+        {
+          "if": { "required": ["origin"], "properties": { "origin": { "enum": ["found by script"] } } },
+          "then": { "required": ["key"] }
+        }
+      ],
+      "required": ["id", "type", "name", "kind", "stage", "origin", "source", "enforcement", "enforcedBy", "ci"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["gate", "gated-stage", "rubric-dimension", "review-category", "hard-block", "warning", "other-check"] },
+        "key": { "type": "string" },
+        "skill": { "type": "string" },
+        "name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["code-rule", "model-judged"] },
+        "stage": { "type": "string" },
+        "position": { "type": "string" },
+        "positionProof": { "$ref": "#/definitions/reference" },
+        "origin": { "type": "string", "enum": ["found by script", "entered by hand"] },
+        "source": { "$ref": "#/definitions/reference" },
+        "enforcement": { "type": "string", "enum": ["cli", "web", "both", "none"] },
+        "enforcedBy": { "type": "array", "items": { "$ref": "#/definitions/surfaceReference" } },
+        "ci": {
+          "type": "object",
+          "required": ["enforced"],
+          "additionalProperties": false,
+          "properties": {
+            "enforced": { "type": "boolean" },
+            "workflow": { "type": "string" },
+            "evidence": { "type": "array", "items": { "$ref": "#/definitions/reference" } },
+            "note": { "type": "string" }
+          }
+        },
+        "codeCheck": {
+          "type": "object",
+          "required": ["covered"],
+          "additionalProperties": false,
+          "properties": {
+            "covered": { "type": "boolean" },
+            "extent": { "type": "string", "enum": ["as-described", "narrower", "different"] },
+            "file": { "type": "string" },
+            "line": { "type": "integer" },
+            "text": { "type": "string" },
+            "note": { "type": "string" }
+          }
+        },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}
