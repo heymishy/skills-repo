@@ -97,3 +97,13 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **In the owner's words:** "Those work and I think there should be a link from every stage to called overview or status diagram that highlights current stage with what rules have been applied and what's to go"
 **Scope note:** The status view of one piece of work is an addition to the approved discovery, whose scope is the configured rules and their reliability. It is not listed there as out of scope. It needs to be carried into the discovery or its own stories at `/definition`.
 **Finding that constrains it:** In the web interface, the only call found to the code gate check is at Definition of ready (`src/web-ui/routes/journey.js`, the gate-confirm handler). The command line `gate-advance` is where the other stage checks run. Per-check results were not found to be stored by `gate-advance`. The status view cannot claim a rule was applied where it did not run or was not recorded, and the approved diagram must not imply the code checks run at every stage in the web interface (Metric 2 in the benefit-metric artefact, the diagram matches what actually runs).
+
+---
+
+## 2026-12-17: Run the rule checks in the web interface and record each result
+
+**Context:** The status view of a piece of work must show which rules were applied at stages already passed.
+**Decision:** Option A. Rule checks run in the web interface as well as the command line, and each check's result is saved. Stages completed before this show "passed, checks not recorded".
+**Rationale:** The owner chose "A". The other option, showing only that the stage passed beside today's rules, cannot show that the rules were applied.
+**Cost accepted:** At least one extra story. A check that newly runs in the web interface could stop work that gets through today.
+**Note:** The rules themselves (their pass, warn and fail logic) are not changed, which stays out of scope. Where they run and what is recorded changes.
