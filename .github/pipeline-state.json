@@ -52276,7 +52276,7 @@
           "baseline": "Not yet established per screen; overall verdict \"looks worse\"",
           "signal": "not-yet-measured",
           "lastMeasured": null,
-          "evidence": null,
+          "evidence": "Not yet measurable: no real screen has been built from an approved mock-up yet; needs 5 screens. Noted at the dmg-s1 to dmg-s3 definition of done, 2026-12-16.",
           "contributingStories": [
             "dmg-s1",
             "dmg-s4",
@@ -52292,7 +52292,7 @@
           "baseline": "0",
           "signal": "not-yet-measured",
           "lastMeasured": null,
-          "evidence": null,
+          "evidence": "Not yet measurable: no real UI feature has used the mock-up step before its stories yet; the target is counted over the first 10 UI features. Noted 2026-12-16.",
           "contributingStories": [
             "dmg-s1",
             "dmg-s4",
@@ -52306,7 +52306,7 @@
           "baseline": "Not yet established",
           "signal": "not-yet-measured",
           "lastMeasured": null,
-          "evidence": null,
+          "evidence": "Not yet measurable: no screen has been built from an approved mock-up yet; needs 5 built screens. Noted 2026-12-16.",
           "contributingStories": [
             "dmg-s2",
             "dmg-s4",
@@ -52321,7 +52321,7 @@
           "baseline": "Not yet established; measure first 5 runs",
           "signal": "not-yet-measured",
           "lastMeasured": null,
-          "evidence": null,
+          "evidence": "Not yet measurable: only one recorded run exists and its input was scripted; baseline is the first 5 real runs. Noted 2026-12-16.",
           "contributingStories": [
             "dmg-s1",
             "dmg-s5",
@@ -52336,7 +52336,7 @@
           "baseline": "Story map and customer journeys trials only",
           "signal": "not-yet-measured",
           "lastMeasured": null,
-          "evidence": null,
+          "evidence": "Not yet measurable: one recorded approval answer only; the target is 5 of 5 screens. Noted 2026-12-16.",
           "contributingStories": [
             "dmg-s1",
             "dmg-s8",
@@ -52351,7 +52351,7 @@
           "baseline": "About 200,000 tokens per run, from two trials",
           "signal": "not-yet-measured",
           "lastMeasured": null,
-          "evidence": null,
+          "evidence": "Not yet measurable: about 200,000 tokens per run from two trials; the ceiling is set after the first 5 full runs. Noted 2026-12-16.",
           "contributingStories": [
             "dmg-s1",
             "dmg-s6",
@@ -52377,7 +52377,7 @@
           "baseline": "Spike: 0 of 1 run per handling",
           "signal": "not-yet-measured",
           "lastMeasured": null,
-          "evidence": null,
+          "evidence": "Not yet measurable: the live injection check (scripts/run-design-injection-check.js) has not run because it needs a model key; the spike gave 0 followed in 1 run per handling. Noted 2026-12-16.",
           "contributingStories": [
             "dmg-s3"
           ]
@@ -52747,11 +52747,11 @@
             {
               "slug": "dmg-s1",
               "name": "Take a described screen to an approved mock-up with a standalone preview",
-              "stage": "branch-complete",
-              "health": "green",
+              "stage": "definition-of-done",
+              "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T07:11:01.668Z",
+              "updatedAt": "2026-12-16T07:24:33.696Z",
               "testPlan": {
                 "status": "all-passing",
                 "totalTests": 28,
@@ -52790,16 +52790,21 @@
                 }
               ],
               "prStatus": "merged",
-              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193"
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193",
+              "dodStatus": "complete",
+              "releaseReady": false,
+              "layoutGapsAtMerge": true,
+              "layoutGapsRiskAccepted": false,
+              "blocker": "AC3 and AC12 have skill-text evidence only (no run); see dod/dmg-s1-dod.md follow-up actions"
             },
             {
               "slug": "dmg-s2",
               "name": "List what was not found, and never draw a guess",
-              "stage": "branch-complete",
+              "stage": "definition-of-done",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T07:11:01.872Z",
+              "updatedAt": "2026-12-16T07:24:33.950Z",
               "testPlan": {
                 "status": "all-passing",
                 "totalTests": 11,
@@ -52826,16 +52831,19 @@
                 }
               ],
               "prStatus": "merged",
-              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193"
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193",
+              "dodStatus": "complete",
+              "releaseReady": true,
+              "layoutGapsAtMerge": false
             },
             {
               "slug": "dmg-s3",
               "name": "Treat repository and web text as labelled data, with a repeatable injection check",
-              "stage": "branch-complete",
-              "health": "green",
+              "stage": "definition-of-done",
+              "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T07:11:02.059Z",
+              "updatedAt": "2026-12-16T07:24:34.226Z",
               "testPlan": {
                 "status": "all-passing",
                 "totalTests": 17,
@@ -52868,7 +52876,11 @@
                 }
               ],
               "prStatus": "merged",
-              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193"
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1193",
+              "dodStatus": "complete",
+              "releaseReady": false,
+              "layoutGapsAtMerge": false,
+              "blocker": "Live injection check not run (needs a model key); AC3 text-only, AC8 stand-in provider only; see dod/dmg-s3-dod.md"
             },
             {
               "slug": "dmg-s4",
