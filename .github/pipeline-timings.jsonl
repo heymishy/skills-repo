@@ -105,3 +105,4 @@
 {"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s3","stage":"definition-of-ready","timestamp":"2026-12-16T20:29:36.049Z","startedAt":"2026-12-16T20:28:31Z","durationMs":65049}
 {"skill":"definition-of-done","featureSlug":"2026-12-17-design-token-check-fix","storySlug":"dtc-s1","stage":"definition-of-done","timestamp":"2026-12-16T21:22:44.250Z","startedAt":"2026-12-16T21:22:03Z","durationMs":41250}
 {"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s2","stage":"definition-of-ready","timestamp":"2026-12-16T21:22:44.251Z","startedAt":"2026-12-16T21:22:03Z","durationMs":41251}
+{"skill":"test-plan","featureSlug":"2026-12-17-inner-loop-enforcement","storySlug":"ils-s1","stage":"test-plan","timestamp":"2026-12-16T21:34:25.484Z","startedAt":"2026-12-16T21:34:25.460Z","durationMs":24}
