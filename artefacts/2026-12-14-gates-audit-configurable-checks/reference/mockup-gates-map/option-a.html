@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-widths" content="1280,640,390">
+<title>Mock-up</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e9e9ee; color: #1b1b1f; }
+  .mk-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1b1b1f; color: #fff; align-items: center; font-size: 13px; }
+  .mk-bar button { font: inherit; padding: 4px 10px; border: 1px solid #8a8a96; background: transparent; color: #fff; border-radius: 4px; cursor: pointer; }
+  .mk-bar button[aria-pressed="true"] { background: #fff; color: #1b1b1f; }
+  .mk-bar button:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+  .mk-note { margin-left: auto; opacity: .85; }
+  #mk-preview { container-type: inline-size; margin: 0 auto; background: #fff; min-height: 80vh; }
+  #mk-preview > [data-state] { display: none; }
+  #mk-preview > [data-state].mk-on { display: block; }
+</style>
+</head>
+<body>
+<nav class="mk-bar" aria-label="Preview controls">
+  <span id="mk-states" role="group" aria-label="Screen state"></span>
+  <span id="mk-widths" role="group" aria-label="Preview width"></span>
+  <span class="mk-note">Mock-up, not the built screen. Sample data.</span>
+</nav>
+<main id="mk-preview">
+<section data-state="main">
+<style>
+.ga{background:#0B0D10;color:#F5F6F7;font:14px/1.5 'Inter Tight',system-ui,sans-serif;padding:24px;overflow-wrap:anywhere}
+.ga h1{font-size:20px;margin:0 0 4px}.ga h2{font-size:16px;margin:0 0 8px}.ga h3{font-size:13px;margin:16px 0 4px;color:#B4BAC2}
+.ga p{margin:4px 0;color:#B4BAC2}.ga code{font:12px 'JetBrains Mono',monospace;color:#B4BAC2}.ga a{color:#93C5FD}
+.ga .key{display:flex;flex-wrap:wrap;gap:16px;margin:12px 0}
+.ga svg{width:18px;height:18px;flex:none;fill:none;stroke-width:2}
+.ga .r svg{stroke:#F5F6F7}.ga .m svg{stroke:#93C5FD}
+.ga .wrap{position:relative}
+.ga ol{list-style:none;margin:0;padding:0;width:42%}
+.ga .st{font-weight:700;margin:0 0 4px}
+.ga .g{display:flex;gap:8px;align-items:center;width:100%;text-align:left;font:inherit;color:#F5F6F7;background:#0E1013;border:1px solid #9AA1AB;border-radius:7px;padding:8px 12px;margin:4px 0;cursor:pointer}
+.ga .g.m{border:1px dashed #93C5FD}
+.ga .g[aria-pressed="true"]{background:#152238;border:2px solid #3B82F6}
+.ga .g span{flex:1}.ga .g code{white-space:nowrap}
+.ga :focus-visible{outline:3px solid #F59E0B;outline-offset:2px}
+.ga .link{margin:0 0 0 20px;border-left:2px solid #F5F6F7;padding:6px 0 6px 12px;font-size:12px;color:#B4BAC2}
+.ga .nolink{margin:0 0 0 20px;padding:6px 0 6px 14px;font-size:12px;color:#9AA1AB}
+.ga details{margin:0 0 4px 26px}.ga summary{cursor:pointer;color:#93C5FD}
+.ga .panel{position:absolute;top:0;right:0;width:54%;box-sizing:border-box;background:#0E1013;border:1px solid #23272E;border-radius:12px;padding:20px}
+.ga dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:0}.ga dt{color:#9AA1AB}.ga dd{margin:0}
+.ga .warn{background:#2A2011;color:#F59E0B;font:12px 'JetBrains Mono',monospace;padding:2px 8px;border-radius:6px;display:inline-block}
+.ga .sample{border:1px dashed #F59E0B;border-radius:6px;padding:6px 10px;margin:6px 0}
+@container (max-width:768px){.ga{padding:16px}.ga ol{width:auto}.ga .panel{position:static;width:auto;margin:8px 0;padding:14px}.ga dl{grid-template-columns:1fr;gap:0}.ga dd{margin-bottom:8px}}
+</style>
+<div class="ga">
+<h1>How work is checked</h1>
+<p>Eight stages in their usual order. A solid line means a rule requires the earlier result. No line means nothing proves a link.</p>
+<div class="key">
+<span class="r"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg> <b>RULE</b> code decides; same input, same result</span>
+<span class="m"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h8l5 8-5 8H6L1 10z"/></svg> <b>AI VERDICT</b> a model judges; can vary</span>
+</div>
+<p><span class="warn">0 AI-judged stages have a current evaluation</span> Rule checks: reliability not measured.</p>
+<div class="wrap">
+<ol aria-label="Pipeline stages in order">
+<li><p class="st">1. Discovery</p>
+<button type="button" class="g m" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h8l5 8-5 8H6L1 10z"/></svg><span>AI VERDICT: draft quality</span><code>uncovered</code></button>
+<button type="button" class="g r" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg><span>RULE: discovery-approved</span><code>6 checks</code></button>
+<div class="nolink">No enforced link to stage 2</div></li>
+<li><p class="st">2. Benefit metric</p>
+<button type="button" class="g r" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg><span>RULE: benefit-metric-active</span><code>4 fields</code></button>
+<button type="button" class="g m" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h8l5 8-5 8H6L1 10z"/></svg><span>AI VERDICT: metric quality</span><code>no test cases</code></button>
+<div class="nolink">No enforced link to stage 3</div></li>
+<li><p class="st">3. Definition</p>
+<button type="button" class="g m" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h8l5 8-5 8H6L1 10z"/></svg><span>AI VERDICT: stories</span><code>uncovered</code></button>
+<button type="button" class="g r" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg><span>RULE: definition-complete</span><code>3 checks</code></button>
+<div class="nolink">No enforced link to stage 4</div></li>
+<li><p class="st">4. Review</p>
+<button type="button" class="g m" aria-pressed="true" aria-controls="ga-panel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h8l5 8-5 8H6L1 10z"/></svg><span>AI VERDICT: review, 5 categories</span><code>uncovered</code></button>
+<div class="panel" id="ga-panel" role="region" aria-labelledby="ga-h">
+<h2 id="ga-h">Review: AI verdict</h2>
+<p><span class="warn">No current evaluation</span></p>
+<h3>What it tests</h3>
+<p>A: Traceability. B: Scope discipline. C: AC (acceptance criteria) quality. D: Completeness. E: Architecture compliance.</p>
+<p>A rule then reads the result: any story with a HIGH finding fails. The rule is exact; the finding itself is a model's judgement.</p>
+<h3>Configuration</h3>
+<dl><dt>Platform default</dt><dd>No HIGH findings</dd><dt>This tenant</dt><dd>Same as default</dd></dl>
+<p class="sample">Sample data: tenant added one check, "Category E also checks the data residency guardrail".</p>
+<h3>Measured reliability (old result, not current)</h3>
+<dl><dt>Planted HIGH defects found</dt><dd>1.00 (all of them); pass mark 1.00</dd><dt>False HIGH findings</dt><dd>0</dd><dt>Runs compliant</dt><dd>20 of 20</dd><dt>Model</dt><dd>Claude Haiku 4.5, experiment EXP-006</dd><dt>Measured</dt><dd>May to June 2026</dd><dt>Scored by</dt><dd>A second AI. Not yet checked against people.</dd></dl>
+<h3>What a tenant can change</h3>
+<p>Planned: add checks or tighten them, with a named approver and passing test cases. Never lower or remove the platform's minimum.</p>
+<h3>Rule files</h3>
+<p><a href="#ga-panel"><code>skills/review/SKILL.md</code></a><br><a href="#ga-panel"><code>skills/review/EVAL.md</code></a><br><a href="#ga-panel"><code>.github/governance-gates.yml</code></a></p>
+</div>
+<div class="link">Stage 5 needs: review passed</div></li>
+<li><p class="st">5. Test plan</p>
+<button type="button" class="g m" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h8l5 8-5 8H6L1 10z"/></svg><span>AI VERDICT: test plan</span><code>uncovered</code></button>
+<button type="button" class="g r" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg><span>RULE: test-plan-complete</span><code>1 check</code></button>
+<div class="link">Stage 6 needs: a written test plan, and review passed</div></li>
+<li><p class="st">6. Definition of ready</p>
+<button type="button" class="g r" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg><span>RULE: dor-signed-off</span><code>9 checks</code></button>
+<details><summary>Show 9 code checks</summary><p>H1 user story format, H2 three criteria, H3 tests per criterion, H4 out of scope, H5 benefit link, H6 complexity, H7 no HIGH findings, H8 coverage, H9 architecture constraints</p></details>
+<button type="button" class="g m" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h8l5 8-5 8H6L1 10z"/></svg><span>AI VERDICT: readiness</span><code>uncovered</code></button>
+<details><summary>Show 20 hard blocks the skill lists</summary><p>H1 to H9, H8-ext, H-E2E, H-NFR, H-NFR2, H-NFR3, H-NFR-profile, H-GOV, H-ADAPTER, H-INF, H-MIG, H-DESIGN. Only H1 to H9 are in this gate's code.</p></details>
+<div class="link">Stage 7 needs: sign-off</div></li>
+<li><p class="st">7. Branch complete</p>
+<button type="button" class="g r" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg><span>RULE: branch-complete</span><code>2 checks</code></button>
+<div class="nolink">No enforced link to stage 8</div></li>
+<li><p class="st">8. Definition of done</p>
+<p>Needs: pull request merged</p>
+<button type="button" class="g r" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3h14v14H3z"/></svg><span>RULE: definition-of-done</span><code>1 check</code></button>
+<button type="button" class="g m" aria-pressed="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2h8l5 8-5 8H6L1 10z"/></svg><span>AI VERDICT: done</span><code>uncovered</code></button></li>
+</ol>
+</div>
+<h3>Also defined in governance-gates.yml, with no proven place in the order</h3>
+<p>Architecture, Decisions, Verify, ADR-005 (architecture decision record 5), Trace, Release</p>
+</div>
+</section>
+
+</main>
+<script>
+(function () {
+  var preview = document.getElementById('mk-preview');
+  var widths = document.querySelector('meta[name="mockup-widths"]').content.split(',').map(Number);
+  var states = Array.prototype.slice.call(preview.querySelectorAll(':scope > [data-state]'));
+  function button(group, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', onClick);
+    document.getElementById(group).appendChild(b);
+    return b;
+  }
+  function press(group, chosen) {
+    document.querySelectorAll('#' + group + ' button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === chosen));
+    });
+  }
+  var widthButtons = widths.map(function (w, i) {
+    var name = ['Full', 'Half', 'Phone'][i] || 'Width';
+    var b = button('mk-widths', name + ' ' + w, function () {
+      preview.style.width = w + 'px';
+      press('mk-widths', b);
+    });
+    b.dataset.width = w;
+    return b;
+  });
+  var stateButtons = states.map(function (section) {
+    var b = button('mk-states', section.dataset.state, function () {
+      states.forEach(function (s) { s.classList.toggle('mk-on', s === section); });
+      press('mk-states', b);
+      if (section.dataset.state === 'mobile') widthButtons[widthButtons.length - 1].click();
+    });
+    return b;
+  });
+  if (stateButtons.length) stateButtons[0].click();
+  widthButtons[0].click();
+})();
+</script>
+</body>
+</html>

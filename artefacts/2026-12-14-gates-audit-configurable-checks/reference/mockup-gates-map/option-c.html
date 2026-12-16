@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-widths" content="1280,640,390">
+<title>Mock-up</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e9e9ee; color: #1b1b1f; }
+  .mk-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1b1b1f; color: #fff; align-items: center; font-size: 13px; }
+  .mk-bar button { font: inherit; padding: 4px 10px; border: 1px solid #8a8a96; background: transparent; color: #fff; border-radius: 4px; cursor: pointer; }
+  .mk-bar button[aria-pressed="true"] { background: #fff; color: #1b1b1f; }
+  .mk-bar button:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+  .mk-note { margin-left: auto; opacity: .85; }
+  #mk-preview { container-type: inline-size; margin: 0 auto; background: #fff; min-height: 80vh; }
+  #mk-preview > [data-state] { display: none; }
+  #mk-preview > [data-state].mk-on { display: block; }
+</style>
+</head>
+<body>
+<nav class="mk-bar" aria-label="Preview controls">
+  <span id="mk-states" role="group" aria-label="Screen state"></span>
+  <span id="mk-widths" role="group" aria-label="Preview width"></span>
+  <span class="mk-note">Mock-up, not the built screen. Sample data.</span>
+</nav>
+<main id="mk-preview">
+<section data-state="main">
+<style>
+.gc{background:#0B0D10;color:#F5F6F7;font:14px/1.5 'Inter Tight',system-ui,sans-serif;padding:24px;overflow-wrap:anywhere}
+.gc h1{font-size:20px;margin:0 0 4px}.gc h2{font-size:16px;margin:0 0 6px}.gc h3{font-size:13px;margin:12px 0 4px;color:#B4BAC2}.gc p{margin:4px 0;color:#B4BAC2}
+.gc a{color:#93C5FD}.gc code{font:12px 'JetBrains Mono',monospace}
+.gc .map{overflow-x:auto;background:#0E1013;border:1px solid #23272E;border-radius:12px;margin:12px 0}
+.gc svg{display:block;width:100%;min-width:1000px;height:auto}
+.gc text{fill:#F5F6F7;font:13px 'Inter Tight',system-ui,sans-serif;text-anchor:middle}
+.gc text.s{fill:#B4BAC2;font-size:12px}.gc text.lane{text-anchor:start;font-weight:700}
+.gc .rn{fill:#0B0D10;stroke:#F5F6F7;stroke-width:2}.gc .an{fill:#0B0D10;stroke:#93C5FD;stroke-width:2;stroke-dasharray:6 3}
+.gc .sel{fill:#152238;stroke:#3B82F6;stroke-width:4;stroke-dasharray:none}
+.gc .e{stroke:#F5F6F7;stroke-width:2;fill:none;marker-end:url(#gc-arrow)}
+.gc a:focus-visible .rn,.gc a:focus-visible .an{stroke:#F59E0B;stroke-width:4}
+.gc :focus-visible{outline:3px solid #F59E0B}
+.gc .list{display:none}
+.gc .panel{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;background:#0E1013;border:1px solid #23272E;border-radius:12px;padding:20px}
+.gc .warn{color:#F59E0B}.gc .sample{border:1px dashed #F59E0B;border-radius:6px;padding:6px 10px}
+@container (max-width:768px){.gc{padding:16px}.gc .map{display:none}.gc .list{display:block;padding-left:20px}.gc .list li{margin:0 0 10px}.gc .panel{grid-template-columns:1fr;gap:4px;padding:14px}}
+</style>
+<div class="gc">
+<h1>Who decides: code or a model</h1>
+<p>Squares are rules. Hexagons are AI verdicts. Arrows are only the requirements the code enforces. <span class="warn">No AI verdict has a current evaluation.</span></p>
+<div class="map" tabindex="0" role="region" aria-label="Pipeline map, scrollable">
+<svg viewBox="0 0 1200 340" aria-label="Eight stages with rule checks and AI verdicts">
+<defs><marker id="gc-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F5F6F7"/></marker></defs>
+<g><text x="75" y="28">Discovery</text><text x="225" y="28">Benefit metric</text><text x="375" y="28">Definition</text><text x="525" y="28">Review</text><text x="675" y="28">Test plan</text><text x="825" y="28">Ready</text><text x="975" y="28">Branch complete</text><text x="1125" y="28">Done</text></g>
+<text class="lane" x="12" y="62">RULES: code decides</text><text class="lane" x="12" y="210">AI VERDICTS: a model judges</text>
+<path d="M0 182H1200" stroke="#23272E"/>
+<path class="e" d="M573 115H627"/><path class="e" d="M525 93C560 48 790 48 825 93"/><path class="e" d="M723 115H777"/><path class="e" d="M873 115H927"/>
+<a href="#gc-panel" aria-label="Discovery rule, 6 checks"><rect class="rn" x="27" y="93" width="96" height="44"/><text x="75" y="120">RULE 6</text></a>
+<a href="#gc-panel" aria-label="Benefit metric rule, 4 fields"><rect class="rn" x="177" y="93" width="96" height="44"/><text x="225" y="120">RULE 4</text></a>
+<a href="#gc-panel" aria-label="Definition rule, 3 checks"><rect class="rn" x="327" y="93" width="96" height="44"/><text x="375" y="120">RULE 3</text></a>
+<a href="#gc-panel" aria-label="Review rule, no HIGH findings"><rect class="rn" x="477" y="93" width="96" height="44"/><text x="525" y="120">RULE 1</text></a>
+<a href="#gc-panel" aria-label="Test plan rule, 1 check"><rect class="rn" x="627" y="93" width="96" height="44"/><text x="675" y="120">RULE 1</text></a>
+<a href="#gc-panel" aria-label="Definition of ready rule, 9 checks, collapsed"><rect class="rn" x="777" y="93" width="96" height="44"/><text x="825" y="120">9 rules +</text></a>
+<a href="#gc-panel" aria-label="Branch complete rule, 2 checks"><rect class="rn" x="927" y="93" width="96" height="44"/><text x="975" y="120">RULE 2</text></a>
+<a href="#gc-panel" aria-label="Definition of done rule, 1 check"><rect class="rn" x="1077" y="93" width="96" height="44"/><text x="1125" y="120">RULE 1</text></a>
+<text class="s" x="1125" y="156">needs PR merged</text>
+<a href="#gc-panel" aria-label="Discovery AI verdict, uncovered"><path class="an" d="M42 228h66l18 24-18 24H42l-18-24z"/><text x="75" y="257">AI</text></a>
+<a href="#gc-panel" aria-label="Benefit metric AI verdict, no test cases"><path class="an" d="M192 228h66l18 24-18 24h-66l-18-24z"/><text x="225" y="257">AI</text></a>
+<a href="#gc-panel" aria-label="Definition AI verdict, uncovered"><path class="an" d="M342 228h66l18 24-18 24h-66l-18-24z"/><text x="375" y="257">AI</text></a>
+<a href="#gc-panel" aria-label="Review AI verdict, 5 categories, uncovered"><path class="an" d="M492 228h66l18 24-18 24h-66l-18-24z"/><text x="525" y="257">AI 5</text></a>
+<a href="#gc-panel" aria-label="Test plan AI verdict, uncovered"><path class="an" d="M642 228h66l18 24-18 24h-66l-18-24z"/><text x="675" y="257">AI</text></a>
+<a href="#gc-panel" aria-current="true" aria-label="Definition of ready AI verdict, 20 hard blocks, uncovered, selected"><path class="an sel" d="M792 228h66l18 24-18 24h-66l-18-24z"/><text x="825" y="257">AI 20 +</text></a>
+<text class="s" x="975" y="257">none mapped</text>
+<a href="#gc-panel" aria-label="Definition of done AI verdict, uncovered"><path class="an" d="M1092 228h66l18 24-18 24h-66l-18-24z"/><text x="1125" y="257">AI</text></a>
+<g><text class="s" x="75" y="305">uncovered</text><text class="s" x="225" y="305">no test cases</text><text class="s" x="375" y="305">uncovered</text><text class="s" x="525" y="305">uncovered</text><text class="s" x="675" y="305">uncovered</text><text class="s" x="825" y="305">uncovered</text><text class="s" x="1125" y="305">uncovered</text></g>
+</svg>
+</div>
+<ol class="list">
+<li><b>Discovery</b><br>RULE: 6 checks. AI VERDICT: uncovered.</li>
+<li><b>Benefit metric</b><br>RULE: 4 fields. AI VERDICT: no test cases.</li>
+<li><b>Definition</b><br>RULE: 3 checks. AI VERDICT: uncovered.</li>
+<li><b>Review</b><br>RULE: no HIGH findings. AI VERDICT: 5 categories, uncovered.</li>
+<li><b>Test plan</b><br>Needs review passed. RULE: 1 check. AI VERDICT: uncovered.</li>
+<li><b>Definition of ready</b><br>Needs review passed and a test plan. RULE: 9 checks. <a href="#gc-panel" aria-current="true">AI VERDICT: 20 hard blocks, uncovered (selected, details below)</a></li>
+<li><b>Branch complete</b><br>Needs ready sign-off. RULE: 2 checks. No AI verdict mapped.</li>
+<li><b>Definition of done</b><br>Needs PR (pull request) merged. RULE: 1 check. AI VERDICT: uncovered.</li>
+</ol>
+<div class="panel" id="gc-panel" role="region" aria-label="Selected gate">
+<div><h2>Definition of ready: AI verdict</h2><p>Is this story ready to build?</p>
+<details><summary>20 hard blocks</summary><p>H1 to H9, H8-ext, H-E2E, H-NFR, H-NFR2, H-NFR3, H-NFR-profile, H-GOV, H-ADAPTER, H-INF, H-MIG, H-DESIGN. The code rule covers H1 to H9 only.</p></details>
+<p><a href="#gc-panel"><code>skills/definition-of-ready/SKILL.md</code></a></p></div>
+<div><h3>Platform default and this tenant</h3><p>Default: all hard blocks pass and sign-off is complete.</p><p class="sample">Sample data. This tenant: one added block, "security lead named".</p><p>Planned editing: a tenant can add or tighten, with a named approver and passing test cases. It cannot lower the platform minimum.</p></div>
+<div><h3>Measured reliability</h3><p class="warn">No current evaluation</p><p>Old result: 16 of 16 verdicts correct, Claude Haiku 4.5, EXP-004, May to June 2026. EXP-040 later found skipped protocol parts in single-turn runs.</p><p>Scored by a second AI, not checked against people.</p></div>
+</div>
+<p>Also in governance-gates.yml, no proven order: Architecture, Decisions, Verify, ADR-005 (architecture decision record 5), Trace, Release.</p>
+</div>
+</section>
+
+</main>
+<script>
+(function () {
+  var preview = document.getElementById('mk-preview');
+  var widths = document.querySelector('meta[name="mockup-widths"]').content.split(',').map(Number);
+  var states = Array.prototype.slice.call(preview.querySelectorAll(':scope > [data-state]'));
+  function button(group, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', onClick);
+    document.getElementById(group).appendChild(b);
+    return b;
+  }
+  function press(group, chosen) {
+    document.querySelectorAll('#' + group + ' button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === chosen));
+    });
+  }
+  var widthButtons = widths.map(function (w, i) {
+    var name = ['Full', 'Half', 'Phone'][i] || 'Width';
+    var b = button('mk-widths', name + ' ' + w, function () {
+      preview.style.width = w + 'px';
+      press('mk-widths', b);
+    });
+    b.dataset.width = w;
+    return b;
+  });
+  var stateButtons = states.map(function (section) {
+    var b = button('mk-states', section.dataset.state, function () {
+      states.forEach(function (s) { s.classList.toggle('mk-on', s === section); });
+      press('mk-states', b);
+      if (section.dataset.state === 'mobile') widthButtons[widthButtons.length - 1].click();
+    });
+    return b;
+  });
+  if (stateButtons.length) stateButtons[0].click();
+  widthButtons[0].click();
+})();
+</script>
+</body>
+</html>

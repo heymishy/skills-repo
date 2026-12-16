@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-widths" content="1280,640,390">
+<title>Mock-up</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e9e9ee; color: #1b1b1f; }
+  .mk-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1b1b1f; color: #fff; align-items: center; font-size: 13px; }
+  .mk-bar button { font: inherit; padding: 4px 10px; border: 1px solid #8a8a96; background: transparent; color: #fff; border-radius: 4px; cursor: pointer; }
+  .mk-bar button[aria-pressed="true"] { background: #fff; color: #1b1b1f; }
+  .mk-bar button:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+  .mk-note { margin-left: auto; opacity: .85; }
+  #mk-preview { container-type: inline-size; margin: 0 auto; background: #fff; min-height: 80vh; }
+  #mk-preview > [data-state] { display: none; }
+  #mk-preview > [data-state].mk-on { display: block; }
+</style>
+</head>
+<body>
+<nav class="mk-bar" aria-label="Preview controls">
+  <span id="mk-states" role="group" aria-label="Screen state"></span>
+  <span id="mk-widths" role="group" aria-label="Preview width"></span>
+  <span class="mk-note">Mock-up, not the built screen. Sample data.</span>
+</nav>
+<main id="mk-preview">
+<section data-state="main">
+<style>
+.gb{background:#0B0D10;color:#F5F6F7;font:14px/1.5 'Inter Tight',system-ui,sans-serif;padding:24px;overflow-wrap:anywhere}
+.gb h1{font-size:20px;margin:0 0 4px}.gb h3{font-size:13px;margin:14px 0 4px;color:#B4BAC2}.gb p{margin:4px 0;color:#B4BAC2}
+.gb code{font:12px 'JetBrains Mono',monospace}.gb a{color:#93C5FD}
+.gb .row,.gb summary.row{display:grid;grid-template-columns:1.2fr 1.3fr 1.3fr 1.2fr 1.3fr;gap:12px;padding:12px;border-bottom:1px solid #23272E;align-items:start}
+.gb .head{font-size:12px;text-transform:uppercase;color:#9AA1AB}
+.gb summary.row{cursor:pointer;list-style:none}.gb summary b::before{content:"+ ";color:#93C5FD}
+.gb details[open]>summary{background:#152238}.gb details[open]>summary b::before{content:"- "}
+.gb :focus-visible{outline:3px solid #F59E0B;outline-offset:-3px}
+.gb .r,.gb .m{display:inline-block;padding:1px 8px;margin:0 0 4px}
+.gb .r{border:2px solid #F5F6F7}
+.gb .m{background:#93C5FD;color:#0B0D10;padding:2px 14px;clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%)}
+.gb .warn{color:#F59E0B}
+.gb .body{background:#0E1013;padding:16px 20px;border-bottom:1px solid #23272E}
+.gb .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.gb .sample{border:1px dashed #F59E0B;border-radius:6px;padding:6px 10px;margin:6px 0}
+@container (max-width:768px){.gb{padding:16px}.gb .head{display:none}.gb .row,.gb summary.row,.gb .two{grid-template-columns:1fr;gap:4px}.gb .row>span[data-l]::before{content:attr(data-l) ": ";color:#9AA1AB}}
+</style>
+<div class="gb">
+<h1>Every check, stage by stage</h1>
+<p><span class="r">RULE</span> code decides. <span class="m">AI VERDICT</span> a model judges. <span class="warn">0 AI-judged stages have a current evaluation.</span> Open a row for detail.</p>
+<div class="row head" aria-hidden="true"><span>Stage</span><span>Rule checks</span><span>AI-judged checks</span><span>Evaluation</span><span>Needs first (enforced)</span></div>
+<details><summary class="row"><b>1. Discovery</b><span data-l="Rules"><span class="r">RULE</span> 6</span><span data-l="AI"><span class="m">AI</span> discovery skill</span><span data-l="Evaluation" class="warn">Uncovered; old results only</span><span data-l="Needs">Nothing enforced</span></summary><div class="body"><p>Problem statement, who it affects, why now, MVP (minimum viable product) scope, out of scope, a named approver.</p></div></details>
+<details><summary class="row"><b>2. Benefit metric</b><span data-l="Rules"><span class="r">RULE</span> 4</span><span data-l="AI"><span class="m">AI</span> benefit-metric skill</span><span data-l="Evaluation" class="warn">Uncovered; no test cases</span><span data-l="Needs">Nothing enforced</span></summary><div class="body"><p>One product metric has: what is measured, baseline, target, method.</p></div></details>
+<details><summary class="row"><b>3. Definition</b><span data-l="Rules"><span class="r">RULE</span> 3</span><span data-l="AI"><span class="m">AI</span> definition skill</span><span data-l="Evaluation" class="warn">Uncovered</span><span data-l="Needs">Nothing enforced</span></summary><div class="body"><p>At least 3 acceptance criteria, out of scope filled in, complexity 1 to 3.</p></div></details>
+<details><summary class="row"><b>4. Review</b><span data-l="Rules"><span class="r">RULE</span> no HIGH findings</span><span data-l="AI"><span class="m">AI</span> 5 categories</span><span data-l="Evaluation" class="warn">Uncovered; old result 20 of 20 runs</span><span data-l="Needs">Nothing enforced</span></summary><div class="body"><p>Traceability, scope discipline, criteria quality, completeness, architecture compliance. Old result: experiment EXP-006, May to June 2026, scored by a second AI, not checked against people.</p></div></details>
+<details><summary class="row"><b>5. Test plan</b><span data-l="Rules"><span class="r">RULE</span> 1</span><span data-l="AI"><span class="m">AI</span> test-plan skill</span><span data-l="Evaluation" class="warn">Uncovered; old results only</span><span data-l="Needs">Review passed</span></summary><div class="body"><p>Every acceptance criterion of the story is named in the test plan.</p></div></details>
+<details open><summary class="row"><b>6. Definition of ready</b><span data-l="Rules"><span class="r">RULE</span> 9 checks</span><span data-l="AI"><span class="m">AI</span> 20 hard blocks listed</span><span data-l="Evaluation" class="warn">Uncovered; old result 16 of 16 runs</span><span data-l="Needs">Review passed; test plan written</span></summary>
+<div class="body"><div class="two">
+<div><h3>Selected rule: H2, acceptance criteria</h3>
+<p>Tests: enough acceptance criteria, in Given / When / Then form.</p>
+<p>Platform default: <code>at least 3</code></p>
+<p class="sample">Sample data. This tenant: <code>at least 4</code> (raised). Approved by: [tenant lead].</p>
+<p>Tenant can raise this number or add checks. It cannot go below 3. (Editing is planned.)</p>
+<p>Reliability: not measured. Same input gives the same result; that does not show the rule is the right one.</p>
+<p>Rule file: <a href="#"><code>src/enforcement/cli-outer-loop.js</code></a></p></div>
+<div><h3>AI verdict on readiness</h3>
+<p class="warn">No current evaluation</p>
+<p>Old result: Claude Haiku 4.5 gave the correct verdict in 16 of 16 runs (EXP-004, May to June 2026). A later run (EXP-040) found models skip parts of the protocol when run in a single turn.</p>
+<p>Scored by a second AI, not checked against people.</p>
+<p>Changing its criteria needs a named approver and passing test cases.</p>
+<p>Rule file: <a href="#"><code>skills/definition-of-ready/SKILL.md</code></a></p></div>
+</div>
+<h3>All checks</h3>
+<details><summary>9 rule checks</summary><p>H1 to H9</p></details>
+<details><summary>20 hard blocks in the skill</summary><p>H1 to H9, H8-ext, H-E2E, H-NFR, H-NFR2, H-NFR3, H-NFR-profile, H-GOV, H-ADAPTER, H-INF, H-MIG, H-DESIGN</p></details>
+</div></details>
+<details><summary class="row"><b>7. Branch complete</b><span data-l="Rules"><span class="r">RULE</span> 2</span><span data-l="AI">None mapped</span><span data-l="Evaluation">Rule: not measured</span><span data-l="Needs">Definition of ready signed off</span></summary><div class="body"><p>A pull request address is recorded and verification passed.</p></div></details>
+<details><summary class="row"><b>8. Definition of done</b><span data-l="Rules"><span class="r">RULE</span> 1</span><span data-l="AI"><span class="m">AI</span> done skill</span><span data-l="Evaluation" class="warn">Uncovered; old results only</span><span data-l="Needs">Pull request merged</span></summary><div class="body"><p>Every acceptance criterion row is met, or has a recorded deviation.</p></div></details>
+<p>Also in governance-gates.yml, no proven order: Architecture, Decisions, Verify, ADR-005 (architecture decision record 5), Trace, Release.</p>
+</div>
+</section>
+
+</main>
+<script>
+(function () {
+  var preview = document.getElementById('mk-preview');
+  var widths = document.querySelector('meta[name="mockup-widths"]').content.split(',').map(Number);
+  var states = Array.prototype.slice.call(preview.querySelectorAll(':scope > [data-state]'));
+  function button(group, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', onClick);
+    document.getElementById(group).appendChild(b);
+    return b;
+  }
+  function press(group, chosen) {
+    document.querySelectorAll('#' + group + ' button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === chosen));
+    });
+  }
+  var widthButtons = widths.map(function (w, i) {
+    var name = ['Full', 'Half', 'Phone'][i] || 'Width';
+    var b = button('mk-widths', name + ' ' + w, function () {
+      preview.style.width = w + 'px';
+      press('mk-widths', b);
+    });
+    b.dataset.width = w;
+    return b;
+  });
+  var stateButtons = states.map(function (section) {
+    var b = button('mk-states', section.dataset.state, function () {
+      states.forEach(function (s) { s.classList.toggle('mk-on', s === section); });
+      press('mk-states', b);
+      if (section.dataset.state === 'mobile') widthButtons[widthButtons.length - 1].click();
+    });
+    return b;
+  });
+  if (stateButtons.length) stateButtons[0].click();
+  widthButtons[0].click();
+})();
+</script>
+</body>
+</html>

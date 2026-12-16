@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="mockup-widths" content="1280,640,390">
+<title>Mock-up</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #e9e9ee; color: #1b1b1f; }
+  .mk-bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; background: #1b1b1f; color: #fff; align-items: center; font-size: 13px; }
+  .mk-bar button { font: inherit; padding: 4px 10px; border: 1px solid #8a8a96; background: transparent; color: #fff; border-radius: 4px; cursor: pointer; }
+  .mk-bar button[aria-pressed="true"] { background: #fff; color: #1b1b1f; }
+  .mk-bar button:focus-visible { outline: 3px solid #ffbf47; outline-offset: 2px; }
+  .mk-note { margin-left: auto; opacity: .85; }
+  #mk-preview { container-type: inline-size; margin: 0 auto; background: #fff; min-height: 80vh; }
+  #mk-preview > [data-state] { display: none; }
+  #mk-preview > [data-state].mk-on { display: block; }
+</style>
+</head>
+<body>
+<nav class="mk-bar" aria-label="Preview controls">
+  <span id="mk-states" role="group" aria-label="Screen state"></span>
+  <span id="mk-widths" role="group" aria-label="Preview width"></span>
+  <span class="mk-note">Mock-up, not the built screen. Sample data.</span>
+</nav>
+<main id="mk-preview">
+<section data-state="main">
+<style>
+.d{background:#0B0D10;color:#F5F6F7;font:14px/1.5 'Inter Tight',system-ui,sans-serif;padding:24px}
+.d h1{font-size:20px;margin:0 0 4px}.d h2{font-size:16px;margin:0 0 4px}.d p{margin:4px 0;color:#B4BAC2}.d a{color:#93C5FD}.d code{font:12px 'JetBrains Mono',monospace;overflow-wrap:anywhere}
+.d .leg{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0;color:#B4BAC2}.d .leg span{display:inline-flex;align-items:center;gap:6px}
+.d .box{background:#0E1013;border:1px solid #23272E;border-radius:12px}
+.d .wide,.d .nar{display:block;width:100%;height:auto}.d .nar{display:none;max-width:480px;margin:0 auto}
+.d svg text{fill:#F5F6F7;font:14px 'Inter Tight',system-ui,sans-serif;text-anchor:middle}
+.d svg text.b{font-weight:700;font-size:16px}.d svg text.m{fill:#9AA1AB}.d svg text.am{fill:#F59E0B;font-weight:600}.d svg text.s{text-anchor:start}
+.d .ai{fill:#0E1013;stroke:#93C5FD;stroke-width:2;stroke-dasharray:7 3}.d .ru{fill:#161A1F;stroke:#F5F6F7;stroke-width:2}.d .sel{fill:#152238;stroke:#3B82F6;stroke-width:5;stroke-dasharray:none}
+.d .road{fill:none;stroke:#1A1D22;stroke-width:28}.d .usual{fill:none;stroke:#6B7280;stroke-width:3;stroke-dasharray:10 8}
+.d .req{fill:none;stroke:#F5F6F7;stroke-width:4}.d .post{stroke:#9AA1AB;stroke-width:6}.d .chev{fill:none;stroke:#B4BAC2;stroke-width:3}
+.d .ci{fill:#2A2011;stroke:#F59E0B;stroke-width:1.5;stroke-dasharray:4 3}.d .pill{fill:#0B0D10}
+.d a:focus-visible .ai,.d a:focus-visible .ru{stroke:#F59E0B;stroke-width:5}
+.d .panel{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:20px;margin-top:12px;border-color:#3B82F6}
+.d .warn{color:#F59E0B;font-weight:600}.d .sample{border:1px dashed #F59E0B;border-radius:8px;padding:8px 12px}
+@container (max-width:1099px){.d .wide{display:none}.d .nar{display:block}.d .panel{grid-template-columns:1fr;gap:12px}}
+@container (max-width:768px){.d{padding:16px}.d .map{border:0;background:none}}
+</style>
+<div class="d">
+<h1>The path from idea to done, and every gate on it</h1>
+<p>Work travels the track. At each barrier a model judges (above), code checks (below), or both. <span class="warn">No AI verdict has a current evaluation.</span></p>
+<div class="leg">
+<span><svg width="30" height="18" aria-hidden="true"><path class="ai" d="M1 9L8 1H22L29 9L22 17H8Z"/></svg>AI verdict: a model judges</span>
+<span><svg width="24" height="18" aria-hidden="true"><rect class="ru" x="1" y="1" width="22" height="16"/></svg>Rule: code checks</span>
+<span><svg width="34" height="10" aria-hidden="true"><path class="req" d="M0 5H34"/></svg>Required: checked by <code>skills gate-advance</code></span>
+<span><svg width="34" height="10" aria-hidden="true"><path class="usual" d="M0 5H34"/></svg>Usual order: nothing enforces it</span>
+<span><b class="warn">uncovered</b> = no current evaluation</span>
+</div>
+<div class="map box">
+<svg class="wide" viewBox="0 0 1232 620" role="group" aria-label="Winding track: stages 1 to 4 run left to right, stages 5 to 8 run right to left">
+<defs><marker id="d-aw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F5F6F7"/></marker></defs>
+<path class="road" d="M40 190H1080A140 140 0 0 1 1080 470H40"/><path class="usual" d="M40 190H1080A140 140 0 0 1 1080 470H40"/>
+<path class="chev" d="M270 183l10 7-10 7M520 183l10 7-10 7M770 183l10 7-10 7M1213 325l7 10 7-10"/>
+<text class="m" x="1145" y="322">usual order,</text><text class="m" x="1145" y="340">not enforced</text>
+<circle cx="40" cy="190" r="9" fill="#F5F6F7"/><text x="40" y="164">Start</text><circle cx="40" cy="470" r="9" fill="#F5F6F7"/><text x="40" y="444">End</text>
+<path class="post" d="M150 158V224M400 158V224M650 158V224M900 158V214M900 434V506M650 434V506M400 440V506M150 434V506"/>
+<path class="req" marker-end="url(#d-aw)" d="M900 214V378"/><path class="req" marker-end="url(#d-aw)" d="M900 214V310Q900 336 874 336H676Q650 336 650 362V378"/>
+<circle cx="900" cy="214" r="7" fill="#F5F6F7"/><text class="s" x="914" y="304">review must</text><text class="s" x="914" y="322">pass first</text>
+<path class="req" marker-end="url(#d-aw)" d="M884 470H668"/><path class="req" marker-end="url(#d-aw)" d="M634 470H418"/><path class="req" marker-end="url(#d-aw)" d="M384 470H168"/>
+<text x="775" y="450">plan must exist</text><text x="525" y="450">sign-off first</text><text x="275" y="450">PR merged first</text>
+<g><text class="b" x="150" y="80">1 Discovery</text><text class="b" x="400" y="80">2 Benefit metric</text><text class="b" x="650" y="80">3 Definition</text><text class="b" x="900" y="80">4 Review</text><text class="b" x="900" y="592">5 Test plan</text><text class="b" x="650" y="592">6 Definition of ready</text><text class="b" x="400" y="592">7 Branch complete</text><text class="b" x="150" y="592">8 Definition of done</text></g>
+<a href="#d-panel" aria-label="Discovery AI verdict, uncovered"><g transform="translate(150 132)"><path class="ai" d="M-62 0L-46-26H46L62 0L46 26H-46Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-label="Benefit metric AI verdict, no test cases"><g transform="translate(400 132)"><path class="ai" d="M-62 0L-46-26H46L62 0L46 26H-46Z"/><text y="-3">AI verdict</text><text class="am" y="16">no test cases</text></g></a>
+<a href="#d-panel" aria-label="Definition AI verdict, uncovered"><g transform="translate(650 132)"><path class="ai" d="M-62 0L-46-26H46L62 0L46 26H-46Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-label="Review AI verdict, five categories, uncovered"><g transform="translate(900 132)"><path class="ai" d="M-62 0L-46-26H46L62 0L46 26H-46Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<text class="m" x="838" y="255">no code gate</text>
+<a href="#d-panel" aria-label="Discovery rule, 6 checks"><g transform="translate(150 250)"><rect class="ru" x="-62" y="-26" width="124" height="52" rx="4"/><text y="-3">RULE</text><text y="16">6 checks</text></g></a>
+<a href="#d-panel" aria-label="Benefit metric rule, 4 fields"><g transform="translate(400 250)"><rect class="ru" x="-62" y="-26" width="124" height="52" rx="4"/><text y="-3">RULE</text><text y="16">4 fields</text></g></a>
+<a href="#d-panel" aria-label="Definition rule, 3 checks"><g transform="translate(650 250)"><rect class="ru" x="-62" y="-26" width="124" height="52" rx="4"/><text y="-3">RULE</text><text y="16">3 checks</text></g></a>
+<a href="#d-panel" aria-label="Test plan AI verdict, uncovered"><g transform="translate(900 408)"><path class="ai" d="M-62 0L-46-26H46L62 0L46 26H-46Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-current="true" aria-label="Definition of ready AI verdict, 20 hard blocks, uncovered, selected"><g transform="translate(650 408)"><path class="ai sel" d="M-62 0L-46-26H46L62 0L46 26H-46Z"/><text y="-3">AI: 20 blocks</text><text class="am" y="16">uncovered</text></g></a>
+<text class="m" x="400" y="412">no AI verdict</text><text class="m" x="400" y="430">mapped</text>
+<a href="#d-panel" aria-label="Definition of done AI verdict, uncovered"><g transform="translate(150 408)"><path class="ai" d="M-62 0L-46-26H46L62 0L46 26H-46Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-label="Test plan rule, 1 check"><g transform="translate(900 532)"><rect class="ru" x="-62" y="-26" width="124" height="52" rx="4"/><text y="-3">RULE</text><text y="16">1 check</text></g></a>
+<a href="#d-panel" aria-label="Definition of ready rule, 10 checks"><g transform="translate(650 532)"><rect class="ru" x="-62" y="-26" width="124" height="52" rx="4"/><text y="-3">RULE</text><text y="16">10 checks</text></g></a>
+<a href="#d-panel" aria-label="Branch complete rule, 2 checks"><g transform="translate(400 532)"><rect class="ru" x="-62" y="-26" width="124" height="52" rx="4"/><text y="-3">RULE</text><text y="16">2 checks</text></g></a>
+<a href="#d-panel" aria-label="Definition of done rule, 1 check"><g transform="translate(150 532)"><rect class="ru" x="-62" y="-26" width="124" height="52" rx="4"/><text y="-3">RULE</text><text y="16">1 check</text></g></a>
+<circle class="ci" cx="275" cy="470" r="15"/><text x="275" y="475">CI</text><rect class="ci" x="217" y="492" width="116" height="44" rx="8"/><text x="275" y="510">CI (sample)</text><text class="am" x="275" y="528">1 of 3 differs</text>
+</svg>
+<svg class="nar" viewBox="0 0 358 1170" role="group" aria-label="Vertical track, stages 1 to 8 from top to bottom">
+<defs><marker id="d-an" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F5F6F7"/></marker></defs>
+<path class="road" d="M179 8V1160"/><path class="usual" d="M179 8V1160"/>
+<path class="post" d="M154 70H204M154 220H204M154 370H204M154 520H179M154 670H204M154 820H204M179 970H204M154 1120H204"/>
+<path class="req" marker-end="url(#d-an)" d="M179 546V612M179 696V762M179 846V912M179 996V1062"/>
+<g><rect class="pill" x="109" y="5" width="140" height="24" rx="6"/><text class="b" x="179" y="23">1 Discovery</text><rect class="pill" x="99" y="155" width="160" height="24" rx="6"/><text class="b" x="179" y="173">2 Benefit metric</text><rect class="pill" x="109" y="305" width="140" height="24" rx="6"/><text class="b" x="179" y="323">3 Definition</text><rect class="pill" x="109" y="455" width="140" height="24" rx="6"/><text class="b" x="179" y="473">4 Review</text><rect class="pill" x="109" y="613" width="140" height="24" rx="6"/><text class="b" x="179" y="631">5 Test plan</text><rect class="pill" x="84" y="763" width="190" height="24" rx="6"/><text class="b" x="179" y="781">6 Definition of ready</text><rect class="pill" x="89" y="913" width="180" height="24" rx="6"/><text class="b" x="179" y="931">7 Branch complete</text><rect class="pill" x="84" y="1063" width="190" height="24" rx="6"/><text class="b" x="179" y="1081">8 Definition of done</text></g>
+<g><rect class="pill" x="94" y="568" width="170" height="22" rx="6"/><text x="179" y="584">needs review passed</text><rect class="pill" x="79" y="718" width="200" height="22" rx="6"/><text x="179" y="734">needs plan and review</text><rect class="pill" x="109" y="868" width="140" height="22" rx="6"/><text x="179" y="884">needs sign-off</text><rect class="pill" x="109" y="1018" width="140" height="22" rx="6"/><text x="179" y="1034">needs PR merged</text></g>
+<text class="am" x="308" y="1022">CI sample:</text><text class="am" x="308" y="1040">1 differs</text>
+<a href="#d-panel" aria-label="Discovery AI verdict, uncovered"><g transform="translate(84 70)"><path class="ai" d="M-70 0L-54-26H54L70 0L54 26H-54Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-label="Discovery rule, 6 checks"><g transform="translate(274 70)"><rect class="ru" x="-70" y="-26" width="140" height="52" rx="4"/><text y="-3">RULE</text><text y="16">6 checks</text></g></a>
+<a href="#d-panel" aria-label="Benefit metric AI verdict, no test cases"><g transform="translate(84 220)"><path class="ai" d="M-70 0L-54-26H54L70 0L54 26H-54Z"/><text y="-3">AI verdict</text><text class="am" y="16">no test cases</text></g></a>
+<a href="#d-panel" aria-label="Benefit metric rule, 4 fields"><g transform="translate(274 220)"><rect class="ru" x="-70" y="-26" width="140" height="52" rx="4"/><text y="-3">RULE</text><text y="16">4 fields</text></g></a>
+<a href="#d-panel" aria-label="Definition AI verdict, uncovered"><g transform="translate(84 370)"><path class="ai" d="M-70 0L-54-26H54L70 0L54 26H-54Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-label="Definition rule, 3 checks"><g transform="translate(274 370)"><rect class="ru" x="-70" y="-26" width="140" height="52" rx="4"/><text y="-3">RULE</text><text y="16">3 checks</text></g></a>
+<a href="#d-panel" aria-label="Review AI verdict, uncovered"><g transform="translate(84 520)"><path class="ai" d="M-70 0L-54-26H54L70 0L54 26H-54Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<text class="m" x="274" y="525">no code gate</text>
+<a href="#d-panel" aria-label="Test plan AI verdict, uncovered"><g transform="translate(84 670)"><path class="ai" d="M-70 0L-54-26H54L70 0L54 26H-54Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-label="Test plan rule, 1 check"><g transform="translate(274 670)"><rect class="ru" x="-70" y="-26" width="140" height="52" rx="4"/><text y="-3">RULE</text><text y="16">1 check</text></g></a>
+<a href="#d-panel" aria-current="true" aria-label="Definition of ready AI verdict, uncovered, selected"><g transform="translate(84 820)"><path class="ai sel" d="M-70 0L-54-26H54L70 0L54 26H-54Z"/><text y="-3">AI: 20 blocks</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-label="Definition of ready rule, 10 checks"><g transform="translate(274 820)"><rect class="ru" x="-70" y="-26" width="140" height="52" rx="4"/><text y="-3">RULE</text><text y="16">10 checks</text></g></a>
+<text class="m" x="84" y="975">no AI verdict</text>
+<a href="#d-panel" aria-label="Branch complete rule, 2 checks"><g transform="translate(274 970)"><rect class="ru" x="-70" y="-26" width="140" height="52" rx="4"/><text y="-3">RULE</text><text y="16">2 checks</text></g></a>
+<a href="#d-panel" aria-label="Definition of done AI verdict, uncovered"><g transform="translate(84 1120)"><path class="ai" d="M-70 0L-54-26H54L70 0L54 26H-54Z"/><text y="-3">AI verdict</text><text class="am" y="16">uncovered</text></g></a>
+<a href="#d-panel" aria-label="Definition of done rule, 1 check"><g transform="translate(274 1120)"><rect class="ru" x="-70" y="-26" width="140" height="52" rx="4"/><text y="-3">RULE</text><text y="16">1 check</text></g></a>
+</svg>
+</div>
+<div class="box panel" id="d-panel" role="region" aria-label="Selected gate">
+<div><h2>Selected: Definition of ready, AI verdict</h2><p>Is this story ready to build? A model judges 20 hard blocks. Code separately checks H1 to H9 and H8-ext.</p><p><a href="#d-panel"><code>skills/definition-of-ready/SKILL.md</code></a></p></div>
+<div><h2>Settings</h2><p>Platform default: all 20 blocks pass and sign-off is complete.</p><p class="sample">Sample data. This tenant proposes one added block, "security lead named". Not in effect: it needs a named approver and a passing test run. (Editing is planned, not built.)</p></div>
+<div><h2>Measured reliability</h2><p class="warn">No current evaluation</p><p>Old result, not current: 16 of 16 runs correct, Claude Haiku 4.5, EXP-004 (experiment 4), May to June 2026. EXP-040 later found parts of the protocol skipped in single-turn runs.</p></div>
+</div>
+<p>Short-track work skips review. Direct state writes are not checked. Also defined in governance-gates.yml, with no proven place on the track: Architecture, Decisions, Verify, ADR-005 (architecture decision record 5), Trace, Release.</p>
+</div>
+</section>
+
+</main>
+<script>
+(function () {
+  var preview = document.getElementById('mk-preview');
+  var widths = document.querySelector('meta[name="mockup-widths"]').content.split(',').map(Number);
+  var states = Array.prototype.slice.call(preview.querySelectorAll(':scope > [data-state]'));
+  function button(group, label, onClick) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', onClick);
+    document.getElementById(group).appendChild(b);
+    return b;
+  }
+  function press(group, chosen) {
+    document.querySelectorAll('#' + group + ' button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === chosen));
+    });
+  }
+  var widthButtons = widths.map(function (w, i) {
+    var name = ['Full', 'Half', 'Phone'][i] || 'Width';
+    var b = button('mk-widths', name + ' ' + w, function () {
+      preview.style.width = w + 'px';
+      press('mk-widths', b);
+    });
+    b.dataset.width = w;
+    return b;
+  });
+  var stateButtons = states.map(function (section) {
+    var b = button('mk-states', section.dataset.state, function () {
+      states.forEach(function (s) { s.classList.toggle('mk-on', s === section); });
+      press('mk-states', b);
+      if (section.dataset.state === 'mobile') widthButtons[widthButtons.length - 1].click();
+    });
+    return b;
+  });
+  if (stateButtons.length) stateButtons[0].click();
+  widthButtons[0].click();
+})();
+</script>
+</body>
+</html>
