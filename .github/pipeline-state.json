@@ -53532,11 +53532,11 @@
               "id": "gac-s1",
               "slug": "gac-s1",
               "name": "List every gate and check in one language-neutral file",
-              "stage": "branch-complete",
+              "stage": "definition-of-done",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T22:00:52.795Z",
+              "updatedAt": "2026-12-16T22:05:28.981Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 56,
@@ -53549,7 +53549,9 @@
               "e2eToolingRequired": false,
               "dorStatus": "signed-off",
               "verifyStatus": "passed",
-              "prStatus": "draft"
+              "prStatus": "merged",
+              "dodStatus": "complete",
+              "releaseReady": true
             },
             {
               "id": "gac-s2",
