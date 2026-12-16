@@ -275,7 +275,7 @@
     "createdAt": "2026-12-16T07:24:49.558Z",
     "updatedAt": "2026-12-16T07:24:49.558Z",
     "source": "unmeasured-benefit-metric",
-    "revisitCondition": "Metric \"Meta Metric 2: cost of a full first pass\" not yet measured: About 200,000 tokens per run from two trials; ceiling set after the first 5 full runs",
+    "revisitCondition": "Metric \"Meta Metric 2: cost of a full first pass\" not yet measured: About 200,000 units of model usage per run from two trials; ceiling set after the first 5 full runs",
     "linkedFeature": "2026-12-06-design-mockup-generation",
     "linkedStory": "dmg-s1"
   },
