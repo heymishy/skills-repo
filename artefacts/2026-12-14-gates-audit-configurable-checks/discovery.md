@@ -37,6 +37,8 @@ One release, with the work sliced at `/definition` (a suggested build order is i
 - A tenant can edit its own checks and thresholds, within limits the platform sets and the tenant cannot lower. A change to a model-judged check's criteria needs a named human to approve it before it takes effect.
 - Approval is tiered. A named approver inside the tenant, such as its lead engineer or delivery lead, approves edits to thresholds on deterministic checks. An edit to a model-judged check's criteria also has to pass the refreshed test cases before it takes effect, and an edit that fails them does not take effect. The pass mark is each check's existing threshold from its rubric, and an edited check must score at least as well as the platform's default version on the same test cases; a tenant can raise the pass mark but never lower it. For each model-judged check the view shows the detection rate, the threshold, and the date it was last measured. The platform floor is enforced automatically whoever approves.
 - The sceptical lead engineer can reach the view three ways: a link from a colleague's own session (for example from a gate result they are looking at), a standing page any signed-in team member can open from the main navigation, and a read-only view for people who are not platform users yet.
+- **A status view of one piece of work** (added 2026-12-17). Every stage links to the same diagram, showing the current stage, which checks were applied to the stages already passed and their results, and what is still to come. Stages passed before results were recorded show "passed, checks not recorded". The navigation entry and links to a particular gate are built before the read-only view.
+- **Rule checks run and are recorded in the web UI as well as the command line** (added 2026-12-17). A check that newly runs in the web UI warns at first and is later switched to blocking by the platform owner for everyone; a tenant's approver can switch it to blocking sooner and cannot switch it back afterwards. The view labels a check that only warns. Definition of ready already blocks and stays blocking.
 - The rules live in language-neutral files, so a different checker could replace the Node one later without redoing the rules.
 - The existing evaluation experiments are re-run against the current models, skills and checks, and every check is mapped to an evaluation, so the view shows no check without coverage. A check with no current evaluation shows as uncovered.
 
@@ -44,7 +46,7 @@ One release, with the work sliced at `/definition` (a suggested build order is i
 
 - **Rewriting the platform in Rust, or moving the web UI to a JS framework.** The first release builds on the existing Node code and web UI. There is no measured speed problem to solve, a rewrite would stall delivery, and it would put the whole release at risk. The language-neutral rule files keep it possible later.
 - **Tenants weakening the platform's floor checks.** Constraint 2 forbids it. Tenants can only tighten or add checks above the floor.
-- **Changing what the existing gates test (their pass, warn and fail logic).** The first release shows and configures the gates. It does not redesign them.
+- **Changing what the existing gates test (their pass, warn and fail logic).** The first release shows and configures the gates. It does not redesign them. Running an existing rule check in the web UI and recording its result (above) changes where it runs, not what it tests.
 - **Convincing individual sceptics (training, talks, change management).** The release supplies the evidence. Persuading people is a team activity outside the product.
 
 ## Assumptions and Risks
@@ -108,6 +110,8 @@ From `product/constraints.md`:
 
 Hamish King — Platform Owner — 2026-12-16. The approval was given in conversation as "Yes I don" in reply to "Do you approve the discovery as it now reads, as Hamish King?", read as "Yes, I do".
 
+The amendment of 2026-12-17 is awaiting the owner's approval.
+
 ## Related
 
 - Visualisation research: `research/gates-visualisation-reference.md`
@@ -129,6 +133,11 @@ Hamish King — Platform Owner — 2026-12-16. The approval was given in convers
 - Change: the end-to-end diagram of the live, configured process became the core of the MVP, and the research behind it was saved as a reference note.
 - Reason: the owner asked that the feature prominently show the whole process, deterministic and non-deterministic, in a visual and easy-to-understand way, and asked for best-practice research from CI/CD visualisation and software factories.
 - Q: Is the proposed diagram scope right?  A: Yes.
+
+2026-12-17 Amended again during /design, with the owner's agreement in conversation:
+- Change: added the status view of one piece of work, and running and recording the rule checks in the web UI with a warn-then-block rollout.
+- Reason: the owner asked for a link from every stage to a status diagram showing what has been applied and what is to go. In the web UI the only call found to the code gate check is at Definition of ready, so the view could not truthfully show the others as applied.
+- Q: Shall the status view and the recorded rule checks be added to the discovery scope, for re-approval?  A: Yes.
 
 ## /clarify recommendation
 
