@@ -465,5 +465,47 @@ test('NFR the list holds no credentials or tenant data', () => {
   patterns.forEach((p) => assert.ok(!p.test(text), String(p)));
 });
 
+// ── Task 10: what the repository list claims ─────────────────────────────────
+const byId = (id) => {
+  const found = realList().entries.find((e) => e.id === id);
+  assert.ok(found, 'no entry ' + id);
+  return found;
+};
+const says = (id, text, parts) => parts.forEach((part) => assert.ok(String(text).includes(part), id + ' does not say "' + part + '": ' + text));
+
+test('AC7 the test plan coverage notes say what validate-trace.sh really checks', () => {
+  ['check:trace-validation:test_plan_coverage', 'gate:test-plan', 'stage:test-plan-complete'].forEach((id) => {
+    says(id, byId(id).ci.note, ['only stories whose recorded stage is test-plan, definition-of-ready, implementation, done or definition-of-done',
+      'epic-nested stories are not checked', 'test_plan_exempt_features']);
+  });
+});
+
+test('AC7 the discovery notes say which folders are skipped', () => {
+  ['check:trace-validation:discovery_approved', 'gate:discovery', 'stage:discovery-approved'].forEach((id) => {
+    says(id, byId(id).ci.note, ['not registered in pipeline-state.json', 'status draft', 'status approved']);
+  });
+  says('discovery_exists', byId('check:trace-validation:discovery_exists').ci.note, ['reference_dirs', 'tracks_without_discovery']);
+});
+
+test('AC4 H2 to H9 and the readiness stage carry the header caveat', () => {
+  const header = '"**Story reference:** <path>.md" header';
+  ['H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H8-ext', 'H9'].forEach((key) => {
+    const id = 'hard-block:definition-of-ready:' + key;
+    says(id, byId(id).note, [header]);
+  });
+  ['stage:dor-signed-off', 'gate:definition-of-ready', 'other-check:definition-of-ready:entry-test-plan'].forEach((id) => says(id, byId(id).note, [header]));
+  assert.ok(!String(byId('hard-block:definition-of-ready:H1').note).includes(header));
+});
+
+test('AC2 the scope note names the state bypass and what is left out', () => {
+  says('scopeNote', realList().scopeNote, ['bin/skills advance', 'dorStatus, reviewStatus, verifyStatus and prStatus', 'coverage ratchet',
+    'known-failures baseline', 'core browser tests', 'scenario jobs', 'cross-tenant repeat', 'fake-database differential', 'vulnerability check']);
+  assert.ok(!/approve-dor|process-dor-approval/.test(JSON.stringify(realList())));
+});
+
+test('AC7 the guardrail values note says the schema also accepts active', () => {
+  says('guardrail-values', byId('other-check:definition-of-ready:guardrail-values').ci.note, ['also accepts "active"']);
+});
+
 console.log('[gac-s1] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
