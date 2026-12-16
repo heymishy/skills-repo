@@ -63,8 +63,12 @@ const SKILL = '# S\n\n### Category A: First\n\n### Category B: Second\n\n| # | C
 const VALIDATOR = "// H-X FAIL mentioned in a comment only\nreturn { stderr: 'H1 FAIL: nope' };\n";
 const MAP = "module.exports = Object.freeze({\n  'alpha-approved': { gate: 'alpha-approved' },\n});\n";
 
+const fixtures = [];
+process.on('exit', () => fixtures.forEach((dir) => fs.rmSync(dir, { recursive: true, force: true })));
+
 function tree(files) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gac-s1-'));
+  fixtures.push(root);
   const all = Object.assign({ '.github/governance-gates.yml': GATES }, files || {});
   Object.keys(all).forEach((rel) => write(root, rel, all[rel]));
   return root;
@@ -299,6 +303,66 @@ test('AC6 an audited skill that does not exist fails', () => {
   const r = run(auditTree(['alpha', 'gamma']));
   assert.strictEqual(r.status, 1, r.out);
   assert.ok(r.out.includes('gamma'), r.out);
+});
+
+// ── Task 8: the repository's own list ────────────────────────────────────────
+const listFile = path.join(repoRoot, 'governance', 'check-list.json');
+const realList = () => JSON.parse(fs.readFileSync(listFile, 'utf8'));
+let realRun;
+let realMs;
+const runReal = () => {
+  if (!realRun) {
+    const started = Date.now();
+    realRun = run(repoRoot);
+    realMs = Date.now() - started;
+  }
+  return realRun;
+};
+
+test('AC1 the repository list passes the script', () => {
+  const r = runReal();
+  assert.strictEqual(r.status, 0, r.out);
+});
+
+test('AC1 every entry names a line that holds its text', () => {
+  realList().entries.forEach((e) => {
+    const lines = fs.readFileSync(path.join(repoRoot, e.source.file), 'utf8').split(/\r?\n/);
+    assert.ok(lines[e.source.line - 1].includes(e.source.text), e.id);
+  });
+});
+
+test('AC2 only definition of ready is enforced in the web, and command line claims cite the command line gate code', () => {
+  const calls = fs.readFileSync(path.join(repoRoot, 'src/web-ui/routes/journey.js'), 'utf8').match(/_validate\([^)]*\)/g);
+  assert.deepStrictEqual(calls, ["_validate(absPath, 'definition-of-ready', repoRoot)"]);
+  const entries = realList().entries;
+  const web = entries.filter((e) => e.enforcement === 'web' || e.enforcement === 'both');
+  assert.ok(web.length > 0);
+  web.forEach((e) => {
+    assert.strictEqual(e.enforcement, 'both', e.id);
+    assert.ok(['definition-of-ready', 'dor-signed-off'].includes(e.stage), e.id);
+  });
+  entries.filter((e) => e.enforcement === 'cli' || e.enforcement === 'both').forEach((e) => {
+    assert.ok(e.enforcedBy.some((r) => /cli-(gate-advance|outer-loop)\.js$/.test(r.file)), e.id);
+  });
+});
+
+test('AC4 the validator covers H1 to H9 and H8-ext and no other hard block', () => {
+  const blocks = realList().entries.filter((e) => e.type === 'hard-block');
+  const covered = blocks.filter((e) => e.codeCheck.covered).map((e) => e.key).sort();
+  assert.deepStrictEqual(covered, ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H8-ext', 'H9']);
+  assert.ok(blocks.length > covered.length);
+});
+
+test('NFR the script finishes in under 30 seconds', () => {
+  runReal();
+  assert.ok(realMs < 30000, realMs + ' ms');
+});
+
+test('NFR the list holds no credentials or tenant data', () => {
+  const text = fs.readFileSync(listFile, 'utf8');
+  const patterns = [/gh[pousr]_[A-Za-z0-9]{10,}/, /github_pat_/, /\bsk-[A-Za-z0-9-]{10,}/, /sk_(live|test)_/, /whsec_/, /AKIA[0-9A-Z]{16}/,
+    /BEGIN [A-Z ]*PRIVATE KEY/, /postgres(ql)?:\/\/\S+@/, /tenant[_-]?id\\?["']?\s*[:=]\s*\\?["']?[A-Za-z0-9-]{6,}/i];
+  patterns.forEach((p) => assert.ok(!p.test(text), String(p)));
 });
 
 console.log('[gac-s1] Results: ' + passed + ' passed, ' + failed + ' failed');
