@@ -99,3 +99,15 @@ Each task: add its tests, run `node tests/check-gac-s1-check-list.js` and see th
 ## Final: /verify-completion
 
 - [ ] `node tests/check-gac-s1-check-list.js`, `node scripts/check-gate-list.js`, `node scripts/ci-lint.js`; walk the seven verification scenarios. Step 1 of the skill (full suite) is not run here by instruction; pipeline-state and timing writes are not made by instruction.
+
+## Task 9: Review fixes to the checking rules (AC1, AC2, AC5, AC7)
+
+- [ ] Tests: a commented-out cited line fails; a unique evidence line that moved still passes, a repeated one does not; a source line that moved still fails; a found-by-script entry with the wrong or no key reports an error; CI yes on a continue-on-error step or job fails; every rejection test names the entry id or message.
+- [ ] Code: whole trimmed line comparison; strict for `source`, line as a hint for evidence references; scanned key compared; schema requires `key` for gates, stages, hard blocks and found-by-script entries; `continue-on-error` read from the step and job.
+- [ ] Commit: `Tighten how the check list is verified (gac-s1)`
+
+## Task 10: Review fixes to the list's claims (AC2, AC7)
+
+- [ ] Tests on the repository list: the test plan coverage notes name the stages checked, the epic-nested skip and the exemptions; the discovery approval note names the unregistered folder skip; H2 to H9 and the readiness stage carry the header caveat; scopeNote names the `bin/skills advance` bypass and the excluded checks; the guardrail note names `active`.
+- [ ] Code: correct `governance/check-list.json`.
+- [ ] Commit: `Correct what the check list claims (gac-s1)`

@@ -207,17 +207,21 @@ test('AC3 a stage position without proof fails', () => {
 test('AC3 a proof line that does not name the gate fails', () => {
   const r = run(positionTree(undefined, (root) => ({ position: 'alpha-approved', positionProof: ref(root, 'src/enforcement/gate-map.js', 'alpha-approved') })));
   assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('gate:alpha: no quoted line proves'), r.out);
 });
 
 test('AC3 a gate without a position, or with an unknown stage, fails', () => {
-  assert.strictEqual(run(positionTree({ position: undefined })).status, 1);
-  assert.strictEqual(run(positionTree({ position: 'nowhere' })).status, 1);
+  [[undefined, 'gate:release: a gate or gated stage needs a position'], ['nowhere', 'gate:release: position "nowhere" is not a stage']].forEach(([position, message]) => {
+    const r = run(positionTree({ position }));
+    assert.strictEqual(r.status, 1, r.out);
+    assert.ok(r.out.includes(message), r.out);
+  });
 });
 
 // ── Task 5: hard block cover ─────────────────────────────────────────────────
 function coverTree(h1, hx) {
   const root = tree({ 'skills/s/SKILL.md': SKILL.replace(/### Category.*\n\n/g, ''), 'src/enforcement/cli-outer-loop.js': VALIDATOR });
-  const covered = { covered: true, extent: 'as-described', file: 'src/enforcement/cli-outer-loop.js', line: 2, text: "H1 FAIL: nope" };
+  const covered = { covered: true, extent: 'as-described', file: 'src/enforcement/cli-outer-loop.js', line: 2, text: "return { stderr: 'H1 FAIL: nope' };" };
   const block = (key, codeCheck) => item(root, 'hard-block', 'skills/s/SKILL.md', '| ' + key + ' |', { key, codeCheck: codeCheck === 'yes' ? covered : codeCheck === 'no' ? { covered: false } : codeCheck });
   save(root, [gate(root, 'alpha'), gate(root, 'beta'), gate(root, 'release'), block('H1', h1), block('H-X', hx)]);
   return root;
@@ -237,11 +241,15 @@ test('AC4 marking an unchecked hard block covered fails', () => {
 });
 
 test('AC4 marking a checked hard block not covered fails', () => {
-  assert.strictEqual(run(coverTree('no', 'no')).status, 1);
+  const r = run(coverTree('no', 'no'));
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('hard-block:H1: codeCheck.covered is false'), r.out);
 });
 
 test('AC4 a hard block that does not say whether code covers it fails', () => {
-  assert.strictEqual(run(coverTree('yes', undefined)).status, 1);
+  const r = run(coverTree('yes', undefined));
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('hard-block:H-X: a hard block must say'), r.out);
 });
 
 // ── Task 6: enforcement claims ───────────────────────────────────────────────
@@ -259,24 +267,24 @@ function claimTree(build) {
   save(root, [gate(root, 'alpha', build({ cli, web, comment, run1 })), gate(root, 'beta'), gate(root, 'release')]);
   return run(root);
 }
-const rejected = (name, build) => test(name, () => {
+const rejected = (name, message, build) => test(name, () => {
   const r = claimTree(build);
   assert.strictEqual(r.status, 1, r.out);
-  assert.ok(r.out.includes('gate:alpha'), r.out);
+  assert.ok(r.out.includes('gate:alpha: ' + message), r.out);
 });
 
 test('AC2 AC7 claims with evidence pass, and CI no needs no workflow', () => {
   const r = claimTree((x) => ({ enforcement: 'both', enforcedBy: [x.cli, x.web], ci: { enforced: true, workflow: '.github/workflows/ok.yml', evidence: [x.run1] } }));
   assert.strictEqual(r.status, 0, r.out);
 });
-rejected('AC2 cli with no code line fails', () => ({ enforcement: 'cli', enforcedBy: [] }));
-rejected('AC2 both with only a command line reference fails', (x) => ({ enforcement: 'both', enforcedBy: [x.cli] }));
-rejected('AC2 web evidence cannot point at command line code', (x) => ({ enforcement: 'web', enforcedBy: [Object.assign({}, x.cli, { surface: 'web' })] }));
-rejected('AC2 a comment is not evidence', (x) => ({ enforcement: 'cli', enforcedBy: [x.comment] }));
-rejected('AC2 none with a reference fails', (x) => ({ enforcement: 'none', enforcedBy: [x.cli] }));
-rejected('AC7 CI yes naming a workflow that does not exist fails', (x) => ({ ci: { enforced: true, workflow: '.github/workflows/nope.yml', evidence: [x.run1] } }));
-rejected('AC7 CI yes without naming a workflow fails', (x) => ({ ci: { enforced: true, evidence: [x.run1] } }));
-rejected('AC7 CI yes without a line in that workflow fails', () => ({ ci: { enforced: true, workflow: '.github/workflows/ok.yml', evidence: [] } }));
+rejected('AC2 cli with no code line fails', 'enforcement "cli" needs a code line', () => ({ enforcement: 'cli', enforcedBy: [] }));
+rejected('AC2 both with only a command line reference fails', 'enforcement "both" needs a code line', (x) => ({ enforcement: 'both', enforcedBy: [x.cli] }));
+rejected('AC2 web evidence cannot point at command line code', 'src/enforcement/cli-outer-loop.js:1 is not web code', (x) => ({ enforcement: 'web', enforcedBy: [Object.assign({}, x.cli, { surface: 'web' })] }));
+rejected('AC2 a comment is not evidence', 'src/enforcement/cli-outer-loop.js:2 is not cli code', (x) => ({ enforcement: 'cli', enforcedBy: [x.comment] }));
+rejected('AC2 none with a reference fails', 'enforcement "none" needs a code line', (x) => ({ enforcement: 'none', enforcedBy: [x.cli] }));
+rejected('AC7 CI yes naming a workflow that does not exist fails', 'CI enforced needs an existing workflow file', (x) => ({ ci: { enforced: true, workflow: '.github/workflows/nope.yml', evidence: [x.run1] } }));
+rejected('AC7 CI yes without naming a workflow fails', 'CI enforced needs an existing workflow file', (x) => ({ ci: { enforced: true, evidence: [x.run1] } }));
+rejected('AC7 CI yes without a line in that workflow fails', 'CI enforced needs the line of', () => ({ ci: { enforced: true, workflow: '.github/workflows/ok.yml', evidence: [] } }));
 
 // ── Task 7: audit coverage ───────────────────────────────────────────────────
 function auditTree(auditedSkills) {
@@ -305,6 +313,98 @@ test('AC6 an audited skill that does not exist fails', () => {
   assert.ok(r.out.includes('gamma'), r.out);
 });
 
+// ── Task 9: review fixes to the checking rules ───────────────────────────────
+const CODE = 'start();\nreturn check();\nend();\n';
+function movedTree(code, after) {
+  const root = tree({ 'src/enforcement/cli-outer-loop.js': code });
+  const cli = Object.assign({ surface: 'cli' }, ref(root, 'src/enforcement/cli-outer-loop.js', 'return check'));
+  save(root, [gate(root, 'alpha', { enforcement: 'cli', enforcedBy: [cli] }), gate(root, 'beta'), gate(root, 'release')]);
+  write(root, 'src/enforcement/cli-outer-loop.js', after);
+  return run(root);
+}
+
+test('AC2 commenting out a cited line fails', () => {
+  const r = movedTree(CODE, CODE.replace('return check();', '// return check();'));
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('gate:alpha: src/enforcement/cli-outer-loop.js:2 no longer holds'), r.out);
+});
+
+test('AC5 commenting out a hand entry line fails', () => {
+  const root = handTree();
+  write(root, 'skills/s/SKILL.md', 'Intro\n<!-- Stop if the plan is missing. -->\n');
+  const r = run(root);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('check:plan: skills/s/SKILL.md:2 no longer holds'), r.out);
+});
+
+test('AC2 a unique evidence line that moved still passes', () => {
+  const r = movedTree(CODE, 'added();\n' + CODE);
+  assert.strictEqual(r.status, 0, r.out);
+});
+
+test('AC2 a repeated evidence line must be at its named line', () => {
+  const twice = CODE + 'return check();\n';
+  assert.strictEqual(movedTree(twice, twice).status, 0);
+  const r = movedTree(twice, 'added();\n' + twice);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('gate:alpha: src/enforcement/cli-outer-loop.js:2 no longer holds'), r.out);
+});
+
+test('AC1 an excluded heading that moved is still excluded', () => {
+  const root = tree({ 'skills/s/SKILL.md': '### Category Z — not a review category\n' });
+  save(root, [gate(root, 'alpha'), gate(root, 'beta'), gate(root, 'release')],
+    { exclusions: [{ source: ref(root, 'skills/s/SKILL.md', 'Category Z'), reason: 'extraction bucket' }] });
+  write(root, 'skills/s/SKILL.md', 'New line\n### Category Z — not a review category\n');
+  const r = run(root);
+  assert.strictEqual(r.status, 0, r.out);
+});
+
+[['beta', 'gate:alpha: key must be "alpha"'], [undefined, 'gate:alpha: list.entries[0]: missing field "key"']].forEach(([key, message]) => {
+  test('AC1 a found entry with key ' + key + ' reports an error', () => {
+    const root = tree();
+    const alpha = gate(root, 'alpha');
+    alpha.key = key;
+    save(root, [alpha, gate(root, 'beta'), gate(root, 'release')]);
+    const r = run(root);
+    assert.strictEqual(r.status, 1, r.out);
+    assert.ok(r.out.includes(message), r.out);
+    assert.ok(!/TypeError/.test(r.out), r.out);
+  });
+});
+
+test('AC4 a hand-entered hard block without a key reports an error', () => {
+  const root = handTree();
+  const list = JSON.parse(fs.readFileSync(path.join(root, 'governance/check-list.json'), 'utf8'));
+  list.entries[3].type = 'hard-block';
+  delete list.entries[3].key;
+  save(root, list.entries);
+  const r = run(root);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('check:plan: list.entries[3]: missing field "key"'), r.out);
+});
+
+function toleratedRun(workflow) {
+  const root = tree({ '.github/workflows/w.yml': workflow });
+  const ci = { enforced: true, workflow: '.github/workflows/w.yml', evidence: [ref(root, '.github/workflows/w.yml', 'node check.js')] };
+  save(root, [gate(root, 'alpha', { ci }), gate(root, 'beta'), gate(root, 'release')]);
+  return run(root);
+}
+const STEPS = 'jobs:\n  a:\n    steps:\n';
+[['a step with continue-on-error after the run line', STEPS + '      - name: s\n        run: node check.js\n        continue-on-error: true\n'],
+  ['a step with continue-on-error before the run line', STEPS + '      - continue-on-error: true\n        run: |\n          - not a step\n          node check.js\n'],
+  ['a job with continue-on-error', 'jobs:\n  a:\n    continue-on-error: true\n    steps:\n      - run: node check.js\n']].forEach(([name, workflow]) => {
+  test('AC7 CI yes is rejected for ' + name, () => {
+    const r = toleratedRun(workflow);
+    assert.strictEqual(r.status, 1, r.out);
+    assert.ok(r.out.includes('gate:alpha: CI enforced, but .github/workflows/w.yml'), r.out);
+  });
+});
+
+test('AC7 continue-on-error false, or on another step, is accepted', () => {
+  const r = toleratedRun(STEPS + '      - run: node other.js\n        continue-on-error: true\n      - run: node check.js\n        continue-on-error: false\n');
+  assert.strictEqual(r.status, 0, r.out);
+});
+
 // ── Task 8: the repository's own list ────────────────────────────────────────
 const listFile = path.join(repoRoot, 'governance', 'check-list.json');
 const realList = () => JSON.parse(fs.readFileSync(listFile, 'utf8'));
@@ -327,7 +427,7 @@ test('AC1 the repository list passes the script', () => {
 test('AC1 every entry names a line that holds its text', () => {
   realList().entries.forEach((e) => {
     const lines = fs.readFileSync(path.join(repoRoot, e.source.file), 'utf8').split(/\r?\n/);
-    assert.ok(lines[e.source.line - 1].includes(e.source.text), e.id);
+    assert.strictEqual(lines[e.source.line - 1].trim(), e.source.text, e.id);
   });
 });
 

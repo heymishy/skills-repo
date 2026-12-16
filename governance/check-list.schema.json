@@ -39,6 +39,16 @@
     },
     "entry": {
       "type": "object",
+      "allOf": [
+        {
+          "if": { "required": ["type"], "properties": { "type": { "enum": ["gate", "gated-stage", "hard-block"] } } },
+          "then": { "required": ["key"] }
+        },
+        {
+          "if": { "required": ["origin"], "properties": { "origin": { "enum": ["found by script"] } } },
+          "then": { "required": ["key"] }
+        }
+      ],
       "required": ["id", "type", "name", "kind", "stage", "origin", "source", "enforcement", "enforcedBy", "ci"],
       "additionalProperties": false,
       "properties": {
