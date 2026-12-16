@@ -143,6 +143,14 @@ A made-up check list with known gates, including one stage with nine checks and 
 - **Expected result:** Nine shows "9 checks", opening lists nine names with kinds, closing returns to the count; eight are listed at once
 - **Edge case:** Yes
 
+### screenshots of the loop view and the vertical track match the approved layout
+
+- **Verifies:** AC1, AC3
+- **Precondition:** Signed in with the fixture check list
+- **Action:** Capture the view at 1280px and 390px and compare with committed baselines
+- **Expected result:** No difference beyond the set tolerance; baselines are generated on the operating system CI runs on and compared with `chosen-v1.html` by a person when first made
+- **Edge case:** No
+
 ## NFR Tests
 
 ### Diagram appears in under 2 seconds for 100 checks

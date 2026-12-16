@@ -53554,13 +53554,13 @@
               "slug": "gac-s2",
               "name": "Draw the outer and inner loop diagram from the check list",
               "stage": "test-plan",
-              "health": "red",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:29:36.023Z",
+              "updatedAt": "2026-12-16T21:22:44.222Z",
               "testPlan": {
                 "status": "written",
-                "totalTests": 16,
+                "totalTests": 17,
                 "passing": 0,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s2-test-plan.md"
               },
@@ -53568,9 +53568,7 @@
               "acVerified": 0,
               "hasLayoutDependentGaps": true,
               "e2eToolingRequired": true,
-              "hasDesignSystemTrack": true,
-              "dorStatus": "blocked",
-              "blocker": "Design token check fails on html-shell.js and server.js, which this story must change"
+              "hasDesignSystemTrack": true
             },
             {
               "id": "gac-s3",
@@ -53783,11 +53781,11 @@
           "id": "dtc-s1",
           "slug": "dtc-s1",
           "name": "The design colour check fails only on colours a change adds",
-          "stage": "branch-complete",
+          "stage": "definition-of-done",
           "health": "green",
           "acTotal": 7,
           "acVerified": 7,
-          "updatedAt": "2026-12-16T20:40:37.020Z",
+          "updatedAt": "2026-12-16T21:22:51.230Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
@@ -53797,7 +53795,9 @@
             "artefact": "artefacts/2026-12-17-design-token-check-fix/test-plans/dtc-s1-test-plan.md"
           },
           "dorStatus": "signed-off",
-          "prStatus": "draft"
+          "prStatus": "merged",
+          "dodStatus": "complete",
+          "releaseReady": true
         }
       ]
     }
