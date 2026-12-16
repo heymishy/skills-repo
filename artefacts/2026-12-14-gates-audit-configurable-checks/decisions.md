@@ -150,3 +150,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Context:** A sceptic may not be able to read the repository a rule file is in.
 **Decision:** The view shows the file's text. Platform rule and skill text is visible to every signed-in person and to anyone later given read-only access. A tenant's own files are shown only to that tenant's people and those it grants.
 **Rationale:** The owner chose "A", after being told this makes the platform's skill instructions readable by outsiders granted access.
+
+---
+
+## 2026-12-17: Command-line work gets a status view
+
+**Context:** Work run only from the command line has no stage screen, so the sceptic's own repository work would be invisible.
+**Decision:** The web interface lists work from the connected repository's pipeline state file and shows the same diagram, with only what is recorded. New story gac-s17.
+**Correction recorded:** The earlier decision to record every check result named the web interface and the command line. gac-s4 covered only the web interface; command-line recording is now in gac-s17.
+**Rationale:** The owner chose "A".

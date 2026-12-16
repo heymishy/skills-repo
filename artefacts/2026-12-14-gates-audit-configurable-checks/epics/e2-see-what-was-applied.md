@@ -28,6 +28,7 @@ Rule checks run and are recorded in the web interface as well as the command lin
 - [ ] gac-s4: Run the rule checks in the web interface and record every result (`stories/gac-s4.md`)
 - [ ] gac-s5: Show the status of a piece of work on the same diagram, linked from every stage (`stories/gac-s5.md`)
 - [ ] gac-s6: Switch a web check from warning to blocking (`stories/gac-s6.md`)
+- [ ] gac-s17: Show the status of command-line work and record its check results (`stories/gac-s17.md`)
 
 ## Human Oversight Level
 

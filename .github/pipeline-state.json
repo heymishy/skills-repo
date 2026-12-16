@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "definition",
       "health": "green",
-      "updatedAt": "2026-12-16T19:57:50.047Z",
+      "updatedAt": "2026-12-16T20:08:43.274Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53381,7 +53381,8 @@
             "gac-s6",
             "gac-s10",
             "gac-s13",
-            "gac-s14"
+            "gac-s14",
+            "gac-s17"
           ]
         },
         {
@@ -53413,7 +53414,8 @@
             "gac-s3",
             "gac-s5",
             "gac-s15",
-            "gac-s16"
+            "gac-s16",
+            "gac-s17"
           ]
         },
         {
@@ -53578,10 +53580,10 @@
               "slug": "gac-s5",
               "name": "Show the status of a piece of work on the same diagram, linked from every stage",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-16T20:08:43.274Z"
             },
             {
               "id": "gac-s6",
@@ -53592,6 +53594,16 @@
               "reviewStatus": "passed",
               "highFindings": 0,
               "updatedAt": "2026-12-16T19:57:50.047Z"
+            },
+            {
+              "id": "gac-s17",
+              "slug": "gac-s17",
+              "name": "Show the status of command-line work and record its check results",
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T20:08:43.274Z"
             }
           ]
         },

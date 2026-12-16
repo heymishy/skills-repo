@@ -110,6 +110,7 @@ Existing web service and existing shared package; no new service. Tenant CI read
 | A warns-only check fails | The failure is shown and recorded, and the person can continue |
 | Person has no right to a tenant's rules | Nothing of that tenant is shown |
 | No work selected on the status view | The plain rules view is shown |
+| Work run from the command line | Listed from the connected repository's state file and shown with only what was recorded |
 
 ### Design system
 
