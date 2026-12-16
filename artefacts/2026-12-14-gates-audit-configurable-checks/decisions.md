@@ -45,6 +45,25 @@ Feature: `2026-12-14-gates-audit-configurable-checks`. Entries are appended as d
 - **Rationale:** a read-only check of the repository found (1) the dashboards folder is marked deprecated in `dashboards/README.md` (2026-11-16), and ADR-001 (single file, no build step) is recorded as superseded on 2026-11-09, with the delivery-tracker role moved to the web UI's product-sync surface (`_renderConsolidatedFeaturesSection` in `src/web-ui/routes/products.js`); (2) the visualiser is a per-feature status board (about 4,700 lines), not a map of the process, and its `gateStatus` function hand-codes each gate's pass or fail logic in the page, which would be a second copy of the rules and works against keeping the rules in language-neutral files; (3) the constraint that it make no network calls does not fit a view that reads a tenant's CI configuration. What it does show that is useful is the list of gates, which comes from the rule file and is reused as data. The constraint "single file, no build step" no longer binds this feature. `DESIGN.md` and `hasDesignSystemTrack: true` apply instead, per constraints 8 and 9.
 - **Revisit:** if the owner wants the visualiser retired, that is a separate decision (the dashboards README says removing the folder is separate). Hooks in this repository still check that the visualiser stays in sync with the gates file ("13 gate(s) in sync"); this feature leaves them as they are.
 
+## 2026-12-16 — Tenant rule files live in the tenant's own repository, and every surface reads the same files (category: DESIGN)
+
+- **Context:** `/design` Step 2, question 2 (data and state): where do a tenant's edits to its checks and thresholds live. Options were the tenant's connected repository, the platform's Postgres, or both.
+- **Decision:** option A. Rule files sit in the tenant's own repository beside its `pipeline-state.json`. The web UI edits them through the existing GitHub connection, and an edit takes effect only after the named approver signs off. Refreshed evaluation results go in a new append-only Postgres table. The owner added that the Claude Code or IDE harness can read the same files, so every surface has parity.
+- **Rationale:** git supplies versioning, hashing and history (constraint 5), the files stay readable by a sceptic, and the diagram can draw only what the files prove. Parity means the shared governance package (ADR-013) is the one place that reads tenant rule files, and no surface reimplements governance logic. This adds enforcement code that reads tenant thresholds; it does not change what a gate tests, so the out-of-scope line on gate logic stands.
+
+## 2026-12-16 — The shared diagram renderer is not a constraint (category: DESIGN)
+
+- **Context:** the guardrails (ADR-026) say to reuse the existing diagram renderer (`buildDiagramBodyHtml`). The diagram needs shapes and labels that tell deterministic from model-judged checks, drill-down and collapsing at scale, which a general-purpose renderer may not give.
+- **Decision:** the owner confirmed that if a better renderer is needed, ADR-026 can be relaxed. The choice is made at the key-build-decisions question, with a record in the guardrails if it is relaxed.
+- **Rationale:** the diagram is the core of the feature, so a constraint written for other diagrams should not limit it.
+
+## 2026-12-16 — The diagram is a purpose-built SVG drawn on the server, with a swappable drawing step (category: DESIGN)
+
+- **Context:** `/design` Step 2, question 4 (key build decisions): how the diagram is drawn. Options were Mermaid through the shared renderer, a purpose-built SVG drawn on the server, or a browser graph library.
+- **Decision:** option B. The diagram is a purpose-built SVG drawn on the server from the rule data, with an HTML panel for the detail of a selected gate and collapsing of a stage's checks into a count until opened. The owner added that the choice can move to a graph library (option C) later if B does not look good enough. To keep that cheap, a renderer-neutral description of the picture (stages, gates, kind, settings, evidence, connections) is built first, and only the drawing step turns it into SVG.
+- **Rationale:** the pipeline is a mostly linear line of about ten stages, so a hand layout is enough; B works for the read-only route with JavaScript off, makes every node real text that can be focused from the keyboard, and can only draw what the data says. The cost is that the layout is written and tested here. ADR-026 is relaxed for this feature; a note is added to the guardrails when the story is built.
+- **Revisit:** if the first drawing does not pass the comprehension test (Metric 3 in the benefit-metric artefact), move to option C.
+
 ## 2026-12-14 — Unconfirmed assumptions logged (category: ASSUMPTION)
 
 Eight assumptions are recorded in `discovery.md` and are unconfirmed:
