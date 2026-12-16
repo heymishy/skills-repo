@@ -54,5 +54,78 @@ test('AC2 enforcement accepts only cli, web, both, none', () => {
   assert.ok(lib().validateList(list('sometimes'), schema()).some((m) => m.includes('enforcement')));
 });
 
+// ── fixtures ─────────────────────────────────────────────────────────────────
+const { spawnSync } = require('child_process');
+
+const GATES = 'gates:\n\n  - id: alpha\n    label: A\n\n  - id: beta\n    label: B\n\n  - id: release\n    label: R\n\nmetaSkills:\n\n  - id: workflow\n';
+const EVAL = '# E\n\n## Grading dimensions\n\n### D1 — One\n\n### D2 — Two\n\n## Judge prompt\n\n```\n### D9 — inside a fence, not a dimension\n```\n';
+const SKILL = '# S\n\n### Category A: First\n\n### Category B: Second\n\n| # | Check |\n|---|---|\n| H1 | one |\n| H-X | other |\n| W1 | a warning |\n';
+const VALIDATOR = "// H-X FAIL mentioned in a comment only\nreturn { stderr: 'H1 FAIL: nope' };\n";
+const MAP = "module.exports = Object.freeze({\n  'alpha-approved': { gate: 'alpha-approved' },\n});\n";
+
+function tree(files) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'gac-s1-'));
+  const all = Object.assign({ '.github/governance-gates.yml': GATES }, files || {});
+  Object.keys(all).forEach((rel) => write(root, rel, all[rel]));
+  return root;
+}
+function write(root, rel, text) {
+  const file = path.join(root, rel);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text);
+}
+function ref(root, file, contains) {
+  const lines = fs.readFileSync(path.join(root, file), 'utf8').split(/\r?\n/);
+  const i = lines.findIndex((l) => l.includes(contains));
+  assert.ok(i !== -1, 'fixture line not found: ' + contains);
+  return { file, line: i + 1, text: lines[i].trim() };
+}
+function item(root, type, file, contains, over) {
+  const key = over.key;
+  return entry(Object.assign({ id: type + ':' + key, type, name: key, stage: key, source: ref(root, file, contains) }, over));
+}
+function gate(root, key, over) {
+  return item(root, 'gate', '.github/governance-gates.yml', '- id: ' + key, Object.assign({ key, position: 'none-proven' }, over || {}));
+}
+function save(root, entries, extra) {
+  write(root, 'governance/check-list.json', JSON.stringify(Object.assign({ schemaVersion: 1, scopeNote: 'fixture', auditedSkills: [], exclusions: [], entries }, extra || {}), null, 2));
+}
+function run(root) {
+  const r = spawnSync(process.execPath, [path.join(repoRoot, 'scripts', 'check-gate-list.js'), '--root', root], { encoding: 'utf8' });
+  return { status: r.status, out: r.stdout + r.stderr };
+}
+
+// ── Task 2: missing items ────────────────────────────────────────────────────
+test('AC1 names a gate missing from the list, with its source file', () => {
+  const root = tree();
+  save(root, [gate(root, 'alpha'), gate(root, 'beta')]);
+  const r = run(root);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(/release/.test(r.out) && r.out.includes('.github/governance-gates.yml:10'), r.out);
+  assert.ok(!/workflow/.test(r.out), 'meta skills are not gates: ' + r.out);
+});
+
+test('AC1 names a missing stage, rubric dimension, category and hard block with file and line', () => {
+  const root = tree({ 'skills/s/EVAL.md': EVAL, 'skills/s/SKILL.md': SKILL, 'src/enforcement/gate-map.js': MAP });
+  save(root, [gate(root, 'alpha'), gate(root, 'beta'), gate(root, 'release'),
+    item(root, 'rubric-dimension', 'skills/s/EVAL.md', '### D1', { key: 'D1' }),
+    item(root, 'review-category', 'skills/s/SKILL.md', 'Category A', { key: 'A' }),
+    item(root, 'hard-block', 'skills/s/SKILL.md', '| H1 |', { key: 'H1' })]);
+  const r = run(root);
+  assert.strictEqual(r.status, 1, r.out);
+  ['D2 (skills/s/EVAL.md:7)', 'B (skills/s/SKILL.md:5)', 'H-X (skills/s/SKILL.md:10)', 'alpha-approved (src/enforcement/gate-map.js:2)']
+    .forEach((s) => assert.ok(r.out.includes(s), 'missing "' + s + '" in: ' + r.out));
+  assert.ok(!r.out.includes('D9'), r.out);
+  assert.ok(!r.out.includes('W1'), r.out);
+});
+
+test('AC1 an excluded heading is not demanded', () => {
+  const root = tree({ 'skills/s/SKILL.md': '### Category Z — not a review category\n' });
+  save(root, [gate(root, 'alpha'), gate(root, 'beta'), gate(root, 'release')],
+    { exclusions: [{ source: ref(root, 'skills/s/SKILL.md', 'Category Z'), reason: 'extraction bucket' }] });
+  const r = run(root);
+  assert.strictEqual(r.status, 0, r.out);
+});
+
 console.log('[gac-s1] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

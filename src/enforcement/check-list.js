@@ -3,6 +3,108 @@
 // gac-s1: the list of every gate and check (governance/check-list.json), and the rules that keep it honest.
 // ADR-013: the list is read and checked here only; scripts and surfaces call this module.
 
+const fs = require('fs');
+const path = require('path');
+
+const LIST_PATH = 'governance/check-list.json';
+const SCHEMA_PATH = path.join(__dirname, '..', '..', 'governance', 'check-list.schema.json');
+const GATES_PATH = '.github/governance-gates.yml';
+const GATE_MAP_PATH = 'src/enforcement/gate-map.js';
+
+// Lines of a file under root, or null when it is absent.
+function readLines(root, file) {
+  try {
+    return fs.readFileSync(path.join(root, file), 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+  } catch (_) {
+    return null;
+  }
+}
+
+function skillNames(root) {
+  try {
+    return fs.readdirSync(path.join(root, 'skills'), { withFileTypes: true })
+      .filter((d) => d.isDirectory()).map((d) => d.name).sort();
+  } catch (_) {
+    return [];
+  }
+}
+
+// Calls visit(line, lineNumber) for every line outside a fenced code block.
+function eachProseLine(lines, visit) {
+  let fenced = false;
+  (lines || []).forEach((line, i) => {
+    if (/^\s*```/.test(line)) fenced = !fenced;
+    else if (!fenced) visit(line, i + 1);
+  });
+}
+
+// Every gate, gated stage, rubric dimension, review category and hard block the source files define.
+function scanSources(root) {
+  const found = [];
+  const add = (type, key, skill, file, line, text) => found.push({ type, key, skill, file, line, text: text.trim() });
+
+  let inGates = false;
+  (readLines(root, GATES_PATH) || []).forEach((line, i) => {
+    if (/^\S/.test(line) && !line.startsWith('#')) inGates = /^gates:/.test(line);
+    const m = inGates && /^  - id:\s*(\S+)/.exec(line);
+    if (m) add('gate', m[1], undefined, GATES_PATH, i + 1, line);
+  });
+
+  (readLines(root, GATE_MAP_PATH) || []).forEach((line, i) => {
+    const m = /^\s*'([\w-]+)'\s*:\s*\{\s*gate:/.exec(line);
+    if (m) add('gated-stage', m[1], undefined, GATE_MAP_PATH, i + 1, line);
+  });
+
+  skillNames(root).forEach((skill) => {
+    const evalFile = 'skills/' + skill + '/EVAL.md';
+    let grading = false;
+    eachProseLine(readLines(root, evalFile), (line, n) => {
+      if (/^## /.test(line)) grading = /^## Grading dimensions/i.test(line);
+      // Under "Grading dimensions" every ### heading counts; elsewhere only headings with a dimension id.
+      const id = /^### ([A-Z]{1,3}\d+)\b/.exec(line);
+      const any = grading && /^### +(\S+)/.exec(line);
+      if (id || any) add('rubric-dimension', (id || any)[1], skill, evalFile, n, line);
+    });
+
+    const skillFile = 'skills/' + skill + '/SKILL.md';
+    eachProseLine(readLines(root, skillFile), (line, n) => {
+      const category = /^#{2,4} Category ([A-Z0-9]+)\b/.exec(line);
+      if (category) add('review-category', category[1], skill, skillFile, n, line);
+      const block = /^\|\s*(H\d+(?:-ext)?|H-[A-Za-z0-9-]+)\s*\|/.exec(line);
+      if (block) add('hard-block', block[1], skill, skillFile, n, line);
+    });
+  });
+
+  return found;
+}
+
+const at = (ref) => ref.file + ':' + ref.line;
+
+function checkList(root, list) {
+  const errors = validateList(list, JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8')));
+  if (errors.length) return { errors };
+
+  const listed = new Set(list.entries.map((e) => e.type + ' ' + at(e.source)));
+  const excluded = new Set(list.exclusions.map((x) => at(x.source)));
+  scanSources(root).forEach((item) => {
+    if (excluded.has(at(item)) || listed.has(item.type + ' ' + at(item))) return;
+    errors.push('not in the list: ' + item.type + ' ' + item.key + ' (' + at(item) + ')');
+  });
+
+  return { errors };
+}
+
+// Reads the list under root and checks it against the sources under root.
+function runCheck(root) {
+  let list;
+  try {
+    list = JSON.parse(fs.readFileSync(path.join(root, LIST_PATH), 'utf8'));
+  } catch (err) {
+    return { errors: ['cannot read ' + LIST_PATH + ': ' + err.message], entries: [] };
+  }
+  return Object.assign({ entries: list.entries || [] }, checkList(root, list));
+}
+
 // Validates the subset of JSON Schema that check-list.schema.json uses.
 function validateNode(value, node, root, at, errors) {
   if (node.$ref) return validateNode(value, root.definitions[node.$ref.split('/').pop()], root, at, errors);
@@ -28,4 +130,4 @@ function validateList(list, schema) {
   return errors;
 }
 
-module.exports = { validateList };
+module.exports = { validateList, scanSources, checkList, runCheck };
