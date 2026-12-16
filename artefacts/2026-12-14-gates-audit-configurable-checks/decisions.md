@@ -87,3 +87,13 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Decision:** Take option G forward. If it turns out to be hard to view, revert to option D (the winding track).
 **Rationale:** In the owner's words: "Yes love it. If it ends up being a challenge to view we can revert to d later". It matches how the owner pictures the process. Its known cost is that the required-order lines curve across the picture. The renderer-neutral description of the picture, already decided, keeps a change to option D a change of drawing step only.
 **Revisit if:** the loop view is hard to read in use, or it fails the five-question test (Metric 3 in the benefit-metric artefact).
+
+---
+
+## 2026-12-17: Entry points, and a status view of the diagram linked from every stage
+
+**Context:** First question of the interaction design (how a person arrives at the diagram).
+**Decision:** The owner agreed the order: the main navigation and links to a particular gate first, the read-only route second. The owner added a requirement: every stage links to the diagram as an overview or status view that highlights the current stage, what rules have been applied and what is still to come.
+**In the owner's words:** "Those work and I think there should be a link from every stage to called overview or status diagram that highlights current stage with what rules have been applied and what's to go"
+**Scope note:** The status view of one piece of work is an addition to the approved discovery, whose scope is the configured rules and their reliability. It is not listed there as out of scope. It needs to be carried into the discovery or its own stories at `/definition`.
+**Finding that constrains it:** In the web interface, the only call found to the code gate check is at Definition of ready (`src/web-ui/routes/journey.js`, the gate-confirm handler). The command line `gate-advance` is where the other stage checks run. Per-check results were not found to be stored by `gate-advance`. The status view cannot claim a rule was applied where it did not run or was not recorded, and the approved diagram must not imply the code checks run at every stage in the web interface (Metric 2 in the benefit-metric artefact, the diagram matches what actually runs).
