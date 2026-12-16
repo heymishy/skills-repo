@@ -53532,22 +53532,24 @@
               "id": "gac-s1",
               "slug": "gac-s1",
               "name": "List every gate and check in one language-neutral file",
-              "stage": "definition-of-ready",
+              "stage": "branch-complete",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:31:08.050Z",
+              "updatedAt": "2026-12-16T22:00:52.795Z",
               "testPlan": {
                 "status": "written",
-                "totalTests": 13,
-                "passing": 0,
+                "totalTests": 56,
+                "passing": 56,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s1-test-plan.md"
               },
               "acTotal": 7,
-              "acVerified": 0,
+              "acVerified": 7,
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "verifyStatus": "passed",
+              "prStatus": "draft"
             },
             {
               "id": "gac-s2",

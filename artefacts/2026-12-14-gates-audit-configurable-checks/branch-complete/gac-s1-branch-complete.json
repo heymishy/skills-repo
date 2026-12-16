@@ -1,0 +1,12 @@
+{
+  "storyId": "gac-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1196",
+  "verifyStatus": "passed",
+  "testPlan": {
+    "passing": 56,
+    "total": 56
+  },
+  "acTotal": 7,
+  "planPath": "artefacts/2026-12-14-gates-audit-configurable-checks/plans/gac-s1-plan.md (on the pull request branch)",
+  "notes": "Full suite in a disposable clone: 936 files, 2 load-related failures that pass alone on the branch and its base. Seven verification scenarios walked. Spec and code quality reviews passed after fixes."
+}
