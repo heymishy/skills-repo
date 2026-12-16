@@ -135,6 +135,90 @@ test('AC2 the command line code really refuses each required link', async () => 
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
+// ── Task 2: the drawing ──────────────────────────────────────────────────────
+
+const svg = () => require(path.join(root, 'src/web-ui/modules/gates-svg'));
+const drawBoth = (list) => { const p = picture().buildPicture(list); return [svg().drawWide(p), svg().drawNarrow(p)]; };
+const gateLinks = (out) => out.match(/<a class="gv-gate"[\s\S]*?<\/a>/g) || [];
+const pathFor = (cls, from, to) => '<path class="gv-' + cls + '" data-link="' + from + '&gt;' + to + '"';
+
+test('AC1 rule gates are rectangles labelled Rule and AI gates hexagons labelled AI verdict', () => {
+  drawBoth(fixtureList()).forEach((out) => {
+    const gates = gateLinks(out);
+    const rules = gates.filter((g) => /data-kind="rule"/.test(g));
+    const ais = gates.filter((g) => /data-kind="ai"/.test(g));
+    assert.ok(rules.length && ais.length);
+    rules.forEach((g) => assert.ok(/<rect class="gv-rule"/.test(g) && />Rule</.test(g) && !/<path class="gv-ai"/.test(g), g));
+    ais.forEach((g) => assert.ok(/<path class="gv-ai"/.test(g) && />AI verdict</.test(g) && !/<rect class="gv-rule"/.test(g), g));
+  });
+});
+
+test('AC1 each gate has a name giving its stage and kind', () => {
+  drawBoth(fixtureList()).forEach((out) => gateLinks(out).forEach((g) => assert.ok(/aria-label="[^"]*(Rule|AI verdict) gate/.test(g), g)));
+});
+
+test('AC1 an AI verdict that no code enforces says so on the gate', () => {
+  drawBoth(realList()).forEach((out) => {
+    const dor = gateLinks(out).find((g) => /data-stage="definition-of-ready" data-kind="ai"/.test(g));
+    assert.ok(/>not in code</.test(dor), dor);
+    const review = gateLinks(out).find((g) => /data-stage="review" data-kind="ai"/.test(g));
+    assert.ok(/>status only</.test(review), review);
+  });
+});
+
+test('AC2 only a required link has the requirement class, the others are dashed usual order', () => {
+  drawBoth(fixtureList()).forEach((out) => {
+    assert.ok(out.indexOf(pathFor('req', 'review', 'test-plan')) !== -1);
+    assert.ok(out.indexOf(pathFor('usual', 'discovery', 'benefit-metric')) !== -1);
+    assert.ok(out.indexOf(pathFor('req', 'discovery', 'benefit-metric')) === -1);
+  });
+  assert.ok(/\.gv-usual\{[^}]*stroke-dasharray/.test(svg().DIAGRAM_CSS));
+  assert.ok(!/\.gv-req\{[^}]*stroke-dasharray/.test(svg().DIAGRAM_CSS));
+});
+
+test('AC2 every link in the description is drawn once, with its own type', () => {
+  const p = picture().buildPicture(realList());
+  [svg().drawWide(p), svg().drawNarrow(p)].forEach((out) => {
+    p.links.forEach((l) => {
+      assert.strictEqual(out.split('data-link="' + l.from + '&gt;' + l.to + '"').length - 1, 1, l.from + '>' + l.to);
+      assert.ok(out.indexOf(pathFor(l.type === 'required' ? 'req' : 'usual', l.from, l.to)) !== -1, l.from + '>' + l.to);
+    });
+  });
+});
+
+test('AC4 gates are drawn in pipeline order', () => {
+  const p = picture().buildPicture(realList());
+  const expected = [].concat.apply([], p.stages.map((s) => s.gates.map((g) => s.key + ':' + g.kind)));
+  [svg().drawWide(p), svg().drawNarrow(p)].forEach((out) => {
+    assert.deepStrictEqual(gateLinks(out).map((g) => /data-stage="([^"]+)" data-kind="([^"]+)"/.exec(g).slice(1).join(':')), expected);
+  });
+});
+
+test('AC7 a step with no gate is a box with no gate shape and nothing to focus', () => {
+  drawBoth(realList()).forEach((out) => {
+    ['branch-plan', 'build', 'verify', 'release', 'measure-learn'].forEach((key) => {
+      const box = new RegExp('<g class="gv-step" data-stage="' + key + '">([\\s\\S]*?)</g>').exec(out);
+      assert.ok(box, key);
+      assert.ok(/no (code|enforced) gate/.test(box[1]), key);
+      assert.ok(!/gv-rule|gv-ai|<a /.test(box[1]), key);
+      assert.ok(out.indexOf('data-stage="' + key + '" data-kind=') === -1, key);
+    });
+  });
+});
+
+test('AC6 each stage with checks shows how many on the diagram', () => {
+  const p = picture().buildPicture(realList());
+  const dor = stageOf(p, 'definition-of-ready').checks.length;
+  assert.ok(dor > 8);
+  [svg().drawWide(p), svg().drawNarrow(p)].forEach((out) => assert.ok(out.indexOf('>' + dor + ' checks<') !== -1));
+});
+
+test('MC-SEC-01 text from the list is escaped in the drawing', () => {
+  const list = fixtureList();
+  list.entries.find((e) => e.id === 'gate:review').note = '"><script>alert(1)</script>';
+  drawBoth(list).forEach((out) => assert.ok(out.indexOf('<script>') === -1));
+});
+
 (async function run() {
   let passed = 0; let failed = 0;
   for (const t of tests) {
