@@ -47,6 +47,8 @@ So that **our rules are ours to read and can never fall below the platform minim
 
 **AC7:** Given an organisation with no connected repository, When the view is opened, Then it shows the platform defaults and a link to the existing product repository connection.
 
+**AC8:** Given a tenant's own rule file, When it is opened from a gate, Then its text is shown inside the view as plain text with its version, only to that tenant's people and those it has granted access.
+
 ## Out of Scope
 
 - Editing rule files from the web interface (gac-s11, gac-s12).

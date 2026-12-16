@@ -167,3 +167,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Context:** A small team may have one person who both proposes and approves.
 **Decision:** Self-approval is allowed. The record and the view show "approved by the person who proposed it". A model-judged edit still has to pass its test cases.
 **Rationale:** The owner chose "A". Forbidding it would stop an organisation with one approver from changing anything.
+
+---
+
+## 2026-12-17: Showing a tenant's own rule file moves from gac-s3 to gac-s10
+
+**Context:** Definition of ready found that gac-s3's last criterion needed tenant rule files, which do not exist until gac-s10.
+**Decision:** gac-s3 shows platform rule text only. The tenant-file criterion, with its isolation condition, is now in gac-s10.
+**Rationale:** The owner approved the move. Review missed the dependency.

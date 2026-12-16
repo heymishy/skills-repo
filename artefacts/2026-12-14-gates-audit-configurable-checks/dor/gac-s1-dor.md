@@ -58,6 +58,7 @@ Goal:
 Make every test in the test plan pass, writing the failing tests first. Do not add scope, behaviour or structure beyond the tests and ACs.
 
 Constraints:
+- Follow the inner loop in order, reading each skill file: skills/branch-setup, skills/implementation-plan (save the plan under this feature's plans/ folder), skills/subagent-execution or skills/tdd (failing test first; spec and code quality review per task), skills/verify-completion, skills/branch-complete. A step is skipped only when the owner says so, and the skip is recorded in decisions.md.
 - Plain Node.js; the list is data a checker in another language could read
 - Do not change .github/governance-gates.yml, src/enforcement/gate-map.js, any SKILL.md or any EVAL.md
 - Read .github/architecture-guardrails.md first (ADR-003 schema first, ADR-013 shared governance package)

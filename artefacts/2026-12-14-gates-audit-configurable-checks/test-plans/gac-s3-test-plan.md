@@ -100,14 +100,6 @@ A made-up check list with one rule gate, one AI gate with an old result and one 
 - **Expected result:** 400 and no file content; nothing outside the list is read
 - **Edge case:** Yes
 
-### a tenant file is shown only to that tenant
-
-- **Verifies:** AC7
-- **Precondition:** Tenant A file, people from A and B
-- **Action:** Each requests it
-- **Expected result:** A receives it; B receives no content and a not-found answer
-- **Edge case:** Yes
-
 ## End-to-end Tests (Playwright)
 
 ### Escape closes the panel and focus returns

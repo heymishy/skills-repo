@@ -43,7 +43,7 @@ So that **I can check a claim about a gate myself**.
 
 **AC6:** Given a gate result shown to a signed-in person in the web interface, When they look at it, Then it offers a link that opens this view with that gate selected.
 
-**AC7:** Given a person who cannot read the repository a rule file is in, When they open the rule file from a gate, Then its text is shown inside the view as plain text with its version, and a tenant's own file is shown only to that tenant's people and those it has granted access.
+**AC7:** Given a person who cannot read the repository a rule file is in, When they open the rule file from a gate, Then its text is shown inside the view as plain text with its version.
 
 ## Out of Scope
 
@@ -53,7 +53,7 @@ So that **I can check a claim about a gate myself**.
 ## NFRs
 
 - **Performance:** Panel appears with the diagram or within 1 second of selection.
-- **Security:** Platform rule and skill text is readable by every signed-in person (and anyone granted read-only access); tenant files only by that tenant and its grants; only listed rule files can be opened, never an arbitrary path.
+- **Security:** Platform rule and skill text is readable by every signed-in person (and anyone granted read-only access); tenant rule files are added by gac-s10; only listed rule files can be opened, never an arbitrary path.
 - **Accessibility:** WCAG 2.1 AA.
 - **Audit:** None identified.
 
