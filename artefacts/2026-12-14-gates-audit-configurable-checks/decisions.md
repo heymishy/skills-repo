@@ -1,0 +1,48 @@
+# Decisions: Gates audit and tenant-configurable checks
+
+Feature: `2026-12-14-gates-audit-configurable-checks`. Entries are appended as decisions are made.
+
+## 2026-12-14 — The first release includes model-judged checks and tenant editing
+
+- **Context:** the first draft limited the first release to showing the deterministic checks and how they are configured, leaving model-judged checks and tenant editing for later.
+- **Decision:** the first release covers all of it: deterministic and model-judged checks, tenant editing, and a refresh of the existing evaluation experiments against current models, skills and checks.
+- **Rationale:** the cost of running the outer loop is high, so one discovery and one release is preferred. The work is sliced at `/definition` and not cut at discovery.
+
+## 2026-12-14 — Node for the first release; Rust and a JS framework deferred
+
+- **Context:** a Rust checker, a full Node-to-Rust move, and a JS framework for the web UI and API were all raised.
+- **Decision:** the first release stays on the existing Node code and web UI. The rules live in language-neutral files so a different checker can replace the Node one later.
+- **Rationale:** no measured speed problem exists, a rewrite would stall delivery and put the release at risk, and the language-neutral rule files keep the option open.
+
+## 2026-12-14 — Every check means three layers, with the tenant's own CI checks included
+
+- **Context:** the set of checks to show was undefined, and CI checks differ for each tenant and customer.
+- **Decision:** the view covers the gate verdicts and the model judgements behind them, every individual check inside every skill, and the tenant's own CI checks. CI checks come from a tenant-declared list plus a read of the tenant's GitHub CI configuration, with differences flagged. Other CI platforms are declared only in the first release.
+- **Rationale:** a declared list alone can drift from what really runs, and a platform read alone needs an adapter for each CI platform. The combination is honest about differences, which is useful evidence for a sceptic.
+
+## 2026-12-14 — Tiered approval for tenant edits, with a pass mark taken from the existing rubrics
+
+- **Context:** constraint 4 requires a named human to approve instruction-set changes, and a tenant edit to a model-judged check needs a measurable reliability bar.
+- **Decision:** a named approver inside the tenant approves edits to thresholds on deterministic checks. An edit to a model-judged check's criteria must also score at least as well as the platform's default version on the same test cases, using each check's existing rubric threshold. A tenant can raise a pass mark but never lower it. The view shows the detection rate, the threshold and the last-measured date.
+- **Rationale:** it reuses existing thresholds instead of inventing numbers, gives the sceptical lead engineer a real say over their own team's checks, and keeps constraint 2 (floors only tighten).
+
+## 2026-12-14 — Three ways to reach the view, including a read-only view for non-users
+
+- **Context:** the sceptical lead engineer meets the platform second-hand through a colleague's work and may not have an account.
+- **Decision:** the view is reachable from a link in a colleague's own session, from a standing page for signed-in team members, and as a read-only view for people who are not platform users yet.
+- **Rationale:** it matches how the sceptic actually meets the platform. How access to the read-only view is granted is not decided (see the assumption below).
+
+## 2026-12-14 — Unconfirmed assumptions logged (category: ASSUMPTION)
+
+Eight assumptions are recorded in `discovery.md` and are unconfirmed:
+
+- Node is sufficient for the first release, and a Rust checker is only a later option.
+- The existing rubrics and experiment results can serve as reliability evidence once re-run on current models.
+- The second-model judge used in the evaluations is reliable enough to cite (basis: EXP-014 and EXP-015).
+- Every gate and check can be listed completely; the model judgements inside skills are only partly mapped.
+- A tenant's own CI checks can be brought into the view, with a per-tenant credential held in a secrets store under constraint 12. That credential has not been designed.
+- A read-only view for people who are not platform users can be offered without exposing a tenant's rules or results to the wrong people. How access is granted is not decided.
+- A tenant-edited model-judged check can be measured by running the same test cases against its new criteria.
+- Showing real reliability numbers will persuade sceptics. This is the core hypothesis and it cannot be measured directly.
+
+**Revisit:** settle the completeness of the check list, the reliability of the judge model, how access to the read-only view is granted, and how a per-tenant CI credential is held before `/definition` locks the stories.

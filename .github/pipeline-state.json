@@ -52981,6 +52981,21 @@
         }
       ],
       "slicingStrategy": "walking-skeleton"
+    },
+    {
+      "slug": "2026-12-14-gates-audit-configurable-checks",
+      "name": "Gates audit and tenant-configurable checks",
+      "stage": "discovery",
+      "health": "green",
+      "updatedAt": "2026-12-16T01:20:39.407Z",
+      "track": "standard",
+      "regulated": false,
+      "complianceProfile": "standard",
+      "complianceFrameworks": [],
+      "sensitiveDataCategories": [],
+      "guardrails": [],
+      "discoveryStatus": "approved",
+      "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/discovery.md"
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

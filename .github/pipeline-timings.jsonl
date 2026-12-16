@@ -62,3 +62,4 @@
 {"skill":"implementation-plan","featureSlug":"2026-12-06-design-mockup-generation","storySlug":"dmg-s1","stage":"implementation-plan","timestamp":"2026-12-08T07:55:14.667Z"}
 {"skill":"implementation-plan","featureSlug":"2026-12-06-design-mockup-generation","storySlug":"dmg-s2","stage":"implementation-plan","timestamp":"2026-12-08T07:55:14.668Z"}
 {"skill":"implementation-plan","featureSlug":"2026-12-06-design-mockup-generation","storySlug":"dmg-s3","stage":"implementation-plan","timestamp":"2026-12-08T07:55:14.668Z"}
+{"skill":"discovery","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":null,"stage":"discovery","timestamp":"2026-12-16T01:20:39.576Z","startedAt":"2026-12-14T08:55:26Z","durationMs":145513576}
