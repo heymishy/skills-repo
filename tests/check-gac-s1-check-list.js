@@ -210,5 +210,35 @@ test('AC3 a gate without a position, or with an unknown stage, fails', () => {
   assert.strictEqual(run(positionTree({ position: 'nowhere' })).status, 1);
 });
 
+// ── Task 5: hard block cover ─────────────────────────────────────────────────
+function coverTree(h1, hx) {
+  const root = tree({ 'skills/s/SKILL.md': SKILL.replace(/### Category.*\n\n/g, ''), 'src/enforcement/cli-outer-loop.js': VALIDATOR });
+  const covered = { covered: true, extent: 'as-described', file: 'src/enforcement/cli-outer-loop.js', line: 2, text: "H1 FAIL: nope" };
+  const block = (key, codeCheck) => item(root, 'hard-block', 'skills/s/SKILL.md', '| ' + key + ' |', { key, codeCheck: codeCheck === 'yes' ? covered : codeCheck === 'no' ? { covered: false } : codeCheck });
+  save(root, [gate(root, 'alpha'), gate(root, 'beta'), gate(root, 'release'), block('H1', h1), block('H-X', hx)]);
+  return root;
+}
+
+test('AC4 covered and uncovered hard blocks pass, the covered one naming the validator', () => {
+  const root = coverTree('yes', 'no');
+  const r = run(root);
+  assert.strictEqual(r.status, 0, r.out);
+  assert.strictEqual(lib().runCheck(root).entries[3].codeCheck.file, 'src/enforcement/cli-outer-loop.js');
+});
+
+test('AC4 marking an unchecked hard block covered fails', () => {
+  const r = run(coverTree('yes', { covered: true, extent: 'as-described', file: 'src/enforcement/cli-outer-loop.js', line: 1, text: 'H-X FAIL' }));
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('hard-block:H-X'), r.out);
+});
+
+test('AC4 marking a checked hard block not covered fails', () => {
+  assert.strictEqual(run(coverTree('no', 'no')).status, 1);
+});
+
+test('AC4 a hard block that does not say whether code covers it fails', () => {
+  assert.strictEqual(run(coverTree('yes', undefined)).status, 1);
+});
+
 console.log('[gac-s1] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

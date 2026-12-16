@@ -10,6 +10,7 @@ const LIST_PATH = 'governance/check-list.json';
 const SCHEMA_PATH = path.join(__dirname, '..', '..', 'governance', 'check-list.schema.json');
 const GATES_PATH = '.github/governance-gates.yml';
 const GATE_MAP_PATH = 'src/enforcement/gate-map.js';
+const VALIDATOR_PATH = 'src/enforcement/cli-outer-loop.js';
 
 // Lines of a file under root, or null when it is absent.
 function readLines(root, file) {
@@ -80,6 +81,28 @@ function scanSources(root) {
 
 const at = (ref) => ref.file + ':' + ref.line;
 
+const isComment = (line) => /^\s*(\/\/|\*|\/\*)/.test(line);
+
+// Code covers a hard block when the validator has a "<key> FAIL" message for it.
+function validatorCovers(root, key) {
+  const message = new RegExp('(^|[^A-Za-z0-9-])' + key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ' FAIL');
+  return (readLines(root, VALIDATOR_PATH) || []).some((line) => !isComment(line) && message.test(line));
+}
+
+function checkCover(root, entry, fail) {
+  const claim = entry.codeCheck;
+  if (!claim) return fail('a hard block must say whether code covers it (codeCheck.covered)');
+  const actual = validatorCovers(root, entry.key);
+  if (claim.covered !== actual) {
+    return fail('codeCheck.covered is ' + claim.covered + ' but ' + VALIDATOR_PATH + (actual ? ' has' : ' has no') + ' "' + entry.key + ' FAIL" message');
+  }
+  if (!claim.covered) return;
+  if (claim.file !== VALIDATOR_PATH || !claim.extent) return fail('a covered hard block names ' + VALIDATOR_PATH + ', the line and the extent');
+  const broken = badReference(root, { file: claim.file, line: claim.line, text: claim.text || '' });
+  if (broken) fail(broken);
+  else if (!claim.text.includes(entry.key + ' FAIL')) fail('codeCheck.text must quote the "' + entry.key + ' FAIL" message');
+}
+
 // Says why a reference does not hold, or null when the named line still contains the quoted text.
 function badReference(root, ref) {
   const resolved = path.resolve(root, ref.file);
@@ -113,6 +136,7 @@ function checkEntry(root, entry, scanned, stages, errors) {
     fail('origin must be "' + (found ? 'found by script' : 'entered by hand') + '"');
   }
   if (entry.type === 'gate' || entry.type === 'gated-stage') checkPosition(root, entry, stages, fail);
+  if (entry.type === 'hard-block') checkCover(root, entry, fail);
 }
 
 function checkList(root, list) {
@@ -179,4 +203,4 @@ function validateList(list, schema) {
   return errors;
 }
 
-module.exports = { validateList, scanSources, checkList, runCheck };
+module.exports = { validateList, scanSources, validatorCovers, checkList, runCheck };
