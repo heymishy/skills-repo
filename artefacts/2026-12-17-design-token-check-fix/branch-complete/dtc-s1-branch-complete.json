@@ -1,0 +1,11 @@
+{
+  "storyId": "dtc-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1194",
+  "verifyStatus": "passed",
+  "testPlan": {
+    "passing": 12,
+    "total": 12
+  },
+  "acTotal": 7,
+  "notes": "New tests (written failing first), both existing tests for the check, nine other tests that read the definition of ready skill, skill contracts and lint passed locally. The full suite was not run locally. No separate implementation plan file was written for this three-file change."
+}

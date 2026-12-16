@@ -53783,20 +53783,21 @@
           "id": "dtc-s1",
           "slug": "dtc-s1",
           "name": "The design colour check fails only on colours a change adds",
-          "stage": "definition-of-ready",
+          "stage": "branch-complete",
           "health": "green",
           "acTotal": 7,
-          "acVerified": 0,
-          "updatedAt": "2026-12-16T20:37:37.964Z",
+          "acVerified": 7,
+          "updatedAt": "2026-12-16T20:40:37.020Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
             "status": "written",
-            "totalTests": 7,
-            "passing": 0,
+            "totalTests": 12,
+            "passing": 12,
             "artefact": "artefacts/2026-12-17-design-token-check-fix/test-plans/dtc-s1-test-plan.md"
           },
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "prStatus": "draft"
         }
       ]
     }

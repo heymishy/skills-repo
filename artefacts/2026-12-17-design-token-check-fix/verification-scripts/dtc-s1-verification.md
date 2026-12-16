@@ -14,5 +14,5 @@ A copy of the repository with the change, and Node. Commands run from the reposi
 3. **A new file is judged in full.** Create a file containing an off-palette colour and run the check on it. It fails.
 4. **Issue numbers are not colours.** Run it on `src/web-ui/server.js` with no `--base`. The issue number is not reported.
 5. **A wrong base never passes.** Run it with `--base nosuchref`. It reports an error and fails.
-6. **Old behaviour kept.** Run it on `html-shell.js` with no `--base`. The four off-palette colours are still listed.
+6. **Old behaviour kept.** Run it on `html-shell.js` with no `--base`. Its off-palette colours are still listed (17 uses on 2026-12-17).
 7. **The skill says so.** Read the design token block in the definition of ready skill. It names the base option and the second run.
