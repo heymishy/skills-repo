@@ -274,5 +274,32 @@ rejected('AC7 CI yes naming a workflow that does not exist fails', (x) => ({ ci:
 rejected('AC7 CI yes without naming a workflow fails', (x) => ({ ci: { enforced: true, evidence: [x.run1] } }));
 rejected('AC7 CI yes without a line in that workflow fails', () => ({ ci: { enforced: true, workflow: '.github/workflows/ok.yml', evidence: [] } }));
 
+// ── Task 7: audit coverage ───────────────────────────────────────────────────
+function auditTree(auditedSkills) {
+  const root = tree({ 'skills/alpha/SKILL.md': '# a\n', 'skills/beta/SKILL.md': '# b\n' });
+  save(root, [gate(root, 'alpha'), gate(root, 'beta'), gate(root, 'release')], { auditedSkills });
+  return root;
+}
+
+test('AC6 a skill not read through is named and the list is not complete', () => {
+  const root = auditTree(['alpha']);
+  assert.deepStrictEqual(lib().runCheck(root).coverage, { skills: 2, unaudited: ['beta'], complete: false });
+  const r = run(root);
+  assert.strictEqual(r.status, 0, r.out);
+  assert.ok(/not yet audited.*beta/.test(r.out) && /NOT complete/.test(r.out), r.out);
+});
+
+test('AC6 the list is complete only when every skill is audited', () => {
+  const root = auditTree(['alpha', 'beta']);
+  assert.strictEqual(lib().runCheck(root).coverage.complete, true);
+  assert.ok(!/NOT complete/.test(run(root).out));
+});
+
+test('AC6 an audited skill that does not exist fails', () => {
+  const r = run(auditTree(['alpha', 'gamma']));
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('gamma'), r.out);
+});
+
 console.log('[gac-s1] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

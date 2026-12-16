@@ -171,6 +171,13 @@ function checkEntry(root, entry, scanned, stages, errors) {
   checkClaims(root, entry, fail);
 }
 
+// Which skills have not yet had their prose read through for checks. The list is complete only when none remain.
+function coverage(root, list) {
+  const skills = skillNames(root).filter((skill) => readLines(root, 'skills/' + skill + '/SKILL.md'));
+  const unaudited = skills.filter((skill) => !list.auditedSkills.includes(skill));
+  return { skills: skills.length, unaudited, complete: unaudited.length === 0 };
+}
+
 function checkList(root, list) {
   const errors = validateList(list, JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8')));
   if (errors.length) return { errors };
@@ -196,7 +203,11 @@ function checkList(root, list) {
     if (broken) errors.push('exclusion: ' + broken);
   });
 
-  return { errors };
+  list.auditedSkills.forEach((skill) => {
+    if (!readLines(root, 'skills/' + skill + '/SKILL.md')) errors.push('auditedSkills: there is no skill "' + skill + '"');
+  });
+
+  return { errors, coverage: coverage(root, list) };
 }
 
 // Reads the list under root and checks it against the sources under root.
@@ -235,4 +246,4 @@ function validateList(list, schema) {
   return errors;
 }
 
-module.exports = { validateList, scanSources, validatorCovers, checkList, runCheck };
+module.exports = { validateList, scanSources, validatorCovers, coverage, checkList, runCheck };
