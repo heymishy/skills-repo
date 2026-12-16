@@ -32,6 +32,12 @@ Feature: `2026-12-14-gates-audit-configurable-checks`. Entries are appended as d
 - **Decision:** the view is reachable from a link in a colleague's own session, from a standing page for signed-in team members, and as a read-only view for people who are not platform users yet.
 - **Rationale:** it matches how the sceptic actually meets the platform. How access to the read-only view is granted is not decided (see the assumption below).
 
+## 2026-12-16 — The end-to-end diagram is the core of the first release
+
+- **Context:** after approval, the owner asked that the feature prominently show the whole process, deterministic and non-deterministic, as a live, configured, easy-to-understand visual, and asked for research from CI/CD visualisation and software factories.
+- **Decision:** the MVP scope was amended so the core is one end-to-end diagram: pipeline stages with every gate between them, deterministic and model-judged gates distinguished by shape and label as well as colour, per-gate detail (what it tests, tenant configuration against the platform default, measured reliability, link to its rule file), and only connections the rule files can prove. Whether it extends the existing pipeline visualiser or sits beside it is left to `/definition`.
+- **Rationale:** the research (`research/gates-visualisation-reference.md`) shows mature pipeline tools converging on stage-and-job graphs with drill-down, and shows that drawing connections that cannot be proven misleads. The existing visualiser's single-file, no-build design record may constrain the choice.
+
 ## 2026-12-14 — Unconfirmed assumptions logged (category: ASSUMPTION)
 
 Eight assumptions are recorded in `discovery.md` and are unconfirmed:

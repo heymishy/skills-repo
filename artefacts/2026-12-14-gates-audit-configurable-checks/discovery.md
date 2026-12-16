@@ -31,6 +31,7 @@ The platform is gaining traction with some teams while others lose engagement wh
 
 One release, with the work sliced at `/definition` (a suggested build order is in Assumptions and Risks):
 
+- **The core is one end-to-end diagram of the live, configured process** (added 2026-12-16, see the clarification log). It shows the pipeline stages with every gate between them. Deterministic and model-judged gates are distinguished by shape and label as well as colour. Selecting a gate shows what it tests, how this tenant has configured it against the platform default, its measured reliability, and a link to its rule file. Only connections the rule files can prove are drawn. It collapses at scale and works on small screens. The research behind this is in `research/gates-visualisation-reference.md`.
 - A prominent view in the existing web UI that shows every gate and check the platform applies, both deterministic and model-judged. For each check it shows what it tests, how it is configured, whether it is structural (enforced by CI, the continuous integration pipeline, regardless of what an agent says) or model-judged, and how reliable it has been.
 - "Every check" has three layers: (1) the gate verdicts, meaning the seven gated stages, the expressions in `governance-gates.yml`, and the model judgements behind them; (2) every individual check inside every skill, such as each review category and each rubric dimension; and (3) the CI checks. The CI layer is different for each tenant and customer, so the view shows the tenant's own CI checks and not only this repository's. A tenant's CI checks get into the view two ways: the tenant declares them in its own rule file, and the platform reads what it can from the tenant's CI configuration, starting with GitHub as the one CI platform it can read today. The view flags any difference between the declared list and what actually runs. Other CI platforms are declared only in the first release.
 - A tenant can edit its own checks and thresholds, within limits the platform sets and the tenant cannot lower. A change to a model-judged check's criteria needs a named human to approve it before it takes effect.
@@ -65,6 +66,8 @@ One release, with the work sliced at `/definition` (a suggested build order is i
 - **Honest numbers cut both ways.** Some checks and models fail in the data (for example a cheaper model dropping compliance constraints), and showing that could give a sceptic a reason to reject the whole thing. It stays visible, because hiding it would defeat the point.
 - **Stale or missing coverage.** A check with no current evaluation shows as uncovered, and the age of each result is shown.
 - **Tenant editing weakening governance** if the floor is drawn in the wrong place. Constraints 2, 3 and 4 are the guard.
+- **The existing pipeline visualiser.** The repository already has a visualiser (`dashboards/pipeline-viz.html`) that evaluates the governance gates, and its design record says it is a single file with no build step and no network use. The new diagram has to extend it or reconcile with it, and that choice is not made yet. It is decided at `/definition`, with the guardrails in `.github/architecture-guardrails.md` in view.
+- **Research gaps for the diagram.** The research found nothing specific on "software factory" visualisation and nothing on showing run-to-run variance or confidence for model-judged checks, which is the hardest part to show honestly. Both need follow-up before the diagram is designed, and the research was read from search summaries, not full pages.
 - **Refresh cost.** The earlier programme was cheap (about $15 to $20 in API cost in total), but current models and a larger set of checks may change that.
 
 ## Directional Success Indicators
@@ -107,6 +110,7 @@ Hamish King — Platform Owner — 2026-12-16. The approval was given in convers
 
 ## Related
 
+- Visualisation research: `research/gates-visualisation-reference.md`
 - Evaluation programme summary: `workspace/experiments/EXPERIMENTS-SUMMARY.md`
 - Per-skill rubrics: `skills/*/EVAL.md`
 - Gate definitions: `.github/governance-gates.yml`, `src/enforcement/gate-map.js`
@@ -120,6 +124,11 @@ Hamish King — Platform Owner — 2026-12-16. The approval was given in convers
 - Q: Who is the named human who approves a tenant's edit to a check?  A: Option C (tiered): a named approver inside the tenant for deterministic thresholds, and a model-judged edit must also pass the refreshed test cases.
 - Q: What is the pass mark for an edited model-judged check, and what does "how reliable" mean in the view?  A: "Go with your option": each check's existing threshold, an edit must score at least as well as the platform default, tenants can raise but never lower the pass mark, and the view shows detection rate, threshold and last-measured date.
 - Q: How does the sceptical lead engineer reach the view?  A: Option C: a link from a colleague's session, a standing page for signed-in team members, and a read-only view for people who are not platform users yet.
+
+2026-12-16 Amended after approval, with the owner's agreement in conversation:
+- Change: the end-to-end diagram of the live, configured process became the core of the MVP, and the research behind it was saved as a reference note.
+- Reason: the owner asked that the feature prominently show the whole process, deterministic and non-deterministic, in a visual and easy-to-understand way, and asked for best-practice research from CI/CD visualisation and software factories.
+- Q: Is the proposed diagram scope right?  A: Yes.
 
 ## /clarify recommendation
 
