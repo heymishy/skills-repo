@@ -101,7 +101,7 @@ test('AC1 names a gate missing from the list, with its source file', () => {
   save(root, [gate(root, 'alpha'), gate(root, 'beta')]);
   const r = run(root);
   assert.strictEqual(r.status, 1, r.out);
-  assert.ok(/release/.test(r.out) && r.out.includes('.github/governance-gates.yml:10'), r.out);
+  assert.ok(/release/.test(r.out) && r.out.includes('.github/governance-gates.yml:9'), r.out);
   assert.ok(!/workflow/.test(r.out), 'meta skills are not gates: ' + r.out);
 });
 
