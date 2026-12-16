@@ -275,6 +275,16 @@ jobs:
           export E2E_STAGING_AUTH_STUB_SECRET="${STUB_SECRET}"
           # A throwaway Postgres WITH ssl on (a self-signed cert made here): the app always connects to Postgres
           # over SSL, as production's does, so a database without SSL fails its durable-session writes.
+          # Anonymous pulls from one registry can be refused on shared runners, so try three, three times,
+          # and tag the one that arrives as postgres:16.
+          img=""
+          for attempt in 1 2 3; do
+            for candidate in mirror.gcr.io/library/postgres:16 public.ecr.aws/docker/library/postgres:16 postgres:16; do
+              if docker pull -q "$candidate" > /dev/null; then docker tag "$candidate" postgres:16; img="$candidate"; break 2; fi
+            done
+            sleep 20
+          done
+          [ -n "$img" ] || { echo "could not pull postgres:16 from any registry"; exit 1; }
           docker run -d --name e2e-pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=e2e postgres:16 bash -c '
             openssl req -new -x509 -days 1 -nodes -subj "/CN=localhost" -out /var/lib/postgresql/server.crt -keyout /var/lib/postgresql/server.key &&
             chown postgres:postgres /var/lib/postgresql/server.crt /var/lib/postgresql/server.key && chmod 600 /var/lib/postgresql/server.key &&
@@ -483,6 +493,16 @@ jobs:
           export E2E_STAGING_AUTH_STUB_SECRET="${STUB_SECRET}"
           # A throwaway Postgres WITH ssl on (a self-signed cert made here): the app always connects to Postgres
           # over SSL, as production's does, so a database without SSL fails its durable-session writes.
+          # Anonymous pulls from one registry can be refused on shared runners, so try three, three times,
+          # and tag the one that arrives as postgres:16.
+          img=""
+          for attempt in 1 2 3; do
+            for candidate in mirror.gcr.io/library/postgres:16 public.ecr.aws/docker/library/postgres:16 postgres:16; do
+              if docker pull -q "$candidate" > /dev/null; then docker tag "$candidate" postgres:16; img="$candidate"; break 2; fi
+            done
+            sleep 20
+          done
+          [ -n "$img" ] || { echo "could not pull postgres:16 from any registry"; exit 1; }
           docker run -d --name e2e-pg -p 5432:5432 -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=e2e postgres:16 bash -c '
             openssl req -new -x509 -days 1 -nodes -subj "/CN=localhost" -out /var/lib/postgresql/server.crt -keyout /var/lib/postgresql/server.key &&
             chown postgres:postgres /var/lib/postgresql/server.crt /var/lib/postgresql/server.key && chmod 600 /var/lib/postgresql/server.key &&
