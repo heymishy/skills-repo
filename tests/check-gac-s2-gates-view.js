@@ -219,6 +219,150 @@ test('MC-SEC-01 text from the list is escaped in the drawing', () => {
   drawBoth(list).forEach((out) => assert.ok(out.indexOf('<script>') === -1));
 });
 
+// ── Task 3: the route, the navigation and the page-view event ────────────────
+
+const route = () => require(path.join(root, 'src/web-ui/routes/gates'));
+const posthog = () => require(path.join(root, 'src/web-ui/modules/posthog-server'));
+
+// Tenant A and tenant B each own one product; every query is scoped by the value it is given.
+function fakePool() {
+  const products = { 'tenant-a': [{ product_id: 'pa', name: 'Alpha product' }], 'tenant-b': [{ product_id: 'pb', name: 'Bravo secret' }] };
+  return {
+    query: async (sql, params) => ({ rows: /FROM products WHERE tenant_id/.test(sql) ? (products[params[0]] || []) : [] }),
+  };
+}
+
+async function open(session, deps) {
+  const events = [];
+  const real = posthog().capture;
+  posthog().capture = (distinctId, event, properties) => events.push({ distinctId, event, properties });
+  const res = { status: 0, headers: {}, body: '', writeHead(s, h) { this.status = s; this.headers = h || {}; }, end(b) { this.body = b || ''; } };
+  try {
+    await route().handleGetGates({ session, url: '/gates' }, res, fakePool(), deps);
+  } finally {
+    posthog().capture = real;
+  }
+  return { res, events };
+}
+const alice = () => ({ accessToken: 't', login: 'alice', tenantId: 'tenant-a' });
+
+const stageItems = (html) => {
+  const list = /<ol class="gl-stages">([\s\S]*)<\/ol>/.exec(html);
+  assert.ok(list, 'no ordered list of stages');
+  return list[1].split(/(?=<li id="gates-stage-)/).filter((s) => s.indexOf('<li id="gates-stage-') === 0);
+};
+
+test('AC1 the page holds both views of the diagram and the navigation entry is active', async () => {
+  const { res } = await open(alice());
+  assert.strictEqual(res.status, 200);
+  assert.ok(res.body.indexOf('class="gv-wide"') !== -1 && res.body.indexOf('class="gv-narrow"') !== -1);
+  assert.ok(/<a href="\/gates" class="sw-nav-item sw-nav-item--active"/.test(res.body));
+});
+
+test('AC4 an ordered list holds every stage in order with every gate and its kind', async () => {
+  const p = picture().buildPicture(realList());
+  const items = stageItems((await open(alice())).res.body);
+  assert.deepStrictEqual(items.map((s) => /id="gates-stage-([a-z-]+)"/.exec(s)[1]), p.stages.map((s) => s.key));
+  p.stages.forEach((stage, i) => {
+    const gates = (items[i].match(/<li class="gl-gate"><strong>(Rule|AI verdict) gate/g) || []).map((g) => (/Rule/.test(g) ? 'rule' : 'ai'));
+    assert.deepStrictEqual(gates, stage.gates.map((g) => g.kind), stage.key);
+    if (!stage.gates.length) assert.ok(items[i].indexOf(stage.noGateMark) !== -1, stage.key);
+  });
+});
+
+test('AC6 more than 8 checks are collapsed behind a count, 8 or fewer are listed', async () => {
+  const p = picture().buildPicture(realList());
+  const items = stageItems((await open(alice())).res.body);
+  p.stages.forEach((stage, i) => {
+    const n = stage.checks.length;
+    if (!n) return;
+    const collapsed = items[i].indexOf('<summary>' + n + (n === 1 ? ' check' : ' checks') + '</summary>') !== -1;
+    assert.strictEqual(collapsed, n > 8, stage.key + ' ' + n);
+    assert.strictEqual((new RegExp('<ul id="gates-checks-' + stage.key + '"[^>]*>([\\s\\S]*?)</ul>').exec(items[i])[1].match(/<li/g) || []).length, n, stage.key);
+  });
+});
+
+test('AC2 the page claims no enforcement the list does not have', async () => {
+  const html = (await open(alice())).res.body;
+  const design = /<li[^>]*data-check="hard-block:definition-of-ready:H-DESIGN"[^>]*>([\s\S]*?)<\/li>/.exec(html);
+  assert.ok(design && /no code refuses to proceed/.test(design[1]), design && design[1]);
+});
+
+test('AC5 one view captures exactly one event', async () => {
+  const { events } = await open(alice());
+  assert.strictEqual(events.length, 1);
+  assert.strictEqual(events[0].event, 'gates_view_opened');
+});
+
+test('AC8 two signed-in people give two identifiers', async () => {
+  const a = (await open(alice())).events[0].distinctId;
+  const b = (await open({ accessToken: 't', login: 'bob', tenantId: 'tenant-a' })).events[0].distinctId;
+  const c = (await open({ accessToken: 't', userId: 42, tenantId: 'tenant-a' })).events[0].distinctId;
+  assert.deepStrictEqual([a, b, c], ['alice', 'bob', '42']);
+});
+
+test('NFR security: the page holds nothing of another tenant', async () => {
+  const html = (await open(alice())).res.body;
+  assert.ok(html.indexOf('Alpha product') !== -1);
+  assert.ok(html.indexOf('Bravo secret') === -1);
+});
+
+test('MC-SEC-01 text from the list is escaped on the page', () => {
+  const list = fixtureList();
+  list.entries.forEach((e) => { e.name = '<img src=x onerror=1>'; e.note = '<script>alert(1)</script>'; });
+  list.scopeNote = '<script>alert(2)</script>';
+  const body = route().renderGatesBody(picture().buildPicture(list));
+  assert.ok(body.indexOf('<script>') === -1 && body.indexOf('<img') === -1);
+});
+
+test('a server without the list file says so and records no view', async () => {
+  const { res, events } = await open(alice(), { listPath: path.join(os.tmpdir(), 'no-such-check-list.json') });
+  assert.strictEqual(res.status, 200);
+  assert.ok(/list of gates and checks is not available/.test(res.body));
+  assert.ok(res.body.indexOf('class="gv-wide"') === -1);
+  assert.strictEqual(events.length, 0);
+});
+
+test('NFR performance: 100 checks render in under 2 seconds', () => {
+  const list = fixtureList();
+  for (let i = 0; i < 100; i++) list.entries.push({ id: 'c' + i, type: 'other-check', stage: 'review', kind: 'code-rule', enforcement: 'cli', name: 'check ' + i });
+  const started = Date.now();
+  route().renderGatesBody(picture().buildPicture(list));
+  assert.ok(Date.now() - started < 2000);
+});
+
+test('AC1 the real server redirects a signed-out person and serves a signed-in one', async () => {
+  const { spawn } = require('child_process');
+  const port = 3000 + 1000 + (process.pid % 900);
+  const server = spawn(process.execPath, ['src/web-ui/server.js'], {
+    cwd: root,
+    stdio: 'ignore',
+    env: Object.assign({}, process.env, {
+      NODE_ENV: 'test', PORT: String(port), DATABASE_URL: '', POSTHOG_KEY: '',
+      GITHUB_CLIENT_ID: 'e2e-test-client-id', GITHUB_CLIENT_SECRET: 'e2e-test-client-secret',
+      SESSION_SECRET: 'e2e-test-session-secret-minimum32chars',
+    }),
+  });
+  const base = 'http://localhost:' + port;
+  try {
+    let signedOut = null;
+    for (let i = 0; i < 100 && !signedOut; i++) {
+      signedOut = await fetch(base + '/gates', { redirect: 'manual' }).catch(() => null);
+      if (!signedOut) await new Promise((r) => setTimeout(r, 200));
+    }
+    assert.ok(signedOut, 'server did not start');
+    assert.strictEqual(signedOut.status, 302);
+    assert.strictEqual(signedOut.headers.get('location'), '/');
+    const cookie = (await fetch(base + '/test/session')).headers.get('set-cookie').split(';')[0];
+    const page = await fetch(base + '/gates', { headers: { cookie } });
+    assert.strictEqual(page.status, 200);
+    const html = await page.text();
+    assert.ok(html.indexOf('href="/gates"') !== -1 && html.indexOf('class="gv-wide"') !== -1);
+  } finally {
+    server.kill();
+  }
+});
+
 (async function run() {
   let passed = 0; let failed = 0;
   for (const t of tests) {

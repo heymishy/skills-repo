@@ -78,6 +78,8 @@ const NAV_ITEMS = [
   // 'journey' nav row (see artefacts/2026-10-05-customer-journey-as-first-class/
   // test-plans/ep4-s2-test-plan.md for the full grounding).
   { id: 'journeys', label: 'Journeys', href: '/customer-journeys', icon: '⤳' },
+  // gac-s2: the gates view (outer and inner loop diagram), one picture for the whole tenant.
+  { id: 'gates', label: 'Gates', href: '/gates', icon: '<svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3"/></svg>' },
   // b2: account-level items, rendered in a visually distinct bottom section by
   // renderSidebar (not the main product <nav> loop above) -- kept in this SAME
   // array, tagged `section: 'account'`, rather than a second untested array, so
