@@ -50,7 +50,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner has confirmed the Medium oversight step below
+Proceed: Yes
 Story: List every gate and check in one language-neutral file — artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s1.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s1-test-plan.md
 
@@ -73,4 +73,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** No formal sign-off; engineering lead awareness required
-**Signed off by:** Awaiting the owner's confirmation
+**Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Yes" to "As engineering lead, do you confirm gac-s1 is ready to build?"

@@ -53532,11 +53532,11 @@
               "id": "gac-s1",
               "slug": "gac-s1",
               "name": "List every gate and check in one language-neutral file",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:29:36.023Z",
+              "updatedAt": "2026-12-16T20:31:08.050Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 13,
@@ -53546,7 +53546,8 @@
               "acTotal": 7,
               "acVerified": 0,
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s2",
@@ -53764,7 +53765,8 @@
             }
           ]
         }
-      ]
+      ],
+      "stories": []
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
