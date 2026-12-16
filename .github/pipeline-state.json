@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "definition",
       "health": "green",
-      "updatedAt": "2026-12-16T20:11:42.336Z",
+      "updatedAt": "2026-12-16T20:29:36.023Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53536,7 +53536,7 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:11:42.336Z",
+              "updatedAt": "2026-12-16T20:29:36.023Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 13,
@@ -53553,10 +53553,10 @@
               "slug": "gac-s2",
               "name": "Draw the outer and inner loop diagram from the check list",
               "stage": "test-plan",
-              "health": "green",
+              "health": "red",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:11:42.336Z",
+              "updatedAt": "2026-12-16T20:29:36.023Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 16,
@@ -53567,17 +53567,19 @@
               "acVerified": 0,
               "hasLayoutDependentGaps": true,
               "e2eToolingRequired": true,
-              "hasDesignSystemTrack": true
+              "hasDesignSystemTrack": true,
+              "dorStatus": "blocked",
+              "blocker": "Design token check fails on html-shell.js and server.js, which this story must change"
             },
             {
               "id": "gac-s3",
               "slug": "gac-s3",
               "name": "Select a gate to see what it tests and where its rule lives",
               "stage": "test-plan",
-              "health": "green",
+              "health": "red",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:11:42.336Z",
+              "updatedAt": "2026-12-16T20:29:36.023Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 13,
@@ -53588,7 +53590,9 @@
               "acVerified": 0,
               "hasLayoutDependentGaps": true,
               "e2eToolingRequired": true,
-              "hasDesignSystemTrack": true
+              "hasDesignSystemTrack": true,
+              "dorStatus": "blocked",
+              "blocker": "AC7 needs tenant rule files from gac-s10; design token check fails on journey.js and server.js"
             }
           ]
         },

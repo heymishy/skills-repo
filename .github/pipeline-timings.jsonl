@@ -100,3 +100,6 @@
 {"skill":"test-plan","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s1","stage":"test-plan","timestamp":"2026-12-16T20:11:42.361Z","startedAt":"2026-12-16T20:10:33Z","durationMs":69361}
 {"skill":"test-plan","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s2","stage":"test-plan","timestamp":"2026-12-16T20:11:42.362Z","startedAt":"2026-12-16T20:10:33Z","durationMs":69362}
 {"skill":"test-plan","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s3","stage":"test-plan","timestamp":"2026-12-16T20:11:42.363Z","startedAt":"2026-12-16T20:10:33Z","durationMs":69363}
+{"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s1","stage":"definition-of-ready","timestamp":"2026-12-16T20:29:36.048Z","startedAt":"2026-12-16T20:28:31Z","durationMs":65048}
+{"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s2","stage":"definition-of-ready","timestamp":"2026-12-16T20:29:36.048Z","startedAt":"2026-12-16T20:28:31Z","durationMs":65048}
+{"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s3","stage":"definition-of-ready","timestamp":"2026-12-16T20:29:36.049Z","startedAt":"2026-12-16T20:28:31Z","durationMs":65049}
