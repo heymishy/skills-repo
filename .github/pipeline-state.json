@@ -53553,11 +53553,11 @@
               "id": "gac-s2",
               "slug": "gac-s2",
               "name": "Draw the outer and inner loop diagram from the check list",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T21:22:44.222Z",
+              "updatedAt": "2026-12-16T21:27:08.562Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 17,
@@ -53568,7 +53568,8 @@
               "acVerified": 0,
               "hasLayoutDependentGaps": true,
               "e2eToolingRequired": true,
-              "hasDesignSystemTrack": true
+              "hasDesignSystemTrack": true,
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s3",

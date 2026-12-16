@@ -38,7 +38,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner has confirmed the Medium oversight step and gac-s1 is merged
+Proceed: Yes, once gac-s1 is merged
 Story: Draw the outer and inner loop diagram from the check list - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s2.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s2-test-plan.md
 
@@ -60,4 +60,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** Awaiting the owner's confirmation
+**Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Yes" to "As engineering lead, do you confirm gac-s2 is ready to build once gac-s1 is merged?"
