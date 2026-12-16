@@ -112,7 +112,7 @@ const WIDE_PATHS = {
 const WIDE_PILLS = {
   'review>test-plan': [1085, 604],
   'review>definition-of-ready': [1070, 795],
-  'test-plan>definition-of-ready': [930, 826],
+  'test-plan>definition-of-ready': [945, 826],
   'definition-of-ready>branch-complete': [530, 728],
   'verify>branch-complete': [505, 671],
 };
@@ -159,7 +159,7 @@ function drawWide(picture) {
 
 // ── Narrow view: a vertical track ───────────────────────────────────────────
 
-const ROW = 142;
+const ROW = 158;
 const TOP = 34;
 
 function drawNarrow(picture) {
@@ -204,7 +204,7 @@ function drawNarrow(picture) {
     const places = stage.gates.length === 1 ? [179] : [103, 255];
     body = stage.gates.map((g, i) => gateShape(stage, g, places[i], top + 58, 136, 52)).join('');
     const count = countLink(stage, 179, top + 102);
-    const text = notes.map((n, i) => pill(179, top + (count ? 120 : 102) + i * 18, n)).join('');
+    const text = notes.map((n, i) => pill(179, top + (count ? 124 : 102) + i * 22, n)).join('');
     return '<g data-node="' + stage.key + '">' + header + body + count + text + '</g>';
   }).join('');
 
