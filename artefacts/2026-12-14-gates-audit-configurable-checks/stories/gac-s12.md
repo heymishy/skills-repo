@@ -45,6 +45,8 @@ So that **our edit cannot quietly weaken a check**.
 
 **AC7:** Given the story is otherwise complete, When the platform owner runs the five prepared edits on a real model, Then the dated scores are saved and recorded at definition of done, and Meta Metric 3 is not claimed from stand-in results.
 
+**AC8:** Given the named approver is also the person who proposed the change, When they approve it, Then it takes effect and both the record and the view show "approved by the person who proposed it".
+
 ## Out of Scope
 
 - Writing new test cases from the web interface.

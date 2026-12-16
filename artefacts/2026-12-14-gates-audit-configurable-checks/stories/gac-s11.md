@@ -44,6 +44,8 @@ So that **our stricter rules apply with a clear record of who agreed**.
 
 **AC6:** Given an added check is proposed, When the approver approves it, Then it is written to the rule file and runs from the next stage confirmation, and before approval it does not run.
 
+**AC7:** Given the named approver is also the person who proposed the change, When they approve it, Then it takes effect and both the record and the view show "approved by the person who proposed it".
+
 ## Out of Scope
 
 - Editing AI criteria (gac-s12).

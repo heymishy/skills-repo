@@ -159,3 +159,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Decision:** The web interface lists work from the connected repository's pipeline state file and shows the same diagram, with only what is recorded. New story gac-s17.
 **Correction recorded:** The earlier decision to record every check result named the web interface and the command line. gac-s4 covered only the web interface; command-line recording is now in gac-s17.
 **Rationale:** The owner chose "A".
+
+---
+
+## 2026-12-17: A person may approve their own rule change, and it is flagged
+
+**Context:** A small team may have one person who both proposes and approves.
+**Decision:** Self-approval is allowed. The record and the view show "approved by the person who proposed it". A model-judged edit still has to pass its test cases.
+**Rationale:** The owner chose "A". Forbidding it would stop an organisation with one approver from changing anything.
