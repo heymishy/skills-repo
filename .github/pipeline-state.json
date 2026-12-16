@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "benefit-metric",
       "health": "green",
-      "updatedAt": "2026-12-16T07:39:37.074Z",
+      "updatedAt": "2026-12-16T19:36:32.518Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53137,7 +53137,8 @@
           "evidence": null,
           "contributingStories": []
         }
-      ]
+      ],
+      "designArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/design.md"
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

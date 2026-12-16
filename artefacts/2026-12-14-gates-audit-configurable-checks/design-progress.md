@@ -1,6 +1,6 @@
 # Design progress: Gates audit and tenant-configurable checks
 
-**Status:** `/design` is in progress. The mock-up step is complete: `reference/mockup-gates-map/chosen-v1.html` was approved on 2026-12-17 (see `approval.md` beside it). Next are the remaining Step 3 questions, starting with entry point. No `design.md` exists yet. The sections below headed "Why it is paused" and "How to resume" describe the earlier pause and are kept for the record.
+**Status:** `/design` is complete: `design.md` was written on 2026-12-17 and is a draft awaiting the owner's review. The sections below are the earlier working notes, kept for the record.
 
 ## Why it is paused
 
