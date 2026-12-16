@@ -11,6 +11,8 @@ const SCHEMA_PATH = path.join(__dirname, '..', '..', 'governance', 'check-list.s
 const GATES_PATH = '.github/governance-gates.yml';
 const GATE_MAP_PATH = 'src/enforcement/gate-map.js';
 const VALIDATOR_PATH = 'src/enforcement/cli-outer-loop.js';
+const SURFACE_FOLDERS = { cli: ['bin/', 'src/enforcement/'], web: ['src/web-ui/'] };
+const WORKFLOW_FOLDER = '.github/workflows/';
 
 // Lines of a file under root, or null when it is absent.
 function readLines(root, file) {
@@ -127,6 +129,35 @@ function checkPosition(root, entry, stages, fail) {
   }
 }
 
+// "Enforced" needs a verified line of code for each surface named, and for CI a workflow that runs it.
+function checkClaims(root, entry, fail) {
+  const wanted = { cli: ['cli'], web: ['web'], both: ['cli', 'web'], none: [] }[entry.enforcement];
+  const named = new Set(entry.enforcedBy.map((ref) => ref.surface));
+  if (named.size !== wanted.length || !wanted.every((surface) => named.has(surface))) {
+    fail('enforcement "' + entry.enforcement + '" needs a code line for exactly: ' + (wanted.join(', ') || 'no surface'));
+  }
+  entry.enforcedBy.forEach((ref) => {
+    const broken = badReference(root, ref);
+    if (broken) fail(broken);
+    else if (!SURFACE_FOLDERS[ref.surface].some((folder) => ref.file.startsWith(folder)) || isComment(ref.text)) {
+      fail(at(ref) + ' is not ' + ref.surface + ' code');
+    }
+  });
+
+  const ci = entry.ci;
+  const evidence = ci.evidence || [];
+  evidence.forEach((ref) => {
+    const broken = badReference(root, ref);
+    if (broken) fail(broken);
+  });
+  if (!ci.enforced) return;
+  if (!ci.workflow || !ci.workflow.startsWith(WORKFLOW_FOLDER) || !readLines(root, ci.workflow)) {
+    fail('CI enforced needs an existing workflow file, got ' + (ci.workflow || 'none'));
+  } else if (!evidence.some((ref) => ref.file === ci.workflow && !/^\s*#/.test(ref.text))) {
+    fail('CI enforced needs the line of ' + ci.workflow + ' that runs the check');
+  }
+}
+
 function checkEntry(root, entry, scanned, stages, errors) {
   const fail = (why) => errors.push(entry.id + ': ' + why);
   const broken = badReference(root, entry.source);
@@ -137,6 +168,7 @@ function checkEntry(root, entry, scanned, stages, errors) {
   }
   if (entry.type === 'gate' || entry.type === 'gated-stage') checkPosition(root, entry, stages, fail);
   if (entry.type === 'hard-block') checkCover(root, entry, fail);
+  checkClaims(root, entry, fail);
 }
 
 function checkList(root, list) {

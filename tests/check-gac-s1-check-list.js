@@ -240,5 +240,39 @@ test('AC4 a hard block that does not say whether code covers it fails', () => {
   assert.strictEqual(run(coverTree('yes', undefined)).status, 1);
 });
 
+// ── Task 6: enforcement claims ───────────────────────────────────────────────
+const WORKFLOW = 'jobs:\n  a:\n    steps:\n      - run: node check.js\n';
+function claimTree(build) {
+  const root = tree({
+    'src/enforcement/cli-outer-loop.js': "if (gate === 'alpha') return check();\n// gate === 'alpha' in a comment\n",
+    'src/web-ui/routes/journey.js': "validate(path, 'alpha');\n",
+    '.github/workflows/ok.yml': WORKFLOW,
+  });
+  const cli = Object.assign({ surface: 'cli' }, ref(root, 'src/enforcement/cli-outer-loop.js', 'return check'));
+  const web = Object.assign({ surface: 'web' }, ref(root, 'src/web-ui/routes/journey.js', 'validate('));
+  const comment = Object.assign({ surface: 'cli' }, ref(root, 'src/enforcement/cli-outer-loop.js', '// gate'));
+  const run1 = ref(root, '.github/workflows/ok.yml', 'node check.js');
+  save(root, [gate(root, 'alpha', build({ cli, web, comment, run1 })), gate(root, 'beta'), gate(root, 'release')]);
+  return run(root);
+}
+const rejected = (name, build) => test(name, () => {
+  const r = claimTree(build);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('gate:alpha'), r.out);
+});
+
+test('AC2 AC7 claims with evidence pass, and CI no needs no workflow', () => {
+  const r = claimTree((x) => ({ enforcement: 'both', enforcedBy: [x.cli, x.web], ci: { enforced: true, workflow: '.github/workflows/ok.yml', evidence: [x.run1] } }));
+  assert.strictEqual(r.status, 0, r.out);
+});
+rejected('AC2 cli with no code line fails', () => ({ enforcement: 'cli', enforcedBy: [] }));
+rejected('AC2 both with only a command line reference fails', (x) => ({ enforcement: 'both', enforcedBy: [x.cli] }));
+rejected('AC2 web evidence cannot point at command line code', (x) => ({ enforcement: 'web', enforcedBy: [Object.assign({}, x.cli, { surface: 'web' })] }));
+rejected('AC2 a comment is not evidence', (x) => ({ enforcement: 'cli', enforcedBy: [x.comment] }));
+rejected('AC2 none with a reference fails', (x) => ({ enforcement: 'none', enforcedBy: [x.cli] }));
+rejected('AC7 CI yes naming a workflow that does not exist fails', (x) => ({ ci: { enforced: true, workflow: '.github/workflows/nope.yml', evidence: [x.run1] } }));
+rejected('AC7 CI yes without naming a workflow fails', (x) => ({ ci: { enforced: true, evidence: [x.run1] } }));
+rejected('AC7 CI yes without a line in that workflow fails', () => ({ ci: { enforced: true, workflow: '.github/workflows/ok.yml', evidence: [] } }));
+
 console.log('[gac-s1] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
