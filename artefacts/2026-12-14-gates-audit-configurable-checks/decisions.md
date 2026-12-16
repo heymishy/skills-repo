@@ -107,3 +107,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Rationale:** The owner chose "A". The other option, showing only that the stage passed beside today's rules, cannot show that the rules were applied.
 **Cost accepted:** At least one extra story. A check that newly runs in the web interface could stop work that gets through today.
 **Note:** The rules themselves (their pass, warn and fail logic) are not changed, which stays out of scope. Where they run and what is recorded changes.
+
+---
+
+## 2026-12-17: Newly run web checks warn first, then block
+
+**Context:** A rule check that starts running in the web interface could stop work that gets through today.
+**Decision:** It warns at first (the failure is shown and recorded, and the person can continue) and is switched to blocking later. Definition of ready already blocks and stays that way.
+**In the owner's words:** "Warm then block" (read as "warn then block", the recommended option in the question it answered).
+**Consequence:** The diagram and status view label such a check "warns only" until it blocks, so they do not claim more than is true. The approved mock-up does not show that label yet.
