@@ -1,0 +1,178 @@
+#!/usr/bin/env node
+// check-ils-s1-inner-loop-record.js — a story cannot be marked branch complete
+// without its inner loop artefacts, or a skip that a decisions file records.
+// Run: node tests/check-ils-s1-inner-loop-record.js
+'use strict';
+
+const fs   = require('fs');
+const path = require('path');
+const os   = require('os');
+const { spawnSync } = require('child_process');
+
+const ROOT = path.join(__dirname, '..');
+const { validate } = require('../src/enforcement/cli-outer-loop');
+const LIST = 'governance/inner-loop-artefacts.json';
+
+let passed = 0;
+let failed = 0;
+function assert(condition, label) {
+  if (condition) { console.log(`  ✓ ${label}`); passed++; }
+  else           { console.log(`  ✗ ${label}`); failed++; }
+}
+
+const FIXTURE = [
+  { id: 'alpha-note', name: 'alpha note', skill: 'x' },
+  { id: 'beta-note', name: 'beta note', skill: 'y' },
+];
+const made = [];
+
+function write(root, rel, content) {
+  const abs = path.join(root, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, content, 'utf8');
+}
+
+function makeRepo(list) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ils-s1-'));
+  made.push(root);
+  if (list !== null) write(root, LIST, JSON.stringify({ artefacts: list || FIXTURE }));
+  write(root, 'artefacts/f/alpha.md', '# Alpha for ab-s1\n');
+  write(root, 'artefacts/f/beta.md', '# Beta for ab-s1.\n');
+  return root;
+}
+
+const GOOD = { 'alpha-note': 'artefacts/f/alpha.md', 'beta-note': 'artefacts/f/beta.md' };
+
+// Writes the record into root and runs the gate on it.
+function run(root, artefacts, extra) {
+  const record = Object.assign(
+    { storyId: 'ab-s1', prUrl: 'https://github.com/x/y/pull/1', verifyStatus: 'passed', innerLoopArtefacts: artefacts },
+    extra
+  );
+  write(root, 'record.json', JSON.stringify(record));
+  return validate('record.json', 'branch-complete', root);
+}
+
+const refused = (r, name) => r.exitCode === 13 && r.stderr.includes(`"${name}"`);
+
+console.log('\n[ils-s1] AC1 — every artefact on record');
+{
+  const r = run(makeRepo(), GOOD);
+  assert(r.exitCode === 0, `record naming a valid file for each passes (${r.stderr})`);
+}
+
+console.log('\n[ils-s1] AC2 — missing or bad artefact');
+{
+  const root = makeRepo();
+  assert(refused(run(root, { 'alpha-note': GOOD['alpha-note'] }), 'beta note'), 'artefact absent from the record');
+  assert(refused(run(root, undefined), 'alpha note'), 'record with no innerLoopArtefacts at all');
+  const bad = (p) => run(root, Object.assign({}, GOOD, { 'beta-note': p }));
+  assert(refused(bad('artefacts/f/none.md'), 'beta note'), 'missing file');
+  write(root, 'artefacts/f/empty.md', '  \n');
+  assert(refused(bad('artefacts/f/empty.md'), 'beta note'), 'empty file');
+  assert(refused(bad('artefacts/f'), 'beta note'), 'folder instead of a file');
+  write(root, 'artefacts/f/other.md', '# For ab-s10, ab-s1.2 and xab-s1\n');
+  assert(refused(bad('artefacts/f/other.md'), 'beta note'), 'file naming only other stories');
+  assert(run(root, GOOD, { storyId: undefined }).exitCode === 13, 'record with no storyId fails');
+}
+
+console.log('\n[ils-s1] AC2 / Security — paths stay inside the repository');
+{
+  const root = makeRepo();
+  const outsideDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ils-s1-out-'));
+  made.push(outsideDir);
+  write(outsideDir, 'beta.md', 'ab-s1\n');
+  const bad = (p) => run(root, Object.assign({}, GOOD, { 'beta-note': p }));
+  const up = bad(`../${path.basename(outsideDir)}/beta.md`);
+  assert(refused(up, 'beta note') && /outside the repository/.test(up.stderr), 'path with .. leaving the repository');
+  assert(refused(bad(path.join(outsideDir, 'beta.md')), 'beta note'), 'absolute path outside the repository');
+  const link = path.join(root, 'linked');
+  fs.symlinkSync(outsideDir, link, 'junction');
+  const linked = bad('linked/beta.md');
+  assert(refused(linked, 'beta note') && /outside the repository/.test(linked.stderr), 'link leading outside the repository');
+  fs.unlinkSync(link);
+}
+
+console.log('\n[ils-s1] AC2 — a list that cannot be read fails the gate');
+{
+  assert(run(makeRepo(null), GOOD).exitCode === 13, 'no list file');
+  assert(run(makeRepo([]), GOOD).exitCode === 13, 'empty list');
+}
+
+console.log('\n[ils-s1] AC3 — recorded skip');
+{
+  const root = makeRepo();
+  write(root, 'artefacts/f/decisions.md', '## Skip\nStory ab-s1: the owner said to skip the Beta Note.\n');
+  const skip = { skipped: true, decisions: 'artefacts/f/decisions.md' };
+  const r = run(root, Object.assign({}, GOOD, { 'beta-note': skip }));
+  assert(r.exitCode === 0, `skip with a decisions file passes (${r.stderr})`);
+  assert(/skipped/i.test(r.stdout) && r.stdout.includes('beta note') && r.stdout.includes('artefacts/f/decisions.md'),
+    'output lists the skip');
+}
+
+console.log('\n[ils-s1] AC4 — unrecorded skip');
+{
+  const root = makeRepo();
+  const skipWith = (decisions) => run(root, Object.assign({}, GOOD, { 'beta-note': { skipped: true, decisions } }));
+  assert(refused(skipWith(undefined), 'beta note'), 'skip with no decisions file');
+  assert(refused(skipWith('artefacts/f/decisions.md'), 'beta note'), 'skip with a decisions file that does not exist');
+  write(root, 'artefacts/f/decisions.md', 'Story ab-s10 skips the beta note.\n');
+  assert(refused(skipWith('artefacts/f/decisions.md'), 'beta note'), 'decisions file naming another story');
+  write(root, 'artefacts/f/decisions.md', 'Story ab-s1 skips the alpha note.\n');
+  assert(refused(skipWith('artefacts/f/decisions.md'), 'beta note'), 'decisions file not naming the artefact');
+  write(root, 'artefacts/f/story.md', 'Story ab-s1 wants a beta note.\n');
+  assert(refused(skipWith('artefacts/f/story.md'), 'beta note'), 'a file that is not a decisions file');
+}
+
+console.log('\n[ils-s1] AC5 — definition of ready instructions');
+{
+  const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
+  const template = read('templates/definition-of-ready-checklist.md').split('## Coding Agent Instructions')[1] || '';
+  const skill = read('skills/definition-of-ready/SKILL.md').split('## Coding agent instructions block')[1] || '';
+  [['template', template], ['skill', skill.split('## Completion output')[0]]].forEach(([label, block]) => {
+    assert(/follow the inner loop/i.test(block), `${label}: says to follow the inner loop`);
+    assert(/every inner loop artefact/i.test(block) && block.includes(LIST), `${label}: says to produce every artefact in the list`);
+    assert(/owner/i.test(block) && /decisions/i.test(block) && /skip/i.test(block), `${label}: gives the skip rule`);
+  });
+}
+
+console.log('\n[ils-s1] AC6 — skills say what to write');
+{
+  const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  const bc = read('skills/branch-complete/SKILL.md');
+  assert(bc.includes(LIST) && bc.includes('"innerLoopArtefacts"') && bc.includes('"storyId"'), 'branch complete: describes the record and the list');
+  assert(/node bin\/skills gate-advance .* branch-complete /.test(bc), 'branch complete: names the gate command');
+  const list = JSON.parse(read(LIST)).artefacts;
+  assert(list.length >= 2 && list.every((a) => a.id && a.name && a.skill), 'list entries each have id, name and skill');
+  assert(['implementation-plan', 'review-record'].every((id) => list.some((a) => a.id === id)), 'list starts with the plan and the review record');
+  list.forEach((a) => {
+    const text = read(`skills/${a.skill}/SKILL.md`);
+    assert(/inner loop artefact/i.test(text) && /save[^\n]*`artefacts\/\[feature\]\/[^`]+\.md`/i.test(text),
+      `${a.skill}: says to save its inner loop artefact to a file`);
+  });
+}
+
+console.log('\n[ils-s1] AC7 — existing state still passes');
+{
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts', 'check-pipeline-state-integrity.js')], { cwd: ROOT, encoding: 'utf8' });
+  assert(r.status === 0, 'pipeline state integrity check passes');
+}
+
+console.log('\n[ils-s1] AC8 — the list drives the gate');
+{
+  const r = run(makeRepo(FIXTURE.concat({ id: 'gamma-note', name: 'gamma note', skill: 'z' })), GOOD);
+  assert(refused(r, 'gamma note'), 'an artefact added to the list is required');
+}
+
+console.log('\n[ils-s1] NFR — performance');
+{
+  const root = makeRepo();
+  const start = Date.now();
+  run(root, GOOD);
+  assert(Date.now() - start < 2000, 'gate runs in under 2 seconds');
+}
+
+made.forEach((dir) => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {} });
+
+console.log(`\n[ils-s1] ${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

@@ -222,7 +222,12 @@ console.log('\n[gav-s1] AC5 — test-plan-complete');
 // ── U20-U22 — AC6: branch-complete ────────────────────────────────────────────
 console.log('\n[gav-s1] AC6 — branch-complete');
 {
-  const okPath = writeFixture('u20/state.json', JSON.stringify({ prUrl: 'https://github.com/x/y/pull/1', verifyStatus: 'passed' }));
+  // ils-s1: a passing record also names a file for each inner loop artefact.
+  const innerLoopArtefacts = {};
+  require('../governance/inner-loop-artefacts.json').artefacts.forEach((a) => {
+    innerLoopArtefacts[a.id] = writeFixture(`u20/${a.id}.md`, '# Record for story u20-s1\n');
+  });
+  const okPath = writeFixture('u20/state.json', JSON.stringify({ storyId: 'u20-s1', prUrl: 'https://github.com/x/y/pull/1', verifyStatus: 'passed', innerLoopArtefacts }));
   assert(validate(okPath, 'branch-complete', ROOT).exitCode === 0, 'U20: prUrl + verifyStatus:passed both present passes');
 
   const noPrUrlPath = writeFixture('u21/state.json', JSON.stringify({ prUrl: '', verifyStatus: 'passed' }));
