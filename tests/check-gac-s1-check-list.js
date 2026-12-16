@@ -178,5 +178,37 @@ test('AC1 a source file that does not exist or lies outside the root is rejected
   assert.ok(r.out.includes('outside the repository'), r.out);
 });
 
+// ── Task 4: position ─────────────────────────────────────────────────────────
+function positionTree(releaseOver, alphaOver) {
+  const root = tree({ 'src/enforcement/gate-map.js': MAP, 'proof.js': "MAPPING['alpha-approved'] = 'alpha';\n" });
+  const stage = item(root, 'gated-stage', 'src/enforcement/gate-map.js', 'alpha-approved', { key: 'alpha-approved', position: 'alpha-approved' });
+  const alpha = gate(root, 'alpha', alphaOver ? alphaOver(root) : { position: 'alpha-approved', positionProof: ref(root, 'proof.js', 'MAPPING') });
+  save(root, [alpha, gate(root, 'beta'), gate(root, 'release', releaseOver), stage]);
+  return root;
+}
+
+test('AC3 a gate no stage maps to is marked none-proven', () => {
+  const root = positionTree();
+  const r = run(root);
+  assert.strictEqual(r.status, 0, r.out);
+  assert.strictEqual(lib().runCheck(root).entries[2].position, 'none-proven');
+});
+
+test('AC3 a stage position without proof fails', () => {
+  const r = run(positionTree({ position: 'alpha-approved' }));
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('gate:release') && r.out.includes('proves'), r.out);
+});
+
+test('AC3 a proof line that does not name the gate fails', () => {
+  const r = run(positionTree(undefined, (root) => ({ position: 'alpha-approved', positionProof: ref(root, 'src/enforcement/gate-map.js', 'alpha-approved') })));
+  assert.strictEqual(r.status, 1, r.out);
+});
+
+test('AC3 a gate without a position, or with an unknown stage, fails', () => {
+  assert.strictEqual(run(positionTree({ position: undefined })).status, 1);
+  assert.strictEqual(run(positionTree({ position: 'nowhere' })).status, 1);
+});
+
 console.log('[gac-s1] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

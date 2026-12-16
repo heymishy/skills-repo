@@ -91,7 +91,20 @@ function badReference(root, ref) {
   return at(ref) + ' no longer contains the quoted text' + (now === -1 ? '' : ' (now at line ' + (now + 1) + ')');
 }
 
-function checkEntry(root, entry, scanned, errors) {
+// A stage position is allowed only with proof: the gate has the stage's own name, or a quoted line names both.
+function checkPosition(root, entry, stages, fail) {
+  if (!entry.position) return fail('a gate or gated stage needs a position ("none-proven" when nothing proves one)');
+  if (entry.position === 'none-proven') return;
+  if (!stages.has(entry.position)) return fail('position "' + entry.position + '" is not a stage in ' + GATE_MAP_PATH);
+  if (entry.position === entry.key) return;
+  const proof = entry.positionProof;
+  const names = (name) => proof.text.includes("'" + name + "'");
+  if (!proof || badReference(root, proof) || !names(entry.key) || !names(entry.position)) {
+    fail('no quoted line proves that gate "' + entry.key + '" is at stage "' + entry.position + '"');
+  }
+}
+
+function checkEntry(root, entry, scanned, stages, errors) {
   const fail = (why) => errors.push(entry.id + ': ' + why);
   const broken = badReference(root, entry.source);
   if (broken) fail(broken);
@@ -99,6 +112,7 @@ function checkEntry(root, entry, scanned, errors) {
   if (!broken && found !== (entry.origin === 'found by script')) {
     fail('origin must be "' + (found ? 'found by script' : 'entered by hand') + '"');
   }
+  if (entry.type === 'gate' || entry.type === 'gated-stage') checkPosition(root, entry, stages, fail);
 }
 
 function checkList(root, list) {
@@ -114,11 +128,12 @@ function checkList(root, list) {
   });
 
   const scanned = new Set(items.map((item) => item.type + ' ' + at(item)));
+  const stages = new Set(items.filter((item) => item.type === 'gated-stage').map((item) => item.key));
   const ids = new Set();
   list.entries.forEach((entry) => {
     if (ids.has(entry.id)) errors.push(entry.id + ': id is used twice');
     ids.add(entry.id);
-    checkEntry(root, entry, scanned, errors);
+    checkEntry(root, entry, scanned, stages, errors);
   });
   list.exclusions.forEach((x) => {
     const broken = badReference(root, x.source);
