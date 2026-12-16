@@ -30,7 +30,27 @@ Feature: `2026-12-14-gates-audit-configurable-checks`. Gathered 2026-12-16 from 
 
 - The same rule can be enforced at several points, for example CI and Kubernetes admission, and each returns allow or deny. A periodic audit scan catches drift in what is already running. [OPA and Kubernetes](https://openpolicyagent.org/docs/kubernetes), [Kubernetes blog on Gatekeeper](https://kubernetes.io/blog/2019/08/06/opa-gatekeeper-policy-and-governance-for-kubernetes/)
 
+## Software factory and SDLC dashboards (second round, 2026-12-16)
+
+Again from search summaries, not full pages.
+
+- **A coverage map per lifecycle stage.** Factory.ai's Software Factory dashboard presents the delivery lifecycle as an automation coverage map, with stage health, integrations and metrics per stage, showing what is connected, what is healthy and where to add coverage next. This is the closest match found to a "software factory" view, and it is in private preview. [Factory.ai Software Factory](https://docs.factory.ai/software-factory/overview)
+- **Delivery events feeding dashboards.** Dynatrace models SDLC events (release, deploy, test pass) ingested through an API, with integrations for GitLab, Azure DevOps, Argo CD and GitHub. [Dynatrace pipeline observability](https://docs.dynatrace.com/latest/operate/pipeline-observability)
+- **One-view dashboards.** Hygieia (Capital One, open source) and CloudBees' software delivery activity view aggregate a delivery pipeline into a single screen. [Hygieia](https://www.infoq.com/news/2016/03/hygieia/), [CloudBees software delivery activity](https://docs.cloudbees.com/docs/cloudbees-saas-platform/latest/analytics/software-delivery-activity)
+- **A principled source worth reading in full.** [Information Visualization as a DevOps Monitoring Tool (SEI, Carnegie Mellon)](https://sei.cmu.edu/blog/information-visualization-as-a-devops-monitoring-tool)
+- **Agentic SDLC.** An arXiv paper has a figure contrasting a traditional and an agentic SDLC: an orchestrator directs specialised sub-agents, and a human checks the work at intent, review and approval gates. It also has a phase-by-phase table of what the agent does and what the human does, and it proposes agent acceptance rate and supervision burden as measures beside cycle time and defect rate. [Agentic AI in the Software Development Lifecycle (arXiv 2604.26275)](https://arxiv.org/pdf/2604.26275)
+- **The "dark factory" pattern.** Described as a spec going in and agents handling stages through to merge, with the coding agent never seeing the acceptance tests and a separate model judging the output, plus a governance layer limiting which systems agents can call. These are vendor blogs and personal posts, so treat the detail as unverified. [HackerNoon: the dark factory pattern](https://hackernoon.com/the-dark-factory-pattern-moving-from-ai-assisted-to-fully-autonomous-coding)
+- **Swimlanes for responsibility.** General SDLC diagramming guidance uses swimlane diagrams to show who is responsible at each stage. [Miro on SDLC diagrams](https://miro.com/blog/sdlc-stages/)
+- **No dedicated tool found** that renders SDLC stages with quality gates as a visual map.
+
 ## What it suggests for this feature
+
+- Swimlanes by actor (a person, a model, the deterministic checker), so the diagram shows at a glance who decides what at each gate.
+- A coverage view per stage in the style of Factory.ai: which checks exist, which are evaluated, and where coverage is missing.
+- Human approval gates drawn distinctly from automated ones, as in the agentic SDLC figure.
+- Showing the separation between the model that builds and the one that judges, where the platform has it.
+
+## What it suggests for this feature (first round)
 
 - One end-to-end diagram, pipeline stages across, gates between them, with drill-down to each gate.
 - Deterministic and model-judged gates differ by shape and label, not colour alone.
@@ -41,6 +61,6 @@ Feature: `2026-12-14-gates-audit-configurable-checks`. Gathered 2026-12-16 from 
 
 ## Gaps to close before designing
 
-- Nothing found on "software factory" visualisation specifically. The searches returned value-stream tools (Tasktop, CloudBees, Jira), not software-factory material.
+- Software factory visualisation: the second round found Factory.ai's coverage map and an agentic SDLC figure, but no dedicated tool that draws stages with quality gates as a map. The Factory.ai material is private preview and the dark-factory material is mostly blogs.
 - Nothing found on showing run-to-run variance, repeated-trial score spread or confidence for model-judged checks. This is the part a sceptic will push on hardest.
 - No source found on accessibility patterns for pipeline graphs beyond GitLab's note that the concept needed stress-testing for accessibility.
