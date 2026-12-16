@@ -127,5 +127,56 @@ test('AC1 an excluded heading is not demanded', () => {
   assert.strictEqual(r.status, 0, r.out);
 });
 
+// ── Task 3: quoted lines ─────────────────────────────────────────────────────
+function handTree() {
+  const root = tree({ 'skills/s/SKILL.md': 'Intro\nStop if the plan is missing.\n' });
+  const hand = item(root, 'other-check', 'skills/s/SKILL.md', 'Stop if', { key: 'plan', id: 'check:plan', origin: 'entered by hand' });
+  save(root, [gate(root, 'alpha'), gate(root, 'beta'), gate(root, 'release'), hand]);
+  return root;
+}
+
+test('AC5 a hand entry passes while its line holds the quoted text', () => {
+  const root = handTree();
+  const r = run(root);
+  assert.strictEqual(r.status, 0, r.out);
+  assert.strictEqual(lib().runCheck(root).entries[3].origin, 'entered by hand');
+});
+
+test('AC5 a hand entry fails when its quoted line changes', () => {
+  const root = handTree();
+  write(root, 'skills/s/SKILL.md', 'Intro\nStop if the plan is absent.\n');
+  const r = run(root);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('check:plan') && r.out.includes('skills/s/SKILL.md:2'), r.out);
+});
+
+test('AC5 a moved line fails and says where it is now', () => {
+  const root = handTree();
+  write(root, 'skills/s/SKILL.md', 'Intro\nNew line\nStop if the plan is missing.\n');
+  const r = run(root);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('now at line 3'), r.out);
+});
+
+test('AC5 an entry cannot claim the script found what it did not', () => {
+  const root = handTree();
+  const list = JSON.parse(fs.readFileSync(path.join(root, 'governance/check-list.json'), 'utf8'));
+  list.entries[3].origin = 'found by script';
+  save(root, list.entries);
+  const r = run(root);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('check:plan') && r.out.includes('entered by hand'), r.out);
+});
+
+test('AC1 a source file that does not exist or lies outside the root is rejected', () => {
+  const root = handTree();
+  const list = JSON.parse(fs.readFileSync(path.join(root, 'governance/check-list.json'), 'utf8'));
+  list.entries[3].source.file = '../outside.md';
+  save(root, list.entries);
+  const r = run(root);
+  assert.strictEqual(r.status, 1, r.out);
+  assert.ok(r.out.includes('outside the repository'), r.out);
+});
+
 console.log('[gac-s1] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

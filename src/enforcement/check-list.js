@@ -80,15 +80,49 @@ function scanSources(root) {
 
 const at = (ref) => ref.file + ':' + ref.line;
 
+// Says why a reference does not hold, or null when the named line still contains the quoted text.
+function badReference(root, ref) {
+  const resolved = path.resolve(root, ref.file);
+  if (!resolved.startsWith(path.resolve(root) + path.sep)) return ref.file + ' is outside the repository';
+  const lines = readLines(root, ref.file);
+  if (!lines) return ref.file + ' does not exist';
+  if (ref.text.trim() && (lines[ref.line - 1] || '').includes(ref.text)) return null;
+  const now = lines.findIndex((l) => ref.text.trim() && l.includes(ref.text));
+  return at(ref) + ' no longer contains the quoted text' + (now === -1 ? '' : ' (now at line ' + (now + 1) + ')');
+}
+
+function checkEntry(root, entry, scanned, errors) {
+  const fail = (why) => errors.push(entry.id + ': ' + why);
+  const broken = badReference(root, entry.source);
+  if (broken) fail(broken);
+  const found = scanned.has(entry.type + ' ' + at(entry.source));
+  if (!broken && found !== (entry.origin === 'found by script')) {
+    fail('origin must be "' + (found ? 'found by script' : 'entered by hand') + '"');
+  }
+}
+
 function checkList(root, list) {
   const errors = validateList(list, JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8')));
   if (errors.length) return { errors };
 
   const listed = new Set(list.entries.map((e) => e.type + ' ' + at(e.source)));
   const excluded = new Set(list.exclusions.map((x) => at(x.source)));
-  scanSources(root).forEach((item) => {
+  const items = scanSources(root);
+  items.forEach((item) => {
     if (excluded.has(at(item)) || listed.has(item.type + ' ' + at(item))) return;
     errors.push('not in the list: ' + item.type + ' ' + item.key + ' (' + at(item) + ')');
+  });
+
+  const scanned = new Set(items.map((item) => item.type + ' ' + at(item)));
+  const ids = new Set();
+  list.entries.forEach((entry) => {
+    if (ids.has(entry.id)) errors.push(entry.id + ': id is used twice');
+    ids.add(entry.id);
+    checkEntry(root, entry, scanned, errors);
+  });
+  list.exclusions.forEach((x) => {
+    const broken = badReference(root, x.source);
+    if (broken) errors.push('exclusion: ' + broken);
   });
 
   return { errors };
