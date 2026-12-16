@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "definition",
       "health": "green",
-      "updatedAt": "2026-12-16T19:51:51.683Z",
+      "updatedAt": "2026-12-16T19:55:44.580Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53017,13 +53017,19 @@
           "id": "MC-SEC-01",
           "category": "mandatory-constraint",
           "label": "No user-supplied content in innerHTML without sanitisation",
-          "status": "not-assessed"
+          "status": "not-met",
+          "evidence": "gac-s12 1-M2",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "MC-SEC-02",
           "category": "mandatory-constraint",
           "label": "No credentials, tokens, or personal data in committed files",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "MC-SEC-03",
@@ -53077,13 +53083,19 @@
           "id": "MC-A11Y-01",
           "category": "mandatory-constraint",
           "label": "Interactive elements keyboard-accessible",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "MC-A11Y-02",
           "category": "mandatory-constraint",
           "label": "Colour not sole indicator of gate status (icons/labels present)",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "ADR-001",
@@ -53095,13 +53107,19 @@
           "id": "ADR-002",
           "category": "adr",
           "label": "Gates must use evidence fields, not stage-proxy",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "ADR-003",
           "category": "adr",
           "label": "Schema-first: fields defined before use",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "ADR-004",
@@ -53119,7 +53137,10 @@
           "id": "ADR-006",
           "category": "adr",
           "label": "Approval-channel adapter pattern for DoR sign-off",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "ADR-007",
@@ -53275,13 +53296,19 @@
           "id": "ADR-012",
           "category": "adr",
           "label": "Platform-agnostic architecture: prefer portable multi-VCS implementations over vendor-specific optimisations; adapters enable platform adaptation without fragmentation",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "ADR-013",
           "category": "adr",
           "label": "Phase 4 enforcement architecture: shared 3-operation governance package is the contract all surface adapters call — no surface adapter reimplements governance logic independently",
-          "status": "not-assessed"
+          "status": "not-met",
+          "evidence": "gac-s3 1-M1, gac-s4 1-M2",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-16T19:55:44.580Z"
         },
         {
           "id": "ADR-phase4-enforcement",
@@ -53503,22 +53530,31 @@
               "id": "gac-s1",
               "slug": "gac-s1",
               "name": "List every gate and check in one language-neutral file",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "red",
+              "reviewStatus": "has-findings",
+              "highFindings": 1,
+              "updatedAt": "2026-12-16T19:55:44.562Z"
             },
             {
               "id": "gac-s2",
               "slug": "gac-s2",
               "name": "Draw the outer and inner loop diagram from the check list",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.562Z"
             },
             {
               "id": "gac-s3",
               "slug": "gac-s3",
               "name": "Select a gate to see what it tests and where its rule lives",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.563Z"
             }
           ]
         },
@@ -53531,22 +53567,31 @@
               "id": "gac-s4",
               "slug": "gac-s4",
               "name": "Run the rule checks in the web interface and record every result",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.564Z"
             },
             {
               "id": "gac-s5",
               "slug": "gac-s5",
               "name": "Show the status of a piece of work on the same diagram, linked from every stage",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.565Z"
             },
             {
               "id": "gac-s6",
               "slug": "gac-s6",
               "name": "Switch a web check from warning to blocking",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.566Z"
             }
           ]
         },
@@ -53559,22 +53604,31 @@
               "id": "gac-s7",
               "slug": "gac-s7",
               "name": "Map every AI-judged check to a test case set or mark it uncovered",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.567Z"
             },
             {
               "id": "gac-s8",
               "slug": "gac-s8",
               "name": "Re-run the evaluations and keep every result",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.568Z"
             },
             {
               "id": "gac-s9",
               "slug": "gac-s9",
               "name": "Show each AI check's reliability and whether people have checked the judge",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.569Z"
             }
           ]
         },
@@ -53587,36 +53641,51 @@
               "id": "gac-s10",
               "slug": "gac-s10",
               "name": "Read an organisation's rule files on every surface and enforce the minimum",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.570Z"
             },
             {
               "id": "gac-s11",
               "slug": "gac-s11",
               "name": "Edit a code-rule threshold with a named approver",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.571Z"
             },
             {
               "id": "gac-s12",
               "slug": "gac-s12",
               "name": "Edit an AI check's criteria only with passing test cases and an approver",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "red",
+              "reviewStatus": "has-findings",
+              "highFindings": 1,
+              "updatedAt": "2026-12-16T19:55:44.571Z"
             },
             {
               "id": "gac-s13",
               "slug": "gac-s13",
               "name": "Declare an organisation's CI checks and show them on the diagram",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.572Z"
             },
             {
               "id": "gac-s14",
               "slug": "gac-s14",
               "name": "Read CI checks from GitHub and flag differences from what was declared",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.573Z"
             }
           ]
         },
@@ -53629,15 +53698,21 @@
               "id": "gac-s15",
               "slug": "gac-s15",
               "name": "Decide and build how read-only access is granted and withdrawn",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "amber",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.579Z"
             },
             {
               "id": "gac-s16",
               "slug": "gac-s16",
               "name": "Show the rules view read-only to someone without an account",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:55:44.580Z"
             }
           ]
         }
