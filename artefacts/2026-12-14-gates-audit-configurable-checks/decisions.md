@@ -142,3 +142,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Context:** As first written, every gate would read "uncovered" 30 days after any refresh.
 **Decision:** After release a result counts until the model, the test cases or the rule changes, and for at most 90 days. The release-day measure (Metric 1) still requires results no more than 30 days old.
 **Rationale:** The owner chose "A". Keeping 30 days would mean a paid refresh every month; counting only changes could show a sceptic a year-old result.
+
+---
+
+## 2026-12-17: Rule file text is shown inside the view
+
+**Context:** A sceptic may not be able to read the repository a rule file is in.
+**Decision:** The view shows the file's text. Platform rule and skill text is visible to every signed-in person and to anyone later given read-only access. A tenant's own files are shown only to that tenant's people and those it grants.
+**Rationale:** The owner chose "A", after being told this makes the platform's skill instructions readable by outsiders granted access.

@@ -53551,10 +53551,10 @@
               "slug": "gac-s3",
               "name": "Select a gate to see what it tests and where its rule lives",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-16T20:07:49.696Z"
             }
           ]
         },
