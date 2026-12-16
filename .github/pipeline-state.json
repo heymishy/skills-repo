@@ -53004,9 +53004,9 @@
     {
       "slug": "2026-12-14-gates-audit-configurable-checks",
       "name": "Gates audit and tenant-configurable checks",
-      "stage": "discovery",
+      "stage": "benefit-metric",
       "health": "green",
-      "updatedAt": "2026-12-16T01:20:39.407Z",
+      "updatedAt": "2026-12-16T07:39:37.074Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53014,7 +53014,130 @@
       "sensitiveDataCategories": [],
       "guardrails": [],
       "discoveryStatus": "approved",
-      "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/discovery.md"
+      "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/discovery.md",
+      "benefitMetricArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/benefit-metric.md",
+      "metrics": [
+        {
+          "id": "m1",
+          "name": "Checks shown with a current evaluation (primary)",
+          "target": "At least 90% of listed checks covered and in date at release, and 0 checks neither covered nor labelled uncovered (proposed)",
+          "baseline": "Not yet established; the full check list is not enumerated and the existing results are about six months old",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m2",
+          "name": "The diagram matches what actually runs",
+          "target": "0 mismatches in an audit of every gate plus a sample of at least 10 model-judged and 5 CI checks (proposed)",
+          "baseline": "Not applicable: the diagram does not exist",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m3",
+          "name": "A person who did not build it can understand the view, unaided (primary)",
+          "target": "At least 4 of 5 questions correct for at least 4 of 5 people (proposed)",
+          "baseline": "Not yet established; the same five questions are put to the first 3 people using today's sources",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m4",
+          "name": "People open the view and come back (proxy)",
+          "target": "At least 3 distinct people other than the platform owner in 4 weeks, at least 2 returning (proposed)",
+          "baseline": "0: the view does not exist",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m5",
+          "name": "Tenants use the configurability",
+          "target": "At least 1 tenant other than the platform's own with an edit that took effect within 8 weeks (proposed)",
+          "baseline": "0: editing does not exist",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "mm1",
+          "name": "The judge's scores can be cited (meta)",
+          "target": "At least 90% agreement with human labels on at least 30 judged outputs (proposed)",
+          "baseline": "Not yet established; EXP-014 and EXP-015 do not measure agreement with human labels",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "mm2",
+          "name": "Cost of a full refresh of the evaluations (meta)",
+          "target": "Ceiling to be set after the first full refresh; cost and time recorded every refresh",
+          "baseline": "About $15 to $20 in total for the May to June 2026 programme",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "mm3",
+          "name": "A tenant's edit to a model-judged check can be scored fairly (meta)",
+          "target": "5 of 5 deliberately written edits classified correctly (proposed)",
+          "baseline": "Not applicable: tenant editing does not exist",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "t3-1",
+          "name": "Tenant edits taking effect below a platform floor (Tier 3)",
+          "target": "0",
+          "baseline": "Not possible today",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "t3-2",
+          "name": "Model-judged edits taking effect without a named approver and passing test cases (Tier 3)",
+          "target": "0",
+          "baseline": "Not possible today",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "t3-3",
+          "name": "Tenant CI credentials found outside the secrets store (Tier 3)",
+          "target": "0",
+          "baseline": "Not applicable: no tenant CI credentials are held today",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "t3-4",
+          "name": "Tenant rules or results exposed through the read-only view (Tier 3)",
+          "target": "0 in a test repeated at least 20 times",
+          "baseline": "Not applicable: the read-only view does not exist",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
