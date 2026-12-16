@@ -8,6 +8,8 @@
 
 **Contract:** artefacts/2026-12-14-gates-audit-configurable-checks/dor/gac-s2-dor-contract.md, reviewed against the ACs and test plan, no mismatch found. This replaces the BLOCKED result of earlier the same day.
 
+**schemaDepends:** [] (the dependency on gac-s1 is a data file, not a pipeline state field)
+
 ## Hard Blocks
 
 | # | Check | Status | Notes |
