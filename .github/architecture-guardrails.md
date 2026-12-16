@@ -1364,6 +1364,10 @@ Designate the existing `products` table + its web UI as the "Product" primitive 
 
 If a future concept is proposed that is superficially similar to an existing entity but has a materially different consistency/ownership model (e.g. cross-repo aggregation, a different tenancy boundary), revisit whether unification still applies or whether a genuinely new entity is warranted.
 
+#### Relaxation: gates view diagram (2026-12-14-gates-audit-configurable-checks, story gac-s2)
+
+For the gates view (`GET /gates`) only, this decision's "reuse what exists" rule is relaxed for drawing: the diagram is purpose-built server-side SVG (scalable vector graphics) in `src/web-ui/modules/gates-svg.js`, not the existing diagram renderer, which cannot draw an outer loop with an inner loop inside it. The relaxation does not extend to other features. The picture is first built as a renderer-neutral description (`src/web-ui/modules/gates-picture.js`), so the drawing step can be replaced without changing what is shown. Decided by Hamish King at the design step, 2026-12-17 (feature `decisions.md` and `design.md`).
+
 ---
 
 ### ADR-027: Live SaaS-user-facing mechanisms are ordinary application code, not governed SKILL.md skills
