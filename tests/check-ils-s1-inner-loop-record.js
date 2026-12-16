@@ -127,7 +127,7 @@ console.log('\n[ils-s1] AC4 — unrecorded skip');
 console.log('\n[ils-s1] AC5 — definition of ready instructions');
 {
   const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
-  const template = read('templates/definition-of-ready-checklist.md').split('## Coding Agent Instructions')[1] || '';
+  const template = read('templates/definition-of-ready-checklist.md').split(/^## Coding Agent Instructions$/m).slice(1).join('');
   const skill = read('skills/definition-of-ready/SKILL.md').split('## Coding agent instructions block')[1] || '';
   [['template', template], ['skill', skill.split('## Completion output')[0]]].forEach(([label, block]) => {
     assert(/follow the inner loop/i.test(block), `${label}: says to follow the inner loop`);
