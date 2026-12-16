@@ -23,6 +23,8 @@ So that **what the view says was applied is what actually ran**.
 - Injectable adapter rule (CLAUDE.md D37): an unwired stub throws, the production wiring is its own task, and a test asserts the wired behaviour.
 - New results store is append-only (product constraint 5).
 - Existing pass and fail logic is not changed.
+- The web interface and the command line call the same entry point in the shared governance package (`evaluateGate` in `src/enforcement/governance-package.js`, extended to return per-check results).
+- Stages in scope are those the web journey confirms, ending at definition of ready. Review has no code check. Branch complete and definition of done are not part of the web journey.
 
 ## Dependencies
 
@@ -31,7 +33,7 @@ So that **what the view says was applied is what actually ran**.
 
 ## Acceptance Criteria
 
-**AC1:** Given a stage with rule checks is confirmed in the web interface, When the checks run, Then each check's name, result, time and rule version are saved against that piece of work.
+**AC1:** Given the discovery, benefit-metric, definition, test-plan or definition-of-ready stage is confirmed in the web interface, When its rule checks run, Then each check's name, result, time and rule version are saved against that piece of work.
 
 **AC2:** Given a newly run check fails and is in warns-only mode, When the stage is confirmed, Then the failure is shown and saved and the person can continue.
 
@@ -40,6 +42,10 @@ So that **what the view says was applied is what actually ran**.
 **AC4:** Given saving a result fails, When the stage is confirmed, Then the person is told the result was not recorded and the view does not show the check as passed.
 
 **AC5:** Given the same artefact, When it is checked from the command line and from the web interface, Then both give the same result for each check.
+
+**AC6:** Given a check does not run because an earlier check failed or does not apply, When results are saved, Then it is recorded as "not run" and never as passed.
+
+**AC7:** Given the validators are changed to report each check, When the existing validator tests run, Then every overall pass or fail verdict is the same as before.
 
 ## Out of Scope
 

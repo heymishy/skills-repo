@@ -37,6 +37,8 @@ So that **the view shows current evidence and I know what a refresh costs**.
 
 **AC4:** Given a completed refresh, When the summary is printed, Then it states total cost and elapsed time.
 
+**AC5:** Given the story is otherwise complete, When the platform owner runs one refresh on a real model, Then its dated results, total cost and elapsed time are saved in the results store and recorded at definition of done.
+
 ## Out of Scope
 
 - Running the refresh from the web interface.

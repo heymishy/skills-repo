@@ -22,6 +22,7 @@ So that **the diagram can truthfully say the check blocks**.
 - ADR-013 (architecture decision record 13): rules are read and applied only in the shared governance package (`src/enforcement/`); no surface reimplements them.
 - Product constraint 2: a switch can tighten, never weaken.
 - The mode is configuration read by every surface.
+- The platform owner is identified by platform configuration, separate from the tenant `admin` role in `require-admin.js`.
 
 ## Dependencies
 
@@ -34,9 +35,9 @@ So that **the diagram can truthfully say the check blocks**.
 
 **AC2:** Given recorded results for a check, When the platform owner asks for its failure rate, Then the number of runs, the number of failures and the period are shown.
 
-**AC3:** Given the platform owner switches a check to blocking, When a stage with a failing artefact is next confirmed, Then it is blocked and the diagram no longer says "warns only".
+**AC3:** Given the platform owner switches a check to blocking on the platform owner's settings page, When a stage with a failing artefact is next confirmed, Then it is blocked, the mode is read from the stored platform setting and the diagram no longer says "warns only".
 
-**AC4:** Given a person who is not the platform owner, When they try to change the mode, Then the change is refused and recorded.
+**AC4:** Given a tenant administrator or any other person who is not the platform owner, When they try to change the mode, Then the change is refused and recorded.
 
 ## Out of Scope
 

@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "definition",
       "health": "green",
-      "updatedAt": "2026-12-16T19:55:44.580Z",
+      "updatedAt": "2026-12-16T19:57:50.047Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53017,10 +53017,10 @@
           "id": "MC-SEC-01",
           "category": "mandatory-constraint",
           "label": "No user-supplied content in innerHTML without sanitisation",
-          "status": "not-met",
-          "evidence": "gac-s12 1-M2",
+          "status": "met",
+          "evidence": "Run 1 findings resolved in run 2",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-16T19:55:44.580Z"
+          "assessedAt": "2026-12-16T19:57:50.047Z"
         },
         {
           "id": "MC-SEC-02",
@@ -53305,10 +53305,10 @@
           "id": "ADR-013",
           "category": "adr",
           "label": "Phase 4 enforcement architecture: shared 3-operation governance package is the contract all surface adapters call — no surface adapter reimplements governance logic independently",
-          "status": "not-met",
-          "evidence": "gac-s3 1-M1, gac-s4 1-M2",
+          "status": "met",
+          "evidence": "Run 1 findings resolved in run 2",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-16T19:55:44.580Z"
+          "assessedAt": "2026-12-16T19:57:50.047Z"
         },
         {
           "id": "ADR-phase4-enforcement",
@@ -53531,20 +53531,20 @@
               "slug": "gac-s1",
               "name": "List every gate and check in one language-neutral file",
               "stage": "review",
-              "health": "red",
-              "reviewStatus": "has-findings",
-              "highFindings": 1,
-              "updatedAt": "2026-12-16T19:55:44.562Z"
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s2",
               "slug": "gac-s2",
               "name": "Draw the outer and inner loop diagram from the check list",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.562Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s3",
@@ -53554,7 +53554,7 @@
               "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.563Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             }
           ]
         },
@@ -53568,10 +53568,10 @@
               "slug": "gac-s4",
               "name": "Run the rule checks in the web interface and record every result",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.564Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s5",
@@ -53581,17 +53581,17 @@
               "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.565Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s6",
               "slug": "gac-s6",
               "name": "Switch a web check from warning to blocking",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.566Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             }
           ]
         },
@@ -53608,17 +53608,17 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.567Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s8",
               "slug": "gac-s8",
               "name": "Re-run the evaluations and keep every result",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.568Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s9",
@@ -53628,7 +53628,7 @@
               "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.569Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             }
           ]
         },
@@ -53642,30 +53642,30 @@
               "slug": "gac-s10",
               "name": "Read an organisation's rule files on every surface and enforce the minimum",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.570Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s11",
               "slug": "gac-s11",
               "name": "Edit a code-rule threshold with a named approver",
               "stage": "review",
-              "health": "amber",
+              "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.571Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s12",
               "slug": "gac-s12",
               "name": "Edit an AI check's criteria only with passing test cases and an approver",
               "stage": "review",
-              "health": "red",
-              "reviewStatus": "has-findings",
-              "highFindings": 1,
-              "updatedAt": "2026-12-16T19:55:44.571Z"
+              "health": "green",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s13",
@@ -53675,7 +53675,7 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.572Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s14",
@@ -53685,7 +53685,7 @@
               "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.573Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             }
           ]
         },
@@ -53702,7 +53702,7 @@
               "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.579Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             },
             {
               "id": "gac-s16",
@@ -53712,7 +53712,7 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:55:44.580Z"
+              "updatedAt": "2026-12-16T19:57:50.047Z"
             }
           ]
         }

@@ -33,6 +33,8 @@ So that **no check looks measured when it is not**.
 
 **AC3:** Given the mapping, When the coverage count is produced, Then it reports covered, uncovered and neither, and the neither count is zero.
 
+**AC4:** Given a check is mapped to test cases, When the mapping is read, Then each case names the check it measures and includes at least one input the check must fail; a set without one reads "uncovered".
+
 ## Out of Scope
 
 - Writing new test cases to close gaps (decided after the count is known).

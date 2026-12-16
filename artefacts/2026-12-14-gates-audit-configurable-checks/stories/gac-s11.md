@@ -42,6 +42,8 @@ So that **our stricter rules apply with a clear record of who agreed**.
 
 **AC5:** Given a warns-only check, When the tenant's approver switches it to blocking, Then it blocks for that tenant only and cannot be switched back after the platform switches it for everyone.
 
+**AC6:** Given an added check is proposed, When the approver approves it, Then it is written to the rule file and runs from the next stage confirmation, and before approval it does not run.
+
 ## Out of Scope
 
 - Editing AI criteria (gac-s12).

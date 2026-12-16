@@ -24,6 +24,7 @@ So that **our rules are ours to read and can never fall below the platform minim
 - Injectable adapter rule (CLAUDE.md D37): an unwired stub throws, the production wiring is its own task, and a test asserts the wired behaviour.
 - Product constraints 2 and 5: floors cannot be weakened; files are versioned and hashed.
 - Path and input validation on anything read from the repository.
+- Uses the existing product repository connection; if it cannot read the rule files this story stops and raises it, without building a second connection.
 
 ## Dependencies
 
@@ -41,6 +42,10 @@ So that **our rules are ours to read and can never fall below the platform minim
 **AC4:** Given no rule file, When the view is opened, Then it says the platform defaults apply.
 
 **AC5:** Given two tenants, When each opens the view, Then each sees only its own settings.
+
+**AC6:** Given a tenant rule file that adds a check, When a stage is confirmed, Then the added check runs with the platform checks and appears in the view labelled as the tenant's.
+
+**AC7:** Given an organisation with no connected repository, When the view is opened, Then it shows the platform defaults and a link to the existing product repository connection.
 
 ## Out of Scope
 

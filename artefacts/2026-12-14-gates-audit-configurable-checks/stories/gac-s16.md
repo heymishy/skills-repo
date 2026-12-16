@@ -37,6 +37,8 @@ So that **I can check the rules before deciding whether to trust the platform**.
 
 **AC3:** Given a read-only visit, When the page is served, Then it is counted separately from signed-in views.
 
+**AC4:** Given a valid grant, When the view is shown, Then it includes that organisation's configured settings and check reliability, and no result of any piece of work.
+
 ## Out of Scope
 
 - Status of any piece of work.

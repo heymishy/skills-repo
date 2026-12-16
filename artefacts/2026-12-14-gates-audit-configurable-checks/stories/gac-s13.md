@@ -37,6 +37,8 @@ So that **the view covers what guards our code, not only the platform's gates**.
 
 **AC3:** Given a declared check with no stated position, When it is shown, Then it is not attached to a stage by a drawn line.
 
+**AC4:** Given a declared CI check, When it is read, Then it has a name, the workflow file and job name it refers to, and optionally the stage it guards.
+
 ## Out of Scope
 
 - Reading the CI configuration (gac-s14).

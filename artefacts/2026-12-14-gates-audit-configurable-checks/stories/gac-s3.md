@@ -41,6 +41,8 @@ So that **I can check a claim about a gate myself**.
 
 **AC5:** Given an old experiment result exists for a check, When the panel shows it, Then it is labelled as old and not current, with its model and date.
 
+**AC6:** Given a gate result shown to a signed-in person in the web interface, When they look at it, Then it offers a link that opens this view with that gate selected.
+
 ## Out of Scope
 
 - Editing any setting (epic 4).

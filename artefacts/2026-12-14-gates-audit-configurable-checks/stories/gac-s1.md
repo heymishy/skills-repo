@@ -29,13 +29,19 @@ So that **the view shows the real set and can say which checks have no evaluatio
 
 ## Acceptance Criteria
 
-**AC1:** Given `.github/governance-gates.yml`, `src/enforcement/gate-map.js` and the skills folder, When the check script runs, Then every gate, gated stage and review category found in them appears in the list with its source file, and the script fails naming any that is missing.
+**AC1:** Given `.github/governance-gates.yml`, `src/enforcement/gate-map.js`, each `skills/*/EVAL.md` and the review categories and hard blocks in the `skills/*/SKILL.md` files, When the check script runs, Then every gate, gated stage, rubric dimension, review category and hard block in them appears in the list with its source file and line, and the script fails naming any that is missing.
 
 **AC2:** Given an entry in the list, When it is read, Then it states its kind (code rule or model-judged), its stage, its source, and whether it is enforced in the command line, the web interface, both or neither.
 
 **AC3:** Given a gate defined in the sources with no proven place in the stage order, When the list is read, Then that gate is marked as having no proven position.
 
 **AC4:** Given the Definition of ready hard blocks in the skill and the checks in the validator code, When the list is read, Then each hard block states whether a code check covers it.
+
+**AC5:** Given a check inside a skill that is written only as prose and cannot be found by the script, When it is added to the list by hand, Then the entry names the source file and line, is marked "entered by hand", and the script fails if that line no longer contains the quoted text.
+
+**AC6:** Given a skill whose prose has not yet been read through for checks, When the coverage count is produced, Then that skill is reported as "not yet audited" and the view does not describe the list as complete.
+
+**AC7:** Given an entry in the list, When it is read, Then it states whether CI (continuous integration) enforces it, and if so names the workflow that runs it.
 
 ## Out of Scope
 

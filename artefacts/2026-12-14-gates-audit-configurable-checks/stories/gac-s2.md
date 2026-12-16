@@ -43,7 +43,11 @@ So that **I can see how the governing rules work without reading files**.
 
 **AC5:** Given the view is opened, When the page is served, Then one page-view event for this view is captured through the existing server-side analytics module.
 
-**AC6:** Given a stage with more than 8 checks, When the diagram first loads, Then it shows a count in place of the checks until opened.
+**AC6:** Given a stage with more than 8 checks, When the diagram first loads, Then it shows a count, and opening it lists each check by name with its kind, and closing it returns to the count.
+
+**AC7:** Given the steps with no gate (Release, Measure and learn, Branch and plan, Build, Verify), When the diagram is shown, Then each appears as a box marked "no code gate" or "no enforced gate" and none is drawn as a gate.
+
+**AC8:** Given the page-view event, When it is captured, Then it carries the signed-in person's identifier so distinct people and returns can be counted.
 
 ## Out of Scope
 

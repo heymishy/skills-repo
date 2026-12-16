@@ -38,6 +38,8 @@ So that **I can weigh the number instead of taking it on trust**.
 
 **AC4:** Given a result older than 30 days or from a different model, When it is shown, Then it is labelled old and the gate reads "uncovered".
 
+**AC5:** Given outputs sampled from at least 5 skills, When the labeller records pass or fail for each, Then the judge's score is not shown until that label is saved.
+
 ## Out of Scope
 
 - Choosing how to show run-to-run variation beyond run counts.

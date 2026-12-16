@@ -31,7 +31,7 @@ So that **I do not have to trust the declaration**.
 
 ## Acceptance Criteria
 
-**AC1:** Given a connected repository, When the CI configuration is read, Then each declared check missing from it, and each found check not declared, is flagged.
+**AC1:** Given a connected repository, When the CI configuration is read, Then the unit compared is a workflow job, matched on workflow file and job name, and each declared job that is missing and each found job not declared is flagged.
 
 **AC2:** Given GitHub cannot be reached, When the view is opened, Then the last read is shown with its age and a notice.
 

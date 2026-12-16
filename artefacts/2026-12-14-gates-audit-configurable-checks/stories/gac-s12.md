@@ -22,6 +22,7 @@ So that **our edit cannot quietly weaken a check**.
 - Product constraints 3 and 4: no automated agent applies an edit; a named human approves.
 - Constraint 15: criteria are written as outcomes.
 - Model keys from the secrets store (constraint 12).
+- MC-SEC-01: tenant criteria text is untrusted input, both on the page and in the model prompt.
 
 ## Dependencies
 
@@ -38,7 +39,11 @@ So that **our edit cannot quietly weaken a check**.
 
 **AC4:** Given five prepared edits, three that tighten and two that weaken, When they are scored against a stand-in model in tests, Then both weakening edits are rejected.
 
-**AC5:** Given a request made by an automated agent, When it tries to apply an edit, Then it is refused.
+**AC5:** Given an edit to AI criteria, When it arrives by any route other than the signed-in approval action of the named approver, including a programmatic or token request, Then it is not applied, and the attempt is recorded.
+
+**AC6:** Given criteria text containing markup or instructions to the judge to pass, When it is scored or shown, Then it is displayed as plain text, is passed to the model as labelled data, and cannot change the scoring instructions.
+
+**AC7:** Given the story is otherwise complete, When the platform owner runs the five prepared edits on a real model, Then the dated scores are saved and recorded at definition of done, and Meta Metric 3 is not claimed from stand-in results.
 
 ## Out of Scope
 
