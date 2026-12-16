@@ -24,14 +24,14 @@
 
 | # | Check | Status | Risk if proceeding |
 |---|-------|--------|--------------------|
-| W4 | Verification script reviewed | ⚠️ | Not yet read by the owner |
+| W4 | Verification script reviewed | ⚠️ | Not confirmed as read by the owner; accepted with the sign-off |
 
 ## Coding Agent Instructions
 
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner signs off
+Proceed: Yes
 Story: The design colour check fails only on colours a change adds — artefacts/2026-12-17-design-token-check-fix/stories/dtc-s1.md
 Test plan: artefacts/2026-12-17-design-token-check-fix/test-plans/dtc-s1-test-plan.md
 
@@ -50,4 +50,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium (it changes what a governance gate fails on)
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** Awaiting the owner's confirmation
+**Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Yes" to "Do you sign off dtc-s1 to be built, as engineering lead?"
