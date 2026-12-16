@@ -116,3 +116,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Decision:** It warns at first (the failure is shown and recorded, and the person can continue) and is switched to blocking later. Definition of ready already blocks and stays that way.
 **In the owner's words:** "Warm then block" (read as "warn then block", the recommended option in the question it answered).
 **Consequence:** The diagram and status view label such a check "warns only" until it blocks, so they do not claim more than is true. The approved mock-up does not show that label yet.
+
+---
+
+## 2026-12-17: The platform decides when a warning check blocks, and a tenant can block sooner
+
+**Context:** Someone has to move a newly run web check from warning to blocking.
+**Decision:** The platform owner switches each check to blocking for everyone. A tenant's named approver can turn blocking on earlier for their own organisation, and cannot turn it back to warning after the platform's switch.
+**Rationale:** The owner chose the first option. It fits the rule that tenants may tighten and never weaken (product constraint 2).
