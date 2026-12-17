@@ -53947,6 +53947,39 @@
           "releaseReady": true
         }
       ]
+    },
+    {
+      "slug": "2026-12-18-workflow-input-hardening",
+      "id": "2026-12-18-workflow-input-hardening",
+      "name": "Workflow input hardening",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-17T18:53:44.364Z",
+      "stories": [
+        {
+          "id": "wfh-s1",
+          "slug": "wfh-s1",
+          "name": "Pass event values to workflow scripts through environment variables",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 5,
+          "acVerified": 0,
+          "updatedAt": "2026-12-17T19:03:28.970Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 46,
+            "passing": 46,
+            "artefact": "artefacts/2026-12-18-workflow-input-hardening/test-plans/wfh-s1-test-plan.md"
+          },
+          "dorStatus": "signed-off",
+          "reviewStatus": "passed"
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
