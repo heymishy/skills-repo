@@ -16,3 +16,11 @@
 **Context:** Review found that `skills gate-advance` validates the named gate and then writes any field passed, so one call can record a story as signed off and branch complete with neither checked.
 **Decision:** Each gate has a set of fields it may write; anything else is refused. A record must be for the story being advanced. Delivered in ils-s1.
 **Rationale:** The owner approved it with the added files.
+
+---
+
+## 2026-12-17: What counts as an inner loop artefact and as a skip was tightened after review
+
+**Context:** Independent review showed the gate could be passed with any file that mentioned the story, and a sentence saying a step must not be skipped counted as a skip.
+**Decision:** An artefact must be the story's own file, in the folder and with the ending the list names. A skip needs the line `Skip: <story-id> <artefact-id>, approved by <name>`. AC3 and AC4 were reworded to match.
+**Rationale:** The owner asked that both loops be followed unless specifically overridden. The wording change to the two criteria has not been separately approved by the owner and is raised with them.
