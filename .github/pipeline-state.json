@@ -53821,19 +53821,56 @@
           "id": "ils-s1",
           "slug": "ils-s1",
           "name": "A story cannot be marked branch complete without its inner loop artefacts",
-          "stage": "test-plan",
+          "stage": "branch-complete",
           "health": "green",
           "acTotal": 8,
-          "acVerified": 0,
-          "updatedAt": "2026-12-16T21:36:51.833Z",
+          "acVerified": 8,
+          "updatedAt": "2026-12-17T00:48:20.564Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
             "status": "written",
-            "totalTests": 8,
-            "passing": 0,
+            "totalTests": 114,
+            "passing": 114,
             "artefact": "artefacts/2026-12-17-inner-loop-enforcement/test-plans/ils-s1-test-plan.md"
-          }
+          },
+          "dorStatus": "signed-off",
+          "verifyStatus": "passed",
+          "prStatus": "draft"
+        }
+      ]
+    },
+    {
+      "slug": "2026-12-17-remove-comment-sign-off",
+      "id": "2026-12-17-remove-comment-sign-off",
+      "name": "Remove the unused comment sign-off route",
+      "track": "short",
+      "stage": "test-plan",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-16T22:11:57.342Z",
+      "stories": [
+        {
+          "id": "rsr-s1",
+          "slug": "rsr-s1",
+          "name": "Remove the unused comment sign-off route",
+          "stage": "branch-complete",
+          "health": "green",
+          "acTotal": 3,
+          "acVerified": 3,
+          "updatedAt": "2026-12-17T00:34:09.061Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 6,
+            "passing": 6,
+            "artefact": "artefacts/2026-12-17-remove-comment-sign-off/test-plans/rsr-s1-test-plan.md"
+          },
+          "dorStatus": "signed-off",
+          "verifyStatus": "passed",
+          "prStatus": "draft"
         }
       ]
     }

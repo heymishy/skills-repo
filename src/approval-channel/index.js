@@ -93,7 +93,7 @@ function buildNotificationPayload(storySlug, squadId, context, fleetEntry) {
   return {
     storySlug,
     squadId,
-    approvalActionDescription: 'Post /approve-dor as a comment on the linked GitHub Issue to trigger DoR sign-off.',
+    approvalActionDescription: 'Sign off at the definition of ready step (/definition-of-ready) in the usual way.',
     fleetRegistryRef: (fleetEntry && fleetEntry.pipelineStateUrl) || null,
     targetUrl:    approval.issueUrl || null,
     channelType:  approval.type || selectAdapter(context) || null,

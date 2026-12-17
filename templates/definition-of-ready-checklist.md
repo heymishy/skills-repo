@@ -76,6 +76,12 @@ Constraints:
   implementing. Do not introduce patterns listed as anti-patterns or violate
   named mandatory constraints or Active ADRs. If the file does not exist,
   note this in a PR comment.
+- Follow the inner loop from /branch-setup to /branch-complete, in order,
+  reading each skill file. Produce every inner loop artefact listed in
+  `governance/inner-loop-artefacts.json` and save each to a file that
+  names the story. Skip one only when the owner says so. Get the owner's say-so
+  before writing this line in the feature's decisions.md:
+  `Skip: <story-id> <artefact-id>, approved by <name>`
 - Open a draft PR when tests pass — do not mark ready for review
 - If you encounter an ambiguity not covered by the ACs or tests:
   add a PR comment describing the ambiguity and do not mark ready for review

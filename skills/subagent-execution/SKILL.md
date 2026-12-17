@@ -170,6 +170,14 @@ If issues found: address before proceeding.
 
 ---
 
+### Save the review record
+
+The review record is an inner loop artefact (`governance/inner-loop-artefacts.json`), and the branch complete gate reads the file.
+
+When the final review has passed, save the spec compliance and code quality findings of every task and of the final review to `artefacts/[feature]/review/[story-slug]-implementation-review.md`, name the story ID in it, and commit it on the story branch. Record what the reviewers reported; do not write a review that did not happen.
+
+---
+
 ## Step 4 — Hand off
 
 > ✅ **All [N] tasks complete.**

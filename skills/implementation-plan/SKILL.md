@@ -129,6 +129,8 @@ Fix any issues before saving.
 
 Save to `artefacts/[feature]/plans/[story-slug]-plan.md`.
 
+The plan is an inner loop artefact (`governance/inner-loop-artefacts.json`): it must name the story ID, and the branch complete gate reads the file.
+
 **Before reporting completion, write pipeline-state.json** (see State update below).
 This must happen as part of this step — not deferred to "after we start coding".
 The visualiser shows tasks as soon as the plan is saved; if you skip this write, the viz shows 0 tasks throughout execution.

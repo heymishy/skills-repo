@@ -33,9 +33,9 @@ So that **skipping part of the inner loop is stopped or written down, and does n
 
 **AC2:** Given a record with an inner loop artefact missing, or naming a file that is missing, empty, outside the repository or not naming the story, When the gate runs, Then it fails and names the artefact as the list names it.
 
-**AC3:** Given an artefact recorded as skipped with the path of a decisions file that names the story and the artefact, When the gate runs, Then it passes and its output lists the skip.
+**AC3:** Given an artefact recorded as skipped, and the feature's `decisions.md` holding the line `Skip: <story-id> <artefact-id>, approved by <name>`, When the gate runs, Then it passes and its output lists the skip.
 
-**AC4:** Given an artefact recorded as skipped with no decisions file, or one that does not name the story and the artefact, When the gate runs, Then it fails.
+**AC4:** Given an artefact recorded as skipped with no such line, including a decisions file that only mentions the story and the artefact, When the gate runs, Then it fails.
 
 **AC5:** Given the definition of ready template and skill, When the coding agent instructions block is read, Then it says to follow the inner loop, produce every inner loop artefact in the list, and skip one only with the owner's say-so and a decisions entry.
 
