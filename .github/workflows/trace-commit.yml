@@ -43,8 +43,10 @@ jobs:
     steps:
       - name: Skip if trace-only commit
         id: precheck
+        env:
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          msg="${{ github.event.head_commit.message }}"
+          msg="$COMMIT_MESSAGE"
           if echo "$msg" | grep -qF '[post-merge]'; then
             echo "Trace-only commit detected — skipping to prevent re-trigger loop."
             echo "skip=true" >> "$GITHUB_OUTPUT"
