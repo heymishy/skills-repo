@@ -15,6 +15,7 @@ const { buildPicture } = require('../modules/gates-picture');
 const { drawWide, drawNarrow, DIAGRAM_CSS, KIND_LABEL } = require('../modules/gates-svg');
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
+const ARTEFACTS_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'inner-loop-artefacts.json');
 const COLLAPSE_ABOVE = 8;
 
 const PAGE_CSS = [
@@ -99,25 +100,32 @@ const LEGEND = '<ul class="gv-legend" aria-label="Key">' +
   '<li><svg viewBox="0 0 32 18" aria-hidden="true"><rect class="gv-rule" x="3" y="1" width="26" height="16"/></svg>Rule: code checks</li>' +
   '<li><svg viewBox="0 0 32 18" aria-hidden="true"><path class="gv-req" d="M0 9H32"/></svg>Solid: code refuses the later step, only as the words on the line say</li>' +
   '<li><svg viewBox="0 0 32 18" aria-hidden="true"><path class="gv-usual" d="M0 9H32"/></svg>Dashed: usual order, not drawn as enforced</li>' +
-  '<li>Part CI: a continuous integration job checks only some of it; the limits are in the list below</li>' +
+  '<li>Work goes clockwise round the outer loop, and each story round the inner one</li>' +
+  '<li>CLI: command line. Part CI: a CI job checks only some of it; the limits are in the list below</li>' +
   '</ul>';
 
-const CAVEAT = 'CLI is the command line and CI is continuous integration. The lines from Review and Definition of ready read only ' +
-  'what the state file records. The line from Test plan looks for the test plan file, only when the readiness file names the story; on ' +
-  'the command line, gate-advance also wants a recorded test plan status. The recorded state can be written: gate-advance checks only ' +
-  'the gate you name, against the file you give it, then writes any field passed with it, so one passing gate can record the review, ' +
-  'test plan status, sign-off or merged pull request that the order checks read, or mark a feature short-track. The command ' +
-  'bin/skills advance writes them with no check. The order check is also skipped when the story is not found in the state file.';
-
-// What the diagram leaves out, in view without opening anything.
-function missing(picture) {
+// What the diagram leaves out, and the ways round what it draws. Each claim is proved in tests/check-gac-s2-gates-view.js.
+function limits(picture) {
   const off = picture.offLoopGates.filter((g) => g.type === 'gate').map((g) => g.name);
   const undrawn = picture.stages.filter((s) => s.undrawnGates.length).map((s) => s.name);
-  return '<p><strong>This list is not complete.</strong> CI jobs that run tests, lint, the build and end-to-end tests are not included. ' +
-    'Written instructions have been read for checks in these skills only: ' +
-    escHtml(picture.auditedSkills.join(', ') || 'none') + '.' +
-    (off.length ? ' Not on the loops: ' + escHtml(off.join(', ')) + ' (listed below).' : '') +
-    (undrawn.length ? ' Defined in the list but not drawn as gates: ' + escHtml(undrawn.join(', ')) + '.' : '') + '</p>';
+  const items = [
+    'Written instructions have been read for checks in these skills only: ' + (picture.auditedSkills.join(', ') || 'none') + '.',
+    (off.length ? 'Not on the loops: ' + off.join(', ') + ' (listed below). ' : '') +
+      (undrawn.length ? 'Defined in the list but not drawn as gates: ' + undrawn.join(', ') + '.' : ''),
+    'The solid lines from Review and Definition of ready read only what the state file records, and hold on the command line only. ' +
+      'The line from Test plan looks for the test plan file, only when the readiness file names the story; on the command line, ' +
+      'gate-advance also wants a recorded test plan status, of any value.',
+    'The command gate-advance writes only the fields of the gate named, plus stage, health, blocker and date. Except at branch ' +
+      'complete, it does not check that the file belongs to the story. So once a gate\'s own order check is met, it can still record ' +
+      'a test plan status (test plan gate) or sign-off (definition of ready gate, which passes a readiness file that names no story). ' +
+      'The branch complete gate can record the pull request as merged when nothing was merged.',
+    'Confirming definition of ready in the web runs the readiness checks but no order check, records sign-off, and records the ' +
+      'stage branch-complete without calling the branch complete gate.',
+    'The command bin/skills advance writes any field or stage with no gate check, including review status and short-track.',
+    'The order check is skipped when the story is not found in the state file, and short-track work skips review.',
+    'Nothing checks that verification was run: the branch complete gate reads the verify status written in its own record.',
+  ];
+  return '<h2>Limits</h2><ul>' + items.filter(Boolean).map((t) => '<li>' + escHtml(t) + '</li>').join('') + '</ul>';
 }
 
 function renderGatesBody(picture) {
@@ -126,13 +134,14 @@ function renderGatesBody(picture) {
     ? '<h2>Gates with no place on either loop</h2><ul>' + picture.offLoopGates.map(entryItem).join('') + '</ul>' : '';
   return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '</style><div class="gv">' +
     '<h1>Two loops, and the gates recorded on them</h1>' +
-    '<p>Work goes clockwise round the outer loop, and each story goes round the inner one. At a gate a model judges, code checks, or both.</p>' +
-    missing(picture) +
-    '<p>' + CAVEAT + '</p>' +
+    '<p><strong>This list is not complete.</strong> Continuous integration (CI) jobs that run tests, lint, the build and end-to-end ' +
+    'tests are not included, and the records behind the solid lines can be written without passing the step before. ' +
+    'See Limits, below the diagram.</p>' +
     LEGEND + drawWide(picture) + drawNarrow(picture) +
+    limits(picture) +
     '<h2>Stages in order</h2><ol class="gl-stages">' + picture.stages.map((s) => stageItem(picture, s)).join('') + '</ol>' +
     (across ? '<h2>Checks that apply across stages</h2>' + across : '') + offLoop +
-    (picture.scopeNote ? '<h2>Limits of this list</h2><p>' + escHtml(picture.scopeNote) + '</p>' : '') +
+    (picture.scopeNote ? '<h2>What the list file says it holds</h2><p>' + escHtml(picture.scopeNote) + '</p>' : '') +
     '</div>';
 }
 
@@ -140,9 +149,15 @@ function readList(listPath) {
   try {
     return JSON.parse(fs.readFileSync(listPath, 'utf8').replace(/^﻿/, ''));
   } catch (err) {
-    console.error('[gates] the check list could not be read: ' + err.code);
+    console.error('[gates] ' + path.basename(listPath) + ' could not be read: ' + err.code);
     return null;
   }
+}
+
+// What the branch complete gate asks for, read from the file the gate itself reads.
+function artefactNames() {
+  const file = readList(ARTEFACTS_PATH);
+  return ((file && file.artefacts) || []).map((a) => a.name);
 }
 
 /**
@@ -166,7 +181,7 @@ async function handleGetGates(req, res, pool, deps) {
       ? { active: true, targetLogin: imp.target.login, targetTenantId: imp.target.tenantId, csrfToken: await _csrf.generateCsrfToken(req) }
       : null,
     bodyContent: list
-      ? renderGatesBody(buildPicture(list))
+      ? renderGatesBody(buildPicture(list, artefactNames()))
       : '<h1>Gates</h1><p>The list of gates and checks is not available on this server.</p>',
   };
   let html = null;

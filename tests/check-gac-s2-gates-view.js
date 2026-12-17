@@ -148,26 +148,76 @@ test('AC2 gate-advance refuses each solid line on a wrong value, and passes it o
   repo.done();
 });
 
-test('AC2 why verify to branch complete is dashed: a hand-written file passes it', async () => {
+// A branch complete record written by hand, with the files it names, for story "s" of feature "f".
+function handWrittenRecord(repo, verifyStatus) {
+  const artefacts = JSON.parse(fs.readFileSync(path.join(root, 'governance/inner-loop-artefacts.json'), 'utf8'));
+  fs.mkdirSync(path.join(repo.dir, 'governance'), { recursive: true });
+  fs.writeFileSync(path.join(repo.dir, 'governance/inner-loop-artefacts.json'), JSON.stringify(artefacts));
+  const recorded = {};
+  artefacts.artefacts.forEach((a) => {
+    const rel = 'artefacts/f/' + a.folder + '/s' + a.suffix;
+    fs.mkdirSync(path.join(repo.dir, 'artefacts/f', a.folder), { recursive: true });
+    fs.writeFileSync(path.join(repo.dir, rel), 's\n');
+    recorded[a.id] = rel;
+  });
+  fs.writeFileSync(path.join(repo.dir, 'record.json'), JSON.stringify({ storyId: 's', prUrl: 'anything', verifyStatus, innerLoopArtefacts: recorded }));
+}
+
+test('AC2 why verify to branch complete is dashed: the record states its own verify status', async () => {
   const repo = tempRepo();
-  fs.writeFileSync(path.join(repo.dir, 'hand.json'), JSON.stringify({ prUrl: 'anything', verifyStatus: 'passed' }));
-  const r = await repo.attempt({ dorStatus: 'signed-off', verifyStatus: 'failed' }, 'branch-complete', 'hand.json', ['health=green']);
+  handWrittenRecord(repo, 'passed');
+  const r = await repo.attempt({ dorStatus: 'signed-off', verifyStatus: 'failed' }, 'branch-complete', 'record.json', ['health=green']);
   assert.strictEqual(r.exitCode, 0, r.stderr);
+  fs.writeFileSync(path.join(repo.dir, 'bare.json'), JSON.stringify({ storyId: 's', prUrl: 'anything', verifyStatus: 'passed' }));
+  assert.ok(/inner loop artefact/.test((await repo.attempt({ dorStatus: 'signed-off' }, 'branch-complete', 'bare.json')).stderr));
   repo.done();
   const p = picture().buildPicture(realList());
   assert.strictEqual(linkOf(p, 'verify', 'branch-complete').type, 'usual');
-  assert.ok(stageOf(p, 'branch-complete').notes.some((n) => /hand-written file passes/.test(n)));
+  assert.ok(stageOf(p, 'branch-complete').notes.some((n) => /nothing checks that verification was run/.test(n)));
 });
 
-test('AC2 why the caveat: gate-advance writes any field after checking only the gate named', async () => {
+test('AC2 gate-advance writes only the fields of the gate named, and no gate writes review status or short track', async () => {
   const repo = tempRepo();
-  fs.writeFileSync(path.join(repo.dir, 'd.md'), ['Problem Statement', 'Who It Affects', 'Why Now', 'MVP Scope', 'Out of Scope', 'Approved By']
-    .map((h) => '## ' + h + '\nJane Doe, owner, today\n').join('\n'));
-  const r = await repo.attempt({}, 'discovery-approved', 'd.md', ['reviewStatus=passed', 'dorStatus=signed-off', 'prStatus=merged', 'testPlan.status=written']);
-  assert.strictEqual(r.exitCode, 0, r.stderr);
-  const story = repo.readStory();
-  assert.deepStrictEqual([story.reviewStatus, story.dorStatus, story.prStatus, story.testPlan.status], ['passed', 'signed-off', 'merged', 'written']);
+  const ready = { reviewStatus: 'passed', testPlan: { status: 'written' }, dorStatus: 'signed-off', prStatus: 'merged' };
+  const gates = Object.keys(require(path.join(root, 'src/enforcement/gate-map.js')));
+  for (const gate of gates) {
+    for (const field of ['reviewStatus=passed', 'feature.track=short']) {
+      const r = await repo.attempt(ready, gate, 'a.md', [field]);
+      assert.ok(/FIELD FAIL/.test(r.stderr), gate + ' ' + field + ': ' + r.stderr);
+    }
+  }
   repo.done();
+});
+
+test('AC2 what a gate can still be made to record', async () => {
+  const repo = tempRepo();
+  // Sign-off: a readiness file that names no story passes, once the order check is met.
+  fs.writeFileSync(path.join(repo.dir, 'bare.md'), 'Proceed: Yes\n');
+  let r = await repo.attempt({ reviewStatus: 'passed', testPlan: { status: 'not-started' } }, 'dor-signed-off', 'bare.md', ['dorStatus=signed-off']);
+  assert.strictEqual(r.exitCode, 0, r.stderr);
+  assert.strictEqual(repo.readStory().dorStatus, 'signed-off');
+  // Test plan status: another story's test plan passes.
+  fs.writeFileSync(path.join(repo.dir, 'other.md'), '**AC1:** other story\n');
+  fs.writeFileSync(path.join(repo.dir, 'plan.md'), '**Story reference:** other.md\nAC1\n');
+  r = await repo.attempt({ reviewStatus: 'passed' }, 'test-plan-complete', 'plan.md', ['testPlan.status=written']);
+  assert.strictEqual(r.exitCode, 0, r.stderr);
+  assert.strictEqual(repo.readStory().testPlan.status, 'written');
+  // Merged pull request: recorded by the branch complete gate with nothing merged.
+  handWrittenRecord(repo, 'passed');
+  r = await repo.attempt({ dorStatus: 'signed-off' }, 'branch-complete', 'record.json', ['prStatus=merged']);
+  assert.strictEqual(r.exitCode, 0, r.stderr);
+  assert.strictEqual(repo.readStory().prStatus, 'merged');
+  // Anything at all: skills advance.
+  const { advance } = require(path.join(root, 'src/enforcement/cli-advance'));
+  assert.strictEqual(advance('f', 's', ['reviewStatus=passed', 'feature.track=short', 'stage=branch-complete'], repo.dir).exitCode, 0);
+  repo.done();
+});
+
+// Read from the source: the web confirm handler has no seam that runs without a whole journey session.
+test('AC2 why the web confirm is named: it records sign-off and branch complete with no order check', () => {
+  const source = fs.readFileSync(path.join(root, 'src/web-ui/routes/journey.js'), 'utf8');
+  assert.ok(/stateUpdate\.dorStatus = 'signed-off';\s+stateUpdate\.stage = 'branch-complete';/.test(source));
+  assert.ok(!/checkGateSequencing|gateAdvance\(/.test(source));
 });
 
 test('AC2 why the test plan line has a condition: without a story reference the plan is not looked for', () => {
@@ -425,10 +475,42 @@ test('AC2 the heading claims no completeness, and what is missing is visible wit
   assert.ok(visible.indexOf(escapeText(realList().scopeNote)) !== -1, 'the scope note is hidden');
 });
 
-test('AC2 the caveat says gate-advance writes any field after checking only the gate named', async () => {
+// Everything a reader sees without opening anything.
+const visibleText = (html) => /<div class="gv">[\s\S]*<\/div>/.exec(html)[0].replace(/<details>[\s\S]*?<\/details>/g, '')
+  .replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '');
+const topText = (html) => visibleText(html).split('<ul class="gv-legend"')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+test('the text above the diagram is short and still says the picture is not complete', async () => {
+  const top = topText((await open(alice())).res.body);
+  assert.ok(/This list is not complete\./.test(top), top);
+  assert.ok(/continuous integration \(CI\) jobs that run tests, lint, the build and end-to-end tests are not included/i.test(top), top);
+  assert.ok(/can be written without passing the step before/.test(top), top);
+  assert.ok(top.length < 420, top.length + ': ' + top);
+});
+
+test('AC2 every limit is visible without opening anything', async () => {
+  const seen = visibleText((await open(alice())).res.body);
+  [
+    /these skills only: definition-of-ready, review/,
+    /Not on the loops: Architecture, Decisions, ADR-005, Trace/,
+    /not drawn as gates: Verify, Release/,
+    /gate-advance writes only the fields of the gate named, plus stage, health, blocker and date/,
+    /test plan status \(test plan gate\) or sign-off \(definition of ready gate, which passes a readiness file that names no story\)/,
+    /branch complete gate can record the pull request as merged when nothing was merged/,
+    /Confirming definition of ready in the web[^<]*no order check[^<]*branch-complete without calling the branch complete gate/,
+    /bin\/skills advance writes any field or stage with no gate check, including review status and short-track/,
+    /order check is skipped when the story is not found/,
+    /nothing checks that verification was run/i,
+  ].forEach((limit) => assert.ok(limit.test(seen), String(limit)));
+  assert.ok(!/writes any field passed with it/.test(seen));
+});
+
+test('the branch complete entry names the files the gate asks for and shows the list\'s own note', async () => {
   const html = (await open(alice())).res.body;
-  assert.ok(/gate-advance checks only the gate you name, against the file you give it, then writes any field passed with it/.test(html));
-  assert.ok(/skills advance writes them with no check/.test(html));
+  const item = stageItems(html).find((i) => i.indexOf('id="gates-stage-branch-complete"') !== -1);
+  assert.ok(/a file for each of: implementation plan, review record, or a recorded skip/.test(item), item);
+  const note = realList().entries.find((e) => e.id === 'stage:branch-complete').note;
+  assert.ok(item.indexOf(route().escapeText(note)) !== -1, 'the list note is not shown');
 });
 
 test('AC2 each CI note is shown, and Trace does not read as failing CI', async () => {
@@ -544,7 +626,7 @@ test('every sentence on screen starts with a capital', async () => {
 test('the top of the page says tests, lint, build and end-to-end CI jobs are not included', async () => {
   const html = (await open(alice())).res.body;
   const top = html.slice(0, html.indexOf('<svg class="gv-wide"')).replace(/<details>[\s\S]*?<\/details>/g, '');
-  assert.ok(/This list is not complete\.<\/strong>[^<]*CI jobs that run tests, lint, the build and end-to-end tests are not included/.test(top));
+  assert.ok(/This list is not complete\.<\/strong>[^<]*\(CI\) jobs that run tests, lint, the build and end-to-end tests are not included/.test(top));
 });
 
 test('a CI job is said to check part only where the note says what it leaves unchecked', () => {

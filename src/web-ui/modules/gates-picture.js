@@ -23,7 +23,7 @@ const STAGES = [
 
 // Orders the command line or web code refuses to break. Each is solid only if the named list entry is enforced; where
 // that entry is the command line order check, its note must also name the gate it guards. Verify to branch complete is
-// not here: that validator reads the verify status from a file the caller supplies, so a hand-written file passes it.
+// not here: the branch complete record states its own verify status, and nothing checks that verification was run.
 const REQUIREMENTS = [
   { from: 'review', to: 'test-plan', proof: 'check:cli:gate-order', guards: 'test-plan-complete', label: 'review passed',
     conditions: ['not short track'], detail: 'The story must record review as passed; short-track work is exempt' },
@@ -34,7 +34,7 @@ const REQUIREMENTS = [
     detail: 'The test plan file is looked for only when the readiness file names the story with a Story reference line; ' +
       'gate-advance also refuses when no test plan status is recorded, but any recorded value passes' },
   { from: 'definition-of-ready', to: 'branch-complete', proof: 'check:cli:gate-order', guards: 'branch-complete', label: 'sign-off recorded',
-    conditions: [], detail: 'The story must record the definition of ready sign-off' },
+    conditions: [], detail: 'The story must record the definition of ready sign-off; confirming in the web records it with no order check' },
 ];
 
 const WHERE = { cli: 'command line only', web: 'web only', both: 'command line and web' };
@@ -73,7 +73,7 @@ function gate(kind, entries) {
     ciNotes: unique(entries.map(ciNoteOf)),
     statusOnly: entries.some((e) => surfacesOf(e) !== 'none' && /recorded status only/i.test(e.note || '')),
     entries: entries.map((e) => e.id),
-    notes: entries.filter((e) => e.type === 'gate' && e.note).map((e) => e.note),
+    notes: unique(entries.filter((e) => e.type === 'gate' || e.type === 'gated-stage').map((e) => e.note)),
   };
 }
 
@@ -127,7 +127,8 @@ function buildLinks(byId) {
   return links;
 }
 
-function buildPicture(list) {
+// artefactNames: what the branch complete gate asks for a file of, from governance/inner-loop-artefacts.json.
+function buildPicture(list, artefactNames) {
   const entries = (list && list.entries) || [];
   const byId = new Map(entries.map((e) => [e.id, e]));
   const stages = STAGES.map((def) => buildStage(def, entries));
@@ -136,9 +137,13 @@ function buildPicture(list) {
     stages.find((s) => s.key === 'definition-of-done').conditions.push('Needs the pull request recorded as merged');
   }
   const verify = byId.get('gate:verify-completion');
+  const branchComplete = stages.find((s) => s.key === 'branch-complete');
   if (verify && surfacesOf(verify) !== 'none') {
-    stages.find((s) => s.key === 'branch-complete').notes.push('No solid line from Verify: the command line reads the verify status ' +
-      'from a file the caller supplies, so a hand-written file passes.');
+    branchComplete.notes.push('No solid line from Verify: the record states its own verify status, and nothing checks that verification was run.');
+  }
+  if (artefactNames && artefactNames.length && byId.has('stage:branch-complete')) {
+    branchComplete.notes.push('The gate asks for a file for each of: ' + artefactNames.join(', ') +
+      ', or a recorded skip. It does not judge what a file says.');
   }
   const placed = new Set([].concat.apply([], STAGES.map((s) => s.listStages)));
   const gatedStages = new Set(STAGES.map((s) => s.gatedStage).filter(Boolean));
