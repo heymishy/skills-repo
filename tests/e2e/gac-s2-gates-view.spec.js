@@ -87,7 +87,7 @@ withAuth('the navigation entry opens both loops with distinct, labelled, non-ove
   }
   expect(await overlaps(page, '.gv-wide .gv-rule, .gv-wide .gv-ai')).toEqual([]);
   expect(await overlaps(page, '.gv-wide .gv-node, .gv-wide .gv-box')).toEqual([]);
-  expect(await overlaps(page, '.gv-wide .gv-node, .gv-wide .gv-box, .gv-wide > .gv-pill')).toEqual([]);
+  expect(await overlaps(page, '.gv-wide .gv-node, .gv-wide .gv-box, .gv-wide .gv-label > rect')).toEqual([]);
   expect(await noSidewaysScroll(page)).toBe(true);
 });
 
@@ -168,5 +168,30 @@ for (const [width, view, name] of [[1280, '.gv-wide', 'loops-1280.png'], [390, '
     withAuth.skip(!updating && !fs.existsSync(info.snapshotPath(name)), 'no screenshot baseline committed for ' + process.platform);
     await openFixture(page, width);
     await expect(page.locator(view)).toHaveScreenshot(name, { maxDiffPixelRatio: 0.01 });
+  });
+}
+
+withAuth('at 1440px wide the loops are no taller than 750px and the smallest text is at least 11px', async ({ page }) => {
+  await openReal(page, 1440);
+  const svg = page.locator('.gv-wide');
+  const box = await svg.boundingBox();
+  expect(box.height).toBeLessThanOrEqual(751);
+  const smallest = await svg.evaluate((e) => Math.min(...Array.from(e.querySelectorAll('text'))
+    .map((t) => parseFloat(getComputedStyle(t).fontSize))) * (e.getBoundingClientRect().width / e.viewBox.baseVal.width));
+  expect(smallest).toBeGreaterThanOrEqual(11);
+});
+
+for (const [width, view] of [[1280, '.gv-wide'], [390, '.gv-narrow']]) {
+  withAuth('at ' + width + 'px each solid line label is shown inside the diagram', async ({ page }) => {
+    await openReal(page, width);
+    const labels = page.locator(view + ' .gv-label');
+    await expect(labels).toHaveCount(4);
+    const outer = await page.locator(view).boundingBox();
+    for (const label of await labels.all()) {
+      await expect(label).toContainText('command line');
+      const b = await label.boundingBox();
+      expect(b.x).toBeGreaterThanOrEqual(outer.x);
+      expect(b.x + b.width).toBeLessThanOrEqual(outer.x + outer.width + 1);
+    }
   });
 }

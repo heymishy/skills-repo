@@ -9,6 +9,8 @@ const path = require('path');
 const _posthog = require('../modules/posthog-server');
 const { renderShell, escHtml } = require('../utils/html-shell');
 const { renderShellWithNav } = require('./products');
+const { isEffectivelyAdmin } = require('../modules/impersonation');
+const _csrf = require('../middleware/csrf');
 const { buildPicture } = require('../modules/gates-picture');
 const { drawWide, drawNarrow, DIAGRAM_CSS, KIND_LABEL } = require('../modules/gates-svg');
 
@@ -23,6 +25,8 @@ const PAGE_CSS = [
   '.gv .gv-legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0;padding:0;list-style:none;color:var(--ink-2)}',
   '.gv .gv-legend li{display:inline-flex;align-items:center;gap:6px}',
   '.gv .gv-legend svg{width:32px;height:18px;flex:none}',
+  // 908px wide is 750px tall, so the loops fit a laptop screen; the smallest text stays above 11px.
+  '.gv svg.gv-wide{max-width:908px;margin:0 auto}',
   '.gv svg.gv-narrow{display:none;max-width:480px;margin:0 auto}',
   '.gv .gl-stages{padding-left:24px}.gv .gl-stages>li{border-bottom:1px solid var(--line);padding:12px 0}',
   '.gv summary{cursor:pointer;color:var(--accent-ink)}.gv summary:focus-visible{outline:3px solid var(--warn);outline-offset:2px}',
@@ -40,15 +44,20 @@ function enforcementInWords(entry) {
     none: 'no code refuses to proceed',
   }[entry.surfaces];
   const status = entry.surfaces !== 'none' && /recorded status only/i.test(entry.note || '') ? ' (recorded status only)' : '';
-  return code + status + (entry.ci ? '; a CI job fails' : '');
+  // A CI job never makes a model's judgement; where one checks something near it, the CI note says what.
+  let ci = '';
+  if (entry.ci) ci = entry.kind === 'ai' ? '; no CI job makes this judgement' : entry.ciNote ? '; a CI job checks part of it' : '; a CI job fails';
+  return code + status + ci;
 }
 
 const note = (text) => (text ? ' <span class="gl-note">' + escHtml(text) + '</span>' : '');
+const ciNote = (text) => (text ? note('CI: ' + text) : '');
+const kindLabel = (kind) => KIND_LABEL[kind] || 'Kind not recorded';
 
 function entryItem(entry) {
   const warning = entry.type === 'warning' ? ' (warning, does not block)' : '';
-  return '<li data-check="' + escHtml(entry.id) + '">' + escHtml(entry.name) + '. <strong>' + KIND_LABEL[entry.kind] + '</strong>' +
-    warning + ': ' + escHtml(enforcementInWords(entry)) + '.' + note(entry.note) + '</li>';
+  return '<li data-check="' + escHtml(entry.id) + '">' + escHtml(entry.name) + '. <strong>' + kindLabel(entry.kind) + '</strong>' +
+    warning + ': ' + escHtml(enforcementInWords(entry)) + '.' + note(entry.note) + ciNote(entry.ciNote) + '</li>';
 }
 
 function entryList(entries, id, one, many, tail) {
@@ -60,20 +69,23 @@ function entryList(entries, id, one, many, tail) {
 }
 
 function gateItem(gate) {
-  const words = enforcementInWords({ surfaces: gate.surfaces, ci: gate.ci, note: gate.statusOnly ? 'recorded status only' : '' });
+  const words = enforcementInWords({
+    kind: gate.kind, surfaces: gate.surfaces, ci: gate.ci, ciNote: gate.ciLimits[0], note: gate.statusOnly ? 'recorded status only' : '',
+  });
   const judged = gate.kind === 'rule' ? 'code checks' : 'a model judges';
-  return '<li class="gl-gate"><strong>' + KIND_LABEL[gate.kind] + ' gate</strong>: ' + judged + '; ' + escHtml(words) + '.' +
-    gate.notes.map(note).join('') + '</li>';
+  return '<li class="gl-gate"><strong>' + kindLabel(gate.kind) + ' gate</strong>: ' + judged + '; ' + escHtml(words) + '.' +
+    gate.notes.map(note).join('') + gate.ciNotes.map(ciNote).join('') + '</li>';
 }
 
 function stageItem(picture, stage) {
   const names = new Map(picture.stages.map((s) => [s.key, s.name]));
   const requires = picture.links.filter((l) => l.type === 'required' && l.to === stage.key).map((l) =>
-    names.get(l.from) + ': ' + l.label + ' (' + (l.surfaces === 'both' ? 'command line and web' : l.surfaces === 'cli' ? 'command line only' : 'web only') + ')')
-    .concat(stage.conditions.map((c) => c + ' (command line only)'));
+    '<li>' + escHtml(names.get(l.from) + ': ' + l.lines[0] + ' (' + l.lines[1] + '). ' + l.detail + '.') + '</li>')
+    .concat(stage.conditions.map((c) => '<li>' + escHtml(c + ' (command line only).') + '</li>'));
   return '<li id="gates-stage-' + stage.key + '"><h3>' + escHtml(stage.name) + (stage.loop === 'inner' ? ' (inner loop)' : '') + '</h3>' +
     (stage.gates.length ? '<ul>' + stage.gates.map(gateItem).join('') + '</ul>' : '<p>' + escHtml(stage.noGateMark) + '</p>') +
-    (requires.length ? '<p>Required first: ' + escHtml(requires.join('; ')) + '.</p>' : '') +
+    (requires.length ? '<p>Required first:</p><ul>' + requires.join('') + '</ul>' : '') +
+    stage.notes.map((n) => '<p>' + escHtml(n) + '</p>').join('') +
     (stage.undrawnGates.length ? '<p>The list also defines a gate here, not drawn because no code judges this step:</p><ul>' +
       stage.undrawnGates.map(entryItem).join('') + '</ul>' : '') +
     entryList(stage.checks, 'gates-checks-' + stage.key, 'check', 'checks') +
@@ -84,24 +96,40 @@ function stageItem(picture, stage) {
 const LEGEND = '<ul class="gv-legend" aria-label="Key">' +
   '<li><svg viewBox="0 0 32 18" aria-hidden="true"><path class="gv-ai" d="M1 9L8 1H24L31 9L24 17H8Z"/></svg>AI verdict: a model judges</li>' +
   '<li><svg viewBox="0 0 32 18" aria-hidden="true"><rect class="gv-rule" x="3" y="1" width="26" height="16"/></svg>Rule: code checks</li>' +
-  '<li><svg viewBox="0 0 32 18" aria-hidden="true"><path class="gv-req" d="M0 9H32"/></svg>Solid: the code refuses the later step without the earlier one</li>' +
-  '<li><svg viewBox="0 0 32 18" aria-hidden="true"><path class="gv-usual" d="M0 9H32"/></svg>Dashed: usual order, nothing in the list enforces it</li>' +
+  '<li><svg viewBox="0 0 32 18" aria-hidden="true"><path class="gv-req" d="M0 9H32"/></svg>Solid: code refuses the later step, only as the words on the line say</li>' +
+  '<li><svg viewBox="0 0 32 18" aria-hidden="true"><path class="gv-usual" d="M0 9H32"/></svg>Dashed: usual order, not drawn as enforced</li>' +
+  '<li>Part CI: a continuous integration job checks only some of it; the limits are in the list below</li>' +
   '</ul>';
+
+const CAVEAT = 'CLI is the command line and CI is continuous integration. A solid line holds only against the recorded state, and ' +
+  'that state can be written: gate-advance checks only the gate you name, against the file you give it, then writes any field passed ' +
+  'with it, so one passing gate can record the review, test plan, sign-off or merged pull request that a solid line depends on, or ' +
+  'mark a feature short-track. bin/skills advance writes them with no check. The order check is also skipped when the story is not ' +
+  'found in the state file.';
+
+// What the diagram leaves out, in view without opening anything.
+function missing(picture) {
+  const off = picture.offLoopGates.filter((g) => g.type === 'gate').map((g) => g.name);
+  const undrawn = picture.stages.filter((s) => s.undrawnGates.length).map((s) => s.name);
+  return '<p><strong>This list is not complete.</strong> Written instructions have been read for checks in these skills only: ' +
+    escHtml(picture.auditedSkills.join(', ') || 'none') + '.' +
+    (off.length ? ' Not on the loops: ' + escHtml(off.join(', ')) + ' (listed below).' : '') +
+    (undrawn.length ? ' Defined in the list but not drawn as gates: ' + escHtml(undrawn.join(', ')) + '.' : '') + '</p>';
+}
 
 function renderGatesBody(picture) {
   const across = entryList(picture.acrossChecks, null, 'check', 'checks');
   const offLoop = picture.offLoopGates.length
     ? '<h2>Gates with no place on either loop</h2><ul>' + picture.offLoopGates.map(entryItem).join('') + '</ul>' : '';
   return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '</style><div class="gv">' +
-    '<h1>Two loops, and every gate on them</h1>' +
+    '<h1>Two loops, and the gates recorded on them</h1>' +
     '<p>Work goes clockwise round the outer loop, and each story goes round the inner one. At a gate a model judges, code checks, or both.</p>' +
-    '<p>CLI is the command line (skills gate-advance) and CI is continuous integration. A solid line holds only where it says: ' +
-    'writing state directly with bin/skills advance is not checked, and short-track work skips review.</p>' +
+    missing(picture) +
+    '<p>' + CAVEAT + '</p>' +
     LEGEND + drawWide(picture) + drawNarrow(picture) +
     '<h2>Stages in order</h2><ol class="gl-stages">' + picture.stages.map((s) => stageItem(picture, s)).join('') + '</ol>' +
     (across ? '<h2>Checks that apply across stages</h2>' + across : '') + offLoop +
-    (picture.scopeNote ? '<h2>Limits of this list</h2><details><summary>What the list holds and leaves out</summary><p>' +
-      escHtml(picture.scopeNote) + '</p></details>' : '') +
+    (picture.scopeNote ? '<h2>Limits of this list</h2><p>' + escHtml(picture.scopeNote) + '</p>' : '') +
     '</div>';
 }
 
@@ -124,22 +152,35 @@ function readList(listPath) {
 async function handleGetGates(req, res, pool, deps) {
   const session = req.session || {};
   const list = readList((deps && deps.listPath) || LIST_PATH);
+  const imp = session.impersonation;
   const opts = {
     title: 'Gates',
     active: 'gates',
     user: { login: session.login || '' },
     crumbs: ['Gates'],
+    isAdmin: !!isEffectivelyAdmin(session),
+    impersonation: (imp && imp.active && imp.target)
+      ? { active: true, targetLogin: imp.target.login, targetTenantId: imp.target.tenantId, csrfToken: await _csrf.generateCsrfToken(req) }
+      : null,
     bodyContent: list
       ? renderGatesBody(buildPicture(list))
       : '<h1>Gates</h1><p>The list of gates and checks is not available on this server.</p>',
   };
-  const html = pool ? await renderShellWithNav(pool, session.tenantId, opts) : renderShell(opts);
+  let html = null;
+  if (pool) {
+    try {
+      html = await renderShellWithNav(pool, session.tenantId, opts);
+    } catch (err) {
+      // The page does not depend on the product list: serve it without the sidebar's products.
+      console.error('[gates] the sidebar products could not be read: ' + err.message);
+    }
+  }
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-  res.end(html);
+  res.end(html || renderShell(opts));
   if (list) {
     const distinctId = String(session.login || session.userId || session.tenantId || 'anonymous');
-    _posthog.capture(distinctId, 'gates_view_opened', { tenant_id: session.tenantId });
+    _posthog.capture(distinctId, 'gates_view_opened', { tenant_id: session.tenantId }, { company: session.tenantId });
   }
 }
 
-module.exports = { handleGetGates, renderGatesBody, DIAGRAM_CSS };
+module.exports = { handleGetGates, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };

@@ -103,36 +103,104 @@ test('AC2 the real list gives these required links and no others', () => {
     'review>definition-of-ready:cli',
     'review>test-plan:cli',
     'test-plan>definition-of-ready:both',
-    'verify>branch-complete:cli',
   ]);
 });
 
-test('AC2 the command line code really refuses each required link', async () => {
-  const { gateAdvance } = require(path.join(root, 'src/enforcement/cli-gate-advance'));
-  const { validate } = require(path.join(root, 'src/enforcement/cli-outer-loop'));
+// A temporary repository holding one story, for calls to the real command line code.
+function tempRepo() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gac-s2-'));
   fs.mkdirSync(path.join(dir, '.github'));
-  const artefact = path.join(dir, 'a.md');
-  fs.writeFileSync(artefact, 'x');
-  const attempt = async (story, gate) => {
-    fs.writeFileSync(path.join(dir, '.github', 'pipeline-state.json'), JSON.stringify({ features: [{ slug: 'f', stories: [Object.assign({ id: 's' }, story)] }] }));
-    return gateAdvance('f', 's', gate, artefact, [], dir);
+  fs.writeFileSync(path.join(dir, 'a.md'), 'x');
+  const stateFile = path.join(dir, '.github', 'pipeline-state.json');
+  const { gateAdvance } = require(path.join(root, 'src/enforcement/cli-gate-advance'));
+  const attempt = async (story, gate, file, fields) => {
+    fs.writeFileSync(stateFile, JSON.stringify({ features: [{ slug: 'f', stories: [Object.assign({ id: 's' }, story)] }] }));
+    return gateAdvance('f', 's', gate, path.join(dir, file || 'a.md'), fields || [], dir);
   };
+  const readStory = () => JSON.parse(fs.readFileSync(stateFile, 'utf8')).features[0].stories[0];
+  return { dir, attempt, readStory, done: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
+test('AC2 gate-advance refuses each solid line on a wrong value, and passes it on the right one', async () => {
+  const repo = tempRepo();
   const refused = async (story, gate, what) => {
-    const r = await attempt(story, gate);
-    assert.ok(/SEQUENCING FAIL/.test(r.stderr) && r.stderr.indexOf(what) !== -1, gate + ': ' + r.stderr);
+    const r = await repo.attempt(story, gate);
+    assert.ok(/SEQUENCING FAIL/.test(r.stderr) && r.stderr.indexOf(what) !== -1, gate + ' ' + JSON.stringify(story) + ': ' + r.stderr);
   };
-  await refused({}, 'test-plan-complete', 'reviewStatus');
-  await refused({ testPlan: { status: 'written' } }, 'dor-signed-off', 'reviewStatus');
-  await refused({ reviewStatus: 'passed' }, 'dor-signed-off', 'testPlan');
-  await refused({}, 'branch-complete', 'dorStatus');
-  const snapshot = path.join(dir, 'b.json');
-  fs.writeFileSync(snapshot, JSON.stringify({ prUrl: 'https://example.test/pr/1', verifyStatus: 'failed' }));
-  assert.ok(/verifyStatus/.test(validate(snapshot, 'branch-complete', dir).stderr));
+  const past = async (story, gate) => {
+    const r = await repo.attempt(story, gate);
+    assert.ok(!/SEQUENCING FAIL/.test(r.stderr), gate + ' ' + JSON.stringify(story) + ': ' + r.stderr);
+  };
+  const plan = { status: 'written' };
+  for (const reviewStatus of [undefined, 'not-started', 'has-findings']) {
+    await refused({ reviewStatus, testPlan: plan }, 'test-plan-complete', 'reviewStatus');
+    await refused({ reviewStatus, testPlan: plan }, 'dor-signed-off', 'reviewStatus');
+  }
+  await past({ reviewStatus: 'passed' }, 'test-plan-complete');
+  await refused({ reviewStatus: 'passed', testPlan: {} }, 'dor-signed-off', 'testPlan');
+  await refused({ reviewStatus: 'passed', testPlan: { status: '' } }, 'dor-signed-off', 'testPlan');
+  await past({ reviewStatus: 'passed', testPlan: plan }, 'dor-signed-off');
+  for (const dorStatus of ['not-started', 'in-progress']) await refused({ dorStatus }, 'branch-complete', 'dorStatus');
+  await past({ dorStatus: 'signed-off' }, 'branch-complete');
+  for (const prStatus of ['none', 'draft', 'open']) await refused({ prStatus }, 'definition-of-done', 'prStatus');
   // Why no solid line runs into definition of done: it asks for a merged pull request, not for branch complete.
-  const dod = await attempt({ prStatus: 'merged' }, 'definition-of-done');
-  assert.ok(!/SEQUENCING FAIL/.test(dod.stderr), dod.stderr);
-  fs.rmSync(dir, { recursive: true, force: true });
+  await past({ prStatus: 'merged' }, 'definition-of-done');
+  repo.done();
+});
+
+test('AC2 why verify to branch complete is dashed: a hand-written file passes it', async () => {
+  const repo = tempRepo();
+  fs.writeFileSync(path.join(repo.dir, 'hand.json'), JSON.stringify({ prUrl: 'anything', verifyStatus: 'passed' }));
+  const r = await repo.attempt({ dorStatus: 'signed-off', verifyStatus: 'failed' }, 'branch-complete', 'hand.json', ['health=green']);
+  assert.strictEqual(r.exitCode, 0, r.stderr);
+  repo.done();
+  const p = picture().buildPicture(realList());
+  assert.strictEqual(linkOf(p, 'verify', 'branch-complete').type, 'usual');
+  assert.ok(stageOf(p, 'branch-complete').notes.some((n) => /hand-written file passes/.test(n)));
+});
+
+test('AC2 why the caveat: gate-advance writes any field after checking only the gate named', async () => {
+  const repo = tempRepo();
+  fs.writeFileSync(path.join(repo.dir, 'd.md'), ['Problem Statement', 'Who It Affects', 'Why Now', 'MVP Scope', 'Out of Scope', 'Approved By']
+    .map((h) => '## ' + h + '\nJane Doe, owner, today\n').join('\n'));
+  const r = await repo.attempt({}, 'discovery-approved', 'd.md', ['reviewStatus=passed', 'dorStatus=signed-off', 'prStatus=merged', 'testPlan.status=written']);
+  assert.strictEqual(r.exitCode, 0, r.stderr);
+  const story = repo.readStory();
+  assert.deepStrictEqual([story.reviewStatus, story.dorStatus, story.prStatus, story.testPlan.status], ['passed', 'signed-off', 'merged', 'written']);
+  repo.done();
+});
+
+test('AC2 why the test plan line has a condition: without a story reference the plan is not looked for', () => {
+  const repo = tempRepo();
+  const { validate } = require(path.join(root, 'src/enforcement/cli-outer-loop'));
+  fs.writeFileSync(path.join(repo.dir, 'bare.md'), 'Proceed: Yes\n');
+  assert.strictEqual(validate(path.join(repo.dir, 'bare.md'), 'dor-signed-off', repo.dir).exitCode, 0);
+  fs.writeFileSync(path.join(repo.dir, 'st.md'), '**AC1:** Given a When b Then c\n**AC2:** Given a When b Then c\n**AC3:** Given a When b Then c\n');
+  fs.writeFileSync(path.join(repo.dir, 'named.md'), '**Story reference:** st.md\n**Test plan reference:** none.md\n');
+  assert.ok(/H3 FAIL/.test(validate(path.join(repo.dir, 'named.md'), 'dor-signed-off', repo.dir).stderr));
+  repo.done();
+});
+
+test('AC2 each solid line says where it holds and on what condition', () => {
+  const p = picture().buildPicture(realList());
+  const want = {
+    'review>test-plan': ['review passed', 'command line only', 'not short track'],
+    'review>definition-of-ready': ['review passed', 'command line only', 'not short track'],
+    'test-plan>definition-of-ready': ['test plan exists', 'command line and web', 'only if readiness', 'file names story'],
+    'definition-of-ready>branch-complete': ['sign-off recorded', 'command line only'],
+  };
+  p.links.filter((l) => l.type === 'required').forEach((l) => assert.deepStrictEqual(l.lines, want[l.from + '>' + l.to]));
+});
+
+test('an entry with no kind is never an AI verdict', () => {
+  const list = fixtureList();
+  list.entries.push({ id: 'x:kindless', type: 'gate', stage: 'discovery', enforcement: 'cli', name: 'Kindless thing' });
+  list.entries.push({ id: 'x:kindless2', type: 'other-check', stage: 'benefit-metric', enforcement: 'cli', name: 'Kindless check' });
+  const p = picture().buildPicture(list);
+  assert.ok(!stageOf(p, 'discovery').gates.some((g) => g.kind === 'ai'));
+  const body = route().renderGatesBody(p);
+  const item = /<li data-check="x:kindless2">([\s\S]*?)<\/li>/.exec(body)[1];
+  assert.ok(/Kind not recorded/.test(item) && !/AI verdict/.test(item), item);
 });
 
 // ── Task 2: the drawing ──────────────────────────────────────────────────────
@@ -215,8 +283,33 @@ test('AC6 each stage with checks shows how many on the diagram', () => {
 
 test('MC-SEC-01 text from the list is escaped in the drawing', () => {
   const list = fixtureList();
-  list.entries.find((e) => e.id === 'gate:review').note = '"><script>alert(1)</script>';
-  drawBoth(list).forEach((out) => assert.ok(out.indexOf('<script>') === -1));
+  list.entries.find((e) => e.id === 'gate:discovery').ci = { enforced: true, note: '"><script>alert(1)</script>' };
+  drawBoth(list).forEach((out) => {
+    assert.ok(out.indexOf('&lt;script&gt;') !== -1, 'the list text is not drawn, so this proves nothing');
+    assert.ok(out.indexOf('<script>') === -1);
+  });
+});
+
+test('AC2 every solid line is labelled with all of its own words, in both views', () => {
+  const p = picture().buildPicture(realList());
+  [svg().drawWide(p), svg().drawNarrow(p)].forEach((out) => {
+    p.links.filter((l) => l.type === 'required').forEach((l) => {
+      const label = new RegExp('<g class="gv-label" data-label="' + l.from + '&gt;' + l.to + '">([\\s\\S]*?)</g>').exec(out);
+      assert.ok(label, l.from + '>' + l.to);
+      const words = (label[1].match(/>[^<>]+</g) || []).map((t) => t.slice(1, -1)).join(' ');
+      l.lines.forEach((line) => assert.ok(words.indexOf(line) !== -1, l.from + '>' + l.to + ' lacks "' + line + '": ' + words));
+    });
+  });
+});
+
+test('AC2 a gate whose CI check has limits says part CI and carries the limits', () => {
+  drawBoth(realList()).forEach((out) => {
+    ['discovery', 'test-plan'].forEach((key) => {
+      const g = gateLinks(out).find((a) => a.indexOf('data-stage="' + key + '" data-kind="rule"') !== -1);
+      assert.ok(/>CLI, part CI</.test(g), g);
+      assert.ok(/<title>CI limits: [^<]+<\/title>/.test(g), g);
+    });
+  });
 });
 
 // ── Task 3: the route, the navigation and the page-view event ────────────────
@@ -232,13 +325,13 @@ function fakePool() {
   };
 }
 
-async function open(session, deps) {
+async function open(session, deps, pool) {
   const events = [];
   const real = posthog().capture;
-  posthog().capture = (distinctId, event, properties) => events.push({ distinctId, event, properties });
+  posthog().capture = (distinctId, event, properties, groups) => events.push({ distinctId, event, properties, groups });
   const res = { status: 0, headers: {}, body: '', writeHead(s, h) { this.status = s; this.headers = h || {}; }, end(b) { this.body = b || ''; } };
   try {
-    await route().handleGetGates({ session, url: '/gates' }, res, fakePool(), deps);
+    await route().handleGetGates({ session, url: '/gates' }, res, pool || fakePool(), deps);
   } finally {
     posthog().capture = real;
   }
@@ -309,10 +402,63 @@ test('NFR security: the page holds nothing of another tenant', async () => {
 
 test('MC-SEC-01 text from the list is escaped on the page', () => {
   const list = fixtureList();
-  list.entries.forEach((e) => { e.name = '<img src=x onerror=1>'; e.note = '<script>alert(1)</script>'; });
-  list.scopeNote = '<script>alert(2)</script>';
+  const bad = (tag) => '<img src=x data-from="' + tag + '">';
+  list.entries.forEach((e) => { e.name = bad('name'); e.note = bad('note'); e.ci = { enforced: false, note: bad('ci') }; });
+  list.entries.find((e) => e.id === 'gate:trace').id = bad('id');
+  list.scopeNote = bad('scope');
+  list.auditedSkills = [bad('skill')];
   const body = route().renderGatesBody(picture().buildPicture(list));
-  assert.ok(body.indexOf('<script>') === -1 && body.indexOf('<img') === -1);
+  ['name', 'note', 'ci', 'id', 'scope', 'skill'].forEach((tag) => assert.ok(body.indexOf('data-from=&quot;' + tag) !== -1, tag + ' is not rendered'));
+  assert.ok(body.indexOf('<img') === -1);
+});
+
+test('AC2 the heading claims no completeness, and what is missing is visible without opening anything', async () => {
+  const html = (await open(alice())).res.body;
+  const visible = html.replace(/<details>[\s\S]*?<\/details>/g, '');
+  const { escapeText } = route();
+  // The list's own scope note says which file every gate was taken from; the page's own words claim no such thing.
+  assert.ok(!/every gate/i.test(html.replace(escapeText(realList().scopeNote), '')), 'says every gate');
+  assert.ok(/This list is not complete/.test(visible));
+  assert.ok(visible.indexOf('definition-of-ready, review') !== -1, 'which skills were read');
+  assert.ok(/Not on the loops: Architecture, Decisions, ADR-005, Trace/.test(visible));
+  assert.ok(/Defined in the list but not drawn as gates: Verify, Release/.test(visible));
+  assert.ok(visible.indexOf(escapeText(realList().scopeNote)) !== -1, 'the scope note is hidden');
+});
+
+test('AC2 the caveat says gate-advance writes any field after checking only the gate named', async () => {
+  const html = (await open(alice())).res.body;
+  assert.ok(/gate-advance checks only the gate you name, against the file you give it, then writes any field passed with it/.test(html));
+  assert.ok(/skills advance writes them with no check/.test(html));
+});
+
+test('AC2 each CI note is shown, and Trace does not read as failing CI', async () => {
+  const html = (await open(alice())).res.body;
+  const { escapeText } = route();
+  realList().entries.filter((e) => e.ci && e.ci.note && e.type !== 'rubric-dimension').forEach((e) => {
+    assert.ok(html.indexOf(escapeText(e.ci.note)) !== -1, e.id);
+  });
+  const trace = /<li data-check="gate:trace">([\s\S]*?)<\/li>/.exec(html)[1];
+  assert.ok(!/a CI job fails/.test(trace) && /no CI job makes this judgement/.test(trace), trace);
+});
+
+test('the shell gets the admin role and the impersonation banner', async () => {
+  const admin = () => Object.assign(alice(), { role: 'admin' });
+  const plain = (await open(alice())).res.body;
+  const asAdmin = (await open(admin())).res.body;
+  assert.ok(plain.indexOf('href="/admin/credits"') === -1 && asAdmin.indexOf('href="/admin/credits"') !== -1);
+  const viewing = (await open(Object.assign(admin(), { impersonation: { active: true, target: { login: 'carol', tenantId: 'tenant-a' } } }))).res.body;
+  assert.ok(viewing.indexOf('carol') !== -1 && plain.indexOf('carol') === -1);
+});
+
+test('a failing sidebar query still serves the page', async () => {
+  const { res, events } = await open(alice(), undefined, { query: async () => { throw new Error('database down'); } });
+  assert.strictEqual(res.status, 200);
+  assert.ok(res.body.indexOf('class="gv-wide"') !== -1);
+  assert.strictEqual(events.length, 1);
+});
+
+test('the event carries the company group', async () => {
+  assert.deepStrictEqual((await open(alice())).events[0].groups, { company: 'tenant-a' });
 });
 
 test('a server without the list file says so and records no view', async () => {

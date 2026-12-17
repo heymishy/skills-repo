@@ -21,24 +21,35 @@ const STAGES = [
   { key: 'measure-learn', name: 'Measure and learn', loop: 'outer', listStages: ['measure', 'metric-review'], noGateMark: 'no code gate' },
 ];
 
-// Orders the code might require. Each is required only if the named list entry is enforced; where that entry is the
-// command line order check, its note must also name the gate it guards.
+// Orders the command line or web code refuses to break. Each is solid only if the named list entry is enforced; where
+// that entry is the command line order check, its note must also name the gate it guards. Verify to branch complete is
+// not here: that validator reads the verify status from a file the caller supplies, so a hand-written file passes it.
 const REQUIREMENTS = [
-  { from: 'review', to: 'test-plan', proof: 'check:cli:gate-order', guards: 'test-plan-complete', label: 'review passed' },
-  { from: 'review', to: 'definition-of-ready', proof: 'check:cli:gate-order', guards: 'dor-signed-off', label: 'review passed' },
-  { from: 'test-plan', to: 'definition-of-ready', proof: 'other-check:definition-of-ready:entry-test-plan', label: 'test plan exists' },
-  { from: 'definition-of-ready', to: 'branch-complete', proof: 'check:cli:gate-order', guards: 'branch-complete', label: 'sign-off first' },
-  { from: 'verify', to: 'branch-complete', proof: 'gate:verify-completion', label: 'verify passed' },
+  { from: 'review', to: 'test-plan', proof: 'check:cli:gate-order', guards: 'test-plan-complete', label: 'review passed',
+    conditions: ['not short track'], detail: 'the story must record review as passed; short-track work is exempt' },
+  { from: 'review', to: 'definition-of-ready', proof: 'check:cli:gate-order', guards: 'dor-signed-off', label: 'review passed',
+    conditions: ['not short track'], detail: 'the story must record review as passed; short-track work is exempt' },
+  { from: 'test-plan', to: 'definition-of-ready', proof: 'other-check:definition-of-ready:entry-test-plan', label: 'test plan exists',
+    conditions: ['only if readiness', 'file names story'],
+    detail: 'the test plan file is looked for only when the readiness file names the story with a Story reference line; ' +
+      'gate-advance also refuses when no test plan status is recorded, but any recorded value passes' },
+  { from: 'definition-of-ready', to: 'branch-complete', proof: 'check:cli:gate-order', guards: 'branch-complete', label: 'sign-off recorded',
+    conditions: [], detail: 'the story must record the definition of ready sign-off' },
 ];
 
-const kindOf = (entry) => (entry.kind === 'code-rule' ? 'rule' : 'ai');
+const WHERE = { cli: 'command line only', web: 'web only', both: 'command line and web' };
+
+// An entry with no recorded kind is neither a rule nor an AI verdict.
+const kindOf = (entry) => ({ 'code-rule': 'rule', 'model-judged': 'ai' }[entry.kind] || null);
 const surfacesOf = (entry) => entry.enforcement || 'none';
 const ciOf = (entry) => !!(entry.ci && entry.ci.enforced);
+const ciNoteOf = (entry) => (entry.ci && entry.ci.note) || '';
+const unique = (values) => values.filter((v, i) => v && values.indexOf(v) === i);
 
 function view(entry) {
   return {
     id: entry.id, name: entry.name || entry.id, type: entry.type, kind: kindOf(entry),
-    surfaces: surfacesOf(entry), ci: ciOf(entry), note: entry.note || '',
+    surfaces: surfacesOf(entry), ci: ciOf(entry), ciNote: ciNoteOf(entry), note: entry.note || '',
   };
 }
 
@@ -54,6 +65,9 @@ function gate(kind, entries) {
     kind,
     surfaces: joinSurfaces(entries),
     ci: entries.some(ciOf),
+    // What a CI job leaves unchecked, where one runs at all; ciNotes also says why none does.
+    ciLimits: unique(entries.filter(ciOf).map(ciNoteOf)),
+    ciNotes: unique(entries.map(ciNoteOf)),
     statusOnly: entries.some((e) => surfacesOf(e) !== 'none' && /recorded status only/i.test(e.note || '')),
     entries: entries.map((e) => e.id),
     notes: entries.filter((e) => e.type === 'gate' && e.note).map((e) => e.note),
@@ -80,6 +94,7 @@ function buildStage(def, entries) {
     checks: rest.filter((e) => e.type !== 'rubric-dimension').map(view),
     evaluations: rest.filter((e) => e.type === 'rubric-dimension').map(view),
     conditions: [],
+    notes: [],
   };
 }
 
@@ -100,7 +115,11 @@ function buildLinks(byId) {
       link = { from: requirement.from, to: requirement.to };
       links.push(link);
     }
-    Object.assign(link, { type: 'required', surfaces: surfacesOf(entry), label: requirement.label, proof: entry.id });
+    const surfaces = surfacesOf(entry);
+    Object.assign(link, {
+      type: 'required', surfaces, proof: entry.id, detail: requirement.detail,
+      lines: [requirement.label, WHERE[surfaces]].concat(requirement.conditions),
+    });
   });
   return links;
 }
@@ -113,6 +132,11 @@ function buildPicture(list) {
   if (order && surfacesOf(order) !== 'none' && String(order.note || '').indexOf('definition-of-done') !== -1) {
     stages.find((s) => s.key === 'definition-of-done').conditions.push('needs the pull request recorded as merged');
   }
+  const verify = byId.get('gate:verify-completion');
+  if (verify && surfacesOf(verify) !== 'none') {
+    stages.find((s) => s.key === 'branch-complete').notes.push('No solid line from Verify: the command line reads the verify status ' +
+      'from a file the caller supplies, so a hand-written file passes.');
+  }
   const placed = new Set([].concat.apply([], STAGES.map((s) => s.listStages)));
   const gatedStages = new Set(STAGES.map((s) => s.gatedStage).filter(Boolean));
   const elsewhere = entries.filter((e) => (e.type === 'gated-stage' ? !gatedStages.has(e.stage) : !placed.has(e.stage)));
@@ -123,6 +147,7 @@ function buildPicture(list) {
     acrossChecks: elsewhere.filter((e) => !isGate(e)).map(view),
     offLoopGates: elsewhere.filter(isGate).map(view),
     scopeNote: (list && list.scopeNote) || '',
+    auditedSkills: (list && list.auditedSkills) || [],
   };
 }
 
