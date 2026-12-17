@@ -53877,6 +53877,37 @@
           "releaseReady": true
         }
       ]
+    },
+    {
+      "slug": "2026-12-17-remove-jira-sign-off",
+      "id": "2026-12-17-remove-jira-sign-off",
+      "name": "Remove the unused Jira sign-off route",
+      "track": "short",
+      "stage": "test-plan",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-17T05:18:13.619Z",
+      "stories": [
+        {
+          "id": "rsj-s1",
+          "slug": "rsj-s1",
+          "name": "Remove the unused Jira sign-off route",
+          "stage": "test-plan",
+          "health": "green",
+          "acTotal": 3,
+          "acVerified": 0,
+          "updatedAt": "2026-12-17T05:18:13.619Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 3,
+            "passing": 0,
+            "artefact": "artefacts/2026-12-17-remove-jira-sign-off/test-plans/rsj-s1-test-plan.md"
+          }
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

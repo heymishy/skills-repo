@@ -1,0 +1,49 @@
+## Definition of Ready: Remove the unused Jira sign-off route
+
+**Story reference:** artefacts/2026-12-17-remove-jira-sign-off/stories/rsj-s1.md
+**Test plan reference:** artefacts/2026-12-17-remove-jira-sign-off/test-plans/rsj-s1-test-plan.md
+**Track:** short
+**Assessed by:** Claude Code (AI assistant)
+**Date:** 2026-12-17
+
+**Contract:** artefacts/2026-12-17-remove-jira-sign-off/dor/rsj-s1-dor-contract.md, reviewed against the ACs and test plan, no mismatch found.
+**schemaDepends:** []
+
+## Hard Blocks
+
+| # | Check | Status | Notes |
+|---|-------|--------|-------|
+| H1 to H6 | Story format, ACs, tests, out of scope, benefit linkage, complexity | ✅ | |
+| H7 | Review findings | ✅ | Short track: no review |
+| H8, H8-ext, H9 | Coverage, dependencies, architecture constraints | ✅ | No upstream story |
+| H-NFR | NFRs | ✅ | In the story |
+| H-E2E, H-ADAPTER, H-INF, H-MIG, H-DESIGN, H-GOV | Browser, adapter, infrastructure, migration, design, approver | — | Not applicable |
+
+## Warnings
+
+| # | Check | Status | Notes |
+|---|-------|--------|-------|
+| W4 | Verification script reviewed | ⚠️ | Not yet read by the owner |
+
+## Coding Agent Instructions
+
+```
+## Coding Agent Instructions
+
+Proceed: Yes, once the owner signs off
+Story: Remove the unused Jira sign-off route - artefacts/2026-12-17-remove-jira-sign-off/stories/rsj-s1.md
+Test plan: artefacts/2026-12-17-remove-jira-sign-off/test-plans/rsj-s1-test-plan.md
+
+Constraints:
+- Follow the inner loop in order, reading each skill file: skills/branch-setup, skills/implementation-plan (save the plan under this feature's plans/ folder), skills/tdd, skills/implementation-review, skills/verify-completion, skills/branch-complete. A step is skipped only when the owner says so, recorded in decisions.md.
+- Change only the files in the contract
+- Open a draft pull request; do not mark it ready for review
+
+Oversight level: Medium
+```
+
+## Sign-off
+
+**Oversight level:** Medium
+**Sign-off required:** Engineering lead awareness
+**Signed off by:** Awaiting the owner's confirmation
