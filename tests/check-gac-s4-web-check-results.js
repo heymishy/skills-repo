@@ -1,0 +1,523 @@
+'use strict';
+// check-gac-s4-web-check-results.js
+// gac-s4: the web confirm step runs the rule checks for the discovery, benefit metric, definition, test plan and
+// definition of ready stages and saves every result. Plain Node, no framework. Run: node tests/check-gac-s4-web-check-results.js
+
+const assert = require('assert');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { spawnSync, spawn } = require('child_process');
+
+const root = path.resolve(__dirname, '..');
+const JOURNEY_PATH = path.join(root, 'src/web-ui/routes/journey.js');
+const JOURNEY_STORE_PATH = path.join(root, 'src/web-ui/modules/journey-store.js');
+const RESULTS_PATH = path.join(root, 'src/web-ui/modules/gate-check-results.js');
+const VALIDATOR_PATH = path.join(root, 'src/enforcement/cli-outer-loop.js');
+
+const dropResults = () => { try { delete require.cache[require.resolve(RESULTS_PATH)]; } catch (_) { /* not written yet */ } };
+const tests = [];
+const test = (name, fn) => tests.push({ name, fn });
+
+const validate = () => require(VALIDATOR_PATH).validate;
+const results = () => require(RESULTS_PATH);
+const { createFakeTestDb } = require(path.join(root, 'src/web-ui/adapters/fake-test-db.js'));
+
+// ── Fixture artefacts: one passing and one failing file for each stage ───────
+
+const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'gac-s4-'));
+const writeFile = (rel, content) => {
+  const abs = path.join(tmpRoot, rel);
+  fs.mkdirSync(path.dirname(abs), { recursive: true });
+  fs.writeFileSync(abs, content, 'utf8');
+  return rel;
+};
+
+const DISCOVERY_PASS = [
+  '# Discovery', '## Problem Statement', 'People cannot see what ran.', '## Who It Affects', 'Leads.',
+  '## Why Now', 'The audit.', '## MVP Scope', 'A view.', '## Out of Scope', 'Switching checks to blocking.',
+  '## Approved By', 'Hamish King, Platform Owner', '',
+].join('\n');
+const DISCOVERY_FAIL = DISCOVERY_PASS.replace('The audit.', '');
+const BENEFIT_PASS = [
+  '# Benefit metrics', '## Tier 1: Product Metrics', '### Metric 1',
+  '| **What we measure** | Matches | ', '| **Baseline** | none |', '| **Target** | all |', '| **Measurement method** | audit |', '',
+].join('\n');
+const BENEFIT_FAIL = '# Benefit metrics\n## Tier 2: Meta\nnothing\n';
+const STORY_PASS = [
+  '# Story', '## Benefit Linkage', 'Metric 1 moves.', '## Architecture Constraints', 'ADR-013 applies.',
+  '## Dependencies', '**Upstream:** gac-s1', '## Acceptance Criteria',
+  '**AC1:** Given a, When b, Then c.', '**AC2:** Given a, When b, Then c.', '**AC3:** Given a, When b, Then c.',
+  '## Out of Scope', 'Switching checks to blocking.', '## Complexity Rating', '**Rating:** 2', '**Scope stability:** Stable', '',
+].join('\n');
+const STORY_BAD_SCOPE = STORY_PASS.replace('Switching checks to blocking.', '');
+const PLAN_PASS = '# Test plan\n**Story reference:** artefacts/f/stories/s1.md\n## AC Coverage\nAC1 AC2 AC3\n';
+const PLAN_FAIL = '# Test plan\n**Story reference:** artefacts/f/stories/s1.md\nAC1 AC2\n';
+const DOR_HEADER = [
+  '# DoR', '**schemaDepends:** []', '**Story reference:** artefacts/f/stories/s1.md',
+  '**Test plan reference:** artefacts/f/test-plans/s1-test-plan.md',
+  '**Review artefact:** artefacts/f/review/s1-review-1.md', '',
+].join('\n');
+
+function fixtures(story) {
+  writeFile('artefacts/f/stories/s1.md', story);
+  writeFile('artefacts/f/test-plans/s1-test-plan.md', PLAN_PASS);
+  writeFile('artefacts/f/review/s1-review-1.md', 'No findings.\n');
+}
+
+const STAGES = {
+  discovery:             { gate: 'discovery-approved',    pass: DISCOVERY_PASS, fail: DISCOVERY_FAIL, firstFail: 'why-now',
+    names: ['problem-statement', 'who-it-affects', 'why-now', 'mvp-scope', 'out-of-scope', 'approved-by'] },
+  'benefit-metric':      { gate: 'benefit-metric-active', pass: BENEFIT_PASS,    fail: BENEFIT_FAIL,    firstFail: 'tier-1-section',
+    names: ['tier-1-section', 'metric-subsections', 'metric-fields-populated'] },
+  definition:            { gate: 'definition-complete',   pass: STORY_PASS,      fail: STORY_BAD_SCOPE, firstFail: 'out-of-scope',
+    names: ['ac-count', 'out-of-scope', 'complexity-rating'] },
+  'test-plan':           { gate: 'test-plan-complete',    pass: PLAN_PASS,       fail: PLAN_FAIL,       firstFail: 'ac-coverage',
+    names: ['story-reference', 'story-readable', 'ac-coverage'] },
+  'definition-of-ready': { gate: 'definition-of-ready',   pass: DOR_HEADER,      fail: DOR_HEADER,      firstFail: 'H4',
+    names: ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H8-ext', 'H9'] },
+};
+
+// Writes the stage's artefact (and the files it refers to) and returns its path under tmpRoot.
+function artefactFor(stage, kind, tag) {
+  const def = STAGES[stage];
+  if (stage === 'test-plan' || stage === 'definition-of-ready') fixtures(kind === 'pass' ? STORY_PASS : STORY_BAD_SCOPE);
+  if (stage === 'test-plan') writeFile('artefacts/f/stories/s1.md', STORY_PASS);
+  return writeFile('artefacts/f/' + stage + '-' + kind + (tag || '') + '.md', def[kind]);
+}
+
+const run = (stage, kind) => validate()(artefactFor(stage, kind), STAGES[stage].gate, tmpRoot);
+
+// ── Validators return a named result for each check (AC1, AC6, AC7) ──────────
+
+Object.keys(STAGES).forEach((stage) => {
+  test('AC1 ' + stage + ': a passing artefact lists every check by its stable name as pass', () => {
+    const r = run(stage, 'pass');
+    assert.strictEqual(r.exitCode, 0, r.stderr);
+    assert.deepStrictEqual(r.checks.map((c) => c.name), STAGES[stage].names);
+    assert.deepStrictEqual(r.checks.map((c) => c.result), STAGES[stage].names.map(() => 'pass'));
+  });
+
+  test('AC6 ' + stage + ': checks after the first failure are "not-run", never "pass"', () => {
+    const r = run(stage, 'fail');
+    assert.notStrictEqual(r.exitCode, 0);
+    const names = STAGES[stage].names;
+    const at = names.indexOf(STAGES[stage].firstFail);
+    assert.ok(at !== -1);
+    r.checks.forEach((c, i) => {
+      assert.strictEqual(c.result, i < at ? 'pass' : i === at ? 'fail' : 'not-run', c.name);
+    });
+    assert.ok(r.checks[at].detail && r.checks[at].detail.length > 0, 'the failure says what was wrong');
+  });
+});
+
+test('AC6 a check that does not apply is "not-run": a readiness file with no story reference runs only H1', () => {
+  writeFile('artefacts/f/dor-no-story.md', '# DoR with no story header\n');
+  const r = validate()('artefacts/f/dor-no-story.md', 'definition-of-ready', tmpRoot);
+  assert.strictEqual(r.exitCode, 0);
+  assert.strictEqual(r.checks[0].result, 'pass');
+  assert.deepStrictEqual(r.checks.slice(1).map((c) => c.result), Array(9).fill('not-run'));
+});
+
+test('AC6 a short-track readiness file has H7 "not-run" and no story dependency has H8-ext "not-run"', () => {
+  fixtures(STORY_PASS.replace(/## Dependencies[\s\S]*?(?=## Acceptance)/, ''));
+  writeFile('artefacts/f/dor-short.md', DOR_HEADER.replace(/\*\*Review artefact:\*\*.*\n/, '') + '**Track:** short\n');
+  const r = validate()('artefacts/f/dor-short.md', 'definition-of-ready', tmpRoot);
+  assert.strictEqual(r.exitCode, 0, r.stderr);
+  const by = Object.fromEntries(r.checks.map((c) => [c.name, c.result]));
+  assert.strictEqual(by.H7, 'not-run');
+  assert.strictEqual(by['H8-ext'], 'not-run');
+  assert.strictEqual(by.H9, 'pass');
+});
+
+test('AC7 verdicts, messages and exit codes are what they were (known failing answers)', () => {
+  const expect = {
+    discovery: [9, 'DISCOVERY FAIL: "Why Now" section body is blank'],
+    'benefit-metric': [10, 'BENEFIT_METRIC FAIL: benefit-metric artefact has no "Tier 1: Product Metrics" section'],
+    definition: [11, 'DEFINITION_COMPLETE FAIL: "Out of Scope" section body is blank'],
+    'test-plan': [12, 'TEST_PLAN_COMPLETE FAIL: AC3 not covered in test plan'],
+    'definition-of-ready': [4, 'H4 FAIL: Out of Scope section body is blank'],
+  };
+  Object.keys(expect).forEach((stage) => {
+    const r = run(stage, 'fail');
+    assert.strictEqual(r.exitCode, expect[stage][0], stage);
+    assert.strictEqual(r.stderr, expect[stage][1], stage);
+    assert.strictEqual(r.stdout, '', stage);
+  });
+});
+
+test('AC7 the results of a path outside the repository and of an unknown gate are unchanged', () => {
+  const out = validate()('../outside.md', 'definition-of-ready', tmpRoot);
+  assert.strictEqual(out.exitCode, 8);
+  const unknown = validate()('artefacts/f/x.md', 'no-such-gate', tmpRoot);
+  assert.strictEqual(unknown.exitCode, 8);
+  assert.ok(/UNSUPPORTED_GATE/.test(unknown.stderr));
+});
+
+test('the branch complete and definition of done validators also name their checks', () => {
+  writeFile('artefacts/f/bc.json', JSON.stringify({ prUrl: '', verifyStatus: 'passed' }));
+  const bc = validate()('artefacts/f/bc.json', 'branch-complete', tmpRoot);
+  assert.notStrictEqual(bc.exitCode, 0);
+  assert.deepStrictEqual(bc.checks.map((c) => c.result), ['pass', 'fail', 'not-run', 'not-run']);
+  writeFile('artefacts/f/dod.md', '# DoD\n');
+  const dod = validate()('artefacts/f/dod.md', 'definition-of-done', tmpRoot);
+  assert.deepStrictEqual(dod.checks.map((c) => c.result), ['fail', 'not-run']);
+});
+
+// ── Modes file (AC2, AC3) ────────────────────────────────────────────────────
+
+test('AC2 AC3 the modes file holds warn for four stages and block for definition of ready', () => {
+  const read = results().readCheckModes(path.join(root, 'governance/check-modes.json'));
+  assert.strictEqual(read.failedClosed, false);
+  assert.deepStrictEqual(read.modes, {
+    discovery: 'warn', 'benefit-metric': 'warn', definition: 'warn', 'test-plan': 'warn', 'definition-of-ready': 'block',
+  });
+});
+
+test('AC3 a missing, malformed or incomplete modes file fails closed: every stage blocks, and it says so', () => {
+  const bad = (name, content) => {
+    const file = path.join(tmpRoot, name);
+    if (content !== null) fs.writeFileSync(file, content, 'utf8');
+    return results().readCheckModes(file);
+  };
+  [bad('absent-modes.json', null), bad('broken-modes.json', '{ not json'), bad('partial-modes.json', '{"stages":{"discovery":"warn"}}'),
+    bad('wrong-modes.json', '{"stages":{"discovery":"maybe","benefit-metric":"warn","definition":"warn","test-plan":"warn","definition-of-ready":"block"}}'),
+  ].forEach((r) => {
+    assert.strictEqual(r.failedClosed, true);
+    assert.ok(r.problem && /check-modes/.test(r.problem), 'it says why');
+    Object.keys(STAGES).forEach((stage) => assert.strictEqual(r.modes[stage], 'block', stage));
+  });
+});
+
+// ── The results store (AC1, AC8, constraint 5, security, audit) ──────────────
+
+const rowsFor = (stage, kind, extra) => results().buildRows(Object.assign({
+  checks: run(stage, kind).checks, mode: 'warn', tenantId: 't1', featureSlug: 'feat', storyId: 's1', stage, actor: 'alice',
+}, extra || {}));
+
+test('AC8 an unwired store throws instead of returning an empty list', async () => {
+  const fresh = (() => { dropResults(); return require(RESULTS_PATH); })();
+  assert.strictEqual(fresh.isWired(), false);
+  await assert.rejects(() => fresh.saveResults(rowsFor('discovery', 'pass')), /Adapter not wired/);
+  await assert.rejects(() => fresh.readResults({ tenantId: 't1', featureSlug: 'feat' }), /Adapter not wired/);
+});
+
+test('AC1 each saved row carries name, result, mode, rule version, actor, time, tenant, feature, story and stage', async () => {
+  const pool = createFakeTestDb();
+  results().wireGateCheckResults(pool);
+  await results().saveResults(rowsFor('discovery', 'fail'));
+  const rows = await results().readResults({ tenantId: 't1', featureSlug: 'feat' });
+  assert.strictEqual(rows.length, 6);
+  rows.forEach((r) => {
+    ['id', 'tenant_id', 'feature_slug', 'story_id', 'stage', 'check_id', 'result', 'mode', 'rule_version', 'actor', 'recorded_at']
+      .forEach((k) => assert.ok(r[k] !== undefined && r[k] !== null && r[k] !== '', k + ' is set'));
+    assert.strictEqual(r.actor, 'alice');
+    assert.strictEqual(r.mode, 'warn');
+    assert.ok(!Number.isNaN(Date.parse(r.recorded_at)));
+  });
+  assert.deepStrictEqual(rows.map((r) => r.result), ['pass', 'pass', 'fail', 'not-run', 'not-run', 'not-run']);
+});
+
+test('AC1 the rule version changes when the validator source changes, and is the real validator\'s otherwise', () => {
+  const a = path.join(tmpRoot, 'v1.js'); const b = path.join(tmpRoot, 'v2.js');
+  fs.writeFileSync(a, 'module.exports = 1;\n'); fs.writeFileSync(b, 'module.exports = 2;\n');
+  assert.notStrictEqual(results().ruleVersionOf(a), results().ruleVersionOf(b));
+  assert.strictEqual(results().ruleVersionOf(a), results().ruleVersionOf(a));
+  assert.strictEqual(results().ruleVersion(), results().ruleVersionOf(VALIDATOR_PATH));
+  assert.ok(/^[0-9a-f]{12}$/.test(results().ruleVersion()));
+});
+
+test('constraint 5 results are only added: confirming twice leaves two sets, and only INSERT and SELECT are ever issued', async () => {
+  const issued = [];
+  const pool = createFakeTestDb();
+  const spy = { query: (sql, params) => { issued.push(String(sql).trim().split(/\s+/)[0].toUpperCase()); return pool.query(sql, params); } };
+  results().wireGateCheckResults(spy);
+  await results().saveResults(rowsFor('discovery', 'pass'));
+  await results().saveResults(rowsFor('discovery', 'pass'));
+  const rows = await results().readResults({ tenantId: 't1', featureSlug: 'feat' });
+  assert.strictEqual(rows.length, 12);
+  assert.strictEqual(new Set(rows.map((r) => r.id)).size, 12);
+  const writes = issued.filter((w) => w !== 'SELECT' && w !== 'CREATE');
+  assert.deepStrictEqual([...new Set(writes)], ['INSERT']);
+  assert.strictEqual(issued.filter((w) => w === 'UPDATE' || w === 'DELETE').length, 0);
+});
+
+test('security one tenant cannot read another tenant\'s results', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  await results().saveResults(rowsFor('discovery', 'pass', { tenantId: 'tenant-a' }));
+  await results().saveResults(rowsFor('discovery', 'fail', { tenantId: 'tenant-b' }));
+  const a = await results().readResults({ tenantId: 'tenant-a', featureSlug: 'feat' });
+  const b = await results().readResults({ tenantId: 'tenant-b', featureSlug: 'feat' });
+  assert.ok(a.length === 6 && a.every((r) => r.tenant_id === 'tenant-a'));
+  assert.ok(b.length === 6 && b.every((r) => r.tenant_id === 'tenant-b'));
+  assert.ok(a.every((r) => r.result === 'pass') && b.some((r) => r.result === 'fail'));
+  await assert.rejects(() => results().readResults({ featureSlug: 'feat' }), /tenant/i);
+  await assert.rejects(() => results().saveResults(rowsFor('discovery', 'pass', { tenantId: '' })), /tenant/i);
+});
+
+test('the migration creates the append-only table', async () => {
+  const sql = [];
+  await results().migrateGateCheckResultsSchema({ query: (s) => { sql.push(String(s)); return Promise.resolve({ rows: [] }); } });
+  const text = sql.join('\n').replace(/\s+/g, ' ');
+  assert.ok(/CREATE TABLE IF NOT EXISTS gate_check_results/.test(text));
+  ['id UUID PRIMARY KEY', 'tenant_id', 'feature_slug', 'story_id', 'stage', 'check_id', 'result', 'mode', 'rule_version', 'actor', 'recorded_at TIMESTAMPTZ']
+    .forEach((c) => assert.ok(text.indexOf(c) !== -1, c));
+});
+
+// ── The web confirm step (AC1 to AC6) ────────────────────────────────────────
+
+function freshJourney() {
+  delete require.cache[require.resolve(JOURNEY_PATH)];
+  delete require.cache[require.resolve(JOURNEY_STORE_PATH)];
+  return { journey: require(JOURNEY_PATH), store: require(JOURNEY_STORE_PATH) };
+}
+
+function makeRes() {
+  const res = { _status: null, _headers: {}, _body: '' };
+  res.writeHead = (status, headers) => { res._status = status; Object.assign(res._headers, headers || {}); };
+  res.setHeader = (k, v) => { res._headers[k] = v; };
+  res.end = (body) => { res._body += body || ''; };
+  return res;
+}
+
+// Confirms `stage` for a new journey owned by `tenantId`, using the real validator, and returns what came back.
+async function confirm(stage, kind, opts) {
+  opts = opts || {};
+  const { journey, store } = opts.fresh || freshJourney();
+  if (!opts.fresh) store._clear();
+  const feature = opts.feature || 'feat';
+  const j = store.createJourney(feature);
+  store.setStoryList(j.journeyId, ['s1']);
+  const sid = 'sid-' + Math.random();
+  store.setActiveSession(j.journeyId, sid, stage);
+  const rel = artefactFor(stage, kind, opts.tag);
+  journey.setJourneyStoreModule(store);
+  journey.setRegisterHtmlSession(() => {});
+  journey.setLinkSessionToJourney(() => {});
+  journey.setRepoRoot(tmpRoot);
+  journey.setGetHtmlSession((s) => (s === sid
+    ? { skillName: stage, done: true, artefactPath: rel, artefactContent: fs.readFileSync(path.join(tmpRoot, rel), 'utf8'), journeyId: j.journeyId, turns: [], systemPrompt: 't' }
+    : null));
+  journey.setValidate(opts.validate || validate());
+  journey.setPipelineStateWriter(() => {});
+  journey.setWriteTrace(() => {});
+  const req = { session: { accessToken: 'tok', userId: 1, login: opts.login || 'alice', tenantId: opts.tenantId || 't1', csrfToken: 'c' }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
+  const res = makeRes();
+  await journey.handlePostGateConfirm(req, res);
+  return { res, journeyId: j.journeyId, journey, store };
+}
+
+const read = (tenantId, feature) => results().readResults({ tenantId: tenantId || 't1', featureSlug: feature || 'feat' });
+
+test('AC2 a failing warns-only check lets the stage continue, is announced, and is saved', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res } = await confirm('discovery', 'fail');
+  assert.strictEqual(res._status, 200, 'a warning page replaces the redirect');
+  assert.ok(/role="alert"/.test(res._body), 'announced by role');
+  assert.ok(/Warning:/.test(res._body), 'and by text, not colour alone');
+  assert.ok(/why-now/.test(res._body), 'names the failed check');
+  const cont = /href="(\/skills\/benefit-metric\/sessions\/[^"]+\/chat)"/.exec(res._body);
+  assert.ok(cont, 'the person can continue to the next stage');
+  const rows = await read();
+  assert.ok(rows.some((r) => r.check_id === 'why-now' && r.result === 'fail' && r.mode === 'warn'));
+  assert.ok(rows.filter((r) => r.result === 'not-run').length === 3);
+});
+
+test('AC1 a passing stage redirects as before and saves one passing row for each check', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res } = await confirm('discovery', 'pass');
+  assert.strictEqual(res._status, 303);
+  assert.ok(/^\/skills\/benefit-metric\/sessions\//.test(res._headers.Location));
+  const rows = await read();
+  assert.deepStrictEqual(rows.map((r) => r.check_id), STAGES.discovery.names);
+  assert.ok(rows.every((r) => r.result === 'pass' && r.actor === 'alice' && r.stage === 'discovery' && r.story_id === 's1' && r.feature_slug === 'feat'));
+});
+
+['benefit-metric', 'definition', 'test-plan'].forEach((stage) => {
+  test('AC1 AC2 ' + stage + ' runs in warn mode: a failure advances with a warning and is saved', async () => {
+    results().wireGateCheckResults(createFakeTestDb());
+    const { res } = await confirm(stage, 'fail');
+    assert.strictEqual(res._status, 200, stage);
+    assert.ok(/role="alert"/.test(res._body) && /Warning:/.test(res._body));
+    const rows = await read();
+    assert.strictEqual(rows.length, STAGES[stage].names.length);
+    assert.ok(rows.some((r) => r.result === 'fail' && r.mode === 'warn' && r.stage === stage));
+  });
+});
+
+test('AC3 a definition of ready failure still blocks with the same 422 body, and its results are still saved', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const expected = run('definition-of-ready', 'fail');
+  const { res } = await confirm('definition-of-ready', 'fail');
+  assert.strictEqual(res._status, 422);
+  assert.deepStrictEqual(JSON.parse(res._body), { error: 'validation-failed', exitCode: expected.exitCode, detail: expected.stderr });
+  const rows = await read();
+  assert.deepStrictEqual(rows.map((r) => r.check_id), STAGES['definition-of-ready'].names);
+  assert.strictEqual(rows.find((r) => r.check_id === 'H4').result, 'fail');
+  assert.strictEqual(rows.find((r) => r.check_id === 'H4').mode, 'block');
+  assert.strictEqual(rows.find((r) => r.check_id === 'H5').result, 'not-run');
+});
+
+test('AC3 a passing definition of ready confirms as before and is saved in block mode', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res } = await confirm('definition-of-ready', 'pass');
+  assert.notStrictEqual(res._status, 422);
+  const rows = await read();
+  assert.ok(rows.length === 10 && rows.every((r) => r.result === 'pass' && r.mode === 'block'));
+});
+
+test('AC3 a stage whose mode is block (a modes file that could not be read) refuses a failing check with 422', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  results().setModesPath(path.join(tmpRoot, 'no-such-modes.json'));
+  try {
+    const { res } = await confirm('discovery', 'fail');
+    assert.strictEqual(res._status, 422);
+    const body = JSON.parse(res._body);
+    assert.strictEqual(body.error, 'validation-failed');
+    assert.ok(/check-modes/.test(body.detail), 'it says the modes file was the reason');
+    assert.ok((await read()).some((r) => r.result === 'fail' && r.mode === 'block'));
+  } finally { results().setModesPath(null); }
+});
+
+test('AC4 when saving fails the person is told, and no check is shown as passed', async () => {
+  results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
+  const { res } = await confirm('discovery', 'pass');
+  assert.strictEqual(res._status, 200);
+  assert.ok(/role="alert"/.test(res._body));
+  assert.ok(/not recorded/i.test(res._body));
+  assert.ok(!/passed?\b/i.test(res._body.replace(/<a [^>]*>/g, '')), 'nothing says a check passed');
+  STAGES.discovery.names.forEach((n) => assert.ok(res._body.indexOf(n) === -1, n + ' is not listed'));
+  assert.ok(/href="\/skills\/benefit-metric\/sessions\//.test(res._body), 'the person can still continue');
+  assert.ok(res._body.indexOf('db down') === -1, 'the database message is not shown');
+});
+
+test('AC4 a save failure with a failed check still lists the failure, never a pass', async () => {
+  results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
+  const { res } = await confirm('discovery', 'fail');
+  assert.ok(/not recorded/i.test(res._body) && /why-now/.test(res._body));
+  assert.ok(!/passed?\b/i.test(res._body));
+});
+
+test('AC4 a save failure on definition of ready does not weaken the block', async () => {
+  results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
+  const { res } = await confirm('definition-of-ready', 'fail');
+  assert.strictEqual(res._status, 422);
+});
+
+test('AC5 the command line and the web give the same result for each check', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  for (const stage of Object.keys(STAGES)) {
+    const kind = 'fail';
+    const rel = artefactFor(stage, kind, '-cmp');
+    const cli = validate()(rel, STAGES[stage].gate, tmpRoot);
+    results().wireGateCheckResults(createFakeTestDb());
+    await confirm(stage, kind, { feature: 'cmp', tag: '-cmp' });
+    const saved = await read('t1', 'cmp');
+    assert.deepStrictEqual(saved.map((r) => [r.check_id, r.result]), cli.checks.map((c) => [c.name, c.result]), stage);
+  }
+});
+
+test('the existing stage with no wired store (the usual test setup) is unchanged: a plain redirect, nothing saved', async () => {
+  dropResults();
+  const { res } = await confirm('discovery', 'fail');
+  assert.strictEqual(res._status, 303);
+});
+
+test('a validator that returns no per-check list (a stub) saves nothing and changes nothing', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res } = await confirm('discovery', 'pass', { validate: () => ({ exitCode: 0 }) });
+  assert.strictEqual(res._status, 303);
+  assert.strictEqual((await read()).length, 0);
+});
+
+test('the warning is readable by a screen reader: text label and a role, not colour alone', () => {
+  const html = results().renderGateNotice({ failed: [{ name: 'H4', detail: 'H4 FAIL: <b>x</b>' }], recorded: true, mode: 'warn' }, '/next');
+  assert.ok(/<div[^>]*role="alert"[^>]*>/.test(html));
+  assert.ok(/Warning:/.test(html));
+  assert.ok(html.indexOf('<b>x</b>') === -1 && html.indexOf('&lt;b&gt;') !== -1, 'text is escaped');
+  assert.ok(!/style=|color:/i.test(html), 'no colour is the only signal');
+});
+
+test('NFR performance confirming a stage with recording adds well under 2 seconds', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const started = Date.now();
+  await confirm('definition-of-ready', 'pass');
+  assert.ok(Date.now() - started < 2000);
+});
+
+// ── Production wiring is its own piece of work (AC8) ─────────────────────────
+
+const stripComments = (src) => src.replace(/^\s*\/\/.*$/gm, '');
+
+test('AC8 server.js wires the results store in the database block and the fake-database block, and hands the pool to the confirm handler', () => {
+  const src = stripComments(fs.readFileSync(path.join(root, 'src/web-ui/server.js'), 'utf8'));
+  const dbBlock = src.indexOf('if (process.env.DATABASE_URL) {', src.indexOf('const _userRolesPool'));
+  const real = src.indexOf('wireGateCheckResults(_userRolesPool)');
+  const fake = src.indexOf('wireGateCheckResults(_fakeTestDb)');
+  assert.ok(real !== -1 && fake !== -1, 'both wirings exist');
+  assert.ok(src.lastIndexOf('const _userRolesPool = new Pool(', real) !== -1, 'the real pool is the one wired');
+  assert.ok(/handlePostGateConfirm\(req, res, _pshPool\)/.test(src), 'the confirm handler is given the pool');
+  assert.ok(dbBlock === -1 || real !== dbBlock);
+});
+
+test('AC8 two journeys confirmed through the wired store each read back only their own, differing results', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const fresh = freshJourney();
+  await confirm('discovery', 'pass', { fresh, feature: 'feat-a', tenantId: 'tenant-a', login: 'alice', tag: '-a' });
+  await confirm('benefit-metric', 'fail', { fresh, feature: 'feat-b', tenantId: 'tenant-b', login: 'bob', tag: '-b' });
+  const a = await read('tenant-a', 'feat-a');
+  const b = await read('tenant-b', 'feat-b');
+  assert.deepStrictEqual(a.map((r) => [r.check_id, r.result]), STAGES.discovery.names.map((n) => [n, 'pass']));
+  assert.deepStrictEqual(b.map((r) => [r.check_id, r.result]), [['tier-1-section', 'fail'], ['metric-subsections', 'not-run'], ['metric-fields-populated', 'not-run']]);
+  assert.ok(a.every((r) => r.actor === 'alice') && b.every((r) => r.actor === 'bob'));
+  assert.deepStrictEqual(await read('tenant-a', 'feat-b'), []);
+  assert.deepStrictEqual(await read('tenant-b', 'feat-a'), []);
+});
+
+test('AC8 the real server, started in test mode, reports the results store wired', async () => {
+  const port = 5000 + (process.pid % 900);
+  let output = '';
+  const server = spawn(process.execPath, ['src/web-ui/server.js'], {
+    cwd: root, stdio: ['ignore', 'pipe', 'pipe'],
+    env: Object.assign({}, process.env, {
+      NODE_ENV: 'test', PORT: String(port), DATABASE_URL: '', POSTHOG_KEY: '',
+      GITHUB_CLIENT_ID: 'e2e-test-client-id', GITHUB_CLIENT_SECRET: 'e2e-test-client-secret', SESSION_SECRET: 'e2e-test-session-secret-minimum32chars',
+    }),
+  });
+  server.stdout.on('data', (d) => { output += d; });
+  server.stderr.on('data', (d) => { output += d; });
+  try {
+    for (let i = 0; i < 100 && output.indexOf('[gac-s4]') === -1; i++) await new Promise((r) => setTimeout(r, 200));
+    assert.ok(/\[gac-s4\] gate check results store wired/.test(output), output.slice(-400));
+  } finally { server.kill(); }
+});
+
+// ── The list and the view say what the web now enforces ──────────────────────
+
+test('the check list is still true to the files (scripts/check-gate-list.js passes)', () => {
+  const r = spawnSync(process.execPath, ['scripts/check-gate-list.js'], { cwd: root, encoding: 'utf8' });
+  assert.strictEqual(r.status, 0, r.stdout + r.stderr);
+});
+
+test('the list says the web runs the discovery, benefit metric, definition and test plan checks in warn mode and saves results', () => {
+  const list = JSON.parse(fs.readFileSync(path.join(root, 'governance/check-list.json'), 'utf8'));
+  ['discovery', 'benefit-metric', 'definition', 'test-plan'].forEach((key) => {
+    const gate = list.entries.find((e) => e.type === 'gate' && e.key === key);
+    assert.ok(gate, key);
+    assert.ok(/web/i.test(gate.note || '') && /warn/i.test(gate.note) && /saves? each result|saved/i.test(gate.note), key + ': ' + gate.note);
+    assert.notStrictEqual(gate.enforcement, 'web', key + ' is not refused by the web, it only warns');
+  });
+  const dor = list.entries.find((e) => e.type === 'gate' && e.key === 'definition-of-ready');
+  assert.ok(/saves? each result|saved/i.test(dor.note));
+});
+
+(async () => {
+  let passed = 0; let failed = 0;
+  for (const t of tests) {
+    // Each test starts from no wired store, so one test cannot depend on another's wiring.
+    dropResults();
+    try { await t.fn(); passed++; console.log('  PASS: ' + t.name); } catch (err) { failed++; console.log('  FAIL: ' + t.name + '\n       ' + (err && err.message || err)); }
+  }
+  console.log('\n' + passed + ' passed, ' + failed + ' failed');
+  process.exit(failed ? 1 : 0);
+})();

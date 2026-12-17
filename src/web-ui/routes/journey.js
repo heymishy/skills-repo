@@ -8,6 +8,7 @@ var { requireJourneyAccess, asHttpResponse, POLICY } = require('../middleware/jo
 var { renderChat } = require('../views/chat-view'); // dsh-s3
 var { isEffectivelyAdmin } = require('../modules/impersonation'); // d2
 var _csrf = require('../middleware/csrf'); // d2 -- impersonation exit banner CSRF token
+var _gateChecks = require('../modules/gate-check-results'); // gac-s4
 var { updateJourneyReferenceFiles } = require('../modules/journey-state-persistence');
 var _flagBootstrap = require('../modules/flag-bootstrap'); // bri-s1.3
 var _getProductsNavSummary = require('./products').getProductsNavSummary; // pan-s1 -- shared sidebar products summary
@@ -2778,6 +2779,29 @@ async function handlePostGateConfirm(req, res, pool) {
     if (_costUsd != null) {
       console.info(JSON.stringify({ event: 'stage_cost', journeyId: journeyId, stage: session.skillName, model: (session.usage || {}).model, costUsd: _costUsd, inputTokens: (session.usage || {}).input_tokens, outputTokens: (session.usage || {}).output_tokens }));
     }
+  }
+
+  // gac-s4: run the stage's rule checks and save every result (discovery, benefit-metric, definition, test-plan and
+  // definition-of-ready). A warns-only failure is shown and the person continues; a save failure is said plainly. The
+  // definition of ready refusal just below is unchanged: this block only saves its results first.
+  var _gateStoryRaw = (journey.stories && journey.stories[journey.currentStoryIndex]) || (journey.storyList && journey.storyList[journey.currentStoryIndex]) || null;
+  var _gateRun = await _gateChecks.runAndRecord({
+    stage: session.skillName, absPath: absPath, repoRoot: repoRoot, validate: _validate,
+    tenantId: journey.tenantId || req.session.tenantId || '', featureSlug: journey.featureSlug,
+    storyId: _gateStoryRaw && typeof _gateStoryRaw === 'object' ? (_gateStoryRaw.id || _gateStoryRaw.slug || null) : _gateStoryRaw,
+    actor: req.session.login || ''
+  });
+  if (_gateRun.ran && session.skillName !== 'definition-of-ready' && _gateRun.mode === 'block' && _gateRun.failed.length) {
+    res.writeHead(422, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'validation-failed', mode: 'block', detail: (_gateRun.modeProblem ? _gateRun.modeProblem + '. ' : '') + _gateRun.failed.map(function(c) { return c.detail || c.name; }).join('; ') }));
+    return;
+  }
+  if (_gateChecks.needsNotice(_gateRun)) {
+    var _gateNoticeBody = _gateChecks.renderGateNotice(_gateRun, _gateChecks.CONTINUE_PLACEHOLDER);
+    var _gateNoticeOpts = { title: 'Stage confirmed', bodyContent: _gateNoticeBody, user: { login: req.session.login || '' }, active: 'journey' };
+    _gateChecks.holdRedirectWithPage(res, pool
+      ? await _renderShellWithNav(pool, req.session.tenantId, _gateNoticeOpts)
+      : renderShell(_gateNoticeOpts));
   }
 
   // cdg.4: validate DoR artefact before state write (ADR-023: disk → validate → state)

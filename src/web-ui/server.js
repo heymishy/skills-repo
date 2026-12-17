@@ -94,6 +94,7 @@ const { setUserFlagsAdapter }                                        = require('
 const { setGetRoleForTenant, getRoleForTenant, migrateTeamSchema, resolveRoleForPerson } = require('./modules/user-roles'); // tir-s1 / tir-s7 / sec-perf-s2
 const { migrateIdentityLinksSchema } = require('./modules/identity-links'); // tir-s2
 const { runMigrationOnce } = require('./modules/migration-tracker'); // smt-s1
+const { wireGateCheckResults } = require('./modules/gate-check-results'); // gac-s4
 const { handleStartGoogleLink, handleStartGithubLink, createLinkCallbackHandlers } = require('./routes/account-linking'); // tir-s2
 const { createSettingsHandlers, handlePostThemeToggleClicked } = require('./routes/settings'); // c1 / si-s1
 const { requireAdmin, setGetCurrentRole }                            = require('./middleware/require-admin'); // arl-s2 / sec-perf-s2
@@ -889,6 +890,12 @@ if (process.env.NODE_ENV !== 'test' || process.env.WIRE_SKILL_ADAPTERS === 'true
     runMigrationOnce(_userRolesPool, 'migrateFeatureCollaboratorRemovalsSchema', function() { return migrateFeatureCollaboratorRemovalsSchema(_userRolesPool); }).then(function() {
       console.log('[ep4-s1] feature_collaborator_removals schema ready');
     }).catch(function(err) { console.error('[ep4-s1] feature_collaborator_removals schema migration failed:', err.message); });
+
+    // gac-s4 -- wire the database-backed gate_check_results store (D37: its own wiring, separate from the confirm
+    // handler in routes/journey.js) and create its table. The store is set at once; the migration is idempotent.
+    wireGateCheckResults(_userRolesPool).then(function() {
+      console.log('[gac-s4] gate check results store wired (gate_check_results table ready)');
+    }).catch(function(err) { console.error('[gac-s4] gate_check_results migration failed:', err.message); });
 
     // story-6-conversion-to-independent — wire the conversion route handlers
     // (reuses the organisations table + user-roles.js's resolveRoleForPerson
@@ -2232,6 +2239,11 @@ if (process.env.NODE_ENV === 'test') {
     _pshPool = _fakeTestDb;
     setFeatureEditsPool(_pshPool); // ep2-s4 Task 5 -- fake-test-db already supports feature_edits (see adapters/fake-test-db.js)
     console.log('[bri-s3.2] fake in-memory users/products DB wired (NODE_ENV=test, no DATABASE_URL)');
+
+    // gac-s4: the same results store, backed by the fake database in test mode.
+    wireGateCheckResults(_fakeTestDb).then(function() {
+      console.log('[gac-s4] gate check results store wired (fake database, NODE_ENV=test)');
+    });
 
     // bmau-s1: modulesAdapter was previously only ever wired inside the
     // `if (process.env.DATABASE_URL)` block above (a1's own gap, predating
