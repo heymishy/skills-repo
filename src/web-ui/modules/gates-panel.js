@@ -113,7 +113,7 @@ function buildPanel(opts) {
   return {
     id: opts.id, stageKey: stage.key, stageName: stage.name, kind: gate.kind, kindLabel: KIND_LABEL[gate.kind],
     judged: gate.kind === 'rule' ? 'Code checks this.' : 'A model judges this.',
-    tests: gate.notes.slice(),
+    tests: gate.notes.filter((n, i, all) => !all.some((o, j) => j !== i && o.length >= n.length && o.indexOf(n) !== -1 && (o.length > n.length || j < i))),
     checks: checks.map((c) => ({ id: c.id, name: c.name, where: whereWords(c.surfaces), note: c.note })),
     platformDefault: 'The checks listed here, as the platform ships them: ' + reach + '.',
     reliability: {

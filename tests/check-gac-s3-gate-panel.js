@@ -244,6 +244,150 @@ test('NFR a missing experiments folder gives no old results and no error', () =>
   assert.deepStrictEqual(build('definition-of-ready-ai', { experimentsDir: path.join(os.tmpdir(), 'gac-s3-none-' + process.pid) }).oldResults, []);
 });
 
+test('AC1 a note repeated or contained in a longer note of the same gate is shown once', () => {
+  const real = panel().buildPanel({ list: realList(), picture: picture().buildPicture(realList()), id: 'definition-of-ready-rule', repoRoot: root });
+  assert.strictEqual(real.tests.length, 1);
+});
+
+// ── Task 3: the route (AC2, AC3, AC4, AC7) ───────────────────────────────────
+
+const route = () => require(path.join(root, 'src/web-ui/routes/gates'));
+const posthog = () => require(path.join(root, 'src/web-ui/modules/posthog-server'));
+const alice = () => ({ accessToken: 't', login: 'alice', tenantId: 'tenant-a' });
+const fakePool = () => ({ query: async () => ({ rows: [] }) });
+
+async function call(handler, url, deps) {
+  const real = posthog().capture;
+  posthog().capture = () => {};
+  const res = { status: 0, headers: {}, body: '', writeHead(s, h) { this.status = s; this.headers = h || {}; }, end(b) { this.body = b || ''; } };
+  const query = {};
+  new URL(url, 'http://x').searchParams.forEach((v, k) => { query[k] = v; });
+  try {
+    await route()[handler]({ session: alice(), url, query }, res, fakePool(), deps);
+  } finally {
+    posthog().capture = real;
+  }
+  return res;
+}
+const openGates = (query, deps) => call('handleGetGates', '/gates' + query, deps);
+const openFile = (query, deps) => call('handleGetRuleFile', '/gates/rule-file' + query, deps);
+const panelsIn = (html) => (html.match(/<section id="gate-panel"/g) || []).length;
+
+test('AC2 a link naming a gate opens the view with that gate selected and its panel', async () => {
+  const res = await openGates('?gate=definition-of-ready-ai');
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(panelsIn(res.body), 1);
+  assert.ok(res.body.indexOf('data-gate="definition-of-ready-ai"') !== -1);
+  const selected = res.body.match(/<a class="gv-gate"[^>]*aria-current="true"[^>]*>/g) || [];
+  assert.strictEqual(selected.length, 2, 'the wide and the narrow diagram each mark it');
+  selected.forEach((a) => assert.ok(a.indexOf('data-gate="definition-of-ready-ai"') !== -1));
+  assert.ok(res.body.indexOf('Gate not found') === -1);
+  assert.ok(/<h2 id="gate-panel-title">Selected: Definition of ready, AI verdict gate<\/h2>/.test(res.body));
+});
+
+test('AC2 every gate in the diagram links to its own address, and the page without a gate has no panel', async () => {
+  const res = await openGates('');
+  assert.strictEqual(panelsIn(res.body), 0);
+  assert.ok(res.body.indexOf('Gate not found') === -1);
+  const ids = panel().gateIds(picture().buildPicture(realList()));
+  ids.forEach((id) => {
+    const n = (res.body.match(new RegExp('<a class="gv-gate" href="/gates\\?gate=' + id + '#gate-panel" data-gate="' + id + '"', 'g')) || []).length;
+    assert.strictEqual(n, 2, id);
+  });
+  assert.ok(res.body.indexOf('href="#gates-stage-') === -1 || /<li id="gates-stage-/.test(res.body));
+});
+
+test('AC3 a gate that does not exist loads the view with nothing selected and says so', async () => {
+  const res = await openGates('?gate=no-such-gate');
+  assert.strictEqual(res.status, 200);
+  assert.strictEqual(panelsIn(res.body), 0);
+  assert.ok(res.body.indexOf('Gate not found') !== -1);
+  assert.ok(res.body.indexOf('aria-current="true"') === -1 || !/class="gv-gate"[^>]*aria-current/.test(res.body));
+  assert.ok(res.body.indexOf('class="gv-wide"') !== -1);
+});
+
+test('AC3 a hostile or odd gate name is not reflected and selects nothing', async () => {
+  const hostile = ['<script>alert(1)</script>', '"><img src=x onerror=alert(1)>', '__proto__', 'constructor', '../../etc/passwd', '%00', 'definition-of-ready', ''.padEnd(5000, 'a')];
+  for (const g of hostile) {
+    const res = await openGates('?gate=' + encodeURIComponent(g));
+    assert.strictEqual(res.status, 200, g);
+    assert.strictEqual(panelsIn(res.body), 0, g);
+    assert.ok(res.body.indexOf('Gate not found') !== -1, g);
+    if (g.indexOf('<') !== -1) assert.ok(res.body.indexOf(g) === -1 && res.body.indexOf('onerror') === -1, g);
+  }
+  const twice = await call('handleGetGates', '/gates?gate=review-ai&gate=nope', undefined);
+  assert.strictEqual(twice.status, 200);
+});
+
+test('AC4 the page closes the panel on Escape and returns focus to the gate that opened it', async () => {
+  const res = await openGates('?gate=review-ai');
+  assert.ok(/addEventListener\('keydown'/.test(res.body) && res.body.indexOf("'Escape'") !== -1);
+  assert.ok(res.body.indexOf('.focus()') !== -1 && res.body.indexOf('data-gate') !== -1);
+});
+
+test('AC4 the panel sits after the diagram and can be reached and closed without a mouse', async () => {
+  const res = await openGates('?gate=review-ai');
+  assert.ok(res.body.indexOf('id="gate-panel"') > res.body.indexOf('class="gv-narrow"'));
+  assert.ok(res.body.indexOf('tabindex="-1"') !== -1 && /<a class="gp-close" href="\/gates">/.test(res.body));
+});
+
+test('AC7 the panel links to each cited rule file through the rule file route', async () => {
+  const res = await openGates('?gate=definition-of-ready-ai');
+  assert.ok(res.body.indexOf('href="/gates/rule-file?path=skills%2Fdefinition-of-ready%2FSKILL.md"') !== -1);
+});
+
+// A repository and list for the rule file route.
+function ruleRepo() {
+  const { dir, list } = tempRepo();
+  const listPath = path.join(dir, 'list.json');
+  fs.writeFileSync(listPath, JSON.stringify(list));
+  return { dir, deps: { listPath, repoRoot: dir } };
+}
+
+test('AC7 a rule file opens inside the view as escaped plain text with its version', async () => {
+  const { dir, deps } = ruleRepo();
+  const res = await openFile('?path=' + encodeURIComponent('skills/x/SKILL.md'), deps);
+  assert.strictEqual(res.status, 200);
+  assert.ok(res.body.indexOf('class="sw-sidebar') !== -1 || res.body.indexOf('sw-nav-item') !== -1, 'inside the shell');
+  assert.ok(/<pre[^>]*>[\s\S]*&lt;script&gt;alert\(1\)&lt;\/script&gt; &amp; &quot;quotes&quot;[\s\S]*<\/pre>/.test(res.body));
+  assert.ok(res.body.indexOf('<script>alert(1)</script>') === -1);
+  const hash = crypto.createHash('sha256').update(fs.readFileSync(path.join(dir, 'skills/x/SKILL.md'))).digest('hex');
+  assert.ok(res.body.indexOf(hash) !== -1);
+  assert.ok(res.body.indexOf('skills/x/SKILL.md') !== -1);
+});
+
+test('AC7 a path the list does not cite, a traversal or an encoded path gives 400 and no file text', async () => {
+  const { deps } = ruleRepo();
+  const bad = ['secret.txt', '../secret.txt', '..%2Fsecret.txt', '%2e%2e%2fsecret.txt', '%252e%252e%252fsecret.txt', 'skills/x/../../secret.txt', '/etc/passwd', 'C:\\Windows\\win.ini', 'package.json', ''];
+  for (const p of bad) {
+    // A value with a percent sign is sent as written, so the server decodes it once, as for a browser.
+    const res = await openFile('?path=' + (/%/.test(p) ? p : encodeURIComponent(p)), deps);
+    assert.strictEqual(res.status, 400, p);
+    assert.ok(res.body.indexOf('not cited') === -1 && res.body.indexOf('module.exports') === -1, p);
+    assert.ok(res.body.indexOf('onerror') === -1);
+  }
+  const none = await call('handleGetRuleFile', '/gates/rule-file', deps);
+  assert.strictEqual(none.status, 400);
+  const hostile = await openFile('?path=' + encodeURIComponent('<img src=x onerror=alert(1)>'), deps);
+  assert.strictEqual(hostile.status, 400);
+  assert.ok(hostile.body.indexOf('<img src=x') === -1);
+});
+
+test('AC7 a cited file missing from the deployment says so, with 404', async () => {
+  const { deps } = ruleRepo();
+  const res = await openFile('?path=' + encodeURIComponent('scripts/missing.sh'), deps);
+  assert.strictEqual(res.status, 404);
+  assert.ok(res.body.indexOf('not included in this deployment') !== -1);
+});
+
+test('AC7 the real list: a cited rule file opens, and the panel marks a cited file the deployment lacks', async () => {
+  const res = await openFile('?path=' + encodeURIComponent('skills/definition-of-ready/SKILL.md'));
+  assert.strictEqual(res.status, 200);
+  assert.ok(res.body.indexOf('definition-of-ready') !== -1);
+  const miss = await openFile('?path=' + encodeURIComponent('package.json'));
+  assert.strictEqual(miss.status, 400);
+});
+
 // @@MORE
 
 (async () => {

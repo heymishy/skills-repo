@@ -2,6 +2,7 @@
 
 // gac-s2: GET /gates -- the outer and inner loop diagram and the same content as an ordered list,
 // drawn from governance/check-list.json.
+// gac-s3: ?gate=<id> selects a gate and shows its panel; GET /gates/rule-file shows a rule file the list cites.
 
 const fs = require('fs');
 const path = require('path');
@@ -13,8 +14,11 @@ const { isEffectivelyAdmin } = require('../modules/impersonation');
 const _csrf = require('../middleware/csrf');
 const { buildPicture } = require('../modules/gates-picture');
 const { drawWide, drawNarrow, DIAGRAM_CSS, KIND_LABEL } = require('../modules/gates-svg');
+const { gateId, buildPanel, renderPanel, PANEL_CSS, NOT_FOUND } = require('../modules/gates-panel');
+const { createRuleFileReader } = require('../modules/rule-file-reader');
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
+const REPO_ROOT = path.join(__dirname, '..', '..', '..');
 const ARTEFACTS_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'inner-loop-artefacts.json');
 const COLLAPSE_ABOVE = 8;
 
@@ -128,21 +132,45 @@ function limits(picture) {
   return '<h2>Limits</h2><ul>' + items.filter(Boolean).map((t) => '<li>' + escHtml(t) + '</li>').join('') + '</ul>';
 }
 
-function renderGatesBody(picture) {
+// Each gate in the diagram opens its own address, so a gate can be linked to; the selected one is marked.
+function linkGates(svg, selectedId) {
+  return svg.replace(/<a class="gv-gate" href="#gates-stage-([a-z-]+)" data-stage="\1" data-kind="(rule|ai)"/g, (all, stage, kind) => {
+    const id = gateId(stage, kind);
+    return '<a class="gv-gate" href="/gates?gate=' + id + '#gate-panel" data-gate="' + id + '"' + (id === selectedId ? ' aria-current="true"' : '') +
+      ' data-stage="' + stage + '" data-kind="' + kind + '"';
+  });
+}
+
+// Escape closes the panel and puts focus back on the gate that opened it (the one of the two diagrams that is showing).
+const PANEL_SCRIPT = '<script>(function(){' +
+  "var p=document.getElementById('gate-panel');" +
+  "if(p&&location.hash==='#gate-panel')p.focus();" +
+  "document.addEventListener('keydown',function(e){" +
+  "if(e.key!=='Escape')return;var panel=document.getElementById('gate-panel');if(!panel)return;" +
+  "var id=panel.getAttribute('data-gate');panel.parentNode.removeChild(panel);" +
+  "if(window.history&&history.replaceState)history.replaceState(null,'','/gates');" +
+  "var links=document.querySelectorAll('a.gv-gate[data-gate]'),target=null;" +
+  "for(var i=0;i<links.length;i++){if(links[i].getAttribute('data-gate')===id){links[i].removeAttribute('aria-current');if(links[i].getClientRects().length)target=links[i];}}" +
+  "if(target)target.focus();});" +
+  '})();</script>';
+
+function renderGatesBody(picture, view) {
+  view = view || {};
   const across = entryList(picture.acrossChecks, null, 'check', 'checks');
   const offLoop = picture.offLoopGates.length
     ? '<h2>Gates with no place on either loop</h2><ul>' + picture.offLoopGates.map(entryItem).join('') + '</ul>' : '';
-  return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '</style><div class="gv">' +
+  return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '\n' + PANEL_CSS + '</style><div class="gv">' +
     '<h1>Two loops, and the gates recorded on them</h1>' +
     '<p><strong>This list is not complete.</strong> Continuous integration (CI) jobs that run tests, lint, the build and end-to-end ' +
     'tests are not included, and the records behind the solid lines can be written without passing the step before. ' +
     'See Limits, below the diagram.</p>' +
-    LEGEND + drawWide(picture) + drawNarrow(picture) +
+    LEGEND + linkGates(drawWide(picture), view.selectedId) + linkGates(drawNarrow(picture), view.selectedId) +
+    (view.notFound ? NOT_FOUND : '') + (view.panelHtml || '') +
     limits(picture) +
     '<h2>Stages in order</h2><ol class="gl-stages">' + picture.stages.map((s) => stageItem(picture, s)).join('') + '</ol>' +
     (across ? '<h2>Checks that apply across stages</h2>' + across : '') + offLoop +
     (picture.scopeNote ? '<h2>What the list file says it holds</h2><p>' + escHtml(picture.scopeNote) + '</p>' : '') +
-    '</div>';
+    '</div>' + PANEL_SCRIPT;
 }
 
 function readList(listPath) {
@@ -160,45 +188,116 @@ function artefactNames() {
   return ((file && file.artefacts) || []).map((a) => a.name);
 }
 
-/**
- * GET /gates (behind authGuard).
- * @param {object} req
- * @param {object} res
- * @param {object|null} pool  - database pool for the sidebar's product list
- * @param {{listPath?: string}} [deps]
- */
-async function handleGetGates(req, res, pool, deps) {
-  const session = req.session || {};
-  const list = readList((deps && deps.listPath) || LIST_PATH);
+// The query value of one parameter, or undefined; a repeated parameter is not a single value.
+function queryValue(req, name) {
+  let value;
+  if (req.query && Object.prototype.hasOwnProperty.call(req.query, name)) value = req.query[name];
+  else {
+    try {
+      const all = new URL(req.url || '/', 'http://localhost').searchParams.getAll(name);
+      value = all.length ? all[all.length - 1] : undefined;
+    } catch (err) {
+      value = undefined;
+    }
+  }
+  return value;
+}
+
+async function shellOptions(req, session, pool, title, crumbs, bodyContent) {
   const imp = session.impersonation;
-  const opts = {
-    title: 'Gates',
+  return {
+    title,
     active: 'gates',
     user: { login: session.login || '' },
-    crumbs: ['Gates'],
+    crumbs,
     isAdmin: !!isEffectivelyAdmin(session),
     impersonation: (imp && imp.active && imp.target)
       ? { active: true, targetLogin: imp.target.login, targetTenantId: imp.target.tenantId, csrfToken: await _csrf.generateCsrfToken(req) }
       : null,
-    bodyContent: list
-      ? renderGatesBody(buildPicture(list, artefactNames()))
-      : '<h1>Gates</h1><p>The list of gates and checks is not available on this server.</p>',
+    bodyContent,
   };
+}
+
+async function sendPage(req, res, pool, status, opts) {
   let html = null;
   if (pool) {
     try {
-      html = await renderShellWithNav(pool, session.tenantId, opts);
+      html = await renderShellWithNav(pool, (req.session || {}).tenantId, opts);
     } catch (err) {
       // The page does not depend on the product list: serve it without the sidebar's products.
       console.error('[gates] the sidebar products could not be read: ' + err.message);
     }
   }
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+  res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
   res.end(html || renderShell(opts));
+}
+
+const ruleFileUrl = (file) => '/gates/rule-file?path=' + encodeURIComponent(file);
+
+/**
+ * GET /gates (behind authGuard). With ?gate=<id> that gate is selected and its panel shown.
+ * @param {object} req
+ * @param {object} res
+ * @param {object|null} pool  - database pool for the sidebar's product list
+ * @param {{listPath?: string, repoRoot?: string, experimentsDir?: string}} [deps]
+ */
+async function handleGetGates(req, res, pool, deps) {
+  const session = req.session || {};
+  const repoRoot = (deps && deps.repoRoot) || REPO_ROOT;
+  const list = readList((deps && deps.listPath) || LIST_PATH);
+  let body;
+  if (list) {
+    const picture = buildPicture(list, artefactNames());
+    const view = {};
+    const asked = queryValue(req, 'gate');
+    if (asked !== undefined) {
+      const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir });
+      if (data) {
+        const reader = createRuleFileReader({ repoRoot, list });
+        view.selectedId = data.id;
+        view.panelHtml = renderPanel(data, { fileUrl: ruleFileUrl, exists: reader.exists });
+      } else {
+        view.notFound = true;
+      }
+    }
+    body = renderGatesBody(picture, view);
+  } else {
+    body = '<h1>Gates</h1><p>The list of gates and checks is not available on this server.</p>';
+  }
+  await sendPage(req, res, pool, 200, await shellOptions(req, session, pool, 'Gates', ['Gates'], body));
   if (list) {
     const distinctId = String(session.login || session.userId || session.tenantId || 'anonymous');
     _posthog.capture(distinctId, 'gates_view_opened', { tenant_id: session.tenantId }, { company: session.tenantId });
   }
 }
 
-module.exports = { handleGetGates, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
+const RULE_FILE_MESSAGE = {
+  400: 'That is not a rule file the check list cites, so it cannot be opened.',
+  404: 'The check list cites this file, but it is not included in this deployment.',
+};
+
+/**
+ * GET /gates/rule-file?path=<file> (behind authGuard). Shows the text of a file the check list cites, as plain text
+ * inside the view, with its version (a hash of the text). Any other path is refused before a file is read.
+ */
+async function handleGetRuleFile(req, res, pool, deps) {
+  const session = req.session || {};
+  const list = readList((deps && deps.listPath) || LIST_PATH);
+  const reader = createRuleFileReader({ repoRoot: (deps && deps.repoRoot) || REPO_ROOT, list });
+  const out = reader.read(queryValue(req, 'path'));
+  const back = '<p><a href="/gates">Back to the gates view</a></p>';
+  let body;
+  if (out.status === 200) {
+    body = '<style>' + PAGE_CSS + '\n.gv pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:var(--mono);font-size:12px;color:var(--ink)}</style>' +
+      '<div class="gv"><h1>Rule file</h1><p><code>' + escHtml(out.path) + '</code></p>' +
+      '<p>Version (SHA-256 hash of the text): <code>' + escHtml(out.version) + '</code></p>' +
+      (out.truncated ? '<p>Only the first megabyte is shown.</p>' : '') + back +
+      '<pre tabindex="0" aria-label="Text of ' + escHtml(out.path) + '">' + escHtml(out.text) + '</pre></div>';
+  } else {
+    body = '<div class="gv"><h1>Rule file</h1><div class="gv-notice" role="status"><p>' + escHtml(RULE_FILE_MESSAGE[out.status] || RULE_FILE_MESSAGE[400]) + '</p></div>' + back + '</div>' +
+      '<style>' + PAGE_CSS + '\n' + PANEL_CSS + '</style>';
+  }
+  await sendPage(req, res, pool, out.status, await shellOptions(req, session, pool, 'Rule file', ['Gates', 'Rule file'], body));
+}
+
+module.exports = { handleGetGates, handleGetRuleFile, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
