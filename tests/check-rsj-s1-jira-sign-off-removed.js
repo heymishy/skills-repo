@@ -62,6 +62,13 @@ test('AC2: jira-transition is no longer a valid channel type; github-issue still
   assert.ok(channel.VALID_CHANNEL_TYPES.includes('github-issue'));
 });
 
+test('AC2: recording a sign-off with a jira-transition context is refused and writes nothing', () => {
+  const state = { features: [{ epics: [{ stories: [{ slug: 'x-s1' }] }] }] };
+  const before = JSON.stringify(state);
+  assert.throws(() => channel.processApproveCommentEvent({ actorUsername: 'someone', storySlug: 'x-s1' }, state, jiraContext), /jira-transition.*not supported/i);
+  assert.strictEqual(JSON.stringify(state), before);
+});
+
 test('AC3: the Teams adapter still loads', () => {
   const teams = require(path.join(root, 'src', 'approval-channel', 'adapters', 'teams-adapter.js'));
   assert.strictEqual(typeof teams.handle, 'function');

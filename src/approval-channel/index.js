@@ -186,6 +186,9 @@ function dispatchNotifications(context, payload, opts) {
  * @returns {{ success: boolean, story: object|null }}
  */
 function processApproveCommentEvent(event, pipelineState, context) {
+  // Refuse a removed channel before anything is written (rsj-s1).
+  selectAdapter(context);
+
   if (!event || !event.actorUsername || !event.storySlug) {
     return { success: false, story: null };
   }
