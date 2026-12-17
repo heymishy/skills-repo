@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "definition",
       "health": "green",
-      "updatedAt": "2026-12-17T05:59:19.937Z",
+      "updatedAt": "2026-12-17T20:41:15.081Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53776,6 +53776,66 @@
               "reviewStatus": "passed",
               "highFindings": 0,
               "updatedAt": "2026-12-16T19:57:50.047Z"
+            },
+            {
+              "id": "gac-s10a",
+              "slug": "gac-s10a",
+              "name": "Floors and the organisation rule file format",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 8,
+              "acVerified": 0,
+              "updatedAt": "2026-12-17T20:41:15.081Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
+            },
+            {
+              "id": "gac-s10b",
+              "slug": "gac-s10b",
+              "name": "Read the organisation rule file through the product repository connection",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 8,
+              "acVerified": 0,
+              "updatedAt": "2026-12-17T20:41:15.081Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
+            },
+            {
+              "id": "gac-s10c",
+              "slug": "gac-s10c",
+              "name": "Apply the effective settings on every surface",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 8,
+              "acVerified": 0,
+              "updatedAt": "2026-12-17T20:41:15.081Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
+            },
+            {
+              "id": "gac-s18",
+              "slug": "gac-s18",
+              "name": "Organisation-added checks",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 6,
+              "acVerified": 0,
+              "updatedAt": "2026-12-17T20:41:15.081Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
+            },
+            {
+              "id": "gac-s19",
+              "slug": "gac-s19",
+              "name": "Show the organisation rule file text in the view",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 6,
+              "acVerified": 0,
+              "updatedAt": "2026-12-17T20:41:15.081Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
             }
           ]
         },

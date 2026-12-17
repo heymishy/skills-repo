@@ -13,7 +13,7 @@
 |-----|--------|--------------------|-----------------|
 | Diagram and first panel | Under 2 seconds for up to 100 checks | Timed on staging | gac-s2, gac-s3, gac-s5, gac-s16 |
 | Rule check time | Adds under 2 seconds to stage confirmation | Timed test | gac-s4 |
-| Rule file cache | Up to 5 minutes, with refresh | Test | gac-s10 |
+| Rule file cache | Up to 5 minutes, with refresh | Test | gac-s10b |
 | Tenant CI reads | At most every 15 minutes per tenant | Test | gac-s14 |
 
 **Source:** Design step 2, confirmed by the platform owner.
@@ -25,8 +25,8 @@
 | NFR | Requirement | Standard or clause | Applies to story |
 |-----|-------------|-------------------|-----------------|
 | Authentication | Signed-in only, except the granted read-only route | Discovery | gac-s2, gac-s16 |
-| Authorisation | Tenant isolation; only the named approver approves; only the platform owner changes check mode | Product constraints 2 and 4 | gac-s5, gac-s6, gac-s10, gac-s11, gac-s12, gac-s15, gac-s16 |
-| Input validation | Tenant and repository text is sanitised; malformed files fall back to defaults | MC-SEC-01 | gac-s2, gac-s10, gac-s13 |
+| Authorisation | Tenant isolation; only the named approver approves; only the platform owner changes check mode | Product constraints 2 and 4 | gac-s5, gac-s6, gac-s10a, gac-s10b, gac-s10c, gac-s11, gac-s12, gac-s15, gac-s16 |
+| Input validation | Tenant and repository text is sanitised; malformed files fall back to defaults | MC-SEC-01 | gac-s2, gac-s10b, gac-s13 |
 | Secrets management | Model keys and CI credentials only from the secrets store | Product constraint 12, MC-SEC-02 | gac-s8, gac-s12, gac-s14, gac-s15 |
 | Audit logging | Append-only results, approvals, mode changes and access grants | Product constraint 5 | gac-s4, gac-s6, gac-s11, gac-s12, gac-s15 |
 

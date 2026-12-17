@@ -26,7 +26,7 @@ So that **the view covers what guards our code, not only the platform's gates**.
 
 ## Dependencies
 
-- **Upstream:** gac-s10, gac-s2
+- **Upstream:** gac-s10c, gac-s2
 - **Downstream:** gac-s14
 
 ## Acceptance Criteria

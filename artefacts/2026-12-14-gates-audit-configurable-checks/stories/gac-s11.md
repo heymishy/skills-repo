@@ -27,7 +27,7 @@ So that **our stricter rules apply with a clear record of who agreed**.
 
 ## Dependencies
 
-- **Upstream:** gac-s10, gac-s6, gac-s3
+- **Upstream:** gac-s10c, gac-s18 (for added checks, AC6), gac-s6, gac-s3
 - **Downstream:** gac-s12
 
 ## Acceptance Criteria

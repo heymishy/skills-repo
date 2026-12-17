@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10a, gac-s10b, gac-s10c, gac-s18 and gac-s19 (owner-approved split; see decisions.md and reference/tenant-rules-format.md).**
+
 ## Story: Read an organisation's rule files on every surface and enforce the minimum
 
 **Story ID:** gac-s10
