@@ -53613,11 +53613,11 @@
               "id": "gac-s4",
               "slug": "gac-s4",
               "name": "Run the rule checks in the web interface and record every result",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-17T06:00:06.521Z",
+              "updatedAt": "2026-12-17T06:22:32.667Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 15,
@@ -53627,7 +53627,8 @@
               "acTotal": 8,
               "acVerified": 0,
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s5",
@@ -53670,11 +53671,11 @@
               "id": "gac-s7",
               "slug": "gac-s7",
               "name": "Map every AI-judged check to a test case set or mark it uncovered",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-17T06:00:06.521Z",
+              "updatedAt": "2026-12-17T06:22:32.924Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 12,
@@ -53684,7 +53685,8 @@
               "acTotal": 4,
               "acVerified": 0,
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s8",

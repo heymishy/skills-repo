@@ -38,7 +38,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner signs off
+Proceed: Yes
 Story: Run the rule checks in the web interface and record every result - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s4.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s4-test-plan.md
 
@@ -58,4 +58,4 @@ Oversight level: High
 
 **Oversight level:** High (the epic touches how work is blocked and a new database table)
 **Sign-off required:** Yes, named sign-off before building
-**Signed off by:** Awaiting the owner's sign-off
+**Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "OK proper sign off given, by me, Hamish King" to "As engineering lead, do you sign off gac-s7 to be built, and gac-s4 as well now that its table is confirmed?"
