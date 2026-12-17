@@ -430,7 +430,7 @@ test('AC7 every other cited file exists in the repository, so the panel never li
 const JOURNEY_PATH = path.join(root, 'src/web-ui/routes/journey.js');
 
 // A journey at definition of ready whose validation fails with the given text; returns the response to gate-confirm.
-async function failedReadiness(accept, stderr) {
+async function failedReadiness(accept, stderr, pool) {
   delete require.cache[require.resolve(JOURNEY_PATH)];
   delete require.cache[require.resolve(path.join(root, 'src/web-ui/modules/journey-store'))];
   const journey = require(JOURNEY_PATH);
@@ -454,7 +454,7 @@ async function failedReadiness(accept, stderr) {
   if (typeof journey.setWriteTrace === 'function') journey.setWriteTrace(() => {});
   const res = { _status: null, _headers: {}, _body: '', writeHead(s, h) { this._status = s; Object.assign(this._headers, h || {}); }, setHeader() {}, end(b) { this._body += b || ''; } };
   const req = { session: { accessToken: 't', userId: 1, login: 'user', csrfToken: 'c' }, params: { journeyId: created.journeyId }, body: { _csrf: 'c' }, headers: accept ? { accept } : {} };
-  await journey.handlePostGateConfirm(req, res);
+  await journey.handlePostGateConfirm(req, res, pool);
   return res;
 }
 
@@ -480,7 +480,21 @@ test('AC6 a browser that asks for a page gets a page with the link, and the fail
   assert.ok(res._body.indexOf('<script>alert(1)</script>') === -1 && res._body.indexOf('&lt;script&gt;alert(1)&lt;/script&gt;') !== -1);
 });
 
-// @@MORE
+test('AC6 the failure page uses the shared navigation when the server passes its pool, and is not sniffed', async () => {
+  const queries = [];
+  const pool = { query: async (sql) => { queries.push(String(sql)); return { rows: [] }; } };
+  const res = await failedReadiness('text/html', 'H3: AC section missing', pool);
+  assert.strictEqual(res._status, 422);
+  assert.ok(queries.some((q) => /FROM products/.test(q)), 'the navigation data was fetched through the shared wrapper');
+  assert.strictEqual(res._headers['X-Content-Type-Options'], 'nosniff');
+  assert.ok(res._body.indexOf('<a href="/gates?gate=definition-of-ready-rule">') !== -1);
+});
+
+test('AC6 server.js passes its pool to the gate-confirm handler', () => {
+  const src = fs.readFileSync(path.join(root, 'src/web-ui/server.js'), 'utf8');
+  assert.ok(/handlePostGateConfirm\(req, res, _pshPool\)/.test(src));
+});
+
 
 (async () => {
   let failed = 0;

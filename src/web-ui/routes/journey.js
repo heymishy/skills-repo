@@ -2601,7 +2601,7 @@ function _readJsonBody(req) {
 /**
  * POST /api/journey/:journeyId/gate-confirm — save artefact, build handoff, route to next stage.
  */
-async function handlePostGateConfirm(req, res) {
+async function handlePostGateConfirm(req, res, pool) {
   if (!req.session || !req.session.accessToken) {
     res.writeHead(302, { Location: '/auth/github' });
     res.end();
@@ -2796,8 +2796,10 @@ async function handlePostGateConfirm(req, res) {
       var _gateUrl = '/gates?gate=' + _gatePanel.gateId('definition-of-ready', 'rule');
       var _wantsPage = /text\/html/.test(String((req.headers && req.headers.accept) || ''));
       if (_wantsPage) {
-        res.writeHead(422, { 'Content-Type': 'text/html; charset=utf-8' });
-        res.end(renderShell({
+        res.writeHead(422, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+        // The shared navigation wrapper is used when a pool is available (web-ui-patterns.md); the board relay passes none and never asks for HTML.
+        var _renderFailure = pool ? function (o) { return _renderShellWithNav(pool, req.session.tenantId, Object.assign({ active: 'journey' }, o)); } : function (o) { return Promise.resolve(renderShell(o)); };
+        res.end(await _renderFailure({
           title: 'Definition of ready check failed',
           user: { login: req.session.login || '' },
           bodyContent: '<div class="sw-page-content"><h1>The definition of ready check did not pass</h1>' +
