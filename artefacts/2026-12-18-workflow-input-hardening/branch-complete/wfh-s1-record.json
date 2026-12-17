@@ -1,0 +1,9 @@
+{
+  "storyId": "wfh-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1204",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-18-workflow-input-hardening/plans/wfh-s1-plan.md",
+    "review-record": "artefacts/2026-12-18-workflow-input-hardening/review/wfh-s1-implementation-review.md"
+  }
+}
