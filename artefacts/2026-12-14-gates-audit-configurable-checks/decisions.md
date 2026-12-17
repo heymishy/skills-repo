@@ -208,3 +208,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **gac-s10 is to be split** into three stories: the rule file format and floors (a file `governance/tenant-rules.json` in the organisation's own repository, numbers and switches only, each with a platform minimum), reading it through the existing product repository connection with the tenant isolation test, and moving the validators' hard-coded numbers into one table a tenant can raise. Tenant-added checks and the text view follow later. Given as "sounds good". The format is to be drafted for the owner's approval before the stories are written.
 - **A workflow hardening fix** is to be written as a short-track story; the owner agreed ("OK as you suggest"). Its details are kept out of this public repository until it is fixed.
 - **Production promotion of the gates view is held** by the owner for now ("I'll hold off").
+
+---
+
+## 2026-12-18: gac-s4 contract widened by four test files, and the first and second reviews (Hamish King)
+
+- **Context:** the fix for the review's HIGH finding makes the web run the rule checks outside test mode even when no results store is wired, so four existing tests that use the real validators and never wire a store would receive notice pages when the full test runner (which does not set the test mode variable) runs them.
+- **Decision:** the owner approved adding one line, setting the test mode variable if unset, to `tests/check-csgc-s1-story-extraction-and-gate-confirm.js`, `tests/check-css-s3-journey-correction.js`, `tests/check-dtra-s1-auto-start-review-after-definition.js` and `tests/check-ougl5-gate-confirm-feature-stages.js`. Given in conversation as "Yes" to "Do you approve adding those four test files to gac-s4's contract?"
+- **Also recorded:** the first review failed the story because the web silently skipped every rule check when the store was unwired; the fix skips only in test mode and otherwise shows "Not recorded" and logs the unwired store. The same fix added a notice page reached by redirect, so refreshing the warning saves nothing more.
