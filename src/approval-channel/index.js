@@ -40,14 +40,25 @@
 'use strict';
 
 // Valid approval channel adapter types (Phase 2: github-issue only;
-// Phase 3 will add jira-transition, confluence-comment, slack-reaction).
+// Phase 3 will add confluence-comment, slack-reaction).
 const VALID_CHANNEL_TYPES = [
   'github-issue',
-  'jira-transition',
   'confluence-comment',
   'slack-reaction',
   'manual',
 ];
+
+// Channels that were removed. Selecting one is refused, never silently
+// replaced by another channel (rsj-s1).
+const REMOVED_CHANNEL_TYPES = ['jira-transition'];
+
+function refuseRemovedChannel(type) {
+  if (REMOVED_CHANNEL_TYPES.includes(type)) {
+    throw new Error('Approval channel "' + type + '" is not supported: the Jira sign-off route was removed. ' +
+      'Set channel_hints.approval.type (or approval_channel) in context.yml to a supported channel such as github-issue.');
+  }
+  return type;
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // selectAdapter
@@ -64,10 +75,10 @@ const VALID_CHANNEL_TYPES = [
 function selectAdapter(context) {
   const hints = (context && context.channel_hints) || {};
   if (hints.approval && hints.approval.type) {
-    return hints.approval.type;
+    return refuseRemovedChannel(hints.approval.type);
   }
   if (context && context.approval_channel) {
-    return context.approval_channel;
+    return refuseRemovedChannel(context.approval_channel);
   }
   return null;
 }
@@ -128,6 +139,9 @@ function dispatchNotifications(context, payload, opts) {
   const warnings   = [];
   const hints      = (context && context.channel_hints) || {};
 
+  // Refuse a removed channel before anything is dispatched (rsj-s1).
+  selectAdapter(context);
+
   // IDE channel — always dispatched when configured (AC4 regression guard).
   // If no ide hint is set, default to vscode as the fallback target.
   const ideTarget = hints.ide || 'vscode';
@@ -172,6 +186,9 @@ function dispatchNotifications(context, payload, opts) {
  * @returns {{ success: boolean, story: object|null }}
  */
 function processApproveCommentEvent(event, pipelineState, context) {
+  // Refuse a removed channel before anything is written (rsj-s1).
+  selectAdapter(context);
+
   if (!event || !event.actorUsername || !event.storySlug) {
     return { success: false, story: null };
   }

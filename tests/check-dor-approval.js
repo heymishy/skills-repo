@@ -480,7 +480,7 @@ console.log('\n[dor-approval] NFR: Consistency (MC-CONSIST-02)');
 // channel-hints-schema-values-match-adapter-enum
 (function() {
   // VALID_CHANNEL_TYPES from the module is the canonical enum.
-  const expected = ['github-issue', 'jira-transition', 'confluence-comment', 'slack-reaction', 'manual'];
+  const expected = ['github-issue', 'confluence-comment', 'slack-reaction', 'manual'];
 
   const allPresent = expected.every(function(t) { return VALID_CHANNEL_TYPES.includes(t); });
   assert(allPresent,
