@@ -42,3 +42,11 @@
 ## Allowed files
 
 Only the contract's estimated touch points plus this plan, `server.js` passing the pool to the handler (inside the already named file), and the two named existing tests if they need edits.
+
+## Changes after independent review
+
+- An unwired store is skipped only when NODE_ENV is test. Anywhere else the checks still run and the person is told the result was not recorded; the log names "Adapter not wired: gateCheckResultsStore". A validator that returns no per-check list (a stub) still records nothing.
+- Post-redirect-get: the confirm keeps its 303. A warning or a recording problem is kept in the session and the redirect points at `GET /journey/:journeyId/gate-notice`, which shows it and links Continue to the redirect the confirm would have sent (only a path on this site is ever linked). Refreshing the page saves nothing.
+- Block mode on the four warn-only stages (only when the modes file cannot be read) refuses after the stage is already recorded as complete, because the web records completion in the chat turn before gate confirm. The refusal text and the check list notes say so; the check was not moved because moving it before completion would not change what has already been recorded.
+- The pool parameter of handlePostGateConfirm is named `pool`, as gac-s3 named it.
+- The rule version hashes the whole validator file, so any edit to it changes the version of every later result.

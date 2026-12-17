@@ -304,19 +304,29 @@ async function confirm(stage, kind, opts) {
   const req = { session: { accessToken: 'tok', userId: 1, login: opts.login || 'alice', tenantId: opts.tenantId || 't1', csrfToken: 'c' }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
   const res = makeRes();
   await journey.handlePostGateConfirm(req, res);
-  return { res, journeyId: j.journeyId, journey, store };
+  // Post-redirect-get: a notice is shown on the page the confirm redirects to, never as the answer to the POST.
+  let page = null;
+  if (res._status === 303 && /\/gate-notice$/.test(res._headers.Location || '')) {
+    page = makeRes();
+    await journey.handleGetGateNotice(req, page);
+  }
+  return { res, page, req, journeyId: j.journeyId, journey, store };
 }
+
+const noticeUrl = (journeyId) => '/journey/' + journeyId + '/gate-notice';
 
 const read = (tenantId, feature) => results().readResults({ tenantId: tenantId || 't1', featureSlug: feature || 'feat' });
 
 test('AC2 a failing warns-only check lets the stage continue, is announced, and is saved', async () => {
   results().wireGateCheckResults(createFakeTestDb());
-  const { res } = await confirm('discovery', 'fail');
-  assert.strictEqual(res._status, 200, 'a warning page replaces the redirect');
-  assert.ok(/role="alert"/.test(res._body), 'announced by role');
-  assert.ok(/Warning:/.test(res._body), 'and by text, not colour alone');
-  assert.ok(/why-now/.test(res._body), 'names the failed check');
-  const cont = /href="(\/skills\/benefit-metric\/sessions\/[^"]+\/chat)"/.exec(res._body);
+  const { res, page, journeyId } = await confirm('discovery', 'fail');
+  assert.strictEqual(res._status, 303, 'the POST still redirects (post-redirect-get)');
+  assert.strictEqual(res._headers.Location, noticeUrl(journeyId));
+  assert.strictEqual(page._status, 200);
+  assert.ok(/role="alert"/.test(page._body), 'announced by role');
+  assert.ok(/Warning:/.test(page._body), 'and by text, not colour alone');
+  assert.ok(/why-now/.test(page._body), 'names the failed check');
+  const cont = /href="(\/skills\/benefit-metric\/sessions\/[^"]+\/chat)"/.exec(page._body);
   assert.ok(cont, 'the person can continue to the next stage');
   const rows = await read();
   assert.ok(rows.some((r) => r.check_id === 'why-now' && r.result === 'fail' && r.mode === 'warn'));
@@ -336,9 +346,9 @@ test('AC1 a passing stage redirects as before and saves one passing row for each
 ['benefit-metric', 'definition', 'test-plan'].forEach((stage) => {
   test('AC1 AC2 ' + stage + ' runs in warn mode: a failure advances with a warning and is saved', async () => {
     results().wireGateCheckResults(createFakeTestDb());
-    const { res } = await confirm(stage, 'fail');
-    assert.strictEqual(res._status, 200, stage);
-    assert.ok(/role="alert"/.test(res._body) && /Warning:/.test(res._body));
+    const { res, page } = await confirm(stage, 'fail');
+    assert.strictEqual(res._status, 303, stage);
+    assert.ok(page && /role="alert"/.test(page._body) && /Warning:/.test(page._body));
     const rows = await read();
     assert.strictEqual(rows.length, STAGES[stage].names.length);
     assert.ok(rows.some((r) => r.result === 'fail' && r.mode === 'warn' && r.stage === stage));
@@ -350,7 +360,8 @@ test('AC3 a definition of ready failure still blocks with the same 422 body, and
   const expected = run('definition-of-ready', 'fail');
   const { res } = await confirm('definition-of-ready', 'fail');
   assert.strictEqual(res._status, 422);
-  assert.deepStrictEqual(JSON.parse(res._body), { error: 'validation-failed', exitCode: expected.exitCode, detail: expected.stderr });
+  const body = JSON.parse(res._body);
+  assert.deepStrictEqual({ error: body.error, exitCode: body.exitCode, detail: body.detail }, { error: 'validation-failed', exitCode: expected.exitCode, detail: expected.stderr });
   const rows = await read();
   assert.deepStrictEqual(rows.map((r) => r.check_id), STAGES['definition-of-ready'].names);
   assert.strictEqual(rows.find((r) => r.check_id === 'H4').result, 'fail');
@@ -375,27 +386,85 @@ test('AC3 a stage whose mode is block (a modes file that could not be read) refu
     const body = JSON.parse(res._body);
     assert.strictEqual(body.error, 'validation-failed');
     assert.ok(/check-modes/.test(body.detail), 'it says the modes file was the reason');
+    assert.ok(/already recorded as complete/.test(body.detail), 'it says the stage was already recorded as complete');
     assert.ok((await read()).some((r) => r.result === 'fail' && r.mode === 'block'));
   } finally { results().setModesPath(null); }
 });
 
 test('AC4 when saving fails the person is told, and no check is shown as passed', async () => {
   results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
-  const { res } = await confirm('discovery', 'pass');
-  assert.strictEqual(res._status, 200);
-  assert.ok(/role="alert"/.test(res._body));
-  assert.ok(/not recorded/i.test(res._body));
-  assert.ok(!/passed?\b/i.test(res._body.replace(/<a [^>]*>/g, '')), 'nothing says a check passed');
-  STAGES.discovery.names.forEach((n) => assert.ok(res._body.indexOf(n) === -1, n + ' is not listed'));
-  assert.ok(/href="\/skills\/benefit-metric\/sessions\//.test(res._body), 'the person can still continue');
-  assert.ok(res._body.indexOf('db down') === -1, 'the database message is not shown');
+  const { res, page } = await confirm('discovery', 'pass');
+  assert.strictEqual(res._status, 303);
+  assert.strictEqual(page._status, 200);
+  assert.ok(/role="alert"/.test(page._body));
+  assert.ok(/not recorded/i.test(page._body));
+  assert.ok(!/passed?\b/i.test(page._body.replace(/<a [^>]*>/g, '')), 'nothing says a check passed');
+  STAGES.discovery.names.forEach((n) => assert.ok(page._body.indexOf(n) === -1, n + ' is not listed'));
+  assert.ok(/href="\/skills\/benefit-metric\/sessions\//.test(page._body), 'the person can still continue');
+  assert.ok(page._body.indexOf('db down') === -1, 'the database message is not shown');
+});
+
+test('M1 refreshing the notice page saves nothing more; only a new confirm adds rows', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { page, req, journey, journeyId } = await confirm('discovery', 'fail');
+  const before = (await read()).length;
+  for (let i = 0; i < 3; i++) {
+    const again = makeRes();
+    await journey.handleGetGateNotice(req, again);
+    assert.strictEqual(again._status, 200);
+    assert.strictEqual(again._body, page._body);
+  }
+  assert.strictEqual((await read()).length, before);
+  const other = makeRes();
+  await journey.handleGetGateNotice(Object.assign({}, req, { params: { journeyId: 'someone-elses-journey' } }), other);
+  assert.strictEqual(other._status, 303, 'another journey has no notice here');
+  assert.ok(!/gate-notice/.test(other._headers.Location || ''));
+  assert.ok(journeyId);
+});
+
+test('M1 the notice never redirects anywhere but a path on this site', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { req, journey } = await confirm('discovery', 'fail');
+  req.session.gateNotice.next = '//evil.example/steal';
+  const page = makeRes();
+  await journey.handleGetGateNotice(req, page);
+  assert.ok(page._body.indexOf('evil.example') === -1);
+  assert.ok(/href="\/journey"/.test(page._body));
+  req.session.gateNotice.next = 'https://evil.example/';
+  const page2 = makeRes();
+  await journey.handleGetGateNotice(req, page2);
+  assert.ok(page2._body.indexOf('evil.example') === -1);
+});
+
+test('L1 hostile text in the artefact is escaped in the notice', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const hostile = '# Test plan\n**Story reference:** artefacts/f/<svg/onload=alert(1)>.md\n';
+  const { journey, store } = freshJourney();
+  store._clear();
+  const j = store.createJourney('feat');
+  const sid = 'sid-hostile';
+  store.setActiveSession(j.journeyId, sid, 'test-plan');
+  const rel = writeFile('artefacts/f/hostile-plan.md', hostile);
+  journey.setJourneyStoreModule(store); journey.setRegisterHtmlSession(() => {}); journey.setLinkSessionToJourney(() => {}); journey.setRepoRoot(tmpRoot);
+  journey.setGetHtmlSession((s) => (s === sid ? { skillName: 'test-plan', done: true, artefactPath: rel, artefactContent: hostile, journeyId: j.journeyId, turns: [], systemPrompt: 't' } : null));
+  journey.setValidate(validate()); journey.setPipelineStateWriter(() => {}); journey.setWriteTrace(() => {});
+  const req = { session: { accessToken: 'tok', login: '<img src=x onerror=alert(2)>', tenantId: 't1', csrfToken: 'c' }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
+  const res = makeRes();
+  await journey.handlePostGateConfirm(req, res);
+  const page = makeRes();
+  await journey.handleGetGateNotice(req, page);
+  assert.ok(/TEST_PLAN_COMPLETE FAIL/.test(page._body) || /story-readable|story-reference/.test(page._body), page._body.slice(0, 300));
+  assert.ok(page._body.indexOf('<svg/onload') === -1 && page._body.indexOf('<img src=x') === -1, 'raw markup is not in the page');
+  assert.ok(page._body.indexOf('&lt;svg/onload') !== -1, 'it is shown as text');
+  const html = results().renderGateNotice({ failed: [{ name: '<script>alert(1)</script>', detail: '"><script>x</script>' }], recorded: true }, 'javascript:alert(1)');
+  assert.ok(html.indexOf('<script>') === -1);
 });
 
 test('AC4 a save failure with a failed check still lists the failure, never a pass', async () => {
   results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
-  const { res } = await confirm('discovery', 'fail');
-  assert.ok(/not recorded/i.test(res._body) && /why-now/.test(res._body));
-  assert.ok(!/passed?\b/i.test(res._body));
+  const { page } = await confirm('discovery', 'fail');
+  assert.ok(/not recorded/i.test(page._body) && /why-now/.test(page._body));
+  assert.ok(!/passed?\b/i.test(page._body));
 });
 
 test('AC4 a save failure on definition of ready does not weaken the block', async () => {
@@ -417,10 +486,46 @@ test('AC5 the command line and the web give the same result for each check', asy
   }
 });
 
-test('the existing stage with no wired store (the usual test setup) is unchanged: a plain redirect, nothing saved', async () => {
+test('H1 in test mode (NODE_ENV=test) an unwired store skips the checks: a plain redirect, nothing saved', async () => {
   dropResults();
-  const { res } = await confirm('discovery', 'fail');
-  assert.strictEqual(res._status, 303);
+  const was = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'test';
+  try {
+    const { res, page } = await confirm('discovery', 'fail');
+    assert.strictEqual(res._status, 303);
+    assert.strictEqual(page, null);
+  } finally { if (was === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = was; }
+});
+
+test('H1 outside test mode an unwired store is never skipped: the person is told, and the log names the adapter', async () => {
+  dropResults();
+  const was = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  const logged = [];
+  const realError = console.error;
+  console.error = (...a) => { logged.push(a.join(' ')); };
+  try {
+    const { res, page } = await confirm('discovery', 'pass');
+    assert.strictEqual(res._status, 303);
+    assert.ok(page && /role="alert"/.test(page._body) && /not recorded/i.test(page._body));
+    assert.ok(!/passed?\b/i.test(page._body.replace(/<a [^>]*>/g, '')));
+    assert.ok(logged.some((l) => /Adapter not wired: gateCheckResultsStore/.test(l)), logged.join('|'));
+    const direct = await results().runAndRecord({ stage: 'discovery', absPath: path.join(tmpRoot, artefactFor('discovery', 'pass')), repoRoot: tmpRoot, validate: validate(), tenantId: 't1', featureSlug: 'feat', actor: 'alice' });
+    assert.strictEqual(direct.recorded, false);
+    assert.ok(/Adapter not wired: gateCheckResultsStore/.test(direct.saveError));
+  } finally { console.error = realError; if (was === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = was; }
+});
+
+test('H1 outside test mode an unwired store still leaves the definition of ready refusal in place', async () => {
+  dropResults();
+  const was = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
+  const realError = console.error;
+  console.error = () => {};
+  try {
+    const { res } = await confirm('definition-of-ready', 'fail');
+    assert.strictEqual(res._status, 422);
+  } finally { console.error = realError; if (was === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = was; }
 });
 
 test('a validator that returns no per-check list (a stub) saves nothing and changes nothing', async () => {

@@ -61,7 +61,8 @@ function readCheckModes(file) {
 
 // ── Rule version ─────────────────────────────────────────────────────────────
 
-// A short hash of the validator's source, so it changes whenever the validator does. Line endings are ignored so
+// A short hash of the validator's source, so it changes whenever the validator does. It hashes the whole validator
+// file, so any edit to it (a comment, or a check this stage does not run) changes the version of every later result. Line endings are ignored so
 // that the same source gives the same version on every machine.
 function ruleVersionOf(file) {
   const text = fs.readFileSync(file, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
@@ -177,7 +178,10 @@ async function readResults(query) {
 // reports no per-check results. Never throws for a failed save: that is reported in the result.
 async function runAndRecord(args) {
   const gate = STAGE_GATES[args.stage];
-  if (!gate || !isWired()) return { ran: false };
+  if (!gate) return { ran: false };
+  // Only the test server (NODE_ENV=test) may run without the store. Anywhere else an unwired store is a fault: the
+  // checks still run and the person is told the result was not recorded (the save below throws "Adapter not wired").
+  if (!isWired() && process.env.NODE_ENV === 'test') return { ran: false };
   let validation;
   try {
     validation = args.validate(args.absPath, gate, args.repoRoot);
@@ -199,7 +203,7 @@ async function runAndRecord(args) {
     outcome.recorded = true;
   } catch (err) {
     outcome.saveError = err && err.message;
-    console.error('[gac-s4] saving check results failed:', outcome.saveError);
+    console.error('[gac-s4] saving check results failed (' + (isWired() ? 'store error' : 'gateCheckResultsStore not wired') + '):', outcome.saveError);
   }
   return outcome;
 }
@@ -213,6 +217,11 @@ function needsNotice(outcome) {
 
 // The page body: a warning or a recording problem, announced by role and by its words, then a way to continue.
 // Nothing here says a check passed. `next` is the address the confirm would have redirected to.
+// Only a path on this site is ever linked: anything else becomes the journey list.
+function safeNext(next) {
+  return typeof next === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(next) ? next : '/journey';
+}
+
 function renderGateNotice(outcome, next) {
   const parts = ['<div class="sw-page-content">', '<h1>Stage confirmed</h1>'];
   if (outcome.validatorError) {
@@ -229,31 +238,42 @@ function renderGateNotice(outcome, next) {
       parts.push('<p>The result of each rule check was recorded.</p>');
     }
   }
-  parts.push('<p><a class="sw-btn sw-btn--primary" href="' + escHtml(next) + '">Continue</a></p>', '</div>');
+  parts.push('<p><a class="sw-btn sw-btn--primary" href="' + escHtml(safeNext(next)) + '">Continue</a></p>', '</div>');
   return parts.join('');
 }
 
-// Holds the redirect the confirm step would send and sends `html` (with the redirect address filled in where the
-// page has the placeholder) in its place. Any other response goes through untouched.
-const CONTINUE_PLACEHOLDER = '__GATE_CONTINUE__';
-function holdRedirectWithPage(res, html) {
+// Post-redirect-get. The confirm step is a POST, so a notice must not be its answer: refreshing it would send the
+// confirm again and save a second set of rows. Instead the notice is kept in the person's session and the redirect is
+// pointed at a small GET page (noticePath) that shows it. The redirect the confirm would have sent is kept in the
+// session too and is linked from that page as Continue; nothing the person or an artefact supplies becomes a target.
+const noticePath = (journeyId) => '/journey/' + encodeURIComponent(journeyId) + '/gate-notice';
+
+function holdRedirectForNotice(res, session, journeyId, outcome) {
   const writeHead = res.writeHead.bind(res);
-  const end = res.end.bind(res);
-  let held = null;
   res.writeHead = function (status, headers) {
-    if (status === 303 && headers && headers.Location) { held = headers.Location; return res; }
+    if (status === 303 && headers && headers.Location) {
+      session.gateNotice = {
+        journeyId,
+        next: headers.Location,
+        validatorError: !!outcome.validatorError,
+        recorded: !!outcome.recorded,
+        failed: (outcome.failed || []).map((c) => ({ name: String(c.name).slice(0, 80), detail: c.detail ? String(c.detail).slice(0, 500) : '' })),
+      };
+      return writeHead(303, Object.assign({}, headers, { Location: noticePath(journeyId) }));
+    }
     return writeHead(status, headers);
   };
-  res.end = function (body) {
-    if (held === null) return end(body);
-    writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    return end(html.split(escHtml(CONTINUE_PLACEHOLDER)).join(escHtml(held)));
-  };
+}
+
+// The notice kept for this journey in the session, or null.
+function noticeFor(session, journeyId) {
+  const n = session && session.gateNotice;
+  return n && n.journeyId === journeyId ? n : null;
 }
 
 module.exports = {
   STAGE_GATES, readCheckModes, setModesPath, ruleVersion, ruleVersionOf,
   setStore, isWired, migrateGateCheckResultsSchema, wireGateCheckResults,
   buildRows, saveResults, readResults, runAndRecord,
-  needsNotice, renderGateNotice, holdRedirectWithPage, CONTINUE_PLACEHOLDER,
+  needsNotice, renderGateNotice, holdRedirectForNotice, noticeFor, noticePath, safeNext,
 };

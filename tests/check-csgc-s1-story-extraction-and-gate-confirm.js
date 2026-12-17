@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// gac-s4: gate confirm records rule check results unless the server is in test mode; this test wires no results store.
+process.env.NODE_ENV = process.env.NODE_ENV || 'test';
 /**
  * check-csgc-s1-story-extraction-and-gate-confirm.js -- csgc-s1
  * Story: artefacts/2026-08-17-canvas-story-extraction-gate-confirm-gap/stories/csgc-s1-story-extraction-regression-test-and-gate-confirm-investigation.md

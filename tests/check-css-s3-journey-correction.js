@@ -1,4 +1,6 @@
 'use strict';
+// gac-s4: gate confirm records rule check results unless the server is in test mode; this test wires no results store.
+process.env.NODE_ENV = process.env.NODE_ENV || 'test';
 // check-css-s3-journey-correction.js
 // Integration test for css-s3 AC2's journey-correction half (Task 7): when
 // _pipelineStateWriter reports a resolved conflict, handlePostGateConfirm

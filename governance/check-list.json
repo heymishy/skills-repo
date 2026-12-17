@@ -106,7 +106,7 @@
         "line": 27,
         "text": "GATE_TO_JOURNEY_STAGE['discovery-approved']    = 'discovery';"
       },
-      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks."
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
     },
     {
       "origin": "found by script",
@@ -140,7 +140,7 @@
         "line": 28,
         "text": "GATE_TO_JOURNEY_STAGE['benefit-metric-active'] = 'benefit-metric';"
       },
-      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks."
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
     },
     {
       "origin": "found by script",
@@ -173,7 +173,7 @@
         "line": 29,
         "text": "GATE_TO_JOURNEY_STAGE['definition-complete']   = 'definition';"
       },
-      "note": "The validator looks at one story file: at least 3 acceptance criteria, an Out of Scope section and a complexity rating. In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks."
+      "note": "The validator looks at one story file: at least 3 acceptance criteria, an Out of Scope section and a complexity rating. In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
     },
     {
       "origin": "found by script",
@@ -269,7 +269,7 @@
         "line": 30,
         "text": "GATE_TO_JOURNEY_STAGE['test-plan-complete']    = 'test-plan';"
       },
-      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks."
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
     },
     {
       "origin": "found by script",
@@ -284,7 +284,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -652,7 +652,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1094,7 +1094,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1148,7 +1148,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1203,7 +1203,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1258,7 +1258,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1313,7 +1313,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1368,7 +1368,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1423,7 +1423,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1478,7 +1478,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1533,7 +1533,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1588,7 +1588,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -2620,7 +2620,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -2695,7 +2695,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2810,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],

@@ -2793,16 +2793,12 @@ async function handlePostGateConfirm(req, res, pool) {
   });
   if (_gateRun.ran && session.skillName !== 'definition-of-ready' && _gateRun.mode === 'block' && _gateRun.failed.length) {
     res.writeHead(422, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'validation-failed', mode: 'block', detail: (_gateRun.modeProblem ? _gateRun.modeProblem + '. ' : '') + _gateRun.failed.map(function(c) { return c.detail || c.name; }).join('; ') }));
+    res.end(JSON.stringify({ error: 'validation-failed', mode: 'block', detail: (_gateRun.modeProblem ? _gateRun.modeProblem + '. ' : '') + 'The stage is already recorded as complete; this refusal stops the move on to the next stage. ' + _gateRun.failed.map(function(c) { return c.detail || c.name; }).join('; ') }));
     return;
   }
-  if (_gateChecks.needsNotice(_gateRun)) {
-    var _gateNoticeBody = _gateChecks.renderGateNotice(_gateRun, _gateChecks.CONTINUE_PLACEHOLDER);
-    var _gateNoticeOpts = { title: 'Stage confirmed', bodyContent: _gateNoticeBody, user: { login: req.session.login || '' }, active: 'journey' };
-    _gateChecks.holdRedirectWithPage(res, pool
-      ? await _renderShellWithNav(pool, req.session.tenantId, _gateNoticeOpts)
-      : renderShell(_gateNoticeOpts));
-  }
+  // A warning or a recording problem is shown on the page the redirect goes to (post-redirect-get), so refreshing it
+  // cannot confirm the stage a second time.
+  if (_gateChecks.needsNotice(_gateRun)) _gateChecks.holdRedirectForNotice(res, req.session, journeyId, _gateRun);
 
   // cdg.4: validate DoR artefact before state write (ADR-023: disk → validate → state)
   if (session.skillName === 'definition-of-ready') {
@@ -3200,6 +3196,29 @@ async function handlePostGateConfirm(req, res, pool) {
     res.writeHead(303, { Location: '/skills/' + nextStage + '/sessions/' + newSid + '/chat' });
     res.end();
   }
+}
+
+/**
+ * gac-s4: GET /journey/:journeyId/gate-notice -- the warning or "not recorded" notice a gate confirm left in this
+ * person's session. A GET, so refreshing it saves nothing. With no notice for this journey it goes to the journey.
+ */
+async function handleGetGateNotice(req, res, pool) {
+  if (!req.session || !req.session.accessToken) {
+    res.writeHead(302, { Location: '/auth/github' });
+    res.end();
+    return;
+  }
+  var journeyId = req.params && req.params.journeyId;
+  var notice = _gateChecks.noticeFor(req.session, journeyId);
+  if (!notice) {
+    res.writeHead(303, { Location: '/journey/' + encodeURIComponent(journeyId || '') });
+    res.end();
+    return;
+  }
+  var opts = { title: 'Stage confirmed', bodyContent: _gateChecks.renderGateNotice(notice, notice.next), user: { login: req.session.login || '' }, active: 'journey' };
+  var html = pool ? await _renderShellWithNav(pool, req.session.tenantId, opts) : renderShell(opts);
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+  res.end(html);
 }
 
 /**
@@ -5746,6 +5765,7 @@ module.exports = {
   handlePostStories,
   extractStoryIdsFromDefinitionArtefact,
   handleGetJourneyComplete,
+  handleGetGateNotice, // gac-s4
   handleGetStageControls,
   handlePostEstimate,
   handlePostSpike,
