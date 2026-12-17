@@ -47,8 +47,10 @@ jobs:
 
       - name: Derive story slug for trace
         id: story_slug
+        env:
+          HEAD_REF: ${{ github.head_ref }}
         run: |
-          BRANCH="${{ github.head_ref }}"
+          BRANCH="$HEAD_REF"
           SLUG=$(echo "$BRANCH" | grep -oE '[a-z][a-z0-9]*\.[0-9]+(\.[0-9]+)?' | head -1 || echo "")
           echo "slug=${SLUG}" >> "$GITHUB_OUTPUT"
           echo "[story_slug] Derived: ${SLUG:-none}"
@@ -106,6 +108,7 @@ jobs:
         id: resolve_feature
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           OVERRIDE='${{ steps.ci_attach_cfg.outputs.feature_slug_override }}'
           if [ -n "${OVERRIDE}" ]; then
@@ -124,7 +127,7 @@ jobs:
                 const fs = require('fs');
                 const stateObj = JSON.parse(fs.readFileSync('.github/pipeline-state.json', 'utf8'));
                 process.stdout.write(extractFeatureSlugFromBranchName(process.argv[1], stateObj));
-              " '${{ github.head_ref }}' 2>/dev/null || echo "")
+              " "$HEAD_REF" 2>/dev/null || echo "")
               if [ -n "${BRANCH_SLUG}" ]; then
                 echo "slug=${BRANCH_SLUG}" >> "$GITHUB_OUTPUT"
                 echo "slug_source=branch-name" >> "$GITHUB_OUTPUT"
