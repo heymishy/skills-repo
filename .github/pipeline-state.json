@@ -53917,20 +53917,24 @@
           "id": "rsj-s1",
           "slug": "rsj-s1",
           "name": "Remove the unused Jira sign-off route",
-          "stage": "definition-of-ready",
+          "stage": "definition-of-done",
           "health": "green",
           "acTotal": 3,
-          "acVerified": 0,
-          "updatedAt": "2026-12-17T05:21:00.169Z",
+          "acVerified": 3,
+          "updatedAt": "2026-12-17T06:04:43.790Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
             "status": "written",
-            "totalTests": 3,
-            "passing": 0,
+            "totalTests": 8,
+            "passing": 8,
             "artefact": "artefacts/2026-12-17-remove-jira-sign-off/test-plans/rsj-s1-test-plan.md"
           },
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "verifyStatus": "passed",
+          "prStatus": "merged",
+          "dodStatus": "complete",
+          "releaseReady": true
         }
       ]
     }

@@ -1,0 +1,9 @@
+{
+  "storyId": "rsj-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1200",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-17-remove-jira-sign-off/plans/rsj-s1-plan.md",
+    "review-record": "artefacts/2026-12-17-remove-jira-sign-off/review/rsj-s1-implementation-review.md"
+  }
+}
