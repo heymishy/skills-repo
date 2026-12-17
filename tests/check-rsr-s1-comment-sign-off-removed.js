@@ -62,5 +62,19 @@ test('AC2: nothing under scripts, src or .github/workflows runs or loads the scr
   assert.deepStrictEqual(found, []);
 });
 
-console.log('\n[rsr-s1] ' + passed + ' passed, ' + failed + ' failed');
+// Approvers are sent to the normal definition of ready sign-off, not to the removed command.
+test('the approval notification points at the definition of ready sign-off', () => {
+  const { buildNotificationPayload } = require(path.join(root, 'src', 'approval-channel', 'index.js'));
+  const text = buildNotificationPayload('story', 'squad', {}).approvalActionDescription;
+  assert.doesNotMatch(text, /approve-dor/);
+  assert.match(text, /\/definition-of-ready/);
+});
+
+test('the persona-routing skill does not tell approvers to use the removed command', () => {
+  const text = fs.readFileSync(path.join(root, 'skills', 'persona-routing', 'SKILL.md'), 'utf8');
+  assert.doesNotMatch(text, /approve-dor|process-dor-approval/);
+  assert.match(text, /\/definition-of-ready/);
+});
+
+console.log('\n[rsr-s1] '+ passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

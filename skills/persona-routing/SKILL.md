@@ -2,14 +2,12 @@
 name: persona-routing
 description: >
   Routes DoR sign-off notifications to non-engineer approval channels configured
-  in context.yml. Phase 2 supports the github-issue channel: a designated approver
-  posts /approve-dor on the linked issue, triggering a GitHub Actions workflow that
-  writes dorStatus: "signed-off" to pipeline-state.json. Channel targets are always
-  read from context.yml — no hardcoded values (ADR-004).
+  in context.yml. The notification asks the approver to sign off at the normal
+  definition of ready step (/definition-of-ready). Channel targets are always read
+  from context.yml — no hardcoded values (ADR-004).
 triggers:
   - "route approval"
   - "non-engineer sign-off"
-  - "approve-dor"
   - "approval channel"
   - "configure approval"
 ---
@@ -40,17 +38,12 @@ channel_hints:
 **ADR-004:** No URLs, workspace IDs, issue numbers, or team names are hardcoded
 in this skill or its implementation. All values are read from `context.yml`.
 
-## Approval action (github-issue channel)
+## Approval action
 
-1. Platform emits notification payload to the configured issue URL (from context.yml).
-2. Non-engineer approver posts `/approve-dor <story-slug>` as a comment.
-3. GitHub Actions workflow (`.github/workflows/approve-dor-github-issue.yml`) detects
-   the comment and runs `scripts/process-dor-approval.js`.
-4. Script writes to `pipeline-state.json`:
-   - `dorStatus: "signed-off"` — canonical evidence field (ADR-002)
-   - `dorApprover: "<github-username>"` — username only, never email (MC-PII)
-   - `dorChannel: "github-issue"` — permanent record, not overwritten (auditability)
-   - `dorSignedOffAt: "<ISO 8601 timestamp>"`
+1. Platform emits the notification payload to the configured target (from context.yml).
+2. The approver signs off at the normal definition of ready step (`/definition-of-ready`), which records `dorStatus: "signed-off"` — the canonical evidence field (ADR-002).
+
+A comment on the GitHub issue does not sign a story off.
 
 ## IDE channel regression guard (AC4)
 
@@ -75,6 +68,6 @@ If `context.yml` has no `channel_hints.approval` entry, the platform:
 
 ## Phase 2 scope
 
-Phase 2 implements the `github-issue` adapter only.
+Phase 2 implements the `github-issue` notification channel only.
 Phase 3 enterprise channels (jira-transition, confluence-comment, slack-reaction)
 are out of scope for Phase 2.
