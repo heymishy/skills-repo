@@ -175,3 +175,13 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Context:** Definition of ready found that gac-s3's last criterion needed tenant rule files, which do not exist until gac-s10.
 **Decision:** gac-s3 shows platform rule text only. The tenant-file criterion, with its isolation condition, is now in gac-s10.
 **Rationale:** The owner approved the move. Review missed the dependency.
+
+---
+
+## 2026-12-17: RISK-ACCEPT: the gates view goes to staging before the Metric 3 baseline is taken
+
+**Context:** The sign-off for gac-s2 said nobody sees the view until the five-question baseline (Metric 3, a person who did not build it can understand the view) is taken with three people on today's files. The owner cannot arrange the people now.
+**Decision:** Merge gac-s2 (pull request 1199), which deploys `/gates` to staging, before the baseline. In the owner's words: "Merge and accept risk".
+**Risk accepted:** Anyone who opens `/gates` on staging first can no longer give an untainted "before" score, so the baseline weakens. The view's text is honest but dense and has not been tested with a newcomer.
+**Mitigation:** Take the baseline only with people who have not seen `/gates` on staging. Production promotion is not part of this decision and is still the owner's separate approval. The protocol and answer key are in `reference/metric-3-test-protocol.md` (a draft for the owner's review).
+**Revisit when:** the owner can arrange three people, or someone sees the staging page.

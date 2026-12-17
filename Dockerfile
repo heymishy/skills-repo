@@ -42,6 +42,8 @@ COPY --chown=node:node --from=builder /app/src ./src/
 # Copy runtime data directories (SKILL.md files and product context)
 COPY --chown=node:node skills/ ./skills/
 COPY --chown=node:node product/ ./product/
+# gac-s2: GET /gates reads governance/check-list.json at run time.
+COPY --chown=node:node governance/ ./governance/
 
 # dcfx-s1: daga-s1 removed the .dockerignore exclusions for artefacts/ and
 # .github/, on the premise that this alone would make both available at
