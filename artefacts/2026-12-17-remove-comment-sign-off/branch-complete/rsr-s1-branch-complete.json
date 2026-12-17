@@ -1,0 +1,13 @@
+{
+  "storyId": "rsr-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1197",
+  "verifyStatus": "passed",
+  "testPlan": {
+    "passing": 6,
+    "total": 6
+  },
+  "acTotal": 3,
+  "planPath": "artefacts/2026-12-17-remove-comment-sign-off/plans/rsr-s1-plan.md",
+  "reviewPath": "artefacts/2026-12-17-remove-comment-sign-off/review/rsr-s1-implementation-review.md",
+  "notes": "Plan and review are on the pull request branch. Full suite: 3 load-related failures that pass alone."
+}

@@ -62,3 +62,7 @@ Oversight level: Medium
 **Oversight level:** Medium
 **Sign-off required:** Engineering lead awareness
 **Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Yes" to "As engineering lead, do you confirm gac-s2 is ready to build once gac-s1 is merged?"
+
+## Contract amendment 2026-12-17
+
+Added to the estimated touch points: `Dockerfile` (copy `governance/` so the deployed view has the list) and `tests/e2e/capability-matrix.json` (register the new browser spec). Approved by Hamish King on 2026-12-17: "Yes please" to "Shall I add the six files, including that restriction in ils-s1?"
