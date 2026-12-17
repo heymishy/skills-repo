@@ -23,14 +23,14 @@
 
 | # | Check | Status | Notes |
 |---|-------|--------|-------|
-| W4 | Verification script reviewed | ⚠️ | Not yet read by the owner |
+| W4 | Verification script reviewed | ⚠️ | Not confirmed as read by the owner; accepted with the sign-off |
 
 ## Coding Agent Instructions
 
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner signs off
+Proceed: Yes
 Story: Remove the unused Jira sign-off route - artefacts/2026-12-17-remove-jira-sign-off/stories/rsj-s1.md
 Test plan: artefacts/2026-12-17-remove-jira-sign-off/test-plans/rsj-s1-test-plan.md
 
@@ -46,4 +46,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** Awaiting the owner's confirmation
+**Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Sign off" to "As engineering lead, do you sign off rsj-s1 to be built?"
