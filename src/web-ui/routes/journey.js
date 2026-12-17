@@ -2798,7 +2798,7 @@ async function handlePostGateConfirm(req, res, pool) {
   }
   // A warning or a recording problem is shown on the page the redirect goes to (post-redirect-get), so refreshing it
   // cannot confirm the stage a second time.
-  if (_gateChecks.needsNotice(_gateRun)) _gateChecks.holdRedirectForNotice(res, req.session, journeyId, _gateRun);
+  if (_gateChecks.needsNotice(_gateRun)) _gateChecks.holdRedirectForNotice(res, req.session, journeyId, _gateRun, req);
 
   // cdg.4: validate DoR artefact before state write (ADR-023: disk → validate → state)
   if (session.skillName === 'definition-of-ready') {

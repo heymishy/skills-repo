@@ -550,6 +550,191 @@ test('NFR performance confirming a stage with recording adds well under 2 second
   assert.ok(Date.now() - started < 2000);
 });
 
+// ── The board's Advance relay (products.js) shows the same result ────────────
+
+const PRODUCTS_PATH = path.join(root, 'src/web-ui/routes/products.js');
+
+// Runs the board's real advance route over the real gate confirm for one stage.
+async function boardAdvance(stage, kind) {
+  const { journey, store } = freshJourney();
+  store._clear();
+  delete require.cache[require.resolve(PRODUCTS_PATH)];
+  const products = require(PRODUCTS_PATH);
+  const j = store.createJourney('feat');
+  store.setStoryList(j.journeyId, ['s1']);
+  store.setJourneyFields(j.journeyId, { tenantId: 't1' });
+  const sid = 'sid-board-' + Math.random();
+  store.setActiveSession(j.journeyId, sid, stage);
+  const rel = artefactFor(stage, kind, '-board');
+  const session = { skillName: stage, done: true, artefactPath: rel, artefactContent: fs.readFileSync(path.join(tmpRoot, rel), 'utf8'), journeyId: j.journeyId, turns: [], systemPrompt: 't' };
+  journey.setJourneyStoreModule(store); journey.setRegisterHtmlSession(() => {}); journey.setLinkSessionToJourney(() => {}); journey.setRepoRoot(tmpRoot);
+  journey.setGetHtmlSession((s) => (s === sid ? session : null));
+  journey.setValidate(validate()); journey.setPipelineStateWriter(() => {}); journey.setWriteTrace(() => {});
+  products.setGetHtmlSessionsBulk((ids) => { const m = {}; (ids || []).forEach((x) => { if (x === sid) m[x] = session; }); return m; });
+  const pool = { query: async (sql) => ({ rows: /FROM journeys WHERE journey_id/i.test(sql) ? [{ tenant_id: 't1' }] : [] }) };
+  const req = { session: { tenantId: 't1', accessToken: 'tok', login: 'alice', csrfToken: 'c' }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
+  const res = { _status: null, _body: '', writeHead(c) { this._status = c; }, end(b) { this._body += (b || ''); }, json() {} };
+  await products.handlePostBoardAdvance(req, res, null, pool, { capture() {} });
+  let body = {}; try { body = JSON.parse(res._body); } catch (_) { /* leave empty */ }
+  return { res, body, req };
+}
+
+test('B1 the board shows a warn-mode failure: advanced, and a warning notice with the failed check, saved', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res, body, req } = await boardAdvance('discovery', 'fail');
+  assert.strictEqual(res._status, 200, res._body);
+  assert.strictEqual(body.advanced, true);
+  assert.strictEqual(body.stage, 'benefit-metric');
+  assert.strictEqual(body.notice.kind, 'warning');
+  assert.strictEqual(body.notice.recorded, true);
+  assert.ok(body.notice.failed.some((c) => c.name === 'why-now'));
+  assert.ok((await read()).some((r) => r.check_id === 'why-now' && r.result === 'fail'));
+  assert.strictEqual(req.session.gateNotice, undefined, 'the board path leaves no notice behind in the session');
+});
+
+test('B2 the board says "not-recorded" when saving fails, and never lists a pass', async () => {
+  results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
+  const { res, body } = await boardAdvance('discovery', 'pass');
+  assert.strictEqual(res._status, 200, res._body);
+  assert.strictEqual(body.advanced, true);
+  assert.strictEqual(body.notice.kind, 'not-recorded');
+  assert.strictEqual(body.notice.recorded, false);
+  assert.deepStrictEqual(body.notice.failed, []);
+  assert.ok(!/pass/i.test(JSON.stringify(body.notice)));
+  assert.ok(JSON.stringify(body).indexOf('db down') === -1);
+});
+
+test('B3 a clean advance has no notice and is answered as before', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res, body } = await boardAdvance('discovery', 'pass');
+  assert.strictEqual(res._status, 200);
+  assert.strictEqual(body.advanced, true);
+  assert.strictEqual(body.notice, undefined);
+});
+
+test('B4 finishing the last stage still counts as finished when there is a notice (no 502)', async () => {
+  results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
+  const { res, body } = await boardAdvance('definition-of-ready', 'pass');
+  assert.strictEqual(res._status, 200, res._body);
+  assert.strictEqual(body.advanced, true);
+  assert.strictEqual(body.notice.kind, 'not-recorded');
+});
+
+test('B5 the board relay does not change how a definition of ready refusal is reported', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res, body } = await boardAdvance('definition-of-ready', 'fail');
+  assert.strictEqual(res._status, 422);
+  assert.strictEqual(body.error, 'validation-failed');
+});
+
+// ── The board page shows the notice (kanban-view.js) ─────────────────────────
+
+function boardScript() {
+  const html = require(path.join(root, 'src/web-ui/views/kanban-view.js'))._renderKanbanColumns({ columns: [{ stage: 'review', cards: [] }] });
+  return { html, script: html.slice(html.indexOf('<script>') + 8, html.lastIndexOf('</script>')) };
+}
+
+// A small stand-in for the page, enough to build and read the notice.
+function fakeDom() {
+  const el = (tag) => ({ tag, children: [], attrs: {}, textContent: '', className: '', id: '', parentNode: null,
+    setAttribute(k, v) { this.attrs[k] = v; }, appendChild(c) { c.parentNode = this; this.children.push(c); return c; } });
+  const doc = {
+    createElement: el, createTextNode: (t) => ({ tag: '#text', textContent: t, children: [] }),
+    getElementById: () => null,
+    querySelector: () => { const board = el('div'); const parent = el('div'); board.parentNode = parent; parent.insertBefore = (n) => { parent.inserted = n; }; doc.parent = parent; return board; },
+  };
+  return doc;
+}
+const textOf = (n) => (n.textContent || '') + ' ' + (n.children || []).map(textOf).join(' ');
+
+function showNotice(notice) {
+  const vm = require('vm');
+  const { script } = boardScript();
+  const doc = fakeDom();
+  const ctx = { document: doc, window: { location: { reload() {} } } };
+  vm.createContext(ctx);
+  vm.runInContext(script.slice(script.indexOf('function _kbShowNotice'), script.indexOf('function _kbAfterAdvance')), ctx);
+  ctx._kbShowNotice(notice);
+  return doc.parent.inserted;
+}
+
+test('V1 the board shows a warning as text with a role, escaped, listing only failed checks', () => {
+  const box = showNotice({ kind: 'warning', recorded: true, failed: [{ name: 'why-now', detail: 'DISCOVERY FAIL: <img src=x onerror=alert(1)>' }] });
+  assert.strictEqual(box.attrs.role, 'alert');
+  const text = textOf(box);
+  assert.ok(/Warning:/.test(text) && /why-now/.test(text));
+  assert.ok(!/pass/i.test(text));
+  assert.ok(!('innerHTML' in box) && box.children.every((c) => !('innerHTML' in c)), 'built with text, not markup');
+});
+
+test('V2 the board says "Not recorded:" and shows nothing as passed when the result was not saved', () => {
+  const box = showNotice({ kind: 'not-recorded', recorded: false, failed: [] });
+  const text = textOf(box);
+  assert.strictEqual(box.attrs.role, 'alert');
+  assert.ok(/Not recorded:/.test(text));
+  assert.ok(!/pass/i.test(text));
+});
+
+test('V3 both board paths (button and drag) go through one function that shows the notice before reloading', () => {
+  const { script } = boardScript();
+  assert.strictEqual((script.match(/_kbAfterAdvance\(result\.body\)/g) || []).length, 2);
+  assert.ok(/function _kbAfterAdvance\(body\) \{ if \(body && body\.notice\) \{ _kbShowNotice\(body\.notice\); return; \} window\.location\.reload\(\); \}/.test(script));
+  assert.ok(!/style=/.test(script.slice(script.indexOf('function _kbShowNotice'), script.indexOf('function _kbAfterAdvance'))), 'no colour set inline');
+});
+
+// ── The notice is stamped and expires; only the success redirect is held ─────
+
+test('M2 a notice is stamped with its journey and the time, and a stale one is not shown', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { req, journey, journeyId } = await confirm('discovery', 'fail');
+  assert.strictEqual(req.session.gateNotice.journeyId, journeyId);
+  assert.ok(Math.abs(Date.now() - req.session.gateNotice.at) < 5000);
+  const first = makeRes(); await journey.handleGetGateNotice(req, first);
+  const again = makeRes(); await journey.handleGetGateNotice(req, again);
+  assert.strictEqual(first._status, 200); assert.strictEqual(again._status, 200, 'a refresh within the window still shows it');
+  req.session.gateNotice.at = Date.now() - 10 * 60 * 1000;
+  const stale = makeRes(); await journey.handleGetGateNotice(req, stale);
+  assert.strictEqual(stale._status, 303, 'ten minutes later it is gone');
+  assert.strictEqual(stale._headers.Location, '/journey/' + journeyId);
+  assert.strictEqual(req.session.gateNotice, undefined, 'and is cleared');
+});
+
+test('M2 a notice for another journey is not shown and is not cleared by it', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const a = await confirm('discovery', 'fail');
+  const other = makeRes();
+  await a.journey.handleGetGateNotice(Object.assign({}, a.req, { params: { journeyId: 'another' } }), other);
+  assert.strictEqual(other._status, 303);
+  assert.ok(a.req.session.gateNotice, 'a different journey does not clear it');
+});
+
+test('L3 only a success redirect is held: other statuses pass through, and nothing is stored for them', () => {
+  const calls = [];
+  const res = { writeHead(c, h) { calls.push([c, h]); }, end() {} };
+  const session = {};
+  results().holdRedirectForNotice(res, session, 'j1', { failed: [], recorded: false });
+  res.writeHead(500, { 'Content-Type': 'text/plain' });
+  res.writeHead(303, {});
+  res.writeHead(422, { 'Content-Type': 'application/json' });
+  assert.deepStrictEqual(calls.map((c) => c[0]), [500, 303, 422]);
+  assert.strictEqual(session.gateNotice, undefined);
+  res.writeHead(303, { Location: '/journey/j1/stories' });
+  assert.strictEqual(calls[3][1].Location, '/journey/j1/gate-notice');
+  assert.strictEqual(session.gateNotice.next, '/journey/j1/stories');
+});
+
+test('L3 a definition of ready refusal with a failed save leaves no notice behind', async () => {
+  results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
+  const { res, req } = await confirm('definition-of-ready', 'fail');
+  assert.strictEqual(res._status, 422);
+  assert.strictEqual(req.session.gateNotice, undefined);
+});
+
+test('L4 the plan and the code say the notice lives only in the in-memory session', () => {
+  assert.ok(/in-memory session/i.test(fs.readFileSync(RESULTS_PATH, 'utf8')));
+  assert.ok(/in-memory session/i.test(fs.readFileSync(path.join(root, 'artefacts/2026-12-14-gates-audit-configurable-checks/plans/gac-s4-plan.md'), 'utf8')));
+});
+
 // ── Production wiring is its own piece of work (AC8) ─────────────────────────
 
 const stripComments = (src) => src.replace(/^\s*\/\/.*$/gm, '');

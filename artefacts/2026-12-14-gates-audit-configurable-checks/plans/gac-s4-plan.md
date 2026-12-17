@@ -50,3 +50,10 @@ Only the contract's estimated touch points plus this plan, `server.js` passing t
 - Block mode on the four warn-only stages (only when the modes file cannot be read) refuses after the stage is already recorded as complete, because the web records completion in the chat turn before gate confirm. The refusal text and the check list notes say so; the check was not moved because moving it before completion would not change what has already been recorded.
 - The pool parameter of handlePostGateConfirm is named `pool`, as gac-s3 named it.
 - The rule version hashes the whole validator file, so any edit to it changes the version of every later result.
+
+## Second review changes
+
+- The board Advance relay (products.js) sets `req.gateNoticeInline`; the confirm then hands the notice back on `req.gateConfirmResult` and leaves the redirect untouched, so the relay still sees the original destination (including `/complete`). The relay returns `notice: { kind: "warning" or "not-recorded", recorded, failed }` in its JSON, and `kanban-view.js` shows it as text with role alert ("Warning:" or "Not recorded:") before the board reloads.
+- A notice is stamped with its journey and time and expires after 5 minutes; an expired one is cleared and the page redirects to the journey. A refresh within the window shows it again.
+- Only a 303 with a Location is held; other statuses pass through and store nothing.
+- Limit: the notice lives only in the in-memory session, so after a restart or on another instance it is gone and the redirect page simply redirects. The result itself is already saved or the failure already logged. `persistSession` was not used: it can wait up to 8 seconds on a hung Redis, which is not safe to add to the confirm path.

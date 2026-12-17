@@ -246,19 +246,37 @@ function renderGateNotice(outcome, next) {
 // confirm again and save a second set of rows. Instead the notice is kept in the person's session and the redirect is
 // pointed at a small GET page (noticePath) that shows it. The redirect the confirm would have sent is kept in the
 // session too and is linked from that page as Continue; nothing the person or an artefact supplies becomes a target.
+//
+// Limit: the session is the in-memory session (it is copied to Redis only when that is configured, and not by this
+// code), so after a restart, or on another instance, the notice is gone and the redirect page just redirects. The result
+// itself is already saved (or the failure already logged); only the telling is lost. The notice is stamped with the time
+// and not shown after NOTICE_MINUTES, so an old tab, back button or bookmark cannot show a stale notice.
+//
+// The board's Advance relay (routes/products.js) calls the confirm handler itself and shows the result on the board
+// page, not through this page: it sets req.gateNoticeInline, and the notice is then handed back on
+// req.gateConfirmResult with the redirect left exactly as it was.
+const NOTICE_MINUTES = 5;
 const noticePath = (journeyId) => '/journey/' + encodeURIComponent(journeyId) + '/gate-notice';
 
-function holdRedirectForNotice(res, session, journeyId, outcome) {
+// What a person is told, as plain data: a warning (failed checks, results saved) or "not-recorded".
+function noticeData(outcome) {
+  return {
+    kind: outcome.recorded ? 'warning' : 'not-recorded',
+    validatorError: !!outcome.validatorError,
+    recorded: !!outcome.recorded,
+    failed: (outcome.failed || []).map((c) => ({ name: String(c.name).slice(0, 80), detail: c.detail ? String(c.detail).slice(0, 500) : '' })),
+  };
+}
+
+function holdRedirectForNotice(res, session, journeyId, outcome, req) {
   const writeHead = res.writeHead.bind(res);
   res.writeHead = function (status, headers) {
     if (status === 303 && headers && headers.Location) {
-      session.gateNotice = {
-        journeyId,
-        next: headers.Location,
-        validatorError: !!outcome.validatorError,
-        recorded: !!outcome.recorded,
-        failed: (outcome.failed || []).map((c) => ({ name: String(c.name).slice(0, 80), detail: c.detail ? String(c.detail).slice(0, 500) : '' })),
-      };
+      if (req && req.gateNoticeInline) {
+        req.gateConfirmResult = { notice: noticeData(outcome) };
+        return writeHead(status, headers);
+      }
+      session.gateNotice = Object.assign(noticeData(outcome), { journeyId, next: headers.Location, at: Date.now() });
       return writeHead(303, Object.assign({}, headers, { Location: noticePath(journeyId) }));
     }
     return writeHead(status, headers);
@@ -268,12 +286,14 @@ function holdRedirectForNotice(res, session, journeyId, outcome) {
 // The notice kept for this journey in the session, or null.
 function noticeFor(session, journeyId) {
   const n = session && session.gateNotice;
-  return n && n.journeyId === journeyId ? n : null;
+  if (!n || n.journeyId !== journeyId) return null;
+  if (!(Date.now() - n.at < NOTICE_MINUTES * 60 * 1000)) { delete session.gateNotice; return null; }
+  return n;
 }
 
 module.exports = {
   STAGE_GATES, readCheckModes, setModesPath, ruleVersion, ruleVersionOf,
   setStore, isWired, migrateGateCheckResultsSchema, wireGateCheckResults,
   buildRows, saveResults, readResults, runAndRecord,
-  needsNotice, renderGateNotice, holdRedirectForNotice, noticeFor, noticePath, safeNext,
+  needsNotice, renderGateNotice, holdRedirectForNotice, noticeData, noticeFor, noticePath, safeNext,
 };
