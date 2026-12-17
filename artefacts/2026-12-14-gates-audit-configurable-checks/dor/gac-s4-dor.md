@@ -31,7 +31,7 @@
 | W1, W2 | NFRs and scope stability | ✅ | Declared unstable |
 | W3 | MEDIUM review findings | ✅ | None open |
 | W4 | Verification script reviewed | ⚠️ | Not yet read by the owner |
-| W5 | Uncertain test gaps | ⚠️ | The results store choice is awaiting confirmation by the owner |
+| W5 | Uncertain test gaps | ⚠️ | Results store confirmed by the owner 2026-12-17 (new table; see decisions.md) |
 
 ## Coding Agent Instructions
 

@@ -194,3 +194,17 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **gac-s4 results store:** the existing gate-confirm trace appears to write to the server's own disk in production, so a new table is proposed (reuse check under architecture decision record 26). Awaiting the owner's confirmation.
 - **gac-s7:** the rubrics name a corpus folder that does not exist; the real one is `skills/<skill>/corpus/`.
 - **gac-s10:** not ready for a test plan. Nothing defines the name, location or format of an organisation's rule file, and the validators hard-code the numbers an organisation would raise. A decision is needed before it can be planned.
+
+---
+
+## 2026-12-17: gac-s4 results are kept in a new database table (confirmed by Hamish King)
+
+- **Context:** the existing gate-confirm trace writes a file on the server's own disk in production, which is not durable or shared.
+- **Decision:** a new append-only table `gate_check_results` in the web application's own Postgres database (the one that holds journeys and products). Given in conversation as "OK" to the recommendation to confirm the new table.
+- **Where it persists:** the table is created by an idempotent migration run when the server starts, in a module under `src/web-ui/modules/` called from `server.js` (the files under `scripts/` are not in the deployed image, so the migration cannot live there). Staging and production each have their own database, so their results are separate. Rows survive restarts and deploys; they are only as durable as the database's own backups.
+
+## 2026-12-17: Decisions on the next wave (Hamish King)
+
+- **gac-s10 is to be split** into three stories: the rule file format and floors (a file `governance/tenant-rules.json` in the organisation's own repository, numbers and switches only, each with a platform minimum), reading it through the existing product repository connection with the tenant isolation test, and moving the validators' hard-coded numbers into one table a tenant can raise. Tenant-added checks and the text view follow later. Given as "sounds good". The format is to be drafted for the owner's approval before the stories are written.
+- **A workflow hardening fix** is to be written as a short-track story; the owner agreed ("OK as you suggest"). Its details are kept out of this public repository until it is fixed.
+- **Production promotion of the gates view is held** by the owner for now ("I'll hold off").
