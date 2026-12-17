@@ -37,7 +37,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner signs off
+Proceed: Yes
 Story: Select a gate to see what it tests and where its rule lives - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s3.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s3-test-plan.md
 
@@ -58,4 +58,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** Awaiting the owner's confirmation
+**Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Yes" to "As engineering lead, do you sign off gac-s3 to be built?"

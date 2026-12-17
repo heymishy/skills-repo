@@ -53584,11 +53584,11 @@
               "id": "gac-s3",
               "slug": "gac-s3",
               "name": "Select a gate to see what it tests and where its rule lives",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-17T05:34:30.660Z",
+              "updatedAt": "2026-12-17T05:55:04.479Z",
               "testPlan": {
                 "status": "written",
                 "totalTests": 13,
@@ -53599,7 +53599,8 @@
               "acVerified": 0,
               "hasLayoutDependentGaps": true,
               "e2eToolingRequired": true,
-              "hasDesignSystemTrack": true
+              "hasDesignSystemTrack": true,
+              "dorStatus": "signed-off"
             }
           ]
         },
