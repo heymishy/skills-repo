@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "definition",
       "health": "green",
-      "updatedAt": "2026-12-16T20:29:36.023Z",
+      "updatedAt": "2026-12-17T05:59:19.937Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53613,11 +53613,21 @@
               "id": "gac-s4",
               "slug": "gac-s4",
               "name": "Run the rule checks in the web interface and record every result",
-              "stage": "review",
+              "stage": "test-plan",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-17T05:59:19.937Z",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 15,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s4-test-plan.md"
+              },
+              "acTotal": 8,
+              "acVerified": 0,
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
             },
             {
               "id": "gac-s5",
@@ -53660,11 +53670,21 @@
               "id": "gac-s7",
               "slug": "gac-s7",
               "name": "Map every AI-judged check to a test case set or mark it uncovered",
-              "stage": "review",
+              "stage": "test-plan",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-17T05:59:19.937Z",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 12,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s7-test-plan.md"
+              },
+              "acTotal": 4,
+              "acVerified": 0,
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
             },
             {
               "id": "gac-s8",

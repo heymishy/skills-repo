@@ -185,3 +185,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Risk accepted:** Anyone who opens `/gates` on staging first can no longer give an untainted "before" score, so the baseline weakens. The view's text is honest but dense and has not been tested with a newcomer.
 **Mitigation:** Take the baseline only with people who have not seen `/gates` on staging. Production promotion is not part of this decision and is still the owner's separate approval. The protocol and answer key are in `reference/metric-3-test-protocol.md` (a draft for the owner's review).
 **Revisit when:** the owner can arrange three people, or someone sees the staging page.
+
+---
+
+## 2026-12-17: Findings from writing the test plans for gac-s4, gac-s7 and gac-s10
+
+- **gac-s4:** the story named `evaluateGate` as the shared entry point; it only checks recorded statuses. The validators are in `validate()` in `cli-outer-loop.js` and stop at the first failure. The story now says so, adds an explicit production wiring criterion (AC8) as the injectable adapter rule requires, and names `governance/check-modes.json` for the warns-only mode. It also has to update the places that describe web enforcement, including the gates view.
+- **gac-s4 results store:** the existing gate-confirm trace appears to write to the server's own disk in production, so a new table is proposed (reuse check under architecture decision record 26). Awaiting the owner's confirmation.
+- **gac-s7:** the rubrics name a corpus folder that does not exist; the real one is `skills/<skill>/corpus/`.
+- **gac-s10:** not ready for a test plan. Nothing defines the name, location or format of an organisation's rule file, and the validators hard-code the numbers an organisation would raise. A decision is needed before it can be planned.

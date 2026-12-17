@@ -19,6 +19,8 @@ So that **no check looks measured when it is not**.
 ## Architecture Constraints
 
 - Rubrics in `skills/*/EVAL.md` are the source; this story does not change their criteria (product constraint 3).
+- The mapping is hand-entered in `governance/eval-coverage.json`. The script checks that every cited case file and rubric anchor line exists, as `scripts/check-gate-list.js` does for the check list.
+- Each rubric names its corpus as `.github/skills/<skill>/corpus/`, but the folders are `skills/<skill>/corpus/`. The script maps to the real folders and reports the stale path; it does not edit a rubric.
 
 ## Dependencies
 

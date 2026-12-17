@@ -23,7 +23,9 @@ So that **what the view says was applied is what actually ran**.
 - Injectable adapter rule (CLAUDE.md D37): an unwired stub throws, the production wiring is its own task, and a test asserts the wired behaviour.
 - New results store is append-only (product constraint 5).
 - Existing pass and fail logic is not changed.
-- The web interface and the command line call the same entry point in the shared governance package (`evaluateGate` in `src/enforcement/governance-package.js`, extended to return per-check results).
+- Each check's mode (warns only or blocking) is read from `governance/check-modes.json`: every web stage starts as warns only except definition of ready, which blocks as today. gac-s6 builds the switch.
+- The pages and notes that describe what the web interface enforces (`governance/check-list.json`, the gates view) are updated with this story so they stay true.
+- The web interface and the command line call the same validators: `validate()` in `src/enforcement/cli-outer-loop.js`, extended to return a result for each check. `evaluateGate` in `src/enforcement/governance-package.js` checks recorded statuses only and is not the entry point. Today the validators stop at the first failure.
 - Stages in scope are those the web journey confirms, ending at definition of ready. Review has no code check. Branch complete and definition of done are not part of the web journey.
 
 ## Dependencies
@@ -46,6 +48,16 @@ So that **what the view says was applied is what actually ran**.
 **AC6:** Given a check does not run because an earlier check failed or does not apply, When results are saved, Then it is recorded as "not run" and never as passed.
 
 **AC7:** Given the validators are changed to report each check, When the existing validator tests run, Then every overall pass or fail verdict is the same as before.
+
+**AC8:** Given the web server starts in production mode, When two different journeys each confirm a stage, Then each journey's results are saved by the database-backed store and read back as its own, wired in `server.js`; an unwired store throws instead of returning an empty list.
+
+## Data model
+
+```
+---CANVAS-JSON: {"type":"data-model","title":"As designed: Data model","content":{"mermaid":"erDiagram\n    GATE_CHECK_RESULTS {\n        uuid id PK\n        text tenant_id\n        text feature_slug\n        text story_id\n        text stage\n        text check_id\n        text result\n        text mode\n        text rule_version\n        text actor\n        timestamptz recorded_at\n    }"}}---
+```
+
+A new table. The existing gate-confirm trace (`workspace/traces/<feature>.trace.jsonl`, hash chained) was considered: in production it writes a file on the server's own disk, which is not durable and not shared, so it is not extended. Rows are only ever added (product constraint 5).
 
 ## Out of Scope
 

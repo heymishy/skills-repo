@@ -108,3 +108,5 @@
 {"skill":"test-plan","featureSlug":"2026-12-17-inner-loop-enforcement","storySlug":"ils-s1","stage":"test-plan","timestamp":"2026-12-16T21:34:25.484Z","startedAt":"2026-12-16T21:34:25.460Z","durationMs":24}
 {"skill":"verify-completion","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s1","stage":"verify-completion","timestamp":"2026-12-16T22:00:51.400Z","fullSuite":true,"startedAt":"2026-12-16T21:49:00Z","durationMs":711400}
 {"skill":"definition-of-done","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s1","stage":"definition-of-done","timestamp":"2026-12-16T22:05:28.440Z","startedAt":"2026-12-16T22:05:13Z","durationMs":15440}
+{"skill":"test-plan","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s4","stage":"test-plan","timestamp":"2026-12-17T05:59:19.964Z","startedAt":"2026-12-17T05:57:00Z","durationMs":139964}
+{"skill":"test-plan","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s7","stage":"test-plan","timestamp":"2026-12-17T05:59:19.965Z","startedAt":"2026-12-17T05:57:00Z","durationMs":139965}
