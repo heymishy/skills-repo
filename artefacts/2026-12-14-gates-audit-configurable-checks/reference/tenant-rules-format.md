@@ -2,6 +2,7 @@
 
 **Status:** draft for the owner's approval. Nothing is built from it until approved.
 **Date:** 2026-12-18
+**Amended 2026-12-18 (owner approved, decisions.md):** rule 4 changed as above; clarifications accepted: `schemaVersion` is required, duplicate and prototype pollution keys at any depth make the file malformed, and a Given/When/Then minimum above the acceptance criteria minimum is rejected for that setting.
 
 ## What the file is for
 
@@ -52,7 +53,7 @@ All keys are optional. A missing key means the platform value applies.
 1. **Valid:** a threshold is an integer from the platform floor to 20; a mode is `warn` or `block`; the note is text of at most 500 characters. The file must be valid JSON of at most 10 KB with `schemaVersion` equal to 1.
 2. **Below a floor:** a value below the platform floor, or a mode weaker than the platform mode, is rejected for that setting only. The platform value is applied, and the rejection (setting, value given, floor) is recorded and shown.
 3. **Unknown keys:** ignored, and listed in the view as "not recognised".
-4. **Malformed or too large:** the whole file is ignored, the platform values apply, and the view says the file could not be read and why.
+4. **Malformed or too large:** the stage is refused with a clear message saying the file is malformed and why; nothing falls back silently to the platform values. (Changed 2026-12-18 with the owner's approval: it previously said the platform values apply.) Malformed means: not valid JSON, not an object, over 10240 bytes, `schemaVersion` missing or not the number 1, or a duplicate or prototype pollution key at any depth.
 5. **No file, or no connected repository:** the platform values apply and the view says so, with a link to the product repository connection when none is connected.
 6. **Recording:** every recorded check result carries the file's SHA-256 hash (or "none") and which settings were applied, so a later reader can see which rules were in force.
 7. **Freshness:** read through a cache of up to 5 minutes, with a refresh button in the view.

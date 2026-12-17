@@ -48,7 +48,7 @@ Not applicable: no residency requirement was identified in discovery or `product
 
 ## Availability
 
-No availability target is defined for this feature. When GitHub cannot be reached, the last read is shown with its age.
+No availability target is defined for this feature. When GitHub cannot be reached, or the organisation's rule file cannot be read or is malformed, the stage confirmation is refused and the view says so; there is no last known good copy (owner decision, 2026-12-18).
 
 ---
 

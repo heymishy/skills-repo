@@ -60,7 +60,7 @@ The owner approved splitting gac-s10 (decisions.md, 2026-12-18; format in `refer
 |----------------|---------|-----------|
 | AC1 | A raised threshold is applied on any surface and the view shows default and tenant values | gac-s10c (AC1 to AC5 across the four validator call sites, AC14 to AC16 for the side by side view) |
 | AC2 | A value below the platform floor is rejected, the floor applied, the rejection recorded and shown | gac-s10a (AC3, AC4; shown in gac-s10c AC9, AC15) |
-| AC3 | A malformed file falls back to platform defaults and the view says it could not be read | gac-s10b (AC10, using the malformed rule in gac-s10a AC7; an unreadable repository is refused, gac-s10b AC9) |
+| AC3 | A malformed file is refused (changed 2026-12-18: it no longer falls back to platform defaults) and the view says it is malformed and why | gac-s10b (AC10, AC10b, using gac-s10a AC7; an unreadable repository is refused too, gac-s10b AC9) |
 | AC4 | No file: the view says platform defaults apply | gac-s10b (AC7; a repository the token cannot see is not "no file", AC8) |
 | AC5 | Two tenants each see only their own settings | gac-s10b (AC11) |
 | AC6 | A tenant rule file that adds a check runs with the platform checks, labelled as the tenant's | gac-s18 |

@@ -264,3 +264,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Context:** the rewrite of gac-s10a to gac-s10c clarified the approved format (a missing `schemaVersion` rejects the whole file although the format said all keys are optional; duplicate and prototype-pollution keys are rejected at any depth; a Given/When/Then minimum above the criteria minimum is rejected), and left the approved rule 4 (a malformed file falls back to the platform values) in place, which lets one typo silently drop every stricter rule.
 - **Decision:** the owner accepted the three clarifications and changed rule 4: a malformed rule file, like an unreadable repository, makes the stage refuse with a clear message saying the file is malformed and why, and nothing falls back silently. Given in conversation as "Yes" to "Do you accept the three format clarifications, and do you want a malformed file refused as I recommend, instead of falling back to the platform values?" A file that is valid but has some settings below the floor still has only those settings rejected and the floor applied (rule 2 is unchanged), and an absent file (repository readable, no file) still means the platform values apply.
 - **Rationale:** the same principle as the reader decision: a rule that cannot be read or understood must not silently become a weaker rule.
+
+---
+
+## 2026-12-18: Artefacts updated for the malformed-file decision
+
+- **Context:** the owner's decision above (malformed rule file refused; format clarifications accepted) needs the stories to match.
+- **Decision:** applied in artefacts only. A malformed file now returns no settings (gac-s10a), is refused with HTTP 502 `rule-file-malformed` and is cached until expiry or refresh (gac-s10b), and is refused on the command line and CI and shown as malformed in the view (gac-s10c).
+- **Files changed:** `stories/gac-s10a.md`, `stories/gac-s10b.md`, `stories/gac-s10c.md`, `reference/tenant-rules-format.md` (rule 4 and the accepted clarifications), `epics/e4-organisations-configure.md` (old AC3 row), `nfr-profile.md` (availability line, no last known good copy), `decisions.md`.
