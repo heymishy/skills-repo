@@ -36,8 +36,8 @@ An organisation keeps its own rule files in its repository, edits them through a
 - [ ] gac-s12: Edit an AI check's criteria only with passing test cases and an approver (`stories/gac-s12.md`)
 - [ ] gac-s13: Declare an organisation's CI checks and show them on the diagram (`stories/gac-s13.md`)
 - [ ] gac-s14: Read CI checks from GitHub and flag differences from what was declared (`stories/gac-s14.md`)
-- [ ] gac-s18: Run a check an organisation has added, alongside the platform checks, labelled as the organisation's (`stories/gac-s18.md`)
-- [ ] gac-s19: Show an organisation's own rule file text inside the gates view (`stories/gac-s19.md`)
+- [ ] gac-s18 (placeholder, not ready, needs the version 2 format decision gac-s18-spike): Run a check an organisation has added, alongside the platform checks, labelled as the organisation's (`stories/gac-s18.md`)
+- [ ] gac-s19 (placeholder, not ready, needs the access-grant decision shared with gac-s15): Show an organisation's own rule file text inside the gates view (`stories/gac-s19.md`)
 
 ## Human Oversight Level
 
@@ -58,11 +58,11 @@ The owner approved splitting gac-s10 (decisions.md, 2026-12-18; format in `refer
 
 | Old gac-s10 AC | Meaning | New story |
 |----------------|---------|-----------|
-| AC1 | A raised threshold is applied on any surface and the view shows default and tenant values | gac-s10c (AC1, AC2, AC5) |
-| AC2 | A value below the platform floor is rejected, the floor applied, the rejection recorded and shown | gac-s10a (AC3; shown in gac-s10c AC4 and AC5) |
-| AC3 | A malformed file falls back to platform defaults and the view says it could not be read | gac-s10b (AC5, using gac-s10a AC6) |
-| AC4 | No file: the view says platform defaults apply | gac-s10b (AC4) |
-| AC5 | Two tenants each see only their own settings | gac-s10b (AC6) |
+| AC1 | A raised threshold is applied on any surface and the view shows default and tenant values | gac-s10c (AC1 to AC5 across the four validator call sites, AC14 to AC16 for the side by side view) |
+| AC2 | A value below the platform floor is rejected, the floor applied, the rejection recorded and shown | gac-s10a (AC3, AC4; shown in gac-s10c AC9, AC15) |
+| AC3 | A malformed file falls back to platform defaults and the view says it could not be read | gac-s10b (AC10, using the malformed rule in gac-s10a AC7; an unreadable repository is refused, gac-s10b AC9) |
+| AC4 | No file: the view says platform defaults apply | gac-s10b (AC7; a repository the token cannot see is not "no file", AC8) |
+| AC5 | Two tenants each see only their own settings | gac-s10b (AC11) |
 | AC6 | A tenant rule file that adds a check runs with the platform checks, labelled as the tenant's | gac-s18 |
-| AC7 | No connected repository: defaults and a link to the connection page | gac-s10b (AC3) |
+| AC7 | No connected repository: defaults and a link to the connection page | gac-s10b (AC5) |
 | AC8 | A tenant's own rule file text shown in the view with its version, only to that tenant and those granted access | gac-s19 |

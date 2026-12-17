@@ -26,7 +26,7 @@ So that **the view covers what guards our code, not only the platform's gates**.
 
 ## Dependencies
 
-- **Upstream:** gac-s10c, gac-s2
+- **Upstream:** gac-s10c, gac-s2. ACs 1 and 4 (declared CI checks in a tenant rule file) also depend on the version 2 rule file format decision (gac-s18-spike, not yet created): version 1 of the format has no key for declared checks and the reader ignores unknown keys and rejects any `schemaVersion` other than 1.
 - **Downstream:** gac-s14
 
 ## Acceptance Criteria

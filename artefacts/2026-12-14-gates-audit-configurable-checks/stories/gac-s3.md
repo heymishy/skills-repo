@@ -53,7 +53,7 @@ So that **I can check a claim about a gate myself**.
 ## NFRs
 
 - **Performance:** Panel appears with the diagram or within 1 second of selection.
-- **Security:** Platform rule and skill text is readable by every signed-in person (and anyone granted read-only access); tenant rule files are added by gac-s10; only listed rule files can be opened, never an arbitrary path.
+- **Security:** Platform rule and skill text is readable by every signed-in person (and anyone granted read-only access); tenant rule files arrive with gac-s10a to gac-s10c; only listed rule files can be opened, never an arbitrary path.
 - **Accessibility:** WCAG 2.1 AA.
 - **Audit:** None identified.
 

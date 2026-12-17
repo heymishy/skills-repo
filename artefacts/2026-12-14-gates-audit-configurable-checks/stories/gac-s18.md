@@ -1,5 +1,16 @@
 ## Story: Run a check an organisation has added, alongside the platform checks, labelled as the organisation's
 
+**Placeholder, not ready for a test plan (decision 2026-12-18).**
+
+### What must be decided first
+
+- A version 2 file format decision, owned by a decision story or spike named `gac-s18-spike` (not yet created; it must exist, with the owner's approval step, before this story can be tested or built). It must settle the format of a check described as data, never code from the file.
+- The mode of an added check: whether it warns or blocks, who sets that, and how it interacts with the warn then block rule.
+- The limits on what a data-described check may do: the fixed, reviewed set of check types, what a check may read, and that it can only add requirements.
+- How added checks merge with the static platform check list (`governance/check-list.json`) so the view and the results store show both without an added check shadowing a platform one.
+
+The acceptance criteria below are drafts and are not reviewed.
+
 **Story ID:** gac-s18
 **Epic reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/epics/e4-organisations-configure.md`
 **Discovery reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/discovery.md`

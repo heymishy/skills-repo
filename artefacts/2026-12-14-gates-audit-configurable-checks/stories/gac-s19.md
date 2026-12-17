@@ -1,5 +1,16 @@
 ## Story: Show an organisation's own rule file text inside the gates view
 
+**Placeholder, not ready for a test plan (decision 2026-12-18).**
+
+### What must be decided first
+
+- The access grant question that gac-s15 also depends on: the existing mechanism is the agency-client relationship and cannot be used by an ordinary organisation, so who "an organisation has granted access" can be is undefined until that is settled.
+- The source of the text: gac-s10b caches only what it needs (normalised text, hash, state, schema version); whether it serves the whole text to a grantee whose own token cannot read the repository, and what a cold cache means for that person, must be decided.
+- A 404 not 403 convention: a person without access must not be able to tell that an organisation's file exists.
+- The exposure metric: how showing the file's text to people outside the author's team is measured and bounded.
+
+The acceptance criteria below are drafts and are not reviewed.
+
 **Story ID:** gac-s19
 **Epic reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/epics/e4-organisations-configure.md`
 **Discovery reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/discovery.md`
