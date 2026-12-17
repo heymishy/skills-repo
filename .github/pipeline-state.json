@@ -53853,20 +53853,22 @@
           "id": "rsr-s1",
           "slug": "rsr-s1",
           "name": "Remove the unused comment sign-off route",
-          "stage": "definition-of-ready",
+          "stage": "branch-complete",
           "health": "green",
           "acTotal": 3,
-          "acVerified": 0,
-          "updatedAt": "2026-12-16T22:15:03.373Z",
+          "acVerified": 3,
+          "updatedAt": "2026-12-17T00:34:09.061Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
             "status": "written",
-            "totalTests": 3,
-            "passing": 0,
+            "totalTests": 6,
+            "passing": 6,
             "artefact": "artefacts/2026-12-17-remove-comment-sign-off/test-plans/rsr-s1-test-plan.md"
           },
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "verifyStatus": "passed",
+          "prStatus": "draft"
         }
       ]
     }
