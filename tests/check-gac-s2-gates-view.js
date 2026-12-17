@@ -509,6 +509,14 @@ test('AC1 the real server redirects a signed-out person and serves a signed-in o
   }
 });
 
+// The list is read at run time, so the production image has to hold it.
+test('the production image copies the list the page reads', () => {
+  const dockerfile = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
+  const production = dockerfile.slice(dockerfile.indexOf('AS production'));
+  assert.ok(/^COPY --chown=node:node governance\/ \.\/governance\/\r?$/m.test(production));
+  assert.ok(!/^\/?governance\b/m.test(fs.readFileSync(path.join(root, '.dockerignore'), 'utf8')));
+});
+
 (async function run() {
   let passed = 0; let failed = 0;
   for (const t of tests) {

@@ -33,7 +33,7 @@
 4. **Browser tests (AC1, AC3, AC4, AC6).** Spec: real server for navigation, overlap, widths 390, 1099 and 1100, keyboard order; a fixture list rendered through the real render functions and served by `page.route` for nine against eight checks and for screenshots. Screenshot baselines are per operating system, and the comparison is skipped where no baseline for the platform is committed. Run `npx playwright test tests/e2e/gac-s2-gates-view.spec.js`. Commit "Add browser tests for the gates view".
 5. **Guardrails note.** Add the ADR-026 relaxation note. Commit "Record the ADR-026 relaxation for the gates view".
 
-## Known items outside the allowed files
+## Two more files, approved by the owner after review
 
-- `Dockerfile` does not copy `governance/` into the production image, so the deployed page would have no list. It needs `COPY --chown=node:node governance/ ./governance/`.
-- `tests/e2e/capability-matrix.json` must list the new spec, or `tests/check-lpw-s2-capability-matrix.js` fails.
+- `Dockerfile`: copies `governance/` into the production stage, so the deployed page has the list.
+- `tests/e2e/capability-matrix.json`: registers the new spec (capability `diagrams`, lane `extended`).
