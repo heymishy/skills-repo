@@ -53821,20 +53821,22 @@
           "id": "ils-s1",
           "slug": "ils-s1",
           "name": "A story cannot be marked branch complete without its inner loop artefacts",
-          "stage": "definition-of-ready",
+          "stage": "branch-complete",
           "health": "green",
           "acTotal": 8,
-          "acVerified": 0,
-          "updatedAt": "2026-12-16T22:15:02.971Z",
+          "acVerified": 8,
+          "updatedAt": "2026-12-17T00:48:20.564Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
             "status": "written",
-            "totalTests": 8,
-            "passing": 0,
+            "totalTests": 114,
+            "passing": 114,
             "artefact": "artefacts/2026-12-17-inner-loop-enforcement/test-plans/ils-s1-test-plan.md"
           },
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "verifyStatus": "passed",
+          "prStatus": "draft"
         }
       ]
     },
