@@ -301,7 +301,9 @@ async function confirm(stage, kind, opts) {
   journey.setValidate(opts.validate || validate());
   journey.setPipelineStateWriter(() => {});
   journey.setWriteTrace(() => {});
-  const req = { session: { accessToken: 'tok', userId: 1, login: opts.login || 'alice', tenantId: opts.tenantId || 't1', csrfToken: 'c' }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
+  // A browser form post asks for a page; a scripted caller sends no Accept (opts.accept = null) or something else.
+  const accept = opts.accept === undefined ? 'text/html,application/xhtml+xml' : opts.accept;
+  const req = { session: { accessToken: 'tok', userId: 1, login: opts.login || 'alice', tenantId: opts.tenantId || 't1', csrfToken: 'c' }, headers: accept === null ? {} : { accept }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
   const res = makeRes();
   await journey.handlePostGateConfirm(req, res);
   // Post-redirect-get: a notice is shown on the page the confirm redirects to, never as the answer to the POST.
@@ -358,7 +360,7 @@ test('AC1 a passing stage redirects as before and saves one passing row for each
 test('AC3 a definition of ready failure still blocks with the same 422 body, and its results are still saved', async () => {
   results().wireGateCheckResults(createFakeTestDb());
   const expected = run('definition-of-ready', 'fail');
-  const { res } = await confirm('definition-of-ready', 'fail');
+  const { res } = await confirm('definition-of-ready', 'fail', { accept: null });
   assert.strictEqual(res._status, 422);
   const body = JSON.parse(res._body);
   assert.deepStrictEqual({ error: body.error, exitCode: body.exitCode, detail: body.detail }, { error: 'validation-failed', exitCode: expected.exitCode, detail: expected.stderr });
@@ -448,7 +450,7 @@ test('L1 hostile text in the artefact is escaped in the notice', async () => {
   journey.setJourneyStoreModule(store); journey.setRegisterHtmlSession(() => {}); journey.setLinkSessionToJourney(() => {}); journey.setRepoRoot(tmpRoot);
   journey.setGetHtmlSession((s) => (s === sid ? { skillName: 'test-plan', done: true, artefactPath: rel, artefactContent: hostile, journeyId: j.journeyId, turns: [], systemPrompt: 't' } : null));
   journey.setValidate(validate()); journey.setPipelineStateWriter(() => {}); journey.setWriteTrace(() => {});
-  const req = { session: { accessToken: 'tok', login: '<img src=x onerror=alert(2)>', tenantId: 't1', csrfToken: 'c' }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
+  const req = { session: { accessToken: 'tok', login: '<img src=x onerror=alert(2)>', tenantId: 't1', csrfToken: 'c' }, headers: { accept: 'text/html' }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
   const res = makeRes();
   await journey.handlePostGateConfirm(req, res);
   const page = makeRes();
@@ -714,7 +716,7 @@ test('L3 only a success redirect is held: other statuses pass through, and nothi
   const calls = [];
   const res = { writeHead(c, h) { calls.push([c, h]); }, end() {} };
   const session = {};
-  results().holdRedirectForNotice(res, session, 'j1', { failed: [], recorded: false });
+  results().holdRedirectForNotice(res, session, 'j1', { failed: [], recorded: false }, { headers: { accept: 'text/html' } });
   res.writeHead(500, { 'Content-Type': 'text/plain' });
   res.writeHead(303, {});
   res.writeHead(422, { 'Content-Type': 'application/json' });
@@ -821,6 +823,64 @@ test('HARDEN a polluted Object.prototype cannot switch the browser notice off, o
     assert.strictEqual(body.advanced, true);
     assert.strictEqual(body.notice, undefined, 'a planted result is not shown');
   } finally { delete Object.prototype.gateConfirmResult; }
+});
+
+// ── A scripted caller keeps the original redirect (the b1 spec reads the Location to find the next skill) ──
+
+// The b1 spec's extraction, copied: the next skill is whatever the redirect names.
+const extractSkillName = (location) => { if (!location) return null; const m = location.match(/\/skills\/([^/]+)\/sessions\//); return m ? m[1] : null; };
+
+[undefined, null, '*/*', 'application/json'].forEach((accept) => {
+  test('R1 a caller that is not a browser page (Accept ' + String(accept) + ') gets the original redirect and a header, and the results are saved', async () => {
+    results().wireGateCheckResults(createFakeTestDb());
+    const { res, page, req } = await confirm('discovery', 'fail', { accept: accept === undefined ? null : accept });
+    assert.strictEqual(res._status, 303);
+    assert.strictEqual(extractSkillName(res._headers.Location), 'benefit-metric', res._headers.Location);
+    assert.strictEqual(res._headers['X-Gate-Check-Notice'], 'warning');
+    assert.strictEqual(page, null);
+    assert.strictEqual(req.session.gateNotice, undefined, 'no notice is stored for a caller that will never see the page');
+    assert.ok((await read()).some((r) => r.check_id === 'why-now' && r.result === 'fail'));
+    assert.deepStrictEqual(Object.keys(res._headers).sort(), ['Location', 'X-Gate-Check-Notice']);
+  });
+});
+
+test('R2 a scripted caller finishing the last stage still gets the /complete redirect, with the not-recorded header when saving fails', async () => {
+  results().setStore({ insert: async () => { throw new Error('db down'); }, select: async () => [] });
+  const { res, page } = await confirm('definition-of-ready', 'pass', { accept: null });
+  assert.strictEqual(res._status, 303);
+  assert.ok(/\/complete$/.test(res._headers.Location), res._headers.Location);
+  assert.strictEqual(res._headers['X-Gate-Check-Notice'], 'not-recorded');
+  assert.strictEqual(page, null);
+});
+
+test('R3 a scripted caller with nothing to be told gets no extra header', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res } = await confirm('discovery', 'pass', { accept: null });
+  assert.strictEqual(res._status, 303);
+  assert.strictEqual(extractSkillName(res._headers.Location), 'benefit-metric');
+  assert.deepStrictEqual(Object.keys(res._headers), ['Location']);
+});
+
+test('R4 a browser form post (Accept text/html,application/xhtml+xml) gets the notice redirect, with the original destination kept for Continue', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res, page, req } = await confirm('discovery', 'fail', { accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' });
+  assert.ok(/\/gate-notice$/.test(res._headers.Location));
+  assert.strictEqual(res._headers['X-Gate-Check-Notice'], undefined);
+  assert.strictEqual(extractSkillName(req.session.gateNotice.next), 'benefit-metric');
+  assert.ok(page && /Continue/.test(page._body));
+});
+
+test('R5 a scripted definition of ready refusal is unchanged: 422 and no notice header', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res } = await confirm('definition-of-ready', 'fail', { accept: null });
+  assert.strictEqual(res._status, 422);
+  assert.strictEqual(res._headers['X-Gate-Check-Notice'], undefined);
+});
+
+test('R6 the code and the plan say a notice page is only for a browser page request', () => {
+  assert.ok(/text\/html/.test(fs.readFileSync(RESULTS_PATH, 'utf8')));
+  assert.ok(/X-Gate-Check-Notice/.test(fs.readFileSync(RESULTS_PATH, 'utf8')));
+  assert.ok(/X-Gate-Check-Notice/.test(fs.readFileSync(path.join(root, 'artefacts/2026-12-14-gates-audit-configurable-checks/plans/gac-s4-plan.md'), 'utf8')));
 });
 
 // ── Production wiring is its own piece of work (AC8) ─────────────────────────

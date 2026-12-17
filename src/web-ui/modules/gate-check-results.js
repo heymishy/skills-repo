@@ -252,6 +252,12 @@ function renderGateNotice(outcome, next) {
 // itself is already saved (or the failure already logged); only the telling is lost. The notice is stamped with the time
 // and not shown after NOTICE_MINUTES, so an old tab, back button or bookmark cannot show a stale notice.
 //
+// Only a browser page request (Accept contains text/html, as a form post from a browser sends) is sent to the notice page.
+// Any other caller (an API client, a test request, curl, a script that sends no Accept or */*) gets the redirect it
+// always got, unchanged, because such callers read the Location to find the next skill. Its results are still saved, and
+// the 303 carries one extra header, X-Gate-Check-Notice: warning or not-recorded, so a script can see there is
+// something to look at. No notice is stored in the session for it.
+//
 // The board's Advance relay (routes/products.js) calls the confirm handler itself and shows the result on the board
 // page, not through this page: it sets req.gateNoticeInline, and the notice is then handed back on
 // req.gateConfirmResult with the redirect left exactly as it was.
@@ -275,6 +281,10 @@ function holdRedirectForNotice(res, session, journeyId, outcome, req) {
       if (req && Object.prototype.hasOwnProperty.call(req, 'gateNoticeInline') && req.gateNoticeInline === true) {
         req.gateConfirmResult = { notice: noticeData(outcome) };
         return writeHead(status, headers);
+      }
+      const accept = String((req && req.headers && req.headers.accept) || '');
+      if (!/text\/html/i.test(accept)) {
+        return writeHead(303, Object.assign({}, headers, { 'X-Gate-Check-Notice': noticeData(outcome).kind }));
       }
       session.gateNotice = Object.assign(noticeData(outcome), { journeyId, next: headers.Location, at: Date.now() });
       return writeHead(303, Object.assign({}, headers, { Location: noticePath(journeyId) }));

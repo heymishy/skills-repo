@@ -57,3 +57,7 @@ Only the contract's estimated touch points plus this plan, `server.js` passing t
 - A notice is stamped with its journey and time and expires after 5 minutes; an expired one is cleared and the page redirects to the journey. A refresh within the window shows it again.
 - Only a 303 with a Location is held; other statuses pass through and store nothing.
 - Limit: the notice lives only in the in-memory session, so after a restart or on another instance it is gone and the redirect page simply redirects. The result itself is already saved or the failure already logged. `persistSession` was not used: it can wait up to 8 seconds on a hung Redis, which is not safe to add to the confirm path.
+
+## Third change: only a browser page request is sent to the notice page
+
+A caller whose Accept header does not contain `text/html` (an API client, a Playwright request context, curl, a script) keeps the original redirect Location, because such callers read it to find the next skill (the b1 end-to-end spec does). Its results are still saved, and the 303 carries one extra header, `X-Gate-Check-Notice: warning` or `not-recorded`; no notice is stored in the session for it. The board relay is unchanged (inline flag). Other callers found: the in-chat gate-confirm form and the approval modal are browser form posts and see the notice page; end-to-end specs that post with no Accept read the original Location.
