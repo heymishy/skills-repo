@@ -26,15 +26,15 @@ const STAGES = [
 // not here: that validator reads the verify status from a file the caller supplies, so a hand-written file passes it.
 const REQUIREMENTS = [
   { from: 'review', to: 'test-plan', proof: 'check:cli:gate-order', guards: 'test-plan-complete', label: 'review passed',
-    conditions: ['not short track'], detail: 'the story must record review as passed; short-track work is exempt' },
+    conditions: ['not short track'], detail: 'The story must record review as passed; short-track work is exempt' },
   { from: 'review', to: 'definition-of-ready', proof: 'check:cli:gate-order', guards: 'dor-signed-off', label: 'review passed',
-    conditions: ['not short track'], detail: 'the story must record review as passed; short-track work is exempt' },
+    conditions: ['not short track'], detail: 'The story must record review as passed; short-track work is exempt' },
   { from: 'test-plan', to: 'definition-of-ready', proof: 'other-check:definition-of-ready:entry-test-plan', label: 'test plan exists',
     conditions: ['only if readiness', 'file names story'],
-    detail: 'the test plan file is looked for only when the readiness file names the story with a Story reference line; ' +
+    detail: 'The test plan file is looked for only when the readiness file names the story with a Story reference line; ' +
       'gate-advance also refuses when no test plan status is recorded, but any recorded value passes' },
   { from: 'definition-of-ready', to: 'branch-complete', proof: 'check:cli:gate-order', guards: 'branch-complete', label: 'sign-off recorded',
-    conditions: [], detail: 'the story must record the definition of ready sign-off' },
+    conditions: [], detail: 'The story must record the definition of ready sign-off' },
 ];
 
 const WHERE = { cli: 'command line only', web: 'web only', both: 'command line and web' };
@@ -44,12 +44,15 @@ const kindOf = (entry) => ({ 'code-rule': 'rule', 'model-judged': 'ai' }[entry.k
 const surfacesOf = (entry) => entry.enforcement || 'none';
 const ciOf = (entry) => !!(entry.ci && entry.ci.enforced);
 const ciNoteOf = (entry) => (entry.ci && entry.ci.note) || '';
+// A CI note can say when a job runs as well as what it leaves out; only the second makes the check partial.
+const LEAVES_OUT = /does not (check|run|reject)|checks only|covering part/i;
+const ciPartialOf = (entry) => ciOf(entry) && LEAVES_OUT.test(ciNoteOf(entry));
 const unique = (values) => values.filter((v, i) => v && values.indexOf(v) === i);
 
 function view(entry) {
   return {
     id: entry.id, name: entry.name || entry.id, type: entry.type, kind: kindOf(entry),
-    surfaces: surfacesOf(entry), ci: ciOf(entry), ciNote: ciNoteOf(entry), note: entry.note || '',
+    surfaces: surfacesOf(entry), ci: ciOf(entry), ciNote: ciNoteOf(entry), ciPartial: ciPartialOf(entry), note: entry.note || '',
   };
 }
 
@@ -66,7 +69,7 @@ function gate(kind, entries) {
     surfaces: joinSurfaces(entries),
     ci: entries.some(ciOf),
     // What a CI job leaves unchecked, where one runs at all; ciNotes also says why none does.
-    ciLimits: unique(entries.filter(ciOf).map(ciNoteOf)),
+    ciLimits: unique(entries.filter(ciPartialOf).map(ciNoteOf)),
     ciNotes: unique(entries.map(ciNoteOf)),
     statusOnly: entries.some((e) => surfacesOf(e) !== 'none' && /recorded status only/i.test(e.note || '')),
     entries: entries.map((e) => e.id),
@@ -130,7 +133,7 @@ function buildPicture(list) {
   const stages = STAGES.map((def) => buildStage(def, entries));
   const order = byId.get('check:cli:gate-order');
   if (order && surfacesOf(order) !== 'none' && String(order.note || '').indexOf('definition-of-done') !== -1) {
-    stages.find((s) => s.key === 'definition-of-done').conditions.push('needs the pull request recorded as merged');
+    stages.find((s) => s.key === 'definition-of-done').conditions.push('Needs the pull request recorded as merged');
   }
   const verify = byId.get('gate:verify-completion');
   if (verify && surfacesOf(verify) !== 'none') {

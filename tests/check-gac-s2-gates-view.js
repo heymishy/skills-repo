@@ -283,7 +283,7 @@ test('AC6 each stage with checks shows how many on the diagram', () => {
 
 test('MC-SEC-01 text from the list is escaped in the drawing', () => {
   const list = fixtureList();
-  list.entries.find((e) => e.id === 'gate:discovery').ci = { enforced: true, note: '"><script>alert(1)</script>' };
+  list.entries.find((e) => e.id === 'gate:discovery').ci = { enforced: true, note: 'checks only "><script>alert(1)</script>' };
   drawBoth(list).forEach((out) => {
     assert.ok(out.indexOf('&lt;script&gt;') !== -1, 'the list text is not drawn, so this proves nothing');
     assert.ok(out.indexOf('<script>') === -1);
@@ -359,7 +359,7 @@ test('AC4 an ordered list holds every stage in order with every gate and its kin
   p.stages.forEach((stage, i) => {
     const gates = (items[i].match(/<li class="gl-gate"><strong>(Rule|AI verdict) gate/g) || []).map((g) => (/Rule/.test(g) ? 'rule' : 'ai'));
     assert.deepStrictEqual(gates, stage.gates.map((g) => g.kind), stage.key);
-    if (!stage.gates.length) assert.ok(items[i].indexOf(stage.noGateMark) !== -1, stage.key);
+    if (!stage.gates.length) assert.ok(items[i].toLowerCase().indexOf(stage.noGateMark) !== -1, stage.key);
   });
 });
 
@@ -515,6 +515,75 @@ test('the production image copies the list the page reads', () => {
   const production = dockerfile.slice(dockerfile.indexOf('AS production'));
   assert.ok(/^COPY --chown=node:node governance\/ \.\/governance\/\r?$/m.test(production));
   assert.ok(!/^\/?governance\b/m.test(fs.readFileSync(path.join(root, '.dockerignore'), 'utf8')));
+});
+
+// ── Wording found on the second review ───────────────────────────────────────
+
+// The page's own sentences: the list's names, notes and scope note are data and are left out.
+function ownSentences(html) {
+  const { escapeText } = route();
+  let body = /<div class="gv">[\s\S]*<\/div>/.exec(html)[0]
+    .replace(/<style>[\s\S]*?<\/style>/g, '')
+    .replace(/<svg[\s\S]*?<\/svg>/g, '')
+    .replace(/<span class="gl-note">[\s\S]*?<\/span>/g, '')
+    .replace(escapeText(realList().scopeNote), 'X');
+  realList().entries.forEach((e) => { body = body.split(escapeText(e.name)).join('X'); });
+  return body.split(/<\/?(?:p|li|h1|h2|h3|summary|ul|ol|div|details)\b[^>]*>/)
+    .map((t) => t.replace(/<[^>]+>/g, '').trim()).filter(Boolean);
+}
+
+test('every sentence on screen starts with a capital', async () => {
+  const html = (await open(alice())).res.body;
+  const sentences = ownSentences(html);
+  assert.ok(sentences.length > 40);
+  assert.deepStrictEqual(sentences.filter((t) => /^[a-z]/.test(t) || /[.!?] [a-z]/.test(t)), []);
+  assert.ok(!/\(command line only\)\. [a-z]/.test(html));
+  assert.ok(html.indexOf('>Needs the pull request recorded as merged, command line only<') !== -1);
+});
+
+test('the top of the page says tests, lint, build and end-to-end CI jobs are not included', async () => {
+  const html = (await open(alice())).res.body;
+  const top = html.slice(0, html.indexOf('<svg class="gv-wide"')).replace(/<details>[\s\S]*?<\/details>/g, '');
+  assert.ok(/This list is not complete\.<\/strong>[^<]*CI jobs that run tests, lint, the build and end-to-end tests are not included/.test(top));
+});
+
+test('a CI job is said to check part only where the note says what it leaves unchecked', () => {
+  const p = picture().buildPicture(realList());
+  const all = p.stages.flatMap((s) => s.checks.concat(s.undrawnGates)).concat(p.acrossChecks, p.offLoopGates);
+  const partly = (id) => all.find((e) => e.id === id).ciPartial;
+  assert.strictEqual(partly('gate:trace'), true);
+  assert.strictEqual(partly('other-check:definition-of-ready:guardrail-values'), true);
+  assert.strictEqual(partly('check:trace-validation:test_plan_coverage'), true);
+  ['schema_valid', 'discovery_exists', 'unresolved_blockers', 'no_eval_mode_artefacts'].forEach((k) => {
+    assert.strictEqual(partly('check:trace-validation:' + k), false, k);
+  });
+  const item = new RegExp('<li data-check="check:trace-validation:unresolved_blockers">[^<]*<strong>Rule</strong>[^<]*; a CI job fails\\.');
+  assert.ok(item.test(route().renderGatesBody(p)));
+  const list = fixtureList();
+  list.entries.find((e) => e.id === 'gate:discovery').ci = { enforced: true, note: 'Runs on pull requests.' };
+  const gates = stageOf(picture().buildPicture(list), 'discovery').gates;
+  assert.deepStrictEqual(gates[0].ciLimits, []);
+});
+
+test('the caveat does not say the test plan line holds against recorded state alone', async () => {
+  const html = (await open(alice())).res.body;
+  assert.ok(!/A solid line holds only against the recorded state/.test(html));
+  assert.ok(/The line from Test plan looks for the test plan file, only when the readiness file names the story/.test(html));
+});
+
+test('in the narrow view no words sit on a dashed arrow', () => {
+  const p = picture().buildPicture(realList());
+  const out = svg().drawNarrow(p);
+  const dashed = (out.match(/<path class="gv-usual"[^>]* d="M179 [\d.]+V[\d.]+"/g) || [])
+    .map((t) => /d="M179 ([\d.]+)V([\d.]+)"/.exec(t).slice(1).map(Number));
+  assert.ok(dashed.length > 5);
+  const words = out.match(/<g class="gv-(label|cond)"[^>]*><rect[^>]*>/g) || [];
+  assert.strictEqual(words.length, 5);
+  words.forEach((w) => {
+    const top = Number(/ y="([\d.]+)"/.exec(w)[1]);
+    const bottom = top + Number(/ height="([\d.]+)"/.exec(w)[1]);
+    dashed.forEach(([a, b]) => assert.ok(b <= top || a >= bottom, w + ' sits on the dashed arrow ' + a + ' to ' + b));
+  });
 });
 
 (async function run() {

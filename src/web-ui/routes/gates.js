@@ -34,6 +34,7 @@ const PAGE_CSS = [
   '@media (max-width:1099px){.gv svg.gv-wide{display:none}.gv svg.gv-narrow{display:block}}',
 ].join('\n');
 
+const sentence = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const count = (n, one, many) => n + ' ' + (n === 1 ? one : many);
 
 function enforcementInWords(entry) {
@@ -46,7 +47,7 @@ function enforcementInWords(entry) {
   const status = entry.surfaces !== 'none' && /recorded status only/i.test(entry.note || '') ? ' (recorded status only)' : '';
   // A CI job never makes a model's judgement; where one checks something near it, the CI note says what.
   let ci = '';
-  if (entry.ci) ci = entry.kind === 'ai' ? '; no CI job makes this judgement' : entry.ciNote ? '; a CI job checks part of it' : '; a CI job fails';
+  if (entry.ci) ci = entry.kind === 'ai' ? '; no CI job makes this judgement' : entry.ciPartial ? '; a CI job checks part of it' : '; a CI job fails';
   return code + status + ci;
 }
 
@@ -64,13 +65,13 @@ function entryList(entries, id, one, many, tail) {
   if (!entries.length) return '';
   const list = '<ul' + (id ? ' id="' + id + '"' : '') + '>' + entries.map(entryItem).join('') + '</ul>';
   const heading = count(entries.length, one, many);
-  if (entries.length > COLLAPSE_ABOVE) return '<details><summary>' + heading + '</summary>' + (tail ? '<p>' + tail + '</p>' : '') + list + '</details>';
+  if (entries.length > COLLAPSE_ABOVE) return '<details><summary>' + heading + '</summary>' + (tail ? '<p>' + sentence(tail) + '</p>' : '') + list + '</details>';
   return '<p>' + heading + (tail ? ', ' + tail : '') + '</p>' + list;
 }
 
 function gateItem(gate) {
   const words = enforcementInWords({
-    kind: gate.kind, surfaces: gate.surfaces, ci: gate.ci, ciNote: gate.ciLimits[0], note: gate.statusOnly ? 'recorded status only' : '',
+    kind: gate.kind, surfaces: gate.surfaces, ci: gate.ci, ciPartial: gate.ciLimits.length > 0, note: gate.statusOnly ? 'recorded status only' : '',
   });
   const judged = gate.kind === 'rule' ? 'code checks' : 'a model judges';
   return '<li class="gl-gate"><strong>' + kindLabel(gate.kind) + ' gate</strong>: ' + judged + '; ' + escHtml(words) + '.' +
@@ -83,7 +84,7 @@ function stageItem(picture, stage) {
     '<li>' + escHtml(names.get(l.from) + ': ' + l.lines[0] + ' (' + l.lines[1] + '). ' + l.detail + '.') + '</li>')
     .concat(stage.conditions.map((c) => '<li>' + escHtml(c + ' (command line only).') + '</li>'));
   return '<li id="gates-stage-' + stage.key + '"><h3>' + escHtml(stage.name) + (stage.loop === 'inner' ? ' (inner loop)' : '') + '</h3>' +
-    (stage.gates.length ? '<ul>' + stage.gates.map(gateItem).join('') + '</ul>' : '<p>' + escHtml(stage.noGateMark) + '</p>') +
+    (stage.gates.length ? '<ul>' + stage.gates.map(gateItem).join('') + '</ul>' : '<p>' + escHtml(sentence(stage.noGateMark)) + '</p>') +
     (requires.length ? '<p>Required first:</p><ul>' + requires.join('') + '</ul>' : '') +
     stage.notes.map((n) => '<p>' + escHtml(n) + '</p>').join('') +
     (stage.undrawnGates.length ? '<p>The list also defines a gate here, not drawn because no code judges this step:</p><ul>' +
@@ -101,17 +102,19 @@ const LEGEND = '<ul class="gv-legend" aria-label="Key">' +
   '<li>Part CI: a continuous integration job checks only some of it; the limits are in the list below</li>' +
   '</ul>';
 
-const CAVEAT = 'CLI is the command line and CI is continuous integration. A solid line holds only against the recorded state, and ' +
-  'that state can be written: gate-advance checks only the gate you name, against the file you give it, then writes any field passed ' +
-  'with it, so one passing gate can record the review, test plan, sign-off or merged pull request that a solid line depends on, or ' +
-  'mark a feature short-track. bin/skills advance writes them with no check. The order check is also skipped when the story is not ' +
-  'found in the state file.';
+const CAVEAT = 'CLI is the command line and CI is continuous integration. The lines from Review and Definition of ready read only ' +
+  'what the state file records. The line from Test plan looks for the test plan file, only when the readiness file names the story; on ' +
+  'the command line, gate-advance also wants a recorded test plan status. The recorded state can be written: gate-advance checks only ' +
+  'the gate you name, against the file you give it, then writes any field passed with it, so one passing gate can record the review, ' +
+  'test plan status, sign-off or merged pull request that the order checks read, or mark a feature short-track. The command ' +
+  'bin/skills advance writes them with no check. The order check is also skipped when the story is not found in the state file.';
 
 // What the diagram leaves out, in view without opening anything.
 function missing(picture) {
   const off = picture.offLoopGates.filter((g) => g.type === 'gate').map((g) => g.name);
   const undrawn = picture.stages.filter((s) => s.undrawnGates.length).map((s) => s.name);
-  return '<p><strong>This list is not complete.</strong> Written instructions have been read for checks in these skills only: ' +
+  return '<p><strong>This list is not complete.</strong> CI jobs that run tests, lint, the build and end-to-end tests are not included. ' +
+    'Written instructions have been read for checks in these skills only: ' +
     escHtml(picture.auditedSkills.join(', ') || 'none') + '.' +
     (off.length ? ' Not on the loops: ' + escHtml(off.join(', ')) + ' (listed below).' : '') +
     (undrawn.length ? ' Defined in the list but not drawn as gates: ' + escHtml(undrawn.join(', ')) + '.' : '') + '</p>';

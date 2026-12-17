@@ -178,29 +178,39 @@ function arrivals(picture, stage) {
   const names = new Map(picture.stages.map((s) => [s.key, s.name]));
   const labels = picture.links.filter((l) => l.type === 'required' && l.to === stage.key).map((l) => ({
     link: l,
-    lines: ['From ' + names.get(l.from) + ': ' + l.lines[0], l.lines[1]].concat(l.lines.length > 2 ? [l.lines.slice(2).join(' ')] : []),
+    from: 'From ' + names.get(l.from) + ':',
+    lines: [l.lines[0], l.lines[1]].concat(l.lines.length > 2 ? [l.lines.slice(2).join(' ')] : []),
   }));
-  return labels.concat(stage.conditions.length ? [{ link: null, lines: ['needs: merged PR recorded', 'command line only'] }] : []);
+  return labels.concat(stage.conditions.length ? [{ link: null, lines: ['Needs: merged PR recorded', 'command line only'] }] : []);
 }
 
 function drawNarrow(picture) {
   const index = new Map(picture.stages.map((s, i) => [s.key, i]));
-  // Each row starts with its labels; the stage title sits below them.
+  // Words about what a stage needs sit on the solid line that runs into it. Where the line on the track is dashed they sit
+  // under the stage's title instead, so the dashed line is never read as the requirement.
   const rows = [];
   let y = TOP;
   picture.stages.forEach((stage) => {
-    const labels = arrivals(picture, stage);
+    const onSolid = picture.links.some((l) => l.type === 'required' && l.to === stage.key && index.get(l.from) === index.get(stage.key) - 1);
+    const labels = arrivals(picture, stage).map((label) => {
+      if (!label.link) return label;
+      // Under a title the source takes its own line, to stay clear of the lines down the sides.
+      const lines = onSolid ? [label.from + ' ' + label.lines[0]].concat(label.lines.slice(1)) : [label.from].concat(label.lines);
+      return { link: label.link, lines };
+    });
     const block = labels.reduce((h, l) => h + l.lines.length * 18 + 12, 0);
-    const top = y + (block ? block + 6 : 0);
-    rows.push({ stage, labels, start: y, top });
-    y = top + ROW;
+    const above = onSolid ? block + 6 : 0;
+    const under = onSolid ? 0 : block;
+    const top = y + above;
+    rows.push({ stage, labels, start: y, top, under });
+    y = top + under + ROW;
   });
   const row = (key) => rows[index.get(key)];
   const height = y;
   const inner = rows.filter((r) => r.stage.loop === 'inner');
   const areaTop = inner[0].start - 24;
   const area = '<rect class="gv-inner-area" x="4" y="' + areaTop + '" width="350" height="' +
-    (inner[inner.length - 1].top + ROW - 8 - areaTop) + '" rx="12"/><text class="gv-loop" x="95" y="' + (inner[0].start - 6) + '">INNER LOOP</text>' +
+    (inner[inner.length - 1].top + inner[inner.length - 1].under + ROW - 8 - areaTop) + '" rx="12"/><text class="gv-loop" x="95" y="' + (inner[0].start - 6) + '">INNER LOOP</text>' +
     '<text class="gv-muted" x="268" y="' + (inner[0].start - 6) + '">repeats per story</text>';
 
   const paths = picture.links.map((link) => {
@@ -208,20 +218,20 @@ function drawNarrow(picture) {
     const to = row(link.to).top;
     const i = index.get(link.from);
     const j = index.get(link.to);
-    if (j === i + 1) return linkPath('gvn-', link, 'M179 ' + (from + 100) + 'V' + (to - 2));
+    if (j === i + 1) return linkPath('gvn-', link, 'M179 ' + (from + 100 + row(link.from).under) + 'V' + (to - 2));
     // The loop back to the start runs up the right-hand edge.
-    if (j < i) return linkPath('gvn-', link, 'M250 ' + (from + 50) + 'H352V' + (to + 12) + 'H291');
+    if (j < i) return linkPath('gvn-', link, 'M250 ' + (from + 50 + row(link.from).under) + 'H352V' + (to + 12) + 'H291');
     // A requirement that skips stages runs down one side, so it is not read as part of the track.
     const left = link.from === 'review';
     const edge = left ? 12 : 346;
     const inward = left ? 24 : 334;
-    return linkPath('gvn-', link, 'M' + inward + ' ' + (from + 50) + 'H' + edge + 'V' + (to + 14) + 'H' + inward);
+    return linkPath('gvn-', link, 'M' + inward + ' ' + (from + 50 + row(link.from).under) + 'H' + edge + 'V' + (to + 14) + 'H' + inward);
   }).join('');
 
-  const drawn = rows.map(({ stage, labels, start, top }) => {
-    let at = start;
+  const drawn = rows.map(({ stage, labels, start, top, under }) => {
+    let at = under ? top + 32 : start;
     const words = labels.map((label) => {
-      const out = label.link ? lineLabel(label.link, 179, at, label.lines) : pill(179, at, label.lines);
+      const out = label.link ? lineLabel(label.link, 179, at, label.lines) : '<g class="gv-cond">' + pill(179, at, label.lines) + '</g>';
       at += label.lines.length * 18 + 12;
       return out;
     }).join('');
@@ -229,12 +239,12 @@ function drawNarrow(picture) {
     const header = '<rect class="gv-pill" x="69" y="' + top + '" width="220" height="26" rx="6"/>' +
       '<text class="gv-title" x="179" y="' + (top + 18) + '">' + title + '</text>';
     if (!stage.gates.length) {
-      return words + '<g class="gv-step" data-stage="' + stage.key + '">' + header + '<rect class="gv-box" x="89" y="' + (top + 34) +
-        '" width="180" height="40" rx="8"/><text class="gv-muted" x="179" y="' + (top + 59) + '">' + escHtml(stage.noGateMark) + '</text></g>';
+      return words + '<g class="gv-step" data-stage="' + stage.key + '">' + header + '<rect class="gv-box" x="89" y="' + (top + under + 34) +
+        '" width="180" height="40" rx="8"/><text class="gv-muted" x="179" y="' + (top + under + 59) + '">' + escHtml(stage.noGateMark) + '</text></g>';
     }
     const places = stage.gates.length === 1 ? [179] : [103, 255];
-    const gates = stage.gates.map((g, i) => gateShape(stage, g, places[i], top + 58, 136, 52)).join('');
-    return words + '<g data-node="' + stage.key + '">' + header + gates + countLink(stage, 179, top + 102) + '</g>';
+    const gates = stage.gates.map((g, i) => gateShape(stage, g, places[i], top + under + 58, 136, 52)).join('');
+    return words + '<g data-node="' + stage.key + '">' + header + gates + countLink(stage, 179, top + under + 102) + '</g>';
   }).join('');
 
   return '<svg class="gv-narrow" viewBox="0 0 358 ' + height + '" role="group" aria-label="' +
