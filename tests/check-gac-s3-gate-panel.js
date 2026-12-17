@@ -388,6 +388,43 @@ test('AC7 the real list: a cited rule file opens, and the panel marks a cited fi
   assert.strictEqual(miss.status, 400);
 });
 
+// ── Task 4: wiring and the deployed image (AC7, NFR security) ────────────────
+
+const text = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
+
+test('AC7 server.js mounts the rule file route for GET, behind authGuard, and calls the real handler', () => {
+  const src = text('src/web-ui/server.js');
+  assert.ok(/handleGetRuleFile/.test(src.split('\n').filter((l) => /require\('\.\/routes\/gates'\)/.test(l)).join('')), 'imported from routes/gates');
+  const m = /pathname === '\/gates\/rule-file' && req\.method === 'GET'\)\s*\{[^}]*?authGuard\(req, res, async \(\) => \{ await handleGetRuleFile\(req, res, _pshPool\); \}\);/.exec(src);
+  assert.ok(m, 'route is behind authGuard and calls handleGetRuleFile with the pool');
+});
+
+test('NFR the Dockerfile copies the experiment manifests and nothing excludes workspace/experiments from the build', () => {
+  assert.ok(/^COPY --chown=node:node workspace\/experiments\/ \.\/workspace\/experiments\/$/m.test(text('Dockerfile')));
+  const ignored = text('.dockerignore').split(/\r?\n/).map((l) => l.trim());
+  assert.ok(!ignored.some((l) => /^\/?workspace\/?(\*|experiments\/?)?$/.test(l)), 'workspace is not ignored');
+});
+
+test('AC7 every cited file is in the deployed image, except the two folders .dockerignore keeps out', () => {
+  const missing = [];
+  const copied = (text('Dockerfile').match(/^COPY (?:--\S+ )*(?!--from)(\S+)\/ \.\//gm) || []).map((l) => l.replace(/^COPY (?:--\S+ )*/, '').split(' ')[0]);
+  const excluded = (text('.dockerignore').match(/^[A-Za-z.][^#\n]*\/$/gm) || []).map((l) => l.trim());
+  citedFiles(realList()).forEach((f) => {
+    const inCopied = copied.some((c) => f.indexOf(c) === 0);
+    const inExcluded = excluded.some((x) => f.indexOf(x) === 0);
+    if (!inCopied || inExcluded) missing.push(f);
+  });
+  // Known gap, reported with the story: these two folders are listed in .dockerignore, so the panel marks them
+  // "not included in this deployment" instead of linking. A change to the list below is a change to the gap.
+  assert.deepStrictEqual(missing.sort(), ['.github/scripts/run-assurance-gate.js', 'scripts/validate-trace.sh']);
+  assert.ok(fs.existsSync(path.join(root, 'workspace/experiments/EXP-004-dor-rubric/manifest.md')));
+});
+
+test('AC7 every other cited file exists in the repository, so the panel never links to nothing', () => {
+  const absent = [...citedFiles(realList())].filter((f) => !fs.existsSync(path.join(root, f)));
+  assert.deepStrictEqual(absent, []);
+});
+
 // @@MORE
 
 (async () => {
