@@ -52,3 +52,7 @@ Oversight level: Medium
 **Oversight level:** Medium
 **Sign-off required:** Engineering lead awareness
 **Signed off by:** Hamish King, as engineering lead, 2026-12-17. Given in conversation as "Yes" to "As engineering lead, do you sign off ils-s1 and rsr-s1 to be built?"
+
+## Contract amendment 2026-12-17
+
+Added to the estimated touch points: `src/enforcement/cli-gate-advance.js` and `skills/subagent-execution/SKILL.md`. In scope with them: the gate refuses a record for another story, and `skills gate-advance` writes only the fields that belong to the gate named. Approved by Hamish King on 2026-12-17: "Yes please" to "Shall I add the six files, including that restriction in ils-s1?"
