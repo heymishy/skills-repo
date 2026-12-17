@@ -79,8 +79,9 @@ Constraints:
 - Follow the inner loop from /branch-setup to /branch-complete, in order,
   reading each skill file. Produce every inner loop artefact listed in
   `governance/inner-loop-artefacts.json` and save each to a file that
-  names the story. Skip one only when the owner says so, and record the skip
-  in the feature's decisions.md, naming the story and the artefact.
+  names the story. Skip one only when the owner says so. Get the owner's say-so
+  before writing this line in the feature's decisions.md:
+  `Skip: <story-id> <artefact-id>, approved by <name>`
 - Open a draft PR when tests pass — do not mark ready for review
 - If you encounter an ambiguity not covered by the ACs or tests:
   add a PR comment describing the ambiguity and do not mark ready for review

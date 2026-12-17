@@ -244,67 +244,99 @@ function validateTestPlanComplete(resolved, repoRoot) {
 // INNER_LOOP_LIST; the record names a file for each, or a recorded skip. ──────
 const INNER_LOOP_LIST = 'governance/inner-loop-artefacts.json';
 
-// Contents of a file the record names, or why it is refused.
+// Contents and identity of a file the record names, or why it is refused.
+// Backslashes are refused everywhere: Linux reads them as part of a file name.
 function readRecordedFile(relPath, repoRoot) {
   if (typeof relPath !== 'string' || !relPath.trim()) return { problem: 'no file path is recorded' };
+  if (relPath.includes('\\')) return { problem: `${relPath} has backslashes; write the path with forward slashes` };
   const root = path.resolve(repoRoot);
   const abs = path.resolve(root, relPath);
   const outside = { problem: `${relPath} is outside the repository` };
   if (!abs.startsWith(root + path.sep)) return outside;
   try {
     const real = fs.realpathSync(abs);
-    if (!real.startsWith(fs.realpathSync(root) + path.sep)) return outside;
+    const realRoot = fs.realpathSync(root);
+    if (!real.startsWith(realRoot + path.sep)) return outside;
     const content = fs.readFileSync(real, 'utf8');
-    return content.trim() ? { content } : { problem: `${relPath} is empty` };
+    if (!content.trim()) return { problem: `${relPath} is empty` };
+    return { content, identity: fileIdentity(real), parts: path.relative(realRoot, real).split(path.sep) };
   } catch (_) {
     return { problem: `${relPath} is missing or unreadable` };
   }
 }
 
-// True when content holds the story id as a whole: "ab-s1" is not in "ab-s10" or "ab-s1.2".
-function namesStory(content, storyId) {
-  const escaped = storyId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp('(?<![A-Za-z0-9])' + escaped + '(?![A-Za-z0-9]|\\.[0-9])', 'i').test(content);
+// The same for two names of one file ("./", letter case, links).
+function fileIdentity(filePath) {
+  const stat = fs.statSync(filePath, { bigint: true });
+  return stat.ino ? `${stat.dev}:${stat.ino}` : fs.realpathSync.native(filePath);
 }
 
-// Why a skip is not accepted, or null when a decisions file records it.
-function skipProblem(entry, artefact, storyId, repoRoot) {
-  const file = readRecordedFile(entry.decisions, repoRoot);
-  if (file.problem) return `skipped, but its decisions file is not usable: ${file.problem}`;
-  if (path.basename(entry.decisions) !== 'decisions.md') return `skipped, but ${entry.decisions} is not a decisions.md file`;
-  if (!namesStory(file.content, storyId)) return `skipped, but ${entry.decisions} does not name story ${storyId}`;
-  const text = file.content.toLowerCase();
-  if (![artefact.name, artefact.id].some((n) => text.includes(n.toLowerCase()))) {
-    return `skipped, but ${entry.decisions} does not name the artefact`;
+// True when content holds the story id itself, not a longer id that contains
+// it: "s1" is not in "ils-s1", nor "ab-s1" in "ab-s1-e2e". "ab-s1.md" counts.
+function namesStory(content, storyId) {
+  const want = storyId.toLowerCase();
+  return (content.match(/[A-Za-z0-9_.-]+/g) || [])
+    .some((word) => word.replace(/^[_.-]+|[_.-]+$/g, '').replace(/\.md$/i, '').toLowerCase() === want);
+}
+
+// The approver on the decisions line "Skip: <story-id> <artefact-id>, approved by <name>".
+function skipApprover(content, storyId, artefactId) {
+  for (const line of content.split(/\r?\n/)) {
+    const m = /^\s*(?:[-*]\s+)?Skip:\s+(\S+)\s+([^\s,]+),\s*approved by\s+([^\s<[].*?)\s*$/.exec(line);
+    if (m && m[1] === storyId && m[2] === artefactId) return m[3];
   }
   return null;
 }
 
-function checkInnerLoopArtefacts(data, repoRoot) {
+// Whether a skip is recorded: { approver } or { problem }.
+function checkSkip(entry, artefact, storyId, repoRoot) {
+  const file = readRecordedFile(entry.decisions, repoRoot);
+  if (file.problem) return { problem: `skipped, but its decisions file is not usable: ${file.problem}` };
+  if (path.basename(entry.decisions) !== 'decisions.md') return { problem: `skipped, but ${entry.decisions} is not a decisions.md file` };
+  const approver = skipApprover(file.content, storyId, artefact.id);
+  if (approver) return { approver };
+  return { problem: `skipped, but ${entry.decisions} has no line "Skip: ${storyId} ${artefact.id}, approved by <name>"` };
+}
+
+// Why a recorded file does not stand for the artefact, or null. `used` maps the
+// files already accounted for to what they are.
+function fileProblem(relPath, artefact, storyId, repoRoot, used) {
+  const file = readRecordedFile(relPath, repoRoot);
+  if (file.problem) return file.problem;
+  if (used.has(file.identity)) return `${relPath} is already ${used.get(file.identity)}`;
+  used.set(file.identity, `the file for "${artefact.name}"`);
+  if (file.parts.length < 4 || file.parts[0] !== 'artefacts' || file.parts[2] !== artefact.folder) {
+    return `${relPath} is not in artefacts/<feature>/${artefact.folder}/`;
+  }
+  return namesStory(file.content, storyId) ? null : `${relPath} does not name story ${storyId}`;
+}
+
+function checkInnerLoopArtefacts(data, repoRoot, recordPath) {
   let list;
   try {
     list = JSON.parse(fs.readFileSync(path.join(repoRoot, INNER_LOOP_LIST), 'utf8').replace(/^\uFEFF/, '')).artefacts;
   } catch (_) {
     list = null;
   }
-  if (!Array.isArray(list) || !list.length || !list.every((a) => a && a.id && a.name)) {
+  if (!Array.isArray(list) || !list.length || !list.every((a) => a && a.id && a.name && a.folder)) {
     return { errors: [`could not read the list of inner loop artefacts (${INNER_LOOP_LIST})`], skips: [] };
   }
   const storyId = data.storyId;
   if (typeof storyId !== 'string' || !storyId.trim()) return { errors: ['the record has no storyId'], skips: [] };
 
   const recorded = data.innerLoopArtefacts || {};
+  const used = new Map([[fileIdentity(recordPath), 'the record itself']]);
   const errors = [];
   const skips = [];
   list.forEach((artefact) => {
     const entry = recorded[artefact.id];
     let problem;
     if (entry && entry.skipped === true) {
-      problem = skipProblem(entry, artefact, storyId, repoRoot);
-      if (!problem) skips.push(`"${artefact.name}" skipped, recorded in ${entry.decisions}`);
+      const skip = checkSkip(entry, artefact, storyId, repoRoot);
+      problem = skip.problem;
+      if (!problem) skips.push(`"${artefact.name}" skipped, approved by ${skip.approver}, recorded in ${entry.decisions}`);
     } else {
-      const file = readRecordedFile(entry, repoRoot);
-      problem = file.problem || (namesStory(file.content, storyId) ? null : `${entry} does not name story ${storyId}`);
+      problem = fileProblem(entry, artefact, storyId, repoRoot, used);
     }
     if (problem) errors.push(`inner loop artefact "${artefact.name}": ${problem}`);
   });
@@ -333,7 +365,7 @@ function validateBranchComplete(resolved, repoRoot) {
     return { exitCode: EXIT.BRANCH_COMPLETE, stdout: '', stderr: `BRANCH_COMPLETE FAIL: verifyStatus is "${data.verifyStatus}", expected "passed"` };
   }
 
-  const { errors, skips } = checkInnerLoopArtefacts(data, repoRoot);
+  const { errors, skips } = checkInnerLoopArtefacts(data, repoRoot, resolved);
   if (errors.length) {
     return { exitCode: EXIT.BRANCH_COMPLETE, stdout: '', stderr: errors.map((e) => `BRANCH_COMPLETE FAIL: ${e}`).join('\n') };
   }

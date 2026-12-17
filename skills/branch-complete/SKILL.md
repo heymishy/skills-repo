@@ -86,6 +86,8 @@ Reply: 1, 2, 3, or 4
 
 ### Option 1 - Merge locally
 
+Run these in the main checkout, where the base branch can be checked out. Commit the inner loop artefacts on the story branch first, so that the merge brings them.
+
 ```bash
 git checkout [base-branch]
 git pull
@@ -93,13 +95,11 @@ git merge feature/[story-slug]
 [test command]
 ```
 
-If tests pass after merge:
+If tests pass after merge, do these in order:
 
-```bash
-git branch -d feature/[story-slug]
-```
-
-Then: record and gate, then cleanup worktree (Step 5).
+1. Record and gate (below), on the base branch. There is no PR, so `prUrl` is the output of `git rev-parse HEAD` and `prStatus` is `merged`. Commit the record and the state change on the base branch.
+2. Remove the worktree (Step 5): `git worktree remove [worktree-path]`
+3. Delete the merged branch: `git branch -d feature/[story-slug]`
 
 ---
 
@@ -239,7 +239,7 @@ Write the record to `artefacts/[feature-slug]/branch-complete/[story-slug]-recor
 ```json
 {
   "storyId": "[story id as in pipeline-state.json]",
-  "prUrl": "[PR URL; for a local merge, the merge commit hash]",
+  "prUrl": "[PR URL; for a local merge, the output of git rev-parse HEAD]",
   "verifyStatus": "passed",
   "innerLoopArtefacts": {
     "[id from the list]": "[path from the repository root]",
@@ -248,7 +248,15 @@ Write the record to `artefacts/[feature-slug]/branch-complete/[story-slug]-recor
 }
 ```
 
-Each named file must be inside the repository, not empty, and name the story ID. A skip needs the owner's say-so and an entry in `decisions.md` that names the story and the artefact. Do not write that entry without the say-so, and do not create a file after the fact to stand in for a step that was not done.
+Each artefact needs its own file, in `artefacts/[feature-slug]/[folder the list names]/`, not empty, naming the story ID. The record itself does not count. Write paths with forward slashes.
+
+A skip is recorded by this line in the feature's `decisions.md`, on its own line:
+
+```
+Skip: [story-id] [artefact-id], approved by [name]
+```
+
+The owner's say-so is required before that line is written, and the name is the person who gave it. Never write it on your own judgement, and do not create a file after the fact to stand in for a step that was not done.
 
 Then run the gate. It sets the stage only if the record passes:
 
@@ -256,7 +264,7 @@ Then run the gate. It sets the stage only if the record passes:
 node bin/skills gate-advance [feature-slug] [story-id] branch-complete artefacts/[feature-slug]/branch-complete/[story-slug]-record.json stage=branch-complete prStatus=draft prUrl=[url]
 ```
 
-For a local merge use `prStatus=merged`. If the gate fails, the story is not branch complete: report what it names, then produce the artefact or ask the owner about a skip. Commit the record and the state change and push them to the story branch. Put any skip the gate lists in the PR body.
+If the gate fails, the story is not branch complete: report what it names, then produce the artefact or ask the owner about a skip. For a draft PR, commit the record and the state change and push them to the story branch. Put any skip the gate lists in the PR body.
 
 ---
 

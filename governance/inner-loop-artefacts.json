@@ -1,7 +1,7 @@
 {
-  "description": "ils-s1: the inner loop artefacts. The branch complete gate requires a file for each, or a skip that a decisions file records. To require another, add it here; the gate's code does not change.",
+  "description": "ils-s1: the inner loop artefacts. The branch complete gate requires a separate file for each, in artefacts/<feature>/<folder>/, or a skip line in a decisions.md. To require another, add it here; the gate's code does not change.",
   "artefacts": [
-    { "id": "implementation-plan", "name": "implementation plan", "skill": "implementation-plan" },
-    { "id": "review-record", "name": "review record", "skill": "implementation-review" }
+    { "id": "implementation-plan", "name": "implementation plan", "skill": "implementation-plan", "folder": "plans" },
+    { "id": "review-record", "name": "review record", "skill": "implementation-review", "folder": "review" }
   ]
 }

@@ -96,3 +96,14 @@ Run `node scripts/check-gate-list.js`, update line numbers and the branch comple
 ## Verify
 
 Run every test that reads a changed file, the four checks, walk the verification script's eight scenarios, then an implementation review saved to `review/ils-s1-implementation-review.md` is part of this story's own inner loop. That file is outside the files this session may write, so the review is reported to the caller instead.
+
+## Fixes after the independent review
+
+The review found the gate could be passed with no inner loop work. These rules replace the ones under "Record format" above. Each is tested first.
+
+1. The record itself is refused as an artefact, one file cannot serve two artefacts, and each artefact sits in `artefacts/<feature>/<folder>/`, with `folder` named in the list.
+2. A skip needs the line `Skip: <story-id> <artefact-id>, approved by <name>` in a `decisions.md`, written only after the owner says so.
+3. A longer story ID that contains the story ID does not count.
+4. A path with backslashes is refused on every platform.
+5. Local merge instructions: record and gate, remove the worktree, then delete the branch.
+6. The numbered inner loop list in the definition of ready skill includes the implementation review.
