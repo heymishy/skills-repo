@@ -3930,7 +3930,13 @@ async function handlePostBoardAdvance(req, res, _next, pool, posthog) {
     setHeader: function(k, v) { captured.headers[k] = v; },
     end: function(body) { captured.body += (body || ''); }
   };
+  // gac-s4: the rule check notice (a warning, or "not recorded") comes back on req.gateConfirmResult with the redirect
+  // left exactly as it was, and goes to the board in the response below.
+  req.gateNoticeInline = true;
   await _journeyRoutes.handlePostGateConfirm(req, mockRes);
+  var _gateNotice = Object.prototype.hasOwnProperty.call(req, 'gateConfirmResult') && req.gateConfirmResult && req.gateConfirmResult.notice;
+  delete req.gateNoticeInline;
+  delete req.gateConfirmResult;
 
   // lpw-s3 (issue #1140): every outcome of the delegated gate-confirm is reported as what it was. Before this, only
   // 422, 400, 404 and 5xx were mapped and anything else (a 403 from the CSRF guard, a redirect to sign-in) fell
@@ -3994,7 +4000,9 @@ async function handlePostBoardAdvance(req, res, _next, pool, posthog) {
     failAfterConfirm(502, { error: 'advance-failed', reason: 'The stage did not change. Open the feature and confirm it from there.' });
     return;
   }
-  respond(200, { advanced: true, stage: stageAfter });
+  var _advanced = { advanced: true, stage: stageAfter };
+  if (_gateNotice) _advanced.notice = { kind: _gateNotice.kind, recorded: _gateNotice.recorded, validatorError: _gateNotice.validatorError === true, failed: _gateNotice.failed };
+  respond(200, _advanced);
 }
 
 async function handlePostProductFeature(req, res, _next, pool, posthog) {

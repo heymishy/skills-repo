@@ -77,8 +77,45 @@ function resolveWithinRoot(relOrAbsPath, repoRoot) {
   return resolved;
 }
 
+// gac-s4: each validator also reports a result for every one of its checks, so the web interface can save them.
+// A check's name is stable. The result is "pass", "fail" or "not-run": a check after the first failure, or one that
+// does not apply to this artefact, is "not-run" and is never reported as passed. The verdict, exit code and
+// messages are exactly what they were; mark() only says which check is running when a failure is returned.
+const DISCOVERY_CHECKS = ['problem-statement', 'who-it-affects', 'why-now', 'mvp-scope', 'out-of-scope', 'approved-by'];
+const BENEFIT_METRIC_CHECKS = ['tier-1-section', 'metric-subsections', 'metric-fields-populated'];
+const DEFINITION_CHECKS = ['ac-count', 'out-of-scope', 'complexity-rating'];
+const TEST_PLAN_CHECKS = ['story-reference', 'story-readable', 'ac-coverage'];
+const BRANCH_COMPLETE_CHECKS = ['record-readable', 'pr-url', 'verify-status', 'inner-loop-artefacts'];
+const DOD_CHECKS = ['ac-coverage-section', 'ac-rows-satisfied'];
+const DOR_CHECKS = ['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H7', 'H8', 'H8-ext', 'H9'];
+
+function buildChecks(ids, failedId, notApplicable, detail) {
+  const failedAt = failedId === null ? -1 : ids.indexOf(failedId);
+  return ids.map((id, i) => {
+    let result = 'pass';
+    if (failedAt !== -1 && i > failedAt) result = 'not-run';
+    else if (failedAt !== -1 && i === failedAt) result = 'fail';
+    else if (notApplicable.has(id)) result = 'not-run';
+    const check = { id, name: id, result };
+    if (result === 'fail' && detail) check.detail = detail;
+    return check;
+  });
+}
+
+function withChecks(ids, run) {
+  let current = ids[0];
+  const notApplicable = new Set();
+  const result = run((id) => { current = id; }, (id) => { notApplicable.add(id); });
+  result.checks = buildChecks(ids, result.exitCode === 0 ? null : current, notApplicable, result.stderr || '');
+  return result;
+}
+
 // ── gav-s1: discovery-approved (AC2) ─────────────────────────────────────────
 function validateDiscoveryApproved(resolved) {
+  return withChecks(DISCOVERY_CHECKS, (mark) => checkDiscoveryApproved(resolved, mark));
+}
+
+function checkDiscoveryApproved(resolved, mark) {
   let content;
   try {
     content = fs.readFileSync(resolved, 'utf8');
@@ -94,6 +131,7 @@ function validateDiscoveryApproved(resolved) {
     ['Out of Scope', 'out[\\s-]of[\\s-]?scope'],
   ];
   for (let i = 0; i < requiredSections.length; i++) {
+    mark(DISCOVERY_CHECKS[i]);
     const label = requiredSections[i][0];
     const pattern = requiredSections[i][1];
     const body = extractSectionBody(content, pattern);
@@ -105,6 +143,7 @@ function validateDiscoveryApproved(resolved) {
     }
   }
 
+  mark('approved-by');
   const approvedBody = extractSectionBody(content, 'approved\\s+by');
   if (approvedBody === null) {
     return { exitCode: EXIT.DISCOVERY, stdout: '', stderr: 'DISCOVERY FAIL: discovery artefact has no "Approved By" section' };
@@ -122,6 +161,10 @@ function validateDiscoveryApproved(resolved) {
 
 // ── gav-s1: benefit-metric-active (AC3) ──────────────────────────────────────
 function validateBenefitMetricActive(resolved) {
+  return withChecks(BENEFIT_METRIC_CHECKS, (mark) => checkBenefitMetricActive(resolved, mark));
+}
+
+function checkBenefitMetricActive(resolved, mark) {
   let content;
   try {
     content = fs.readFileSync(resolved, 'utf8');
@@ -140,11 +183,13 @@ function validateBenefitMetricActive(resolved) {
     return { exitCode: EXIT.BENEFIT_METRIC, stdout: '', stderr: 'BENEFIT_METRIC FAIL: benefit-metric artefact has no "Tier 1: Product Metrics" section' };
   }
 
+  mark('metric-subsections');
   const metricBlocks = tier1Body.split(/^###\s+/m).slice(1);
   if (metricBlocks.length === 0) {
     return { exitCode: EXIT.BENEFIT_METRIC, stdout: '', stderr: 'BENEFIT_METRIC FAIL: no Tier 1 metric subsections found' };
   }
 
+  mark('metric-fields-populated');
   const requiredFields = ['What we measure', 'Baseline', 'Target', 'Measurement method'];
   const anyComplete = metricBlocks.some(function (block) {
     return requiredFields.every(function (field) {
@@ -167,6 +212,10 @@ function validateBenefitMetricActive(resolved) {
 
 // ── gav-s1: definition-complete (AC4) ────────────────────────────────────────
 function validateDefinitionComplete(resolved) {
+  return withChecks(DEFINITION_CHECKS, (mark) => checkDefinitionComplete(resolved, mark));
+}
+
+function checkDefinitionComplete(resolved, mark) {
   let content;
   try {
     content = fs.readFileSync(resolved, 'utf8');
@@ -181,6 +230,7 @@ function validateDefinitionComplete(resolved) {
     return { exitCode: EXIT.DEFINITION_COMPLETE, stdout: '', stderr: `DEFINITION_COMPLETE FAIL: minimum 3 ACs required, found ${acCount}` };
   }
 
+  mark('out-of-scope');
   const oosBody = extractSectionBody(content, 'out[\\s-]of[\\s-]?scope');
   if (oosBody === null) {
     return { exitCode: EXIT.DEFINITION_COMPLETE, stdout: '', stderr: 'DEFINITION_COMPLETE FAIL: story has no "Out of Scope" section' };
@@ -189,6 +239,7 @@ function validateDefinitionComplete(resolved) {
     return { exitCode: EXIT.DEFINITION_COMPLETE, stdout: '', stderr: 'DEFINITION_COMPLETE FAIL: "Out of Scope" section body is blank' };
   }
 
+  mark('complexity-rating');
   if (!/(?:complexity|rating)[^\n]*?(?::[*\s]*|is\s+)[1-3]\b/i.test(content)) {
     return { exitCode: EXIT.DEFINITION_COMPLETE, stdout: '', stderr: 'DEFINITION_COMPLETE FAIL: Complexity rating value must be 1, 2, or 3' };
   }
@@ -200,6 +251,10 @@ function validateDefinitionComplete(resolved) {
 // coverage-check logic to run standalone against a test plan's own
 // referenced story, without requiring a DoR wrapper artefact. ───────────────
 function validateTestPlanComplete(resolved, repoRoot) {
+  return withChecks(TEST_PLAN_CHECKS, (mark) => checkTestPlanComplete(resolved, repoRoot, mark));
+}
+
+function checkTestPlanComplete(resolved, repoRoot, mark) {
   let content;
   try {
     content = fs.readFileSync(resolved, 'utf8');
@@ -217,6 +272,7 @@ function validateTestPlanComplete(resolved, repoRoot) {
     return { exitCode: EXIT.SYSTEM, stdout: '', stderr: 'Error: story reference path resolves outside repository root. Path traversal prevented (OWASP A01).' };
   }
 
+  mark('story-readable');
   let storyContent;
   try {
     storyContent = fs.readFileSync(absStory, 'utf8');
@@ -224,6 +280,7 @@ function validateTestPlanComplete(resolved, repoRoot) {
     return { exitCode: EXIT.TEST_PLAN_COMPLETE, stdout: '', stderr: `TEST_PLAN_COMPLETE FAIL: referenced story not found at ${storyRefMatch[1]}` };
   }
 
+  mark('ac-coverage');
   const acMarkerRe = /\*\*AC(\d+):\*\*/g;
   let m;
   while ((m = acMarkerRe.exec(storyContent)) !== null) {
@@ -383,6 +440,10 @@ function checkInnerLoopArtefacts(data, repoRoot, recordPath, context) {
 }
 
 function validateBranchComplete(resolved, repoRoot, context) {
+  return withChecks(BRANCH_COMPLETE_CHECKS, (mark) => checkBranchComplete(resolved, repoRoot, context, mark));
+}
+
+function checkBranchComplete(resolved, repoRoot, context, mark) {
   let raw;
   try {
     raw = fs.readFileSync(resolved, 'utf8');
@@ -397,13 +458,16 @@ function validateBranchComplete(resolved, repoRoot, context) {
     return { exitCode: EXIT.BRANCH_COMPLETE, stdout: '', stderr: 'BRANCH_COMPLETE FAIL: artefact is not valid JSON' };
   }
 
+  mark('pr-url');
   if (!data || !data.prUrl) {
     return { exitCode: EXIT.BRANCH_COMPLETE, stdout: '', stderr: 'BRANCH_COMPLETE FAIL: prUrl is empty or missing' };
   }
+  mark('verify-status');
   if (data.verifyStatus !== 'passed') {
     return { exitCode: EXIT.BRANCH_COMPLETE, stdout: '', stderr: `BRANCH_COMPLETE FAIL: verifyStatus is "${data.verifyStatus}", expected "passed"` };
   }
 
+  mark('inner-loop-artefacts');
   const { errors, skips } = checkInnerLoopArtefacts(data, repoRoot, resolved, context);
   if (errors.length) {
     return { exitCode: EXIT.BRANCH_COMPLETE, stdout: '', stderr: errors.map((e) => `BRANCH_COMPLETE FAIL: ${e}`).join('\n') };
@@ -415,6 +479,10 @@ function validateBranchComplete(resolved, repoRoot, context) {
 
 // ── gav-s1: definition-of-done (AC7) ──────────────────────────────────────────
 function validateDefinitionOfDone(resolved) {
+  return withChecks(DOD_CHECKS, (mark) => checkDefinitionOfDone(resolved, mark));
+}
+
+function checkDefinitionOfDone(resolved, mark) {
   let content;
   try {
     content = fs.readFileSync(resolved, 'utf8');
@@ -427,6 +495,7 @@ function validateDefinitionOfDone(resolved) {
     return { exitCode: EXIT.DOD, stdout: '', stderr: 'DOD FAIL: dod artefact has no "AC Coverage" section' };
   }
 
+  mark('ac-rows-satisfied');
   const rowRe = /^\|\s*(AC\d+)\s*\|([^|]*)\|([^|]*)\|([^|]*)\|([^|]*)\|\s*$/gm;
   let m;
   let rowCount = 0;
@@ -497,6 +566,11 @@ function validate(artefactPath, gateName, repoRoot, context) {
   if (gateName === 'branch-complete')       return validateBranchComplete(resolved, repoRoot, context);
   if (gateName === 'definition-of-done')    return validateDefinitionOfDone(resolved);
 
+  return withChecks(DOR_CHECKS, (mark, skip) => checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark, skip));
+}
+
+// gac-s4: the definition of ready checks H1 to H9, unchanged, now told which check is running.
+function checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark, skip) {
   // ── H1: story artefact exists (embedded scan) ───────────────────────────────
   let content;
   try {
@@ -527,6 +601,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
   // If no header-format story reference exists, H2-H9 are not applicable.
   const storyHeaderMatch = STORY_REF_HEADER_RE.exec(content);
   if (!storyHeaderMatch) {
+    DOR_CHECKS.slice(1).forEach(skip);
     return {
       exitCode: EXIT.OK,
       stdout: `validate OK: ${gateName} — 0 violations found`,
@@ -557,6 +632,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
 
   // ── H2: AC count and Given/When/Then format ─────────────────────────────────
   {
+    mark('H2');
     const acMarkers = [];
     const markerRe = /\*\*AC(\d+):\*\*/g;
     let m;
@@ -593,6 +669,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
   // ── H3: test plan existence and AC coverage ─────────────────────────────────
   let tpContent;
   {
+    mark('H3');
     const tpHeaderMatch = TESTPLAN_REF_HEADER_RE.exec(content);
     if (!tpHeaderMatch) {
       return {
@@ -636,6 +713,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
 
   // ── H4: Out-of-scope section ────────────────────────────────────────────────
   {
+    mark('H4');
     const oosSectionRe = /^#{1,3}\s+out[\s-]of[\s-]?scope\s*$/im;
     const oosMatch = oosSectionRe.exec(storyContent);
     if (!oosMatch) {
@@ -673,6 +751,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
 
   // ── H5: Benefit linkage ─────────────────────────────────────────────────────
   {
+    mark('H5');
     const blSectionRe = /^#{1,3}\s+benefit[\s-]?linkage\s*$/im;
     const blMatch = blSectionRe.exec(storyContent);
     if (!blMatch) {
@@ -712,6 +791,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
 
   // ── H6: Complexity rating ───────────────────────────────────────────────────
   {
+    mark('H6');
     if (!/complexity/i.test(storyContent)) {
       return {
         exitCode: EXIT.H6,
@@ -740,6 +820,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
   // ── H7: Review findings ─────────────────────────────────────────────────────
   let rvContent;
   {
+    mark('H7');
     const rvHeaderMatch = REVIEW_REF_HEADER_RE.exec(content);
     let relRv = null;
     if (rvHeaderMatch) {
@@ -765,6 +846,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
       const trackMatch = TRACK_HEADER_RE.exec(content);
       const isShortTrack = !!(trackMatch && trackMatch[1].toLowerCase() === 'short');
       if (isShortTrack) {
+        skip('H7');
         rvContent = '';
       } else {
         return {
@@ -803,6 +885,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
 
   // ── H8: Test plan completeness ──────────────────────────────────────────────
   {
+    mark('H8');
     if (!/coverage/i.test(tpContent)) {
       return {
         exitCode: EXIT.H7_THROUGH_H9,
@@ -827,8 +910,10 @@ function validate(artefactPath, gateName, repoRoot, context) {
 
   // ── H8-ext: Schema dependency check ────────────────────────────────────────
   {
+    mark('H8-ext');
     const depSectionRe = /^#{1,3}\s+dependencies\s*$/im;
     const depMatch = depSectionRe.exec(storyContent);
+    if (!depMatch) skip('H8-ext');
     if (depMatch) {
       const bodyStart  = depMatch.index + depMatch[0].length;
       const nextHeading = /^#{1,3}\s+/m.exec(storyContent.slice(bodyStart));
@@ -841,6 +926,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
         ? upstreamLineMatch[1].replace(/^\*+\s*/, '').trim().toLowerCase()
         : depBody.trim().toLowerCase();
       const hasUpstreamDeps = depCheck && !depCheck.startsWith('none') && depCheck !== 'n/a';
+      if (!hasUpstreamDeps) skip('H8-ext');
 
       if (hasUpstreamDeps && !/schemadepends/i.test(content)) {
         return {
@@ -854,6 +940,7 @@ function validate(artefactPath, gateName, repoRoot, context) {
 
   // ── H9: Architecture constraints ────────────────────────────────────────────
   {
+    mark('H9');
     const archRe = /^#{1,3}\s+architecture\s+constraints/im;
     const archMatch = archRe.exec(storyContent);
     if (!archMatch) {

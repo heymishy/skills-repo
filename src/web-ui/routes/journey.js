@@ -8,6 +8,7 @@ var { requireJourneyAccess, asHttpResponse, POLICY } = require('../middleware/jo
 var { renderChat } = require('../views/chat-view'); // dsh-s3
 var { isEffectivelyAdmin } = require('../modules/impersonation'); // d2
 var _csrf = require('../middleware/csrf'); // d2 -- impersonation exit banner CSRF token
+var _gateChecks = require('../modules/gate-check-results'); // gac-s4
 var { updateJourneyReferenceFiles } = require('../modules/journey-state-persistence');
 var _flagBootstrap = require('../modules/flag-bootstrap'); // bri-s1.3
 var _getProductsNavSummary = require('./products').getProductsNavSummary; // pan-s1 -- shared sidebar products summary
@@ -2780,6 +2781,25 @@ async function handlePostGateConfirm(req, res, pool) {
     }
   }
 
+  // gac-s4: run the stage's rule checks and save every result (discovery, benefit-metric, definition, test-plan and
+  // definition-of-ready). A warns-only failure is shown and the person continues; a save failure is said plainly. The
+  // definition of ready refusal just below is unchanged: this block only saves its results first.
+  var _gateStoryRaw = (journey.stories && journey.stories[journey.currentStoryIndex]) || (journey.storyList && journey.storyList[journey.currentStoryIndex]) || null;
+  var _gateRun = await _gateChecks.runAndRecord({
+    stage: session.skillName, absPath: absPath, repoRoot: repoRoot, validate: _validate,
+    tenantId: journey.tenantId || req.session.tenantId || '', featureSlug: journey.featureSlug,
+    storyId: _gateStoryRaw && typeof _gateStoryRaw === 'object' ? (_gateStoryRaw.id || _gateStoryRaw.slug || null) : _gateStoryRaw,
+    actor: req.session.login || ''
+  });
+  if (_gateRun.ran && session.skillName !== 'definition-of-ready' && _gateRun.mode === 'block' && _gateRun.failed.length) {
+    res.writeHead(422, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'validation-failed', mode: 'block', detail: (_gateRun.modeProblem ? _gateRun.modeProblem + '. ' : '') + 'The stage is already recorded as complete; this refusal stops the move on to the next stage. ' + _gateRun.failed.map(function(c) { return c.detail || c.name; }).join('; ') }));
+    return;
+  }
+  // A warning or a recording problem is shown on the page the redirect goes to (post-redirect-get), so refreshing it
+  // cannot confirm the stage a second time.
+  if (_gateChecks.needsNotice(_gateRun)) _gateChecks.holdRedirectForNotice(res, req.session, journeyId, _gateRun, req);
+
   // cdg.4: validate DoR artefact before state write (ADR-023: disk → validate → state)
   if (session.skillName === 'definition-of-ready') {
     var validateResult;
@@ -3176,6 +3196,29 @@ async function handlePostGateConfirm(req, res, pool) {
     res.writeHead(303, { Location: '/skills/' + nextStage + '/sessions/' + newSid + '/chat' });
     res.end();
   }
+}
+
+/**
+ * gac-s4: GET /journey/:journeyId/gate-notice -- the warning or "not recorded" notice a gate confirm left in this
+ * person's session. A GET, so refreshing it saves nothing. With no notice for this journey it goes to the journey.
+ */
+async function handleGetGateNotice(req, res, pool) {
+  if (!req.session || !req.session.accessToken) {
+    res.writeHead(302, { Location: '/auth/github' });
+    res.end();
+    return;
+  }
+  var journeyId = req.params && req.params.journeyId;
+  var notice = _gateChecks.noticeFor(req.session, journeyId);
+  if (!notice) {
+    res.writeHead(303, { Location: '/journey/' + encodeURIComponent(journeyId || '') });
+    res.end();
+    return;
+  }
+  var opts = { title: 'Stage confirmed', bodyContent: _gateChecks.renderGateNotice(notice, notice.next), user: { login: req.session.login || '' }, active: 'journey' };
+  var html = pool ? await _renderShellWithNav(pool, req.session.tenantId, opts) : renderShell(opts);
+  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+  res.end(html);
 }
 
 /**
@@ -5722,6 +5765,7 @@ module.exports = {
   handlePostStories,
   extractStoryIdsFromDefinitionArtefact,
   handleGetJourneyComplete,
+  handleGetGateNotice, // gac-s4
   handleGetStageControls,
   handlePostEstimate,
   handlePostSpike,

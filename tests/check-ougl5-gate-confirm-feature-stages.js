@@ -1,4 +1,6 @@
 'use strict';
+// gac-s4: gate confirm records rule check results unless the server is in test mode; this test wires no results store.
+process.env.NODE_ENV = process.env.NODE_ENV || 'test';
 var assert = require('assert');
 var path = require('path');
 var os = require('os');

@@ -1,0 +1,309 @@
+'use strict';
+
+// gate-check-results.js -- gac-s4: the web confirm step runs the rule checks for a stage and saves every result.
+//
+// The checks themselves are in the shared governance package (src/enforcement/cli-outer-loop.js, ADR-013); this
+// module only runs the validator it is given, reads the stage's mode from governance/check-modes.json, and saves
+// the results to the append-only gate_check_results table. Rows are only ever added: this file issues INSERT and
+// SELECT, never UPDATE or DELETE.
+//
+// The store is an injectable adapter (CLAUDE.md D37). The unwired default throws. server.js wires the real
+// database-backed store through wireGateCheckResults(pool) in the DATABASE_URL block, and the in-memory fake
+// database in test mode.
+
+const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
+
+const { escHtml } = require('../utils/html-shell');
+
+const VALIDATOR_FILE = path.join(__dirname, '..', '..', 'enforcement', 'cli-outer-loop.js');
+const DEFAULT_MODES_FILE = path.join(__dirname, '..', '..', '..', 'governance', 'check-modes.json');
+
+// The stages the web journey confirms that have a code check, and the gate each is checked against.
+const STAGE_GATES = {
+  discovery: 'discovery-approved',
+  'benefit-metric': 'benefit-metric-active',
+  definition: 'definition-complete',
+  'test-plan': 'test-plan-complete',
+  'definition-of-ready': 'definition-of-ready',
+};
+
+// ── Modes ────────────────────────────────────────────────────────────────────
+
+let _modesFile = DEFAULT_MODES_FILE;
+function setModesPath(file) { _modesFile = file || DEFAULT_MODES_FILE; }
+
+// Reads each stage's mode ("warn" or "block"). A file that is missing, cannot be parsed or does not give a valid
+// mode for every stage fails closed: every stage blocks, and `problem` says why.
+function readCheckModes(file) {
+  const target = file || _modesFile;
+  const closed = (why) => {
+    const modes = {};
+    Object.keys(STAGE_GATES).forEach((stage) => { modes[stage] = 'block'; });
+    return { modes, failedClosed: true, problem: 'governance/check-modes.json ' + why + ', so every stage blocks' };
+  };
+  let data;
+  try {
+    data = JSON.parse(fs.readFileSync(target, 'utf8').replace(/^﻿/, ''));
+  } catch (_) {
+    return closed('is missing or could not be read');
+  }
+  const stages = data && typeof data === 'object' && data.stages;
+  if (!stages || typeof stages !== 'object') return closed('has no stages');
+  const modes = {};
+  for (const stage of Object.keys(STAGE_GATES)) {
+    if (stages[stage] !== 'warn' && stages[stage] !== 'block') return closed('has no valid mode for ' + stage);
+    modes[stage] = stages[stage];
+  }
+  return { modes, failedClosed: false, problem: null };
+}
+
+// ── Rule version ─────────────────────────────────────────────────────────────
+
+// A short hash of the validator's source, so it changes whenever the validator does. It hashes the whole validator
+// file, so any edit to it (a comment, or a check this stage does not run) changes the version of every later result. Line endings are ignored so
+// that the same source gives the same version on every machine.
+function ruleVersionOf(file) {
+  const text = fs.readFileSync(file, 'utf8').replace(/^﻿/, '').replace(/\r\n/g, '\n');
+  return crypto.createHash('sha256').update(text).digest('hex').slice(0, 12);
+}
+let _ruleVersion = null;
+function ruleVersion() {
+  if (!_ruleVersion) _ruleVersion = ruleVersionOf(VALIDATOR_FILE);
+  return _ruleVersion;
+}
+
+// ── The results store (injectable adapter) ───────────────────────────────────
+
+function _unwired() {
+  throw new Error('Adapter not wired: gateCheckResultsStore. Call setStore() with a real implementation before use.');
+}
+let _store = { insert: _unwired, select: _unwired };
+function setStore(store) { _store = store; }
+function isWired() { return _store.insert !== _unwired; }
+
+const COLUMNS = ['id', 'tenant_id', 'feature_slug', 'story_id', 'stage', 'check_id', 'result', 'mode', 'rule_version', 'actor', 'recorded_at'];
+
+async function migrateGateCheckResultsSchema(pool) {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS gate_check_results (
+      id           UUID        PRIMARY KEY,
+      tenant_id    TEXT        NOT NULL,
+      feature_slug TEXT        NOT NULL,
+      story_id     TEXT,
+      stage        TEXT        NOT NULL,
+      check_id     TEXT        NOT NULL,
+      result       TEXT        NOT NULL,
+      mode         TEXT        NOT NULL,
+      rule_version TEXT        NOT NULL,
+      actor        TEXT        NOT NULL,
+      recorded_at  TIMESTAMPTZ NOT NULL
+    )
+  `);
+  await pool.query('CREATE INDEX IF NOT EXISTS gate_check_results_tenant_feature ON gate_check_results (tenant_id, feature_slug, recorded_at)');
+}
+
+// The database-backed store: one multi-row INSERT, so a run is saved whole or not at all, and a SELECT by tenant.
+function pgStore(pool) {
+  return {
+    insert: async (rows) => {
+      const values = [];
+      const params = [];
+      rows.forEach((row, i) => {
+        values.push('(' + COLUMNS.map((_, c) => '$' + (i * COLUMNS.length + c + 1)).join(', ') + ')');
+        COLUMNS.forEach((c) => params.push(row[c]));
+      });
+      await pool.query('INSERT INTO gate_check_results (' + COLUMNS.join(', ') + ') VALUES ' + values.join(', '), params);
+    },
+    select: async (tenantId, featureSlug) => {
+      const res = await pool.query(
+        'SELECT ' + COLUMNS.join(', ') + ' FROM gate_check_results WHERE tenant_id = $1 AND feature_slug = $2 ORDER BY recorded_at, check_id',
+        [tenantId, featureSlug]);
+      return res.rows;
+    },
+  };
+}
+
+// Production wiring: the store is set at once (so it is never silently unwired) and the table is created
+// when the server starts. Returns the migration's promise; a failed migration makes later saves fail, which the
+// person is told about.
+function wireGateCheckResults(pool) {
+  setStore(pgStore(pool));
+  return migrateGateCheckResultsSchema(pool);
+}
+
+// One row for each check of one run. Times rise by a millisecond for each check so the order of the checks is kept.
+function buildRows(run) {
+  const base = Date.now();
+  return (run.checks || []).map((check, i) => ({
+    id: crypto.randomUUID(),
+    tenant_id: run.tenantId,
+    feature_slug: run.featureSlug,
+    story_id: run.storyId || null,
+    stage: run.stage,
+    check_id: check.name,
+    result: check.result,
+    mode: run.mode,
+    rule_version: ruleVersion(),
+    actor: run.actor,
+    recorded_at: new Date(base + i).toISOString(),
+  }));
+}
+
+async function saveResults(rows) {
+  if (!isWired()) _unwired();
+  rows.forEach((row) => {
+    if (!row.tenant_id) throw new Error('A result needs a tenant.');
+    if (!row.actor) throw new Error('A result needs the person who confirmed.');
+  });
+  if (rows.length) await _store.insert(rows);
+}
+
+// Results for one piece of work, for one tenant only.
+async function readResults(query) {
+  if (!isWired()) _unwired();
+  if (!query || !query.tenantId) throw new Error('A tenant is required to read results.');
+  const rows = await _store.select(query.tenantId, query.featureSlug);
+  return rows
+    .filter((r) => r.tenant_id === query.tenantId)
+    .filter((r) => !query.storyId || r.story_id === query.storyId)
+    .filter((r) => !query.stage || r.stage === query.stage);
+}
+
+// ── Running a stage's checks and recording them ──────────────────────────────
+
+// Runs the stage's checks with the given validator, reads the stage's mode, and saves each result. Returns
+// { ran: false } when there is nothing to run or record: not a checked stage, no store wired, or a validator that
+// reports no per-check results. Never throws for a failed save: that is reported in the result.
+async function runAndRecord(args) {
+  const gate = STAGE_GATES[args.stage];
+  if (!gate) return { ran: false };
+  // Only the test server (NODE_ENV=test) may run without the store. Anywhere else an unwired store is a fault: the
+  // checks still run and the person is told the result was not recorded (the save below throws "Adapter not wired").
+  if (!isWired() && process.env.NODE_ENV === 'test') return { ran: false };
+  let validation;
+  try {
+    validation = args.validate(args.absPath, gate, args.repoRoot);
+  } catch (err) {
+    // The definition of ready refusal path reports a validator that throws itself; nothing more is added here.
+    if (args.stage === 'definition-of-ready') return { ran: false };
+    return { ran: true, validatorError: true, recorded: false, failed: [], mode: null };
+  }
+  if (!validation || !Array.isArray(validation.checks)) return { ran: false };
+  const modes = readCheckModes();
+  const mode = modes.modes[args.stage];
+  const failed = validation.checks.filter((c) => c.result === 'fail');
+  const outcome = { ran: true, validation, mode, modeProblem: modes.problem, failed, recorded: false };
+  try {
+    await saveResults(buildRows({
+      checks: validation.checks, mode, tenantId: args.tenantId, featureSlug: args.featureSlug, storyId: args.storyId,
+      stage: args.stage, actor: args.actor,
+    }));
+    outcome.recorded = true;
+  } catch (err) {
+    outcome.saveError = err && err.message;
+    console.error('[gac-s4] saving check results failed (' + (isWired() ? 'store error' : 'gateCheckResultsStore not wired') + '):', outcome.saveError);
+  }
+  return outcome;
+}
+
+// ── What the person is told ──────────────────────────────────────────────────
+
+// True when the person must be told something before they continue.
+function needsNotice(outcome) {
+  return !!(outcome && outcome.ran && (outcome.failed.length > 0 || !outcome.recorded));
+}
+
+// The page body: a warning or a recording problem, announced by role and by its words, then a way to continue.
+// Nothing here says a check passed. `next` is the address the confirm would have redirected to.
+// Only a path on this site is ever linked: anything else becomes the journey list.
+function safeNext(next) {
+  return typeof next === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(next) ? next : '/journey';
+}
+
+function renderGateNotice(outcome, next) {
+  const parts = ['<div class="sw-page-content">', '<h1>Stage confirmed</h1>'];
+  if (outcome.validatorError) {
+    parts.push('<div role="alert"><p><strong>Not recorded:</strong> the rule checks for this stage could not be run, so no result was recorded.</p></div>');
+  } else {
+    if (outcome.failed.length) {
+      const items = outcome.failed.map((c) => '<li>' + escHtml(c.name) + (c.detail ? ': ' + escHtml(c.detail) : '') + '</li>').join('');
+      parts.push('<div role="alert"><p><strong>Warning:</strong> ' + outcome.failed.length + (outcome.failed.length === 1 ? ' rule check' : ' rule checks') +
+        ' did not succeed. This stage only warns, so you can continue.</p><ul>' + items + '</ul></div>');
+    }
+    if (!outcome.recorded) {
+      parts.push('<div role="alert"><p><strong>Not recorded:</strong> the results of the rule checks for this stage could not be saved. Tell your platform team if this keeps happening.</p></div>');
+    } else {
+      parts.push('<p>The result of each rule check was recorded.</p>');
+    }
+  }
+  parts.push('<p><a class="sw-btn sw-btn--primary" href="' + escHtml(safeNext(next)) + '">Continue</a></p>', '</div>');
+  return parts.join('');
+}
+
+// Post-redirect-get. The confirm step is a POST, so a notice must not be its answer: refreshing it would send the
+// confirm again and save a second set of rows. Instead the notice is kept in the person's session and the redirect is
+// pointed at a small GET page (noticePath) that shows it. The redirect the confirm would have sent is kept in the
+// session too and is linked from that page as Continue; nothing the person or an artefact supplies becomes a target.
+//
+// Limit: the session is the in-memory session (it is copied to Redis only when that is configured, and not by this
+// code), so after a restart, or on another instance, the notice is gone and the redirect page just redirects. The result
+// itself is already saved (or the failure already logged); only the telling is lost. The notice is stamped with the time
+// and not shown after NOTICE_MINUTES, so an old tab, back button or bookmark cannot show a stale notice.
+//
+// Only a browser page request (Accept contains text/html, as a form post from a browser sends) is sent to the notice page.
+// Any other caller (an API client, a test request, curl, a script that sends no Accept or */*) gets the redirect it
+// always got, unchanged, because such callers read the Location to find the next skill. Its results are still saved, and
+// the 303 carries one extra header, X-Gate-Check-Notice: warning or not-recorded, so a script can see there is
+// something to look at. No notice is stored in the session for it.
+//
+// The board's Advance relay (routes/products.js) calls the confirm handler itself and shows the result on the board
+// page, not through this page: it sets req.gateNoticeInline, and the notice is then handed back on
+// req.gateConfirmResult with the redirect left exactly as it was.
+const NOTICE_MINUTES = 5;
+const noticePath = (journeyId) => '/journey/' + encodeURIComponent(journeyId) + '/gate-notice';
+
+// What a person is told, as plain data: a warning (failed checks, results saved) or "not-recorded".
+function noticeData(outcome) {
+  return {
+    kind: outcome.recorded ? 'warning' : 'not-recorded',
+    validatorError: !!outcome.validatorError,
+    recorded: !!outcome.recorded,
+    failed: (outcome.failed || []).map((c) => ({ name: String(c.name).slice(0, 80), detail: c.detail ? String(c.detail).slice(0, 500) : '' })),
+  };
+}
+
+function holdRedirectForNotice(res, session, journeyId, outcome, req) {
+  const writeHead = res.writeHead.bind(res);
+  res.writeHead = function (status, headers) {
+    if (status === 303 && headers && headers.Location) {
+      if (req && Object.prototype.hasOwnProperty.call(req, 'gateNoticeInline') && req.gateNoticeInline === true) {
+        req.gateConfirmResult = { notice: noticeData(outcome) };
+        return writeHead(status, headers);
+      }
+      const accept = String((req && req.headers && req.headers.accept) || '');
+      if (!/text\/html/i.test(accept)) {
+        return writeHead(303, Object.assign({}, headers, { 'X-Gate-Check-Notice': noticeData(outcome).kind }));
+      }
+      session.gateNotice = Object.assign(noticeData(outcome), { journeyId, next: headers.Location, at: Date.now() });
+      return writeHead(303, Object.assign({}, headers, { Location: noticePath(journeyId) }));
+    }
+    return writeHead(status, headers);
+  };
+}
+
+// The notice kept for this journey in the session, or null.
+function noticeFor(session, journeyId) {
+  const n = session && session.gateNotice;
+  if (!n || n.journeyId !== journeyId) return null;
+  if (!(Date.now() - n.at < NOTICE_MINUTES * 60 * 1000)) { delete session.gateNotice; return null; }
+  return n;
+}
+
+module.exports = {
+  STAGE_GATES, readCheckModes, setModesPath, ruleVersion, ruleVersionOf,
+  setStore, isWired, migrateGateCheckResultsSchema, wireGateCheckResults,
+  buildRows, saveResults, readResults, runAndRecord,
+  needsNotice, renderGateNotice, holdRedirectForNotice, noticeData, noticeFor, noticePath, safeNext,
+};

@@ -1,4 +1,6 @@
 'use strict';
+// gac-s4: gate confirm records rule check results unless the server is in test mode; this test wires no results store.
+process.env.NODE_ENV = process.env.NODE_ENV || 'test';
 // check-dtra-s1-auto-start-review-after-definition.js — dtra-s1
 // Story: artefacts/2026-07-24-definition-to-review-autostart/stories/dtra-s1-auto-start-review-after-definition.md
 // Test plan: artefacts/2026-07-24-definition-to-review-autostart/test-plans/dtra-s1-auto-start-review-after-definition-test-plan.md

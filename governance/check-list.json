@@ -63,7 +63,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 493,
+          "line": 562,
           "text": "if (gateName === 'discovery-approved')    return validateDiscoveryApproved(resolved);"
         }
       ],
@@ -105,7 +105,8 @@
         "file": "src/sync/journey-sync-client.js",
         "line": 27,
         "text": "GATE_TO_JOURNEY_STAGE['discovery-approved']    = 'discovery';"
-      }
+      },
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
     },
     {
       "origin": "found by script",
@@ -114,7 +115,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 494,
+          "line": 563,
           "text": "if (gateName === 'benefit-metric-active') return validateBenefitMetricActive(resolved);"
         }
       ],
@@ -138,7 +139,8 @@
         "file": "src/sync/journey-sync-client.js",
         "line": 28,
         "text": "GATE_TO_JOURNEY_STAGE['benefit-metric-active'] = 'benefit-metric';"
-      }
+      },
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
     },
     {
       "origin": "found by script",
@@ -147,7 +149,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 495,
+          "line": 564,
           "text": "if (gateName === 'definition-complete')   return validateDefinitionComplete(resolved);"
         }
       ],
@@ -171,7 +173,7 @@
         "line": 29,
         "text": "GATE_TO_JOURNEY_STAGE['definition-complete']   = 'definition';"
       },
-      "note": "The validator looks at one story file: at least 3 acceptance criteria, an Out of Scope section and a complexity rating."
+      "note": "The validator looks at one story file: at least 3 acceptance criteria, an Out of Scope section and a complexity rating. In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
     },
     {
       "origin": "found by script",
@@ -229,7 +231,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 496,
+          "line": 565,
           "text": "if (gateName === 'test-plan-complete')    return validateTestPlanComplete(resolved, repoRoot);"
         }
       ],
@@ -266,7 +268,8 @@
         "file": "src/sync/journey-sync-client.js",
         "line": 30,
         "text": "GATE_TO_JOURNEY_STAGE['test-plan-complete']    = 'test-plan';"
-      }
+      },
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
     },
     {
       "origin": "found by script",
@@ -281,7 +284,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -318,7 +321,7 @@
         "line": 31,
         "text": "GATE_TO_JOURNEY_STAGE['dor-signed-off']        = 'definition-of-ready';"
       },
-      "note": "The validator covers only H1 to H9 and H8-ext. The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header. In the web the check runs at gate confirm, after the chat turn has already recorded the stage as complete: a failure blocks the sign-off write and the move on, not that record."
+      "note": "The validator covers only H1 to H9 and H8-ext. The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header. In the web the check runs at gate confirm, after the chat turn has already recorded the stage as complete: a failure blocks the sign-off write and the move on, not that record. The web saves each result, with its mode and the rule version, to an append-only table before it refuses; a failed save is told to the person and does not weaken the refusal."
     },
     {
       "origin": "found by script",
@@ -347,7 +350,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 403,
+          "line": 466,
           "text": "if (data.verifyStatus !== 'passed') {"
         }
       ],
@@ -375,7 +378,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 498,
+          "line": 567,
           "text": "if (gateName === 'definition-of-done')    return validateDefinitionOfDone(resolved);"
         }
       ],
@@ -502,7 +505,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 493,
+          "line": 562,
           "text": "if (gateName === 'discovery-approved')    return validateDiscoveryApproved(resolved);"
         }
       ],
@@ -548,7 +551,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 494,
+          "line": 563,
           "text": "if (gateName === 'benefit-metric-active') return validateBenefitMetricActive(resolved);"
         }
       ],
@@ -575,7 +578,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 495,
+          "line": 564,
           "text": "if (gateName === 'definition-complete')   return validateDefinitionComplete(resolved);"
         }
       ],
@@ -602,7 +605,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 496,
+          "line": 565,
           "text": "if (gateName === 'test-plan-complete')    return validateTestPlanComplete(resolved, repoRoot);"
         }
       ],
@@ -649,7 +652,7 @@
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -690,7 +693,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 497,
+          "line": 566,
           "text": "if (gateName === 'branch-complete')       return validateBranchComplete(resolved, repoRoot, context);"
         }
       ],
@@ -718,7 +721,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 498,
+          "line": 567,
           "text": "if (gateName === 'definition-of-done')    return validateDefinitionOfDone(resolved);"
         }
       ],
@@ -1085,13 +1088,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 508,
+          "line": 582,
           "text": "stderr: `H1 FAIL: could not read artefact (file not found or unreadable)`,"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1128,7 +1131,7 @@
         "extent": "different",
         "note": "The skill asks for As / Want / So with a named persona; the code only checks that the referenced story file exists.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 508,
+        "line": 582,
         "text": "stderr: `H1 FAIL: could not read artefact (file not found or unreadable)`,"
       }
     },
@@ -1139,13 +1142,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 571,
+          "line": 647,
           "text": "stderr: `H2 FAIL: minimum 3 ACs required, found ${acMarkers.length}`,"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1182,7 +1185,7 @@
         "extent": "narrower",
         "note": "Counts \"**ACn:**\" markers and looks for the words given, when and then.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 571,
+        "line": 647,
         "text": "stderr: `H2 FAIL: minimum 3 ACs required, found ${acMarkers.length}`,"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -1194,13 +1197,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 601,
+          "line": 678,
           "text": "stderr: 'H3 FAIL: no test plan reference found in DoR (**Test plan reference:** <path>)',"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1237,7 +1240,7 @@
         "extent": "narrower",
         "note": "Checks each AC label appears somewhere in the test plan, not that a test exists for it.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 601,
+        "line": 678,
         "text": "stderr: 'H3 FAIL: no test plan reference found in DoR (**Test plan reference:** <path>)',"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -1249,13 +1252,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 645,
+          "line": 723,
           "text": "stderr: 'H4 FAIL: story has no \"Out of Scope\" section',"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1292,7 +1295,7 @@
         "extent": "as-described",
         "note": "Fails on a missing, blank, \"N/A\", \"NA\" or \"None\" section.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 645,
+        "line": 723,
         "text": "stderr: 'H4 FAIL: story has no \"Out of Scope\" section',"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -1304,13 +1307,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 682,
+          "line": 761,
           "text": "stderr: 'H5 FAIL: story has no \"Benefit Linkage\" section',"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1347,7 +1350,7 @@
         "extent": "narrower",
         "note": "Passes on any \"M<number>\" or the word metric; also rejects three technical-dependency phrases.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 682,
+        "line": 761,
         "text": "stderr: 'H5 FAIL: story has no \"Benefit Linkage\" section',"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -1359,13 +1362,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 719,
+          "line": 799,
           "text": "stderr: 'H6 FAIL: story has no Complexity Rating section or field',"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1402,7 +1405,7 @@
         "extent": "as-described",
         "note": "Also requires a rating of 1 to 3 and a scope stability field.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 719,
+        "line": 799,
         "text": "stderr: 'H6 FAIL: story has no Complexity Rating section or field',"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -1414,13 +1417,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 773,
+          "line": 855,
           "text": "stderr: 'H7 FAIL: no review artefact reference found in DoR (**Review artefact:** <path>)',"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1457,7 +1460,7 @@
         "extent": "narrower",
         "note": "Fails on any table cell starting \"HIGH\" in the review report, resolved or not; skipped for a short-track file that names no review.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 773,
+        "line": 855,
         "text": "stderr: 'H7 FAIL: no review artefact reference found in DoR (**Review artefact:** <path>)',"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -1469,13 +1472,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 810,
+          "line": 893,
           "text": "stderr: 'H8 FAIL: test plan has no AC coverage section',"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1512,7 +1515,7 @@
         "extent": "narrower",
         "note": "Checks for the word coverage and each AC label; does not read acknowledged gaps.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 810,
+        "line": 893,
         "text": "stderr: 'H8 FAIL: test plan has no AC coverage section',"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -1524,13 +1527,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 849,
+          "line": 935,
           "text": "stderr: 'H8-ext FAIL: story has upstream dependencies but DoR has no schemaDepends: declaration',"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1567,7 +1570,7 @@
         "extent": "narrower",
         "note": "Only checks that the word schemaDepends is present; does not check the fields against the schema.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 849,
+        "line": 935,
         "text": "stderr: 'H8-ext FAIL: story has upstream dependencies but DoR has no schemaDepends: declaration',"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -1579,13 +1582,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 863,
+          "line": 950,
           "text": "stderr: 'H9 FAIL: story has no Architecture Constraints section',"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -1622,7 +1625,7 @@
         "extent": "narrower",
         "note": "Checks the section names an ADR, guardrail or constraint; does not check Category E findings.",
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 863,
+        "line": 950,
         "text": "stderr: 'H9 FAIL: story has no Architecture Constraints section',"
       },
       "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
@@ -2611,13 +2614,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 554,
+          "line": 629,
           "text": "stderr: `H1 FAIL: story artefact not found at ${relStory}`,"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -2686,13 +2689,13 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-outer-loop.js",
-          "line": 618,
+          "line": 695,
           "text": "stderr: `H3 FAIL: test plan not found at ${relTp}`,"
         },
         {
           "surface": "web",
           "file": "src/web-ui/routes/journey.js",
-          "line": 2786,
+          "line": 2807,
           "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot);"
         }
       ],
@@ -3447,7 +3450,7 @@
       "stage": "branch-complete",
       "source": {
         "file": "src/enforcement/cli-outer-loop.js",
-        "line": 361,
+        "line": 418,
         "text": "if (context && !context.storyIds.includes(storyId)) {"
       },
       "note": "gate-advance only; skills validate has no story to compare with."

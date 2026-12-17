@@ -67,6 +67,7 @@ function createFakeTestDb() {
   var podAssignments = []; // { assignment_id, tenant_id, pod_id, product_id, feature_id, assignment_type, assigned_by, assigned_at } -- ep1-s2
   var featureCollaborators = []; // { collaborator_id, feature_id, user_id, role_id, pod_id, is_approver } -- ep1-s3
   var featureCollaboratorRemovals = []; // { feature_id, user_id, removed_by } -- ep4-s1
+  var gateCheckResults = []; // { id, tenant_id, feature_slug, story_id, stage, check_id, result, mode, rule_version, actor, recorded_at } -- gac-s4, append only
   var artefactComments = []; // { comment_id, resource_type, resource_id, user_id, body, created_at } -- dsa-s1
   var featureEdits = []; // { id, feature_id, artefact_name, user_id, timestamp, operation, edit_hash, merged_with, line_attributions, tenant_id } -- ep2-s4
   var customerJourneys = [];      // { id, tenant_id, name, description, product_id, persona_*, created_at } -- lpw-s1
@@ -308,7 +309,7 @@ function createFakeTestDb() {
     // modules/pod-assignment-store.js, ep1-s2) since all start with one of
     // the literal prefixes checked here -- no separate branch is added for
     // them below, since one would be unreachable dead code.
-    if (s.indexOf('CREATE TABLE') === 0 || s.indexOf('ALTER TABLE') === 0 || s.indexOf('CREATE UNIQUE INDEX') === 0) {
+    if (s.indexOf('CREATE TABLE') === 0 || s.indexOf('ALTER TABLE') === 0 || s.indexOf('CREATE UNIQUE INDEX') === 0 || s.indexOf('CREATE INDEX') === 0) {
       return Promise.resolve({ rows: [] });
     }
 
@@ -570,6 +571,22 @@ function createFakeTestDb() {
         featureCollaboratorRemovals.push({ feature_id: ifcrFeatureId, user_id: ifcrUserId, removed_by: ifcrRemovedBy });
       }
       return Promise.resolve({ rows: [], rowCount: 1 });
+    }
+    // -- gate_check_results (gac-s4) -----------------------------------------
+    // One multi-row INSERT (11 parameters per row) and a SELECT by tenant and feature. Rows are only ever added.
+    if (s.indexOf('INSERT INTO GATE_CHECK_RESULTS') === 0) {
+      var gcrCols = ['id', 'tenant_id', 'feature_slug', 'story_id', 'stage', 'check_id', 'result', 'mode', 'rule_version', 'actor', 'recorded_at'];
+      for (var gcrAt = 0; gcrAt + gcrCols.length <= p.length; gcrAt += gcrCols.length) {
+        var gcrRow = {};
+        gcrCols.forEach(function(c, i) { gcrRow[c] = p[gcrAt + i]; });
+        gateCheckResults.push(gcrRow);
+      }
+      return Promise.resolve({ rows: [], rowCount: p.length / gcrCols.length });
+    }
+    if (s.indexOf('SELECT ID, TENANT_ID, FEATURE_SLUG, STORY_ID, STAGE, CHECK_ID, RESULT, MODE, RULE_VERSION, ACTOR, RECORDED_AT FROM GATE_CHECK_RESULTS WHERE TENANT_ID = $1 AND FEATURE_SLUG = $2') === 0) {
+      return Promise.resolve({ rows: gateCheckResults
+        .filter(function(r) { return r.tenant_id === p[0] && r.feature_slug === p[1]; })
+        .map(function(r) { return Object.assign({}, r); }) });
     }
     if (s.indexOf('DELETE FROM FEATURE_COLLABORATORS WHERE FEATURE_ID') === 0) {
       var dfcFeatureId = p[0];
@@ -979,6 +996,7 @@ function createFakeTestDb() {
       podAssignments = [];
       featureCollaborators = [];
       featureCollaboratorRemovals = [];
+      gateCheckResults = [];
     }
   };
 }

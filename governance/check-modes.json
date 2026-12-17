@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "note": "How the web interface treats a failing rule check at each stage it confirms. warn: the failure is shown and saved and the person can continue. block: the stage is refused. A missing or unreadable file makes every stage block. gac-s6 adds the way to switch a stage.",
+  "stages": {
+    "discovery": "warn",
+    "benefit-metric": "warn",
+    "definition": "warn",
+    "test-plan": "warn",
+    "definition-of-ready": "block"
+  }
+}

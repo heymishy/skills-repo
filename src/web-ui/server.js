@@ -39,7 +39,7 @@ const skillsAdapter                                                  = require('
 const { listAvailableSkills }                                        = require('../adapters/skill-discovery'); // wuce.23 skill list
 const sessionManager                                                 = require('../modules/session-manager'); // wuce.23 session creation
 const _path                                                          = require('path');                       // wuce.23 session ID extraction
-const { handleGetJourney, handlePostJourney, handleDeleteJourney, handleGetJourneyResume, handleGetJourneyById, handleGetStageReview, handleGetJourneyStageView, handleGetJourneyStageReopen, handleGetStageConfirmBack, handlePostJourneyStageArtefact, handleGetReference, handlePostReference, handlePostReferenceUpload, handleGetReferenceModal, handleGetReferenceModalStart, handlePostReferenceModalSkip, handlePostGateConfirm, handleGetStories, handlePostStories, handleGetJourneyComplete, handleGetStageControls, handlePostEstimate, handlePostSpike, handlePatchSpike, handleGetTrace, handlePostDecisions, handlePostSideTripClarify, handleDeleteSideTrip, handleGetJourneyState, handleGetJourneyCollaboratorsPresence, handleGetJourneyStageVisibility, handlePostJourneyHeartbeat, handleGetJourneyPresenceStream, handleGetArtefactMergeStream, setFeatureEditsPool, handlePutJourneyDisplayName, setPipelineStateWriter, setValidate, setWriteTrace, handleGetWizard, handleGetWizardBootstrapped, handlePostWizardSelection, handleJourneys, setListJourneys, handlePostJourneyApprove, handlePostJourneyRegress } = require('./routes/journey'); // ougl.3 / owle.1-6 / wucp.4 / sdg.1 / bee.2 / bri-s1.5 / s3.4 / fdn-s1 / jsvr-s1 / ep2-s3 / ep2-s4 / ep3-s1
+const { handleGetJourney, handlePostJourney, handleDeleteJourney, handleGetJourneyResume, handleGetJourneyById, handleGetStageReview, handleGetJourneyStageView, handleGetJourneyStageReopen, handleGetStageConfirmBack, handlePostJourneyStageArtefact, handleGetReference, handlePostReference, handlePostReferenceUpload, handleGetReferenceModal, handleGetReferenceModalStart, handlePostReferenceModalSkip, handlePostGateConfirm, handleGetStories, handlePostStories, handleGetJourneyComplete, handleGetGateNotice, handleGetStageControls, handlePostEstimate, handlePostSpike, handlePatchSpike, handleGetTrace, handlePostDecisions, handlePostSideTripClarify, handleDeleteSideTrip, handleGetJourneyState, handleGetJourneyCollaboratorsPresence, handleGetJourneyStageVisibility, handlePostJourneyHeartbeat, handleGetJourneyPresenceStream, handleGetArtefactMergeStream, setFeatureEditsPool, handlePutJourneyDisplayName, setPipelineStateWriter, setValidate, setWriteTrace, handleGetWizard, handleGetWizardBootstrapped, handlePostWizardSelection, handleJourneys, setListJourneys, handlePostJourneyApprove, handlePostJourneyRegress } = require('./routes/journey'); // ougl.3 / owle.1-6 / wucp.4 / sdg.1 / bee.2 / bri-s1.5 / s3.4 / fdn-s1 / jsvr-s1 / ep2-s3 / ep2-s4 / ep3-s1
 const pipelineStateWriterFactory                                     = require('./adapters/pipeline-state-writer'); // owle.6
 const pipelineStateGithubWriterFactory                               = require('./adapters/pipeline-state-github-writer'); // wsd-s2
 const { selectPipelineStateWriterFactory }                           = require('./adapters/pipeline-state-writer-selector'); // wsd-s2
@@ -94,6 +94,7 @@ const { setUserFlagsAdapter }                                        = require('
 const { setGetRoleForTenant, getRoleForTenant, migrateTeamSchema, resolveRoleForPerson } = require('./modules/user-roles'); // tir-s1 / tir-s7 / sec-perf-s2
 const { migrateIdentityLinksSchema } = require('./modules/identity-links'); // tir-s2
 const { runMigrationOnce } = require('./modules/migration-tracker'); // smt-s1
+const { wireGateCheckResults } = require('./modules/gate-check-results'); // gac-s4
 const { handleStartGoogleLink, handleStartGithubLink, createLinkCallbackHandlers } = require('./routes/account-linking'); // tir-s2
 const { createSettingsHandlers, handlePostThemeToggleClicked } = require('./routes/settings'); // c1 / si-s1
 const { requireAdmin, setGetCurrentRole }                            = require('./middleware/require-admin'); // arl-s2 / sec-perf-s2
@@ -889,6 +890,12 @@ if (process.env.NODE_ENV !== 'test' || process.env.WIRE_SKILL_ADAPTERS === 'true
     runMigrationOnce(_userRolesPool, 'migrateFeatureCollaboratorRemovalsSchema', function() { return migrateFeatureCollaboratorRemovalsSchema(_userRolesPool); }).then(function() {
       console.log('[ep4-s1] feature_collaborator_removals schema ready');
     }).catch(function(err) { console.error('[ep4-s1] feature_collaborator_removals schema migration failed:', err.message); });
+
+    // gac-s4 -- wire the database-backed gate_check_results store (D37: its own wiring, separate from the confirm
+    // handler in routes/journey.js) and create its table. The store is set at once; the migration is idempotent.
+    wireGateCheckResults(_userRolesPool).then(function() {
+      console.log('[gac-s4] gate check results store wired (gate_check_results table ready)');
+    }).catch(function(err) { console.error('[gac-s4] gate_check_results migration failed:', err.message); });
 
     // story-6-conversion-to-independent — wire the conversion route handlers
     // (reuses the organisations table + user-roles.js's resolveRoleForPerson
@@ -2232,6 +2239,11 @@ if (process.env.NODE_ENV === 'test') {
     _pshPool = _fakeTestDb;
     setFeatureEditsPool(_pshPool); // ep2-s4 Task 5 -- fake-test-db already supports feature_edits (see adapters/fake-test-db.js)
     console.log('[bri-s3.2] fake in-memory users/products DB wired (NODE_ENV=test, no DATABASE_URL)');
+
+    // gac-s4: the same results store, backed by the fake database in test mode.
+    wireGateCheckResults(_fakeTestDb).then(function() {
+      console.log('[gac-s4] gate check results store wired (fake database, NODE_ENV=test)');
+    });
 
     // bmau-s1: modulesAdapter was previously only ever wired inside the
     // `if (process.env.DATABASE_URL)` block above (a1's own gap, predating
@@ -4201,6 +4213,11 @@ async function router(req, res) {
     const journeyIdPart = pathname.split('/')[2];
     req.params = { journeyId: journeyIdPart };
     await handleGetJourneyComplete(req, res, _pshPool);
+
+  } else if (pathname.match(/^\/journey\/[^/]+\/gate-notice$/) && req.method === 'GET') {
+    // gac-s4 -- the warning or "not recorded" notice a gate confirm left in the session (post-redirect-get)
+    req.params = { journeyId: pathname.split('/')[2] };
+    await handleGetGateNotice(req, res, _pshPool);
 
   } else if (pathname.match(/^\/api\/journey\/[^/]+\/stage-controls$/) && req.method === 'GET') {
     // owle.1 — stage control flags (clarifyAvailable)
