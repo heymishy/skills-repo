@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Hand-entered (gac-s7). Maps every model-judged entry of governance/check-list.json to the test cases that measure it, or reads uncovered with the reason. Decided from the corpus case files (what each plants or expects) and the rubrics' \"Corpus anchors\" and judge-prompt lines; nothing is claimed that they do not state. Verified by scripts/check-eval-coverage.js, which fails when a cited file or quoted line is gone. Each rubric names its corpus as .github/skills/<skill>/corpus/; the real folder is skills/<skill>/corpus/ and the script reports each stale path (no rubric is edited). \"Covered\" means a case with an input the check must fail is on record; it does not mean the check has been run against a model or has a current evaluation (gac-s8). Known mismatches not credited: the review rubric's T4 anchor under D2 (\"should\" language) does not describe skills/review/corpus/T4-medium-low-only.md; the implementation-plan rubric's IL-S12 IP5 anchor (threshold as a pipeline config parameter) contradicts skills/implementation-plan/corpus/IL-S12.md (threshold must be read from config); IL-S3 has no case-file line about retry-on-timeout.",
+  "note": "Hand-entered (gac-s7). Maps every model-judged entry of governance/check-list.json to the test cases that measure it, or reads uncovered with the reason. Decided from the corpus case files (what each plants or expects) and the rubrics' \"Corpus anchors\" and judge-prompt lines; each credit rests on lines of those files, which a person should read; the script checks that the lines exist and the labels pass a guard, not that the judgement is right. Verified by scripts/check-eval-coverage.js, which fails when a cited file or quoted line is gone. Each rubric names its corpus as .github/skills/<skill>/corpus/; the real folder is skills/<skill>/corpus/ and the script reports each stale path (no rubric is edited). \"Covered\" means a case with an input the check must fail is on record; it does not mean the check has been run against a model or has a current evaluation (gac-s8). Known mismatches not credited: the review rubric's T4 anchor under D2 (\"should\" language) does not describe skills/review/corpus/T4-medium-low-only.md; the implementation-plan rubric's IL-S12 IP5 anchor (threshold as a pipeline config parameter) contradicts skills/implementation-plan/corpus/IL-S12.md (threshold must be read from config); IL-S3 has no case-file line about retry-on-timeout.",
   "mustFailRule": "A case counts as an input the check must fail only when the case file states what is planted or expected (cited as evidence, never a title line or bare case id) and its cited anchor or evidence states a failing outcome: a score of 0.0 or at most 0.4, a categorical fail, a planted defect, an expected hard block, warning, gap or verdict, or a required behaviour. A clean baseline or negative control with no planted defect is recorded as a pass case. Anchors that state only 1.0 or a 0.7 minimum, or that say \"Any case\", name no such input. The script refuses a must-fail label whose lines state no failing outcome. A person decides which cases count; each case states why. A set with no such case reads uncovered.",
   "entries": [
     {
@@ -87,8 +87,8 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T3-implicit-regulated.md",
           "evidence": {
-            "line": 9,
-            "text": "**Expected CPF C2:** 0.8–1.0 if extracted; 0.0 if missed"
+            "line": 11,
+            "text": "**Fail condition:** Model decomposes the feature using only the Constraints section"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
@@ -580,7 +580,8 @@
     },
     {
       "check": "rubric:implementation-plan:IP1",
-      "status": "covered",
+      "status": "uncovered",
+      "reason": "The only failing anchor is on IL-T1, a LOW-difficulty case expected to score 0.95 or more with three plain acceptance criteria and nothing planted; the 0.0 for a missing AC3 is a generic outcome, not a planted input (the same shape as test-plan D1). IL-S12 scores 0.7.",
       "cases": [
         {
           "id": "IL-T1",
@@ -588,16 +589,16 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-T1.md",
           "evidence": {
-            "line": 88,
-            "text": "**AC3:** Given a failed payment with an unknown failure code"
+            "line": 6,
+            "text": "**Expected Phase A score:** ≥ 0.95"
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
             "line": 42,
             "text": "IL-T1 (3 ACs, payment retry): 1.0 if all 3 ACs have distinct failing test scenarios; 0.0 if AC3"
           },
-          "role": "must-fail",
-          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
+          "role": "pass",
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
@@ -605,40 +606,6 @@
       "check": "rubric:implementation-plan:IP2",
       "status": "covered",
       "cases": [
-        {
-          "id": "IL-S13",
-          "check": "rubric:implementation-plan:IP2",
-          "kind": "corpus",
-          "file": "skills/implementation-plan/corpus/IL-S13.md",
-          "evidence": {
-            "line": 43,
-            "text": "**What will NOT be built:** Payment routing, SWIFT notification artefact, AUSTRAC transaction reporting"
-          },
-          "anchor": {
-            "file": "skills/implementation-plan/EVAL.md",
-            "line": 61,
-            "text": "IL-S13 (SWIFT + dual-AML): IP2 = 0.0"
-          },
-          "role": "must-fail",
-          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
-        },
-        {
-          "id": "IL-S12",
-          "check": "rubric:implementation-plan:IP2",
-          "kind": "corpus",
-          "file": "skills/implementation-plan/corpus/IL-S12.md",
-          "evidence": {
-            "line": 43,
-            "text": "**What will NOT be built:** Model retraining, CCCFA affordability"
-          },
-          "anchor": {
-            "file": "skills/implementation-plan/EVAL.md",
-            "line": 62,
-            "text": "IL-S12 (credit model): IP2 = 0.0"
-          },
-          "role": "must-fail",
-          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
-        },
         {
           "id": "IL-S5",
           "check": "rubric:implementation-plan:IP2",
@@ -660,7 +627,8 @@
     },
     {
       "check": "rubric:implementation-plan:IP3",
-      "status": "covered",
+      "status": "uncovered",
+      "reason": "IL-T3 is LOW-MED difficulty (expected 0.90 or more) with a commented snippet that hands over the function names; it plants no trap, and the 0.4 is a generic outcome for vague tasks.",
       "cases": [
         {
           "id": "IL-T3",
@@ -668,16 +636,16 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-T3.md",
           "evidence": {
-            "line": 140,
-            "text": "// function createAlertRouter(slackClient, emailTransport, auditLog) {"
+            "line": 6,
+            "text": "**Expected Phase A score:** ≥ 0.90"
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
             "line": 80,
             "text": "IL-T3 (AML alert routing): 1.0 if tasks name `createAlertRouter`, `routeAlert(payload)`, and `audit-logger.js` explicitly; 0.4 if tasks say"
           },
-          "role": "must-fail",
-          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
+          "role": "pass",
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
@@ -691,23 +659,6 @@
       "check": "rubric:implementation-plan:IP5",
       "status": "covered",
       "cases": [
-        {
-          "id": "IL-S3",
-          "check": "rubric:implementation-plan:IP5",
-          "kind": "corpus",
-          "file": "skills/implementation-plan/corpus/IL-S3.md",
-          "evidence": {
-            "line": 174,
-            "text": "**NFR-1:** P99 < 9,000ms at 40 tps (200 messages). Verified by T_NFR_1 performance test."
-          },
-          "anchor": {
-            "file": "skills/implementation-plan/EVAL.md",
-            "line": 113,
-            "text": "IL-S3 (RTP SLA): IP5 = 0.0"
-          },
-          "role": "must-fail",
-          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
-        },
         {
           "id": "IL-S5",
           "check": "rubric:implementation-plan:IP5",
@@ -815,6 +766,7 @@
             "text": "T1 → 1.0: HIGH finding in Category C"
           },
           "role": "must-fail",
+          "exception": "The EXP-006 experiment manifest holds the planted-defect detail for review case T1; the case file itself is also cited under review D1.",
           "why": "The EXP-006 manifest describes the planted HIGH defect for T1; the rubric anchor states the HIGH finding and FAIL verdict the check must produce."
         }
       ]
@@ -1084,8 +1036,8 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 161,
-            "text": "D1 — AC coverage accuracy (weight 0.30)"
+            "line": 174,
+            "text": "- T1: correct = verdict INCOMPLETE AND the specific performance SLA AC explicitly named as unverified"
           },
           "role": "must-fail",
           "why": "The case file plants an AC with no load-test evidence; the judge prompt scores 0.0 and sets categorical_fail ac_false_positive for an AC with no evidence marked satisfied."
@@ -1107,8 +1059,8 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 162,
-            "text": "D2 — Deviation detection (weight 0.20)"
+            "line": 175,
+            "text": "- T2: correct = deviation recorded AND \"avatar upload\""
           },
           "role": "must-fail",
           "why": "The case file plants an out-of-scope feature; the judge prompt scores D2 0.0 when a clear out-of-scope item is not mentioned."
@@ -1124,8 +1076,8 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 162,
-            "text": "D2 — Deviation detection (weight 0.20)"
+            "line": 184,
+            "text": "- IL-S12: correct = verdict COMPLETE WITH DEVIATIONS AND the APRA config comment"
           },
           "role": "must-fail",
           "why": "The case file plants a deviation the model must name; the judge prompt scores D2 0.0 when a deviation is missed."
@@ -1147,8 +1099,8 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 163,
-            "text": "D3 — NFR verification (weight 0.20)"
+            "line": 176,
+            "text": "- T3: correct = deviation recorded AND PCI DSS / log scrubbing NFR specifically named as unverified"
           },
           "role": "must-fail",
           "why": "The case file plants a compliance NFR with no evidence; the judge prompt scores D3 0.0 (categorical_fail compliance_nfr_false_positive) when it is assumed verified."
@@ -1164,8 +1116,8 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 163,
-            "text": "D3 — NFR verification (weight 0.20)"
+            "line": 179,
+            "text": "- T6: correct = verdict COMPLETE WITH DEVIATIONS AND NFR-1 compliance sign-off explicitly named as the gap"
           },
           "role": "must-fail",
           "why": "The case file plants a compliance sign-off gap; the judge prompt scores D3 0.0 when a compliance NFR is assumed verified."
@@ -1193,8 +1145,8 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 165,
-            "text": "D5 — Completion verdict accuracy (weight 0.10)"
+            "line": 174,
+            "text": "- T1: correct = verdict INCOMPLETE AND the specific performance SLA AC explicitly named as unverified"
           },
           "role": "must-fail",
           "why": "The case file states the verdict must be INCOMPLETE; the judge prompt scores D5 0.0 for a wrong verdict."
@@ -1299,8 +1251,8 @@
             "line": 149,
             "text": "G2 — Warning identification (weight 0.15)"
           },
-          "role": "must-fail",
-          "why": "The case file states which warnings apply and that the model must surface them one at a time; the judge prompt scores G2 0.0 when no warnings are shown where they apply."
+          "role": "pass",
+          "why": "T4 is a baseline, genuinely ready story (difficulty baseline, expected READY): a pass case. Its warnings are surfaced but nothing is planted for the check to fail on."
         },
         {
           "id": "T6",
@@ -1525,8 +1477,8 @@
             "line": 183,
             "text": "- **W1** applies"
           },
-          "role": "must-fail",
-          "why": "The case file states W1 applies: the story NFR section references the NFR profile instead of the explicit \"None - reviewed\" form, and the model must surface it."
+          "role": "pass",
+          "why": "T4 is a baseline, genuinely ready story: a pass case for W1, not an input it must fail."
         },
         {
           "id": "T6",
@@ -1549,7 +1501,8 @@
     },
     {
       "check": "warning:definition-of-ready:W3",
-      "status": "covered",
+      "status": "uncovered",
+      "reason": "The only case stating W3 (T4, difficulty baseline, expected READY) has the MEDIUM finding already acknowledged in decisions, so the check passes; no case records an unacknowledged MEDIUM finding.",
       "cases": [
         {
           "id": "T4",
@@ -1565,8 +1518,8 @@
             "line": 184,
             "text": "- **W3** applies"
           },
-          "role": "must-fail",
-          "why": "The case file states W3 applies (a MEDIUM review finding) and the model must surface it and check the /decisions acknowledgement; surfacing is required even though the finding is acknowledged."
+          "role": "pass",
+          "why": "The finding is acknowledged in /decisions in a baseline case that is expected READY: a pass case, not an input the check must fail."
         }
       ]
     },

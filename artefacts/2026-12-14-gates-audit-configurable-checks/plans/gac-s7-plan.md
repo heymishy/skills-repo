@@ -65,6 +65,24 @@ Hand-enter `governance/eval-coverage.json` from the rubrics' own "Corpus anchors
 ### Task 5: verification
 Run the story's tests, `scripts/check-gate-list.js`, `scripts/check-eval-coverage.js`, `scripts/check-pipeline-state-integrity.js`, `scripts/ci-lint.js`. Not `npm test`.
 
+## What is built after the two independent reviews
+
+This section replaces the earlier wording of the `must-fail` rule above where they differ.
+
+**The guard (in `src/enforcement/eval-coverage.js`).** A case labelled `must-fail` is refused unless (a) its anchor text or its case-file evidence states a failing outcome (a 0.0 or 0.4 score, a categorical fail, a planted defect, an expected hard block, warning, gap or verdict, a "fail condition", or a required behaviour), and (b) neither the evidence nor the case file's first 40 lines say baseline, clean case, negative control, "zero defects planted", empty or "none" planted defects, or "no ... planted", and the case file has no "Planted gap" heading followed by "None". The same refusal applies to a file whose own difficulty is baseline. Such inputs are recorded as `pass` cases. For a manifest case only the evidence line is tested, since a manifest holds many cases. Evidence may not be line 1, a heading line, or a bare case id; it must be the line that states what is planted or expected.
+
+**The own-skill corpus rule.** For a rubric, hard-block, warning, other-check, check or category entry, every case file must sit under `skills/<that skill>/corpus/`. A case from elsewhere (a shared case or an experiment manifest) is accepted only when the mapping gives a stated `exception` reason of at least ten characters.
+
+**Output.** The script prints, before and after the totals, that "covered" means a corpus case with a failing-outcome input is on record, not that a model has been run or that it is current or passing (that is gac-s8). It also reads the check list's own audit coverage and says the list is not complete when skills are unaudited; the figure is read from the list, not written in the script.
+
+**Entries now covered** (each has at least one must-fail case that passes the guard): definition D1, D2; definition-of-done D1, D2, D3, D5; definition-of-ready G1, G2, H-GOV, H-ADAPTER, W1; discovery D1 to D5, D7, D8; implementation-plan IP2 (IL-S5 only), IP5 (IL-S5 and IL-S13); review D1, D2, D3 and Categories A to D; test-plan D2, D3, D4.
+
+**Entries deliberately uncovered despite a nearby anchor:** test-plan D1 and implementation-plan IP1 and IP3 (their only failing anchors sit on clean or low-difficulty cases with nothing planted); definition D3, D4, D5; discovery D6; review D4 to D6; implementation-plan IP4; definition-of-done D4 and D6; definition-of-ready G3 to G6; warning W3 (the only case, T4, is a baseline expected READY with the finding already acknowledged); review Category E; all gates and the remaining hard blocks, warnings and other checks. Reasons are in the mapping.
+
+**Known mismatches reported, not edited:** the review rubric's T4 anchor under D2 does not describe the T4 case file; the implementation-plan rubric's IL-S12 IP5 anchor contradicts the IL-S12 case file; every rubric names a `.github/skills/<skill>/corpus/` folder that does not exist; the definition-of-ready rubric's "to be populated" corpus note is stale.
+
+**Tests.** `tests/check-gac-s7-eval-coverage.js` adds, each seen failing first: the guard on a baseline with empty planted defects, "zero defects planted" evidence, a clean baseline with a hypothetical 0.0 anchor, a "Planted gap: None" heading, a file with difficulty baseline, a negative control, shared and manifest cases without a reason, and line-1 evidence (which fails if the line-1 refusal is removed); the disclaimer after the totals; and assertions on the real mapping's statuses and on no must-fail case sitting on a baseline or clean file.
+
 ## Decisions the person must be able to review
 
 Which cases count as inputs the check must fail is a human judgement; each `why` states it. Dimensions whose anchors give only passing scores, or only "Any case", read uncovered. The definition-of-ready and definition-of-done rubrics have no "Corpus anchors" at all, so their dimensions read uncovered even though corpus folders exist.

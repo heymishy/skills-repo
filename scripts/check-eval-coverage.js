@@ -23,6 +23,7 @@ try {
   if (!audit.complete) console.log('[check-eval-coverage] the check list is NOT complete (' + audit.unaudited.length + ' of ' + audit.skills + ' skills not yet audited), so checks outside it are not counted here');
 } catch (_) { /* the list's own check reports a malformed list */ }
 console.log('[check-eval-coverage] covered ' + c.covered + ', uncovered ' + c.uncovered + ', neither ' + c.neither + ' (of ' + c.total + ' model-judged checks)');
+console.log('[check-eval-coverage] covered = a corpus case with a failing-outcome input is on record, not that a model has been run or that it is current or passing');
 result.errors.forEach((message) => console.error('[check-eval-coverage] ' + message));
 if (result.errors.length || c.neither > 0) {
   console.error('[check-eval-coverage] FAILED: ' + result.errors.length + ' problem(s)');

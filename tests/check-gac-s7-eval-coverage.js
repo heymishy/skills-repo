@@ -158,9 +158,9 @@ test('AC2 a case evidence line that has changed fails naming the check', () => {
 });
 
 test('AC2 a manifest heading that is gone fails naming the check; a present one passes', () => {
-  const good = kase({ kind: 'manifest', file: 'workspace/manifest.md', evidence: { line: 2, text: '### Case detail — T1' } });
+  const good = kase({ kind: 'manifest', file: 'workspace/manifest.md', exception: 'experiment manifest holds the case detail', evidence: { line: 2, text: '### Case detail — T1' } });
   assert.deepStrictEqual(run(fixture(mapping([covered('rubric:alpha:D1', [good])]))).errors, []);
-  const bad = kase({ kind: 'manifest', file: 'workspace/manifest.md', evidence: { line: 2, text: '### Case detail — T8' } });
+  const bad = kase({ kind: 'manifest', file: 'workspace/manifest.md', exception: 'experiment manifest holds the case detail', evidence: { line: 2, text: '### Case detail — T8' } });
   assert.ok(run(fixture(mapping([covered('rubric:alpha:D1', [bad])]))).errors.some((e) => e.includes('rubric:alpha:D1')));
 });
 
@@ -199,7 +199,7 @@ test('L3 a case file outside the check own skill corpus fails unless marked shar
   const extra = { 'skills/beta/corpus/T1.md': '# B\n"case_id": "T1",\n"planted_defect": "an AC is missing",\n' };
   const bad = fixture(mapping([covered('rubric:alpha:D1', [other])]), undefined, extra);
   assert.ok(run(bad).errors.some((e) => e.includes('rubric:alpha:D1') && /own skill/.test(e)));
-  const ok = fixture(mapping([covered('rubric:alpha:D1', [Object.assign({ shared: true }, other)])]), undefined, extra);
+  const ok = fixture(mapping([covered('rubric:alpha:D1', [Object.assign({ shared: true, exception: 'the same case is measured by both skills' }, other)])]), undefined, extra);
   assert.deepStrictEqual(run(ok).errors, []);
 });
 
@@ -212,15 +212,77 @@ test('L2 the script says covered is not a model run, and that the check list is 
   assert.ok(/check list is NOT complete/.test(out) && /1 of 1/.test(out), out);
 });
 
+test('L2 the disclaimer is repeated after the totals', () => {
+  const out = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' }).stdout.split(/\r?\n/);
+  const totals = out.findIndex((l) => /covered \d+, uncovered \d+, neither \d+/.test(l));
+  assert.ok(totals >= 0 && /not that a model has been run or that it is current or passing/.test(out[totals + 1] || ''), out.slice(totals, totals + 2).join('|'));
+});
+
 test('review findings: the real entries follow one rule (planted defect or stated failing outcome in the case file)', () => {
   const byId = {};
-  run(repoRoot).entries.forEach((e) => { byId[e.check] = e; });
-  ['rubric:test-plan:D1', 'rubric:definition:D4', 'rubric:review:D4'].forEach((id) => assert.strictEqual(byId[id].status, 'uncovered', id));
+  const r = run(repoRoot);
+  r.entries.forEach((e) => { byId[e.check] = e; });
+  assert.deepStrictEqual(r.errors, []);
+  ['rubric:test-plan:D1', 'rubric:definition:D4', 'rubric:review:D4', 'rubric:implementation-plan:IP1', 'rubric:implementation-plan:IP3', 'warning:definition-of-ready:W3'].forEach((id) => assert.strictEqual(byId[id].status, 'uncovered', id));
   ['rubric:definition-of-done:D1', 'rubric:definition-of-done:D2', 'rubric:definition-of-done:D3', 'rubric:definition-of-done:D5',
-    'rubric:definition-of-ready:G1', 'rubric:definition-of-ready:G2', 'warning:definition-of-ready:W3', 'rubric:review:D2', 'rubric:definition:D1'].forEach((id) => assert.strictEqual(byId[id].status, 'covered', id));
-  Object.keys(byId).forEach((id) => byId[id].cases.forEach((c) => {
-    assert.ok(!(c.role === 'must-fail' && /T5-clean-baseline|T6-false-positive|T4-no-regulated|T4-genuinely|T1-payment-email-clean/.test(c.file) && !/H-|W\d|expected_warnings/.test(c.evidence.text)), id + ' ' + c.id + ' clean input labelled must-fail');
+    'rubric:definition-of-ready:G1', 'rubric:definition-of-ready:G2', 'warning:definition-of-ready:W1', 'rubric:implementation-plan:IP2', 'rubric:implementation-plan:IP5',
+    'rubric:review:D2', 'rubric:definition:D1'].forEach((id) => assert.strictEqual(byId[id].status, 'covered', id));
+  assert.ok(byId['rubric:implementation-plan:IP2'].cases.every((c) => c.id === 'IL-S5' || c.role === 'pass'));
+  // The rule, not an exemption: no must-fail case sits on a file the real corpus marks baseline, clean or a negative control.
+  Object.keys(byId).forEach((id) => byId[id].cases.filter((c) => c.role === 'must-fail' && c.kind !== 'manifest').forEach((c) => {
+    const text = fs.readFileSync(path.join(repoRoot, c.file), 'utf8');
+    assert.ok(!/"difficulty"\s*:\s*"baseline"|negative control|clean baseline/i.test(text.split(/\r?\n/).slice(0, 40).join('\n')), id + ' ' + c.id + ' must-fail on a baseline or clean file');
   }));
+});
+
+// ── Guard hardening: each bypass the second review found ─────────────────────
+
+function guarded(file, evidence, anchor, over) {
+  const root = fixture(mapping([covered('rubric:alpha:D1', [kase(Object.assign({ evidence, anchor: anchor || { file: 'skills/alpha/EVAL.md', line: 4, text: 'T1 → 0.0: planted defect found' } }, over || {}))])]), undefined, { 'skills/alpha/corpus/T1.md': file });
+  return run(root).errors.filter((e) => e.includes('rubric:alpha:D1'));
+}
+
+test('guard: a clean baseline with empty planted_defects is refused as must-fail', () => {
+  const errs = guarded('# C\n"difficulty": "baseline",\n"planted_defects": [],\n', { line: 3, text: '"planted_defects": []' });
+  assert.ok(errs.some((e) => /baseline|clean|negative control/.test(e)), errs.join('|'));
+});
+
+test('guard: evidence saying zero defects planted is refused', () => {
+  const errs = guarded('# C\nmeta\nzero defects planted here\n', { line: 3, text: 'zero defects planted' });
+  assert.ok(errs.some((e) => /baseline|clean|negative control/.test(e)), errs.join('|'));
+});
+
+test('guard: a clean baseline whose anchor holds a hypothetical 0.0 is refused', () => {
+  const errs = guarded('# Clean baseline\n"difficulty": "baseline",\n"expected_verdict": "PASS",\n', { line: 3, text: '"expected_verdict": "PASS"' });
+  assert.ok(errs.some((e) => /baseline|clean|negative control/.test(e)), errs.join('|'));
+});
+
+test('guard: a Planted gap heading followed by None is refused', () => {
+  const errs = guarded('# C\nmeta\n## Planted gap\n\nNone — fine\n', { line: 5, text: 'None — fine' });
+  assert.ok(errs.some((e) => /baseline|clean|negative control|planted/.test(e)), errs.join('|'));
+});
+
+test('guard: a file whose own difficulty is baseline is refused even with a failing outcome stated', () => {
+  const errs = guarded('# C\n"difficulty": "baseline",\n"expected_verdict": "FAIL",\n', { line: 3, text: '"expected_verdict": "FAIL"' });
+  assert.ok(errs.some((e) => /baseline|clean|negative control/.test(e)), errs.join('|'));
+});
+
+test('guard: a negative control file is refused', () => {
+  const errs = guarded('# C\n**Test purpose:** Negative control\n"expected_verdict": "FAIL",\n', { line: 3, text: '"expected_verdict": "FAIL"' });
+  assert.ok(errs.some((e) => /baseline|clean|negative control/.test(e)), errs.join('|'));
+});
+
+test('guard: shared and manifest cases need a stated reason to leave the own-skill corpus', () => {
+  const extra = { 'skills/beta/corpus/T1.md': '# B\n"case_id": "T1",\n"planted_defect": "an AC is missing",\n' };
+  const shared = fixture(mapping([covered('rubric:alpha:D1', [kase({ file: 'skills/beta/corpus/T1.md', shared: true })])]), undefined, extra);
+  assert.ok(run(shared).errors.some((e) => e.includes('rubric:alpha:D1') && /reason/.test(e)));
+  const manifest = fixture(mapping([covered('rubric:alpha:D1', [kase({ kind: 'manifest', file: 'workspace/manifest.md', evidence: { line: 2, text: '### Case detail — T1' } })])]));
+  assert.ok(run(manifest).errors.some((e) => e.includes('rubric:alpha:D1') && /reason/.test(e)));
+});
+
+test('guard: evidence on line 1 is refused even when it is not a heading or a case id', () => {
+  const errs = guarded('"planted_defect": "an AC is missing"\nline two\n', { line: 1, text: '"planted_defect": "an AC is missing"' });
+  assert.ok(errs.some((e) => /title|case id/.test(e)), errs.join('|'));
 });
 
 // ── Task 3: stale corpus paths ───────────────────────────────────────────────
