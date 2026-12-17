@@ -229,7 +229,7 @@ console.log('\n[gav-s1] AC6 — branch-complete');
   put('governance/inner-loop-artefacts.json', fs.readFileSync(path.join(ROOT, 'governance/inner-loop-artefacts.json'), 'utf8'));
   const innerLoopArtefacts = {};
   require('../governance/inner-loop-artefacts.json').artefacts.forEach((a) => {
-    innerLoopArtefacts[a.id] = `artefacts/f1/${a.folder}/${a.id}.md`;
+    innerLoopArtefacts[a.id] = `artefacts/f1/${a.folder}/u20-s1${a.suffix}`;
     put(innerLoopArtefacts[a.id], '# Record for story u20-s1\n');
   });
   put('state.json', JSON.stringify({ storyId: 'u20-s1', prUrl: 'https://github.com/x/y/pull/1', verifyStatus: 'passed', innerLoopArtefacts }));

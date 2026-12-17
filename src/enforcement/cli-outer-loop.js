@@ -312,6 +312,8 @@ function fileProblem(relPath, artefact, storyId, repoRoot, used, context) {
   if (file.parts.length < 4 || file.parts[0] !== 'artefacts' || file.parts[2] !== artefact.folder || (feature && file.parts[1] !== feature)) {
     return `${relPath} is not in artefacts/${feature || '<feature>'}/${artefact.folder}/`;
   }
+  // Other steps leave files in the same folders that name the story too.
+  if (!file.parts[file.parts.length - 1].endsWith(artefact.suffix)) return `${relPath} does not end in ${artefact.suffix}`;
   return namesStory(file.content, storyId) ? null : `${relPath} does not name story ${storyId}`;
 }
 
@@ -322,7 +324,7 @@ function checkInnerLoopArtefacts(data, repoRoot, recordPath, context) {
   } catch (_) {
     list = null;
   }
-  if (!Array.isArray(list) || !list.length || !list.every((a) => a && a.id && a.name && a.folder)) {
+  if (!Array.isArray(list) || !list.length || !list.every((a) => a && a.id && a.name && a.folder && a.suffix)) {
     return { errors: [`could not read the list of inner loop artefacts (${INNER_LOOP_LIST})`], skips: [] };
   }
   const storyId = data.storyId;

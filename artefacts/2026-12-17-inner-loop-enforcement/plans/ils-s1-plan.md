@@ -115,3 +115,4 @@ The owner approved adding `src/enforcement/cli-gate-advance.js` and `skills/suba
 1. Through `gate-advance`, the branch complete record must be for the story being advanced, and its artefacts and decisions file must be in that feature's folder.
 2. `gate-advance` writes only the fields and stage values of the named gate, and refuses the whole call otherwise.
 3. Subagent execution says to save the review record.
+4. Each list entry names a file name suffix (`-plan.md`, `-implementation-review.md`), so that an outer loop review report or another note in the same folder cannot stand for an artefact.

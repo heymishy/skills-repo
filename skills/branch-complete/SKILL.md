@@ -248,7 +248,7 @@ Write the record to `artefacts/[feature-slug]/branch-complete/[story-slug]-recor
 }
 ```
 
-Each artefact needs its own file, in `artefacts/[feature-slug]/[folder the list names]/`, not empty, naming the story ID. The record itself does not count. Write paths with forward slashes.
+Each artefact needs its own file, in `artefacts/[feature-slug]/[folder the list names]/`, not empty, naming the story ID. Its name ends with the suffix the list gives, so an outer loop review report or another note in the same folder does not count. The record itself does not count. Write paths with forward slashes.
 
 A skip is recorded by this line in the feature's `decisions.md`, on its own line:
 

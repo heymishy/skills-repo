@@ -23,8 +23,8 @@ function assert(condition, label) {
 }
 
 const FIXTURE = [
-  { id: 'alpha-note', name: 'alpha note', skill: 'x', folder: 'plans' },
-  { id: 'beta-note', name: 'beta note', skill: 'y', folder: 'review' },
+  { id: 'alpha-note', name: 'alpha note', skill: 'x', folder: 'plans', suffix: '.md' },
+  { id: 'beta-note', name: 'beta note', skill: 'y', folder: 'review', suffix: '.md' },
 ];
 const made = [];
 
@@ -170,6 +170,23 @@ console.log('\n[ils-s1] AC2 — the record itself, one file twice, wrong folder'
   assert(run(makeRepo([{ id: 'alpha-note', name: 'alpha note' }]), GOOD).exitCode === 13, 'a list entry with no folder fails the gate');
 }
 
+console.log('\n[ils-s1] AC2 — other files in the same folder do not stand for the artefact (the real list)');
+{
+  const real = JSON.parse(fs.readFileSync(path.join(ROOT, LIST), 'utf8')).artefacts;
+  const root = makeRepo(real);
+  const file = (rel) => { write(root, rel, '# ab-s1\n'); return rel; };
+  const plan = file('artefacts/f/plans/ab-s1-plan.md');
+  const review = file('artefacts/f/review/ab-s1-implementation-review.md');
+  const go = (p, r) => run(root, { 'implementation-plan': p, 'review-record': r });
+  assert(go(plan, review).exitCode === 0, 'the plan and the implementation review pass');
+  const outer = go(plan, file('artefacts/f/review/ab-s1-review-1.md'));
+  assert(refused(outer, 'review record') && /-implementation-review\.md/.test(outer.stderr), 'the outer loop review report is refused');
+  const verify = go(file('artefacts/f/plans/ab-s1-verify-completion.md'), review);
+  assert(refused(verify, 'implementation plan') && /-plan\.md/.test(verify.stderr), 'another note in plans/ is refused as the plan');
+  const noSuffix = makeRepo([{ id: 'alpha-note', name: 'alpha note', folder: 'plans' }]);
+  assert(run(noSuffix, GOOD).exitCode === 13, 'a list entry with no suffix fails the gate');
+}
+
 console.log('\n[ils-s1] AC2 — a longer story ID is not this story');
 {
   const root = makeRepo();
@@ -212,7 +229,7 @@ console.log('\n[ils-s1] AC6 — skills say what to write');
   assert(bc.includes(LIST) && bc.includes('"innerLoopArtefacts"') && bc.includes('"storyId"'), 'branch complete: describes the record and the list');
   assert(/node bin\/skills gate-advance .* branch-complete /.test(bc), 'branch complete: names the gate command');
   const list = JSON.parse(read(LIST)).artefacts;
-  assert(list.length >= 2 && list.every((a) => a.id && a.name && a.skill && a.folder), 'list entries each have id, name, skill and folder');
+  assert(list.length >= 2 && list.every((a) => a.id && a.name && a.skill && a.folder && a.suffix), 'list entries each have id, name, skill, folder and suffix');
   assert(['implementation-plan', 'review-record'].every((id) => list.some((a) => a.id === id)), 'list starts with the plan and the review record');
   list.forEach((a) => {
     const text = read(`skills/${a.skill}/SKILL.md`);
@@ -223,6 +240,7 @@ console.log('\n[ils-s1] AC6 — skills say what to write');
 
 console.log('\n[ils-s1] instructions a person can follow');
 {
+  assert(/name ends[^.\n]*list/i.test(fs.readFileSync(path.join(ROOT, 'skills/branch-complete/SKILL.md'), 'utf8')), 'branch complete: says the file name ends as the list says');
   const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
   const bc = read('skills/branch-complete/SKILL.md');
   const dorSkill = read('skills/definition-of-ready/SKILL.md');
@@ -250,7 +268,7 @@ console.log('\n[ils-s1] AC7 — existing state still passes');
 
 console.log('\n[ils-s1] AC8 — the list drives the gate');
 {
-  const r = run(makeRepo(FIXTURE.concat({ id: 'gamma-note', name: 'gamma note', skill: 'z', folder: 'plans' })), GOOD);
+  const r = run(makeRepo(FIXTURE.concat({ id: 'gamma-note', name: 'gamma note', skill: 'z', folder: 'plans', suffix: '.md' })), GOOD);
   assert(refused(r, 'gamma note'), 'an artefact added to the list is required');
 }
 
