@@ -80,6 +80,14 @@ Report using the Stage 2 — Code quality section from `templates/implementation
 
 ---
 
+## Save the review record
+
+The review record is an inner loop artefact (`governance/inner-loop-artefacts.json`), and the branch complete gate reads the file.
+
+Save both stage reports to `artefacts/[feature]/review/[story-slug]-implementation-review.md`, name the story ID in it, and commit it on the story branch. This applies even though the template's usage note allows the report to stay in the session. When the reviews were done by the reviewer subagents of /subagent-execution, save their findings to the same file.
+
+---
+
 ## Completion
 
 When all Critical fixed and Important fixed (or acknowledged):

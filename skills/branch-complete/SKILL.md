@@ -86,6 +86,8 @@ Reply: 1, 2, 3, or 4
 
 ### Option 1 - Merge locally
 
+Run these in the main checkout, where the base branch can be checked out. Commit the inner loop artefacts on the story branch first, so that the merge brings them.
+
 ```bash
 git checkout [base-branch]
 git pull
@@ -93,13 +95,11 @@ git merge feature/[story-slug]
 [test command]
 ```
 
-If tests pass after merge:
+If tests pass after merge, do these in order:
 
-```bash
-git branch -d feature/[story-slug]
-```
-
-Then: cleanup worktree (Step 5).
+1. Record and gate (below), on the base branch. There is no PR, so `prUrl` is the output of `git rev-parse HEAD` and `prStatus` is `merged`. Commit the record and the state change on the base branch.
+2. Remove the worktree (Step 5): `git worktree remove [worktree-path]`
+3. Delete the merged branch: `git branch -d feature/[story-slug]`
 
 ---
 
@@ -193,7 +193,7 @@ Report:
 >
 > Next: after the PR is merged, run /definition-of-done.
 
-Then: cleanup worktree (Step 5).
+Then: record and gate, then cleanup worktree (Step 5).
 
 ---
 
@@ -230,6 +230,44 @@ Then: cleanup worktree (Step 5).
 
 ---
 
+## Record and gate (options 1 and 2, before Step 5)
+
+A story is branch complete only when the gate passes on its record. The inner loop artefacts are listed in `governance/inner-loop-artefacts.json`.
+
+Write the record to `artefacts/[feature-slug]/branch-complete/[story-slug]-record.json`, with one entry under `innerLoopArtefacts` for each `id` in the list:
+
+```json
+{
+  "storyId": "[story id as in pipeline-state.json]",
+  "prUrl": "[PR URL; for a local merge, the output of git rev-parse HEAD]",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "[id from the list]": "[path from the repository root]",
+    "[id of a skipped one]": { "skipped": true, "decisions": "artefacts/[feature-slug]/decisions.md" }
+  }
+}
+```
+
+Each artefact needs its own file, in `artefacts/[feature-slug]/[folder the list names]/`, not empty, naming the story ID. Its name is the story's id or slug from `pipeline-state.json` followed by the suffix the list gives, so another story's file, an outer loop review report or another note in the same folder does not count. The record itself does not count. Write paths with forward slashes.
+
+A skip is recorded by this line in the feature's `decisions.md`, on its own line and outside any code block:
+
+```
+Skip: [story-id] [artefact-id], approved by [name]
+```
+
+The owner's say-so is required before that line is written, and the name is the person who gave it. Never write it on your own judgement, and do not create a file after the fact to stand in for a step that was not done.
+
+Then run the gate. It sets the stage only if the record passes, is for the story named in the command, and every file it names is under that feature's `artefacts/[feature-slug]/` folder. The command writes only the fields of this gate; use `bin/skills advance` for any other field:
+
+```bash
+node bin/skills gate-advance [feature-slug] [story-id] branch-complete artefacts/[feature-slug]/branch-complete/[story-slug]-record.json stage=branch-complete prStatus=draft prUrl=[url]
+```
+
+If the gate fails, the story is not branch complete: report what it names, then produce the artefact or ask the owner about a skip. For a draft PR, commit the record and the state change and push them to the story branch. Put any skip the gate lists in the PR body.
+
+---
+
 ## Step 5 - Cleanup worktree
 
 **For Options 1, 2, and 4 only:**
@@ -259,6 +297,7 @@ git worktree remove [worktree-path]
 **Never:**
 
 - Open a PR without /verify-completion passing in this session
+- Set `stage: "branch-complete"` any other way than through the gate command
 - Mark a PR as ready for review (always draft - merge is a human action)
 - Merge without verifying tests on the merged result
 - Delete work without explicit typed confirmation ("discard")
@@ -326,11 +365,11 @@ require('fs').writeFileSync('.github/pipeline-state.json', JSON.stringify(s, nul
 
 This applies even when the worktree copy appears current — always fetch immediately before the write, not at branch-creation time.
 
-Update `.github/pipeline-state.json` in the **project repository** after the chosen option is executed:
+Update `.github/pipeline-state.json` in the **project repository** after the chosen option is executed. Do this write before the gate command in "Record and gate", and leave `stage: "branch-complete"` to that command, which sets it only if the record passes:
 
-- **Draft PR opened:** set story `stage: "branch-complete"`, `prStatus: "draft"`, `prUrl: "[url]"`, `health: "green"`, `testPlan.passing: [confirmed passing count from verify-completion]`, `acVerified: [confirmed AC count]`, `updatedAt: [now]`
+- **Draft PR opened:** set story `prStatus: "draft"`, `prUrl: "[url]"`, `health: "green"`, `testPlan.passing: [confirmed passing count from verify-completion]`, `acVerified: [confirmed AC count]`, `updatedAt: [now]`
 - **PR opened (ready for review):** set `prStatus: "open"`, `prUrl: "[url]"`, `testPlan.passing: [confirmed passing count]`, `acVerified: [confirmed AC count]`
-- **Merged locally:** set `stage: "branch-complete"`, `prStatus: "merged"`, `health: "green"`, `testPlan.passing: [confirmed passing count]`, `acVerified: [confirmed AC count]`
+- **Merged locally:** set `prStatus: "merged"`, `health: "green"`, `testPlan.passing: [confirmed passing count]`, `acVerified: [confirmed AC count]`
 - **Branch kept / discarded:** set `stage: "verify-completion"` (no PR yet)
 
 > **Why testPlan.passing matters:** The CI audit comment reads this value directly from pipeline-state.json on the PR branch HEAD. If it is 0 while `prStatus` is `draft` or `open`, every story in the audit record shows `0/N passing` regardless of actual test results. Set it to the confirmed count from /verify-completion before or immediately after opening the PR.

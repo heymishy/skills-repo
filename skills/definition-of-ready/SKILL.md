@@ -368,6 +368,8 @@ Produced when all hard blocks pass. Written into the DoR artefact.
 
 Conforms to the `## Coding Agent Instructions` section of `templates/definition-of-ready-checklist.md`.
 
+**REQUIRED in every block:** the instruction to follow the inner loop in order, to produce every inner loop artefact listed in `governance/inner-loop-artefacts.json`, and to skip one only when the owner says so. The owner's say-so is required before anyone writes the line that records a skip in the feature's `decisions.md`: `Skip: <story-id> <artefact-id>, approved by <name>`. The branch complete gate refuses a story that lacks an artefact and has no such line.
+
 Save DoR artefact to `artefacts/[feature]/dor/[story-slug]-dor.md`
 conforming to `templates/definition-of-ready-checklist.md`.
 
@@ -395,10 +397,13 @@ Save the approved Contract Proposal to `artefacts/[feature]/dor/[story-slug]-dor
 > 1. /branch-setup - create isolated worktree, verify clean baseline
 > 2. /implementation-plan - write bite-sized task plan from this DoR
 > 3. /subagent-execution (recommended) or /tdd per task
-> 4. /verify-completion - run full test suite + walk through AC verification script
-> 5. /branch-complete - open draft PR (never mark ready for review)
+> 4. /implementation-review - review the work and save the review record
+> 5. /verify-completion - run full test suite + walk through AC verification script
+> 6. /branch-complete - open draft PR (never mark ready for review)
 >
-> Support skills available throughout: /tdd, /systematic-debugging, /implementation-review
+> Support skills available throughout: /tdd, /systematic-debugging, /implementation-review (also between task batches)
+>
+> Save every inner loop artefact listed in `governance/inner-loop-artefacts.json` before /branch-complete.
 >
 > **Dispatch to GitHub agent:** After sign-off, run `/issue-dispatch` to create the GitHub issue for the coding agent. The dispatch skill automatically generates a `Closes #[issueNumber]` line in the PR description — this causes GitHub to auto-close the dispatch issue when the PR is merged. You do not need to add the Closes keyword to the PR body manually.
 >
