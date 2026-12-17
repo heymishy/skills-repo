@@ -425,6 +425,61 @@ test('AC7 every other cited file exists in the repository, so the panel never li
   assert.deepStrictEqual(absent, []);
 });
 
+// ── Task 5: the link from a failed definition of ready (AC6) ─────────────────
+
+const JOURNEY_PATH = path.join(root, 'src/web-ui/routes/journey.js');
+
+// A journey at definition of ready whose validation fails with the given text; returns the response to gate-confirm.
+async function failedReadiness(accept, stderr) {
+  delete require.cache[require.resolve(JOURNEY_PATH)];
+  delete require.cache[require.resolve(path.join(root, 'src/web-ui/modules/journey-store'))];
+  const journey = require(JOURNEY_PATH);
+  const store = require(path.join(root, 'src/web-ui/modules/journey-store'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gac-s3-j-'));
+  const rel = path.join('artefacts', 'test', 'dor.md');
+  fs.mkdirSync(path.dirname(path.join(tmp, rel)), { recursive: true });
+  fs.writeFileSync(path.join(tmp, rel), '# DoR');
+  store._clear();
+  const created = store.createJourney('gac-s3-feature');
+  store.setStoryList(created.journeyId, ['s1']);
+  const sid = 'sid-gac-s3-' + Date.now();
+  store.setActiveSession(created.journeyId, sid, 'definition-of-ready');
+  journey.setJourneyStoreModule(store);
+  journey.setRegisterHtmlSession(() => {});
+  journey.setLinkSessionToJourney(() => {});
+  journey.setRepoRoot(tmp);
+  journey.setGetHtmlSession((s) => (s === sid ? { skillName: 'definition-of-ready', done: true, artefactPath: rel, artefactContent: '# DoR', journeyId: created.journeyId, turns: [], systemPrompt: 't' } : null));
+  journey.setValidate(() => ({ exitCode: 3, stderr }));
+  journey.setPipelineStateWriter(() => { throw new Error('must not be called'); });
+  if (typeof journey.setWriteTrace === 'function') journey.setWriteTrace(() => {});
+  const res = { _status: null, _headers: {}, _body: '', writeHead(s, h) { this._status = s; Object.assign(this._headers, h || {}); }, setHeader() {}, end(b) { this._body += b || ''; } };
+  const req = { session: { accessToken: 't', userId: 1, login: 'user', csrfToken: 'c' }, params: { journeyId: created.journeyId }, body: { _csrf: 'c' }, headers: accept ? { accept } : {} };
+  await journey.handlePostGateConfirm(req, res);
+  return res;
+}
+
+test('AC6 a failed definition of ready result holds a link to its gate, and the gate exists and opens selected', async () => {
+  const res = await failedReadiness(null, 'H3: AC section missing');
+  assert.strictEqual(res._status, 422);
+  const body = JSON.parse(res._body);
+  assert.strictEqual(body.error, 'validation-failed');
+  assert.strictEqual(body.detail, 'H3: AC section missing');
+  assert.strictEqual(body.gateUrl, '/gates?gate=definition-of-ready-rule');
+  const id = new URL(body.gateUrl, 'http://x').searchParams.get('gate');
+  assert.ok(panel().gateIds(picture().buildPicture(realList())).indexOf(id) !== -1, 'the gate is drawn');
+  const opened = await openGates('?gate=' + id);
+  assert.strictEqual(panelsIn(opened.body), 1);
+  assert.ok(opened.body.indexOf('Selected: Definition of ready, Rule gate') !== -1);
+});
+
+test('AC6 a browser that asks for a page gets a page with the link, and the failure text is escaped', async () => {
+  const res = await failedReadiness('text/html,application/xhtml+xml', '<script>alert(1)</script> H3');
+  assert.strictEqual(res._status, 422);
+  assert.ok(/text\/html/.test(res._headers['Content-Type']));
+  assert.ok(res._body.indexOf('<a href="/gates?gate=definition-of-ready-rule">') !== -1);
+  assert.ok(res._body.indexOf('<script>alert(1)</script>') === -1 && res._body.indexOf('&lt;script&gt;alert(1)&lt;/script&gt;') !== -1);
+});
+
 // @@MORE
 
 (async () => {
