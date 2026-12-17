@@ -216,3 +216,10 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Context:** the fix for the review's HIGH finding makes the web run the rule checks outside test mode even when no results store is wired, so four existing tests that use the real validators and never wire a store would receive notice pages when the full test runner (which does not set the test mode variable) runs them.
 - **Decision:** the owner approved adding one line, setting the test mode variable if unset, to `tests/check-csgc-s1-story-extraction-and-gate-confirm.js`, `tests/check-css-s3-journey-correction.js`, `tests/check-dtra-s1-auto-start-review-after-definition.js` and `tests/check-ougl5-gate-confirm-feature-stages.js`. Given in conversation as "Yes" to "Do you approve adding those four test files to gac-s4's contract?"
 - **Also recorded:** the first review failed the story because the web silently skipped every rule check when the store was unwired; the fix skips only in test mode and otherwise shows "Not recorded" and logs the unwired store. The same fix added a notice page reached by redirect, so refreshing the warning saves nothing more.
+
+---
+
+## 2026-12-18: gac-s4 contract widened to the board Advance path (Hamish King)
+
+- **Context:** the second independent review found that the board's Advance button is a second web confirm path: it never shows the new warning or "Not recorded" notice, so a failed save would not be reported there, and for the last stage the board would report a false failure.
+- **Decision:** the owner approved adding `src/web-ui/routes/products.js` (the board Advance relay) and `src/web-ui/views/kanban-view.js` (the board view) to the contract so the board shows the result notice. Given in conversation as "Yes" to "Do you approve adding src/web-ui/routes/products.js and src/web-ui/views/kanban-view.js to gac-s4's contract, so the board's Advance shows the warning and the 'Not recorded' notice?"
