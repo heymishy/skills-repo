@@ -290,7 +290,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -658,7 +658,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1100,7 +1100,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1154,7 +1154,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1209,7 +1209,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1264,7 +1264,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1319,7 +1319,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1374,7 +1374,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1429,7 +1429,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1484,7 +1484,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1539,7 +1539,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -1594,7 +1594,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -2626,7 +2626,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -2701,7 +2701,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 174,
+            "line": 180,
             "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
           },
           {
@@ -3220,7 +3220,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 64,
+            "line": 66,
             "text": "run: node .github/scripts/run-assurance-gate.js"
           },
           {
@@ -3252,7 +3252,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 64,
+            "line": 66,
             "text": "run: node .github/scripts/run-assurance-gate.js"
           },
           {
@@ -3284,7 +3284,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 64,
+            "line": 66,
             "text": "run: node .github/scripts/run-assurance-gate.js"
           },
           {
@@ -3316,7 +3316,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 64,
+            "line": 66,
             "text": "run: node .github/scripts/run-assurance-gate.js"
           },
           {
@@ -3348,7 +3348,7 @@
         "evidence": [
           {
             "file": ".github/workflows/assurance-gate.yml",
-            "line": 64,
+            "line": 66,
             "text": "run: node .github/scripts/run-assurance-gate.js"
           },
           {

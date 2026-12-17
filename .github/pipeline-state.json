@@ -53967,13 +53967,13 @@
           "health": "green",
           "acTotal": 8,
           "acVerified": 0,
-          "updatedAt": "2026-12-17T19:36:38.901Z",
+          "updatedAt": "2026-12-17T19:52:48.408Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
             "status": "written",
-            "totalTests": 46,
-            "passing": 46,
+            "totalTests": 90,
+            "passing": 90,
             "artefact": "artefacts/2026-12-18-workflow-input-hardening/test-plans/wfh-s1-test-plan.md"
           },
           "dorStatus": "signed-off",
