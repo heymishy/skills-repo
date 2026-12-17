@@ -223,3 +223,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 
 - **Context:** the second independent review found that the board's Advance button is a second web confirm path: it never shows the new warning or "Not recorded" notice, so a failed save would not be reported there, and for the last stage the board would report a false failure.
 - **Decision:** the owner approved adding `src/web-ui/routes/products.js` (the board Advance relay) and `src/web-ui/views/kanban-view.js` (the board view) to the contract so the board shows the result notice. Given in conversation as "Yes" to "Do you approve adding src/web-ui/routes/products.js and src/web-ui/views/kanban-view.js to gac-s4's contract, so the board's Advance shows the warning and the 'Not recorded' notice?"
+
+---
+
+## 2026-12-18: The organisation rule file format and the three-way split of gac-s10 (Hamish King)
+
+- **Context:** gac-s10 had no defined file name, location or format, and the validators hard-code the only numbers an organisation could raise.
+- **Decision:** the owner approved the draft in `reference/tenant-rules-format.md` and the split, given in conversation as "Yes" to "Do you approve this format and the three-way split, with those four answers?" That fixes: one file per product repository named `governance/tenant-rules.json` on the default branch, read through the existing product repository connection; version 1 sets only `thresholds.acceptanceCriteriaMinimum`, `thresholds.givenWhenThenMinimum` and `modes.<stage>`, each only stricter than the platform floor, with the floors held as data in a new `governance/platform-floors.json`; the command line reads the same file from the working copy; an organisation-wide default is left for later. gac-s10 splits into gac-s10a (floors and the format), gac-s10b (reading it through an injectable adapter, cache, isolation, notices, hash recorded) and gac-s10c (applying it on the web and the command line, shown side by side). Tenant-added checks and the file's own text in the view are later stories.
+- **Rationale:** version 1 changes no behaviour until an organisation writes a file, and each part can be built, reviewed and merged on its own.
