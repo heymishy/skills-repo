@@ -116,3 +116,5 @@ The owner approved adding `src/enforcement/cli-gate-advance.js` and `skills/suba
 2. `gate-advance` writes only the fields and stage values of the named gate, and refuses the whole call otherwise.
 3. Subagent execution says to save the review record.
 4. Each list entry names a file name suffix (`-plan.md`, `-implementation-review.md`), so that an outer loop review report or another note in the same folder cannot stand for an artefact.
+5. A file must be named `<story id or slug><suffix>`, the names taken from `pipeline-state.json`, so that a sibling story's file cannot stand for this one.
+6. A `Skip:` line inside a fenced code block does not count.

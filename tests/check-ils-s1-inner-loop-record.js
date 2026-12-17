@@ -23,8 +23,8 @@ function assert(condition, label) {
 }
 
 const FIXTURE = [
-  { id: 'alpha-note', name: 'alpha note', skill: 'x', folder: 'plans', suffix: '.md' },
-  { id: 'beta-note', name: 'beta note', skill: 'y', folder: 'review', suffix: '.md' },
+  { id: 'alpha-note', name: 'alpha note', skill: 'x', folder: 'plans', suffix: '-alpha.md' },
+  { id: 'beta-note', name: 'beta note', skill: 'y', folder: 'review', suffix: '-beta.md' },
 ];
 const made = [];
 
@@ -38,12 +38,12 @@ function makeRepo(list) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ils-s1-'));
   made.push(root);
   if (list !== null) write(root, LIST, JSON.stringify({ artefacts: list || FIXTURE }));
-  write(root, 'artefacts/f/plans/alpha.md', '# Alpha for ab-s1\n');
-  write(root, 'artefacts/f/review/beta.md', '# Beta for ab-s1.\n');
+  write(root, 'artefacts/f/plans/ab-s1-alpha.md', '# Alpha for ab-s1\n');
+  write(root, 'artefacts/f/review/ab-s1-beta.md', '# Beta for ab-s1.\n');
   return root;
 }
 
-const GOOD = { 'alpha-note': 'artefacts/f/plans/alpha.md', 'beta-note': 'artefacts/f/review/beta.md' };
+const GOOD = { 'alpha-note': 'artefacts/f/plans/ab-s1-alpha.md', 'beta-note': 'artefacts/f/review/ab-s1-beta.md' };
 
 // Writes the record into root and runs the gate on it.
 function run(root, artefacts, extra) {
@@ -70,11 +70,11 @@ console.log('\n[ils-s1] AC2 — missing or bad artefact');
   assert(refused(run(root, undefined), 'alpha note'), 'record with no innerLoopArtefacts at all');
   const bad = (p) => run(root, Object.assign({}, GOOD, { 'beta-note': p }));
   assert(refused(bad('artefacts/f/review/none.md'), 'beta note'), 'missing file');
-  write(root, 'artefacts/f/review/empty.md', '  \n');
-  assert(refused(bad('artefacts/f/review/empty.md'), 'beta note'), 'empty file');
+  write(root, GOOD['beta-note'], '  \n');
+  assert(refused(run(root, GOOD), 'beta note'), 'empty file');
   assert(refused(bad('artefacts/f/review'), 'beta note'), 'folder instead of a file');
-  write(root, 'artefacts/f/review/other.md', '# For ab-s10, ab-s1.2 and xab-s1\n');
-  assert(refused(bad('artefacts/f/review/other.md'), 'beta note'), 'file naming only other stories');
+  write(root, GOOD['beta-note'], '# For ab-s10, ab-s1.2 and xab-s1\n');
+  assert(refused(run(root, GOOD), 'beta note'), 'file naming only other stories');
   assert(run(root, GOOD, { storyId: undefined }).exitCode === 13, 'record with no storyId fails');
 }
 
@@ -154,7 +154,7 @@ console.log('\n[ils-s1] AC2 — the record itself, one file twice, wrong folder'
   assert(refused(self, 'beta note') && /record itself/.test(self.stderr), 'the record itself is refused');
 
   const one = makeRepo([FIXTURE[0], Object.assign({}, FIXTURE[1], { folder: 'plans' })]);
-  const twice = run(one, { 'alpha-note': GOOD['alpha-note'], 'beta-note': 'artefacts/f/plans/./alpha.md' });
+  const twice = run(one, { 'alpha-note': GOOD['alpha-note'], 'beta-note': 'artefacts/f/plans/./ab-s1-alpha.md' });
   assert(refused(twice, 'beta note') && /already/.test(twice.stderr), 'one file for two artefacts is refused');
   fs.linkSync(path.join(one, GOOD['alpha-note']), path.join(one, 'artefacts/f/plans/again.md'));
   assert(refused(run(one, { 'alpha-note': GOOD['alpha-note'], 'beta-note': 'artefacts/f/plans/again.md' }), 'beta note'),
@@ -191,9 +191,10 @@ console.log('\n[ils-s1] AC2 — a longer story ID is not this story');
 {
   const root = makeRepo();
   const bad = (content, storyId) => {
-    write(root, 'artefacts/f/plans/alpha.md', storyId + '\n');
-    write(root, 'artefacts/f/review/beta.md', content + '\n');
-    return run(root, GOOD, { storyId });
+    const own = { 'alpha-note': `artefacts/f/plans/${storyId}-alpha.md`, 'beta-note': `artefacts/f/review/${storyId}-beta.md` };
+    write(root, own['alpha-note'], storyId + '\n');
+    write(root, own['beta-note'], content + '\n');
+    return run(root, own, { storyId });
   };
   [['ils-s1', 's1'], ['ab-s1-e2e', 'ab-s1'], ['ab-s1_old', 'ab-s1'], ['ab-s1.2', 'ab-s1'], ['ab-s1-plan.md', 'ab-s1']]
     .forEach(([content, id]) => assert(refused(bad(content, id), 'beta note'), `"${id}" is not found in "${content}"`));
@@ -240,7 +241,7 @@ console.log('\n[ils-s1] AC6 — skills say what to write');
 
 console.log('\n[ils-s1] instructions a person can follow');
 {
-  assert(/name ends[^.\n]*list/i.test(fs.readFileSync(path.join(ROOT, 'skills/branch-complete/SKILL.md'), 'utf8')), 'branch complete: says the file name ends as the list says');
+  assert(/id or slug.*suffix.*list/i.test(fs.readFileSync(path.join(ROOT, 'skills/branch-complete/SKILL.md'), 'utf8')), 'branch complete: says how the file is named');
   const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
   const bc = read('skills/branch-complete/SKILL.md');
   const dorSkill = read('skills/definition-of-ready/SKILL.md');
@@ -268,7 +269,7 @@ console.log('\n[ils-s1] AC7 — existing state still passes');
 
 console.log('\n[ils-s1] AC8 — the list drives the gate');
 {
-  const r = run(makeRepo(FIXTURE.concat({ id: 'gamma-note', name: 'gamma note', skill: 'z', folder: 'plans', suffix: '.md' })), GOOD);
+  const r = run(makeRepo(FIXTURE.concat({ id: 'gamma-note', name: 'gamma note', skill: 'z', folder: 'plans', suffix: '-gamma.md' })), GOOD);
   assert(refused(r, 'gamma note'), 'an artefact added to the list is required');
 }
 
@@ -310,8 +311,8 @@ async function gateTests() {
   }
   {
     const root = makeStateRepo();
-    write(root, 'artefacts/g/review/beta.md', 'ab-s1\n');
-    record(root, Object.assign({}, GOOD, { 'beta-note': 'artefacts/g/review/beta.md' }));
+    write(root, 'artefacts/g/review/ab-s1-beta.md', 'ab-s1\n');
+    record(root, Object.assign({}, GOOD, { 'beta-note': 'artefacts/g/review/ab-s1-beta.md' }));
     const r = await go(root, 'ab-s1');
     assert(refused(r, 'beta note') && /artefacts\/f\//.test(r.stderr), "an artefact in another feature's folder is refused");
     assert(validate('record.json', 'branch-complete', root).exitCode === 0, 'skills validate, which has no story, does not check the feature');
@@ -319,6 +320,48 @@ async function gateTests() {
     write(root, 'artefacts/g/decisions.md', 'Skip: ab-s1 beta-note, approved by Sam\n');
     record(root, Object.assign({}, GOOD, { 'beta-note': { skipped: true, decisions: 'artefacts/g/decisions.md' } }));
     assert(refused(await go(root, 'ab-s1'), 'beta note'), "a skip in another feature's decisions.md is refused");
+  }
+
+  console.log('\n[ils-s1] the file name is the story\'s id or slug and the suffix');
+  {
+    const root = makeStateRepo();
+    const sibling = 'artefacts/f/review/cd-s2-beta.md';
+    write(root, sibling, '# Review of cd-s2, which also mentions ab-s1\n');
+    record(root, Object.assign({}, GOOD, { 'beta-note': sibling }));
+    const r = await go(root, 'ab-s1');
+    assert(refused(r, 'beta note') && /ab-s1-beta\.md/.test(r.stderr) && /ab-s1-a-long-name-beta\.md/.test(r.stderr),
+      "a sibling story's review that mentions this story is refused");
+    assert(refused(validate('record.json', 'branch-complete', root), 'beta note'), 'and by skills validate');
+
+    const long = { 'alpha-note': 'artefacts/f/plans/ab-s1-a-long-name-alpha.md', 'beta-note': 'artefacts/f/review/ab-s1-a-long-name-beta.md' };
+    Object.values(long).forEach((p) => write(root, p, '# For stories/ab-s1-a-long-name.md\n'));
+    record(root, long);
+    const byGate = await go(root, 'ab-s1');
+    assert(byGate.exitCode === 0, `files named by the slug pass (${byGate.stderr})`);
+    assert(validate('record.json', 'branch-complete', root).exitCode === 0, 'and pass skills validate');
+
+    const extra = 'artefacts/f/review/ab-s1-second-beta.md';
+    write(root, extra, 'ab-s1\n');
+    record(root, Object.assign({}, GOOD, { 'beta-note': extra }));
+    assert(refused(await go(root, 'ab-s1'), 'beta note'), 'a longer name that the slug does not carry is refused');
+  }
+
+  console.log('\n[ils-s1] a Skip line inside a fenced code block does not count');
+  {
+    const root = makeRepo();
+    const line = 'Skip: ab-s1 beta-note, approved by Sam';
+    const attempt = (...lines) => {
+      write(root, 'artefacts/f/decisions.md', lines.join('\n') + '\n');
+      return run(root, Object.assign({}, GOOD, { 'beta-note': { skipped: true, decisions: 'artefacts/f/decisions.md' } }));
+    };
+    const F = '`'.repeat(3);
+    assert(refused(attempt(F, line, F), 'beta note'), 'backtick fence');
+    assert(refused(attempt('  ~~~text', line, '  ~~~'), 'beta note'), 'tilde fence, indented, with a language');
+    assert(refused(attempt('`' + F, F, line, F, '`' + F), 'beta note'), 'a shorter fence inside does not close a longer one');
+    assert(refused(attempt(F, '~~~', line, F), 'beta note'), 'another kind of fence does not close it');
+    assert(refused(attempt(F, line), 'beta note'), 'an unclosed fence');
+    assert(attempt(F, 'example', F, line).exitCode === 0, 'a line after a closed fence counts');
+    assert(attempt(F + 'x' + F + ' is inline code', line).exitCode === 0, 'inline backticks do not open a fence');
   }
 
   console.log('\n[ils-s1] gate-advance — only the fields that belong to the gate');
