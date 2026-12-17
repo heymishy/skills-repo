@@ -44,6 +44,8 @@ COPY --chown=node:node skills/ ./skills/
 COPY --chown=node:node product/ ./product/
 # gac-s2: GET /gates reads governance/check-list.json at run time.
 COPY --chown=node:node governance/ ./governance/
+# gac-s3: the gate panel reads the experiment manifests (workspace/experiments/*/manifest.md) to show old results, labelled old.
+COPY --chown=node:node workspace/experiments/ ./workspace/experiments/
 
 # dcfx-s1: daga-s1 removed the .dockerignore exclusions for artefacts/ and
 # .github/, on the premise that this alone would make both available at

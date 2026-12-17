@@ -136,6 +136,7 @@ var _journeyDisk  = require('../../modules/journey-disk');
 var _tenantPlan   = require('../modules/tenant-plan');
 var _posthog      = require('../modules/posthog-server');
 var _mockLlmGateway = require('../modules/mock-llm-gateway'); // bri-s3.2
+var _gatePanel = require('../modules/gates-panel'); // gac-s3 -- gate ids for the link from a failed gate result
 
 /**
  * bri-s3.2: resolve the mock-gateway scenarioName for a newly created stage
@@ -2600,7 +2601,7 @@ function _readJsonBody(req) {
 /**
  * POST /api/journey/:journeyId/gate-confirm — save artefact, build handoff, route to next stage.
  */
-async function handlePostGateConfirm(req, res) {
+async function handlePostGateConfirm(req, res, pool) {
   if (!req.session || !req.session.accessToken) {
     res.writeHead(302, { Location: '/auth/github' });
     res.end();
@@ -2790,8 +2791,27 @@ async function handlePostGateConfirm(req, res) {
       return;
     }
     if (validateResult.exitCode !== 0) {
+      // gac-s3 (AC6): a gate result shown to a person offers a link to the gates view with that gate selected.
+      // The checks run here are the definition of ready rule gate.
+      var _gateUrl = '/gates?gate=' + _gatePanel.gateId('definition-of-ready', 'rule') + '#gate-panel';
+      var _wantsPage = /text\/html/.test(String((req.headers && req.headers.accept) || ''));
+      if (_wantsPage) {
+        res.writeHead(422, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+        // The shared navigation wrapper is used when a pool is available (web-ui-patterns.md); the board relay passes none and never asks for HTML.
+        var _renderFailure = pool ? function (o) { return _renderShellWithNav(pool, req.session.tenantId, Object.assign({ active: 'journey' }, o)); } : function (o) { return Promise.resolve(renderShell(o)); };
+        res.end(await _renderFailure({
+          title: 'Definition of ready check failed',
+          user: { login: req.session.login || '' },
+          bodyContent: '<div class="sw-page-content"><h1>The definition of ready check did not pass</h1>' +
+            '<p>Exit code ' + escHtml(String(validateResult.exitCode)) + '.</p>' +
+            (validateResult.stderr ? '<pre style="white-space:pre-wrap">' + escHtml(String(validateResult.stderr)) + '</pre>' : '') +
+            '<p><a href="' + escHtml(_gateUrl) + '">See what this gate checks and where its rule is written</a></p>' +
+            '<p><a href="/journey">Back to journeys</a></p></div>'
+        }));
+        return;
+      }
       res.writeHead(422, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'validation-failed', exitCode: validateResult.exitCode, detail: validateResult.stderr || '' }));
+      res.end(JSON.stringify({ error: 'validation-failed', exitCode: validateResult.exitCode, detail: validateResult.stderr || '', gateUrl: _gateUrl, gateName: 'Definition of ready, rule gate' }));
       return;
     }
   }
