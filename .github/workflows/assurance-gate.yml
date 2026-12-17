@@ -109,8 +109,9 @@ jobs:
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           HEAD_REF: ${{ github.head_ref }}
+          FEATURE_SLUG_OVERRIDE: ${{ steps.ci_attach_cfg.outputs.feature_slug_override }}
         run: |
-          OVERRIDE='${{ steps.ci_attach_cfg.outputs.feature_slug_override }}'
+          OVERRIDE="$FEATURE_SLUG_OVERRIDE"
           if [ -n "${OVERRIDE}" ]; then
             echo "slug=${OVERRIDE}" >> "$GITHUB_OUTPUT"
             echo "slug_source=override" >> "$GITHUB_OUTPUT"
@@ -127,7 +128,7 @@ jobs:
                 const fs = require('fs');
                 const stateObj = JSON.parse(fs.readFileSync('.github/pipeline-state.json', 'utf8'));
                 process.stdout.write(extractFeatureSlugFromBranchName(process.argv[1], stateObj));
-              " "$HEAD_REF" 2>/dev/null || echo "")
+              " -- "$HEAD_REF" 2>/dev/null || echo "")
               if [ -n "${BRANCH_SLUG}" ]; then
                 echo "slug=${BRANCH_SLUG}" >> "$GITHUB_OUTPUT"
                 echo "slug_source=branch-name" >> "$GITHUB_OUTPUT"
@@ -152,7 +153,9 @@ jobs:
       - name: Collect governed artefacts
         id: collect
         if: steps.ci_attach_cfg.outputs.ci_attachment == 'true' && steps.resolve_feature.outputs.slug != ''
-        run: node scripts/trace-report.js --collect --feature ${{ steps.resolve_feature.outputs.slug }}
+        env:
+          FEATURE_SLUG: ${{ steps.resolve_feature.outputs.slug }}
+        run: node scripts/trace-report.js --collect --feature "$FEATURE_SLUG"
 
       - name: Run H-gate CLI validate for feature stories
         continue-on-error: true
@@ -196,6 +199,8 @@ jobs:
       - name: Post governed artefact chain comment
         if: always()
         uses: actions/github-script@v7
+        env:
+          FEATURE_SLUG: ${{ steps.resolve_feature.outputs.slug }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -215,7 +220,7 @@ jobs:
               ? context.payload.pull_request.head.sha
               : context.sha;
             const shortSha   = headSha.slice(0, 7);
-            const slug       = '${{ steps.resolve_feature.outputs.slug }}';
+            const slug       = process.env.FEATURE_SLUG || '';
             const slugSource = '${{ steps.resolve_feature.outputs.slug_source }}';
             const sourceNote = buildSlugSourceNote(slugSource || 'auto-resolved', slug);
 

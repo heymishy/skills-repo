@@ -26,3 +26,20 @@ Run the seven existing tests that read the workflows, check-trace-commit, check-
 
 ## Task 7 - Commit
 Stage the named files only and commit with the agreed message.
+
+## Added scope (second commit): derived values and wider scan (AC6, AC7, AC8)
+
+## Task 8 - Widened scan and behaviour tests (RED)
+Rewrite the reader of tests/check-wfh-s1-workflow-input-hardening.js to read flow-style steps, multi-line quoted and plain run scalars, `with:` entries and github-script `script:` text. Scan expressions by reference path with an explicit allow-list (a stated reason per entry; steps outputs allowed only where provably fixed or numeric, scoped to a file). Add sample workflows per kind of pasted value (must be reported) and per allowed kind (must not be). Add behaviour tests for the override, the "Collect governed artefacts" run line (stub collecting program), the github-script slug lines (stub process.env) and the dash-leading branch value. Run: expect failures on the current workflow.
+
+## Task 9 - assurance-gate.yml derived values (GREEN)
+Add env entries FEATURE_SLUG_OVERRIDE (feature resolution step), FEATURE_SLUG (collect step and github-script step); read them as quoted variables and as process.env.FEATURE_SLUG. slug_source, run ids and shas stay as they are.
+
+## Task 10 - End-of-options marker (GREEN)
+Put `--` before the branch-name argument to the node -e program.
+
+## Task 11 - Check list line numbers and regression run
+Three lines were added above the pinned entries: re-point the 14 entries for assurance-gate.yml from line 158 to 161 in governance/check-list.json. Run check-gate-list, ci-lint, pipeline-state integrity and the nine existing tests.
+
+## Task 12 - Commit
+Named files only.
