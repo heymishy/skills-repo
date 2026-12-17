@@ -11,6 +11,11 @@ const path = require('path');
 const MAPPING_PATH = 'governance/eval-coverage.json';
 const LIST_PATH = 'governance/check-list.json';
 
+// A must-fail case needs its anchor or its case-file evidence to state a failing outcome: a 0.0 or 0.4 score, a categorical
+// fail, a planted defect, an expected block, warning, gap or verdict, a failure mode, or a required behaviour.
+const FAIL_RE = /planted|categorical|failure_modes_to_watch|adversarial_pattern|expected_h_blocks|expected_warnings|expected_gap|expected_verdict|expected_high_findings|gate_1_fail|verdict FAIL|HIGH finding|\b0\.0\b|\b0\.4\b|must (ask|surface|not|fire)|Test purpose/i;
+const SKILL_TYPES = ['rubric', 'hard-block', 'warning', 'other-check', 'check', 'category'];
+
 function readLines(root, file) {
   try {
     return fs.readFileSync(path.join(root, file), 'utf8').replace(/^﻿/, '').split(/\r?\n/);
@@ -51,6 +56,17 @@ function verifyCase(root, check, c) {
   if (!readLines(root, c.file)) errors.push(who + ' file missing: ' + c.file);
   else errors.push(...verifyRef(root, who + ' evidence', Object.assign({ file: c.file }, c.evidence)));
   errors.push(...verifyRef(root, who + ' anchor', c.anchor));
+  const ev = c.evidence || {};
+  if (ev.line === 1 || /^\s*#/.test(ev.text || '') && c.kind !== 'manifest' || /^\s*"?case_id"?\s*:/.test(ev.text || '')) {
+    errors.push(who + ' evidence is a case title or case id; cite the line that states what is planted or expected');
+  }
+  if (c.role === 'must-fail' && !FAIL_RE.test(ev.text || '') && !FAIL_RE.test((c.anchor && c.anchor.text) || '')) {
+    errors.push(who + ' is labelled must-fail but neither its anchor nor its case-file evidence states a failing outcome');
+  }
+  const parts = check.split(':');
+  if (SKILL_TYPES.includes(parts[0]) && c.kind !== 'manifest' && !c.shared && !String(c.file).startsWith('skills/' + parts[1] + '/corpus/')) {
+    errors.push(who + ' file is not in the check\'s own skill corpus (skills/' + parts[1] + '/corpus/); mark it shared if intended: ' + c.file);
+  }
   return errors;
 }
 

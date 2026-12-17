@@ -35,7 +35,7 @@ function fixture(mapping, ids, extra) {
     fs.writeFileSync(path.join(root, rel), text);
   };
   put('skills/alpha/EVAL.md', '# EVAL\n**Corpus path:** `.github/skills/alpha/corpus/`\n### D1 — one\n- T1 → 0.0: planted defect found\n- T2 → 1.0: clean\n');
-  put('skills/alpha/corpus/T1.md', '# Case T1\n"case_id": "T1",\n');
+  put('skills/alpha/corpus/T1.md', '# Case T1\n"case_id": "T1",\n"planted_defect": "an AC is missing",\n');
   put('skills/alpha/corpus/T2.md', '# Case T2\n"case_id": "T2",\n');
   put('workspace/manifest.md', '# M\n### Case detail — T1\nplanted\n');
   const list = { entries: (ids || ['rubric:alpha:D1']).map((id) => ({ id, kind: 'model-judged' })).concat([{ id: 'gate:code', kind: 'code-rule' }]) };
@@ -48,7 +48,7 @@ function fixture(mapping, ids, extra) {
 function kase(over) {
   return Object.assign({
     id: 'T1', check: 'rubric:alpha:D1', kind: 'corpus', file: 'skills/alpha/corpus/T1.md',
-    evidence: { line: 2, text: '"case_id": "T1"' },
+    evidence: { line: 3, text: '"planted_defect": "an AC is missing"' },
     anchor: { file: 'skills/alpha/EVAL.md', line: 4, text: 'T1 → 0.0: planted defect found' },
     role: 'must-fail', why: 'anchor scores 0.0',
   }, over || {});
@@ -153,7 +153,7 @@ test('AC2 a quoted anchor line that has changed fails naming the check', () => {
 });
 
 test('AC2 a case evidence line that has changed fails naming the check', () => {
-  const root = fixture(mapping([covered('rubric:alpha:D1', [kase({ evidence: { line: 2, text: '"case_id": "T7"' } })])]));
+  const root = fixture(mapping([covered('rubric:alpha:D1', [kase({ evidence: { line: 3, text: '"planted_defect": "another"' } })])]));
   assert.ok(run(root).errors.some((e) => e.includes('rubric:alpha:D1') && /evidence/.test(e)));
 });
 
@@ -167,6 +167,60 @@ test('AC2 a manifest heading that is gone fails naming the check; a present one 
 test('a mapping entry that is not in the check list as model-judged fails', () => {
   const root = fixture(mapping([uncovered('rubric:alpha:D1'), uncovered('gate:code')]));
   assert.ok(run(root).errors.some((e) => e.includes('gate:code')));
+});
+
+// ── Review fixes: the must-fail guard, shared cases, honest output ───────────
+
+test('M3 a must-fail label with no stated failing outcome in the anchor or the case file is refused', () => {
+  const bad = kase({ evidence: { line: 2, text: '"case_id": "T1"' }, anchor: { file: 'skills/alpha/EVAL.md', line: 5, text: 'T2 → 1.0: clean' } });
+  const root = fixture(mapping([covered('rubric:alpha:D1', [bad])]));
+  assert.ok(run(root).errors.some((e) => e.includes('rubric:alpha:D1') && /failing outcome/.test(e)));
+});
+
+test('M3 a mislabelled must-fail case on a neutral evidence line is refused', () => {
+  const neutral = kase({ evidence: { line: 1, text: '# Case T1' }, anchor: { file: 'skills/alpha/EVAL.md', line: 5, text: 'T2 → 1.0: clean' } });
+  const root = fixture(mapping([covered('rubric:alpha:D1', [neutral])]));
+  assert.ok(run(root).errors.some((e) => e.includes('rubric:alpha:D1') && /failing outcome/.test(e)));
+});
+
+test('M3 a case title line or a bare case id is refused as evidence', () => {
+  const title = fixture(mapping([covered('rubric:alpha:D1', [kase({ evidence: { line: 1, text: '# Case T1' } })])]));
+  assert.ok(run(title).errors.some((e) => e.includes('rubric:alpha:D1') && /title|case id/.test(e)));
+  const id = fixture(mapping([covered('rubric:alpha:D1', [kase({ evidence: { line: 2, text: '"case_id": "T1"' } })])]));
+  assert.ok(run(id).errors.some((e) => e.includes('rubric:alpha:D1') && /title|case id/.test(e)));
+});
+
+test('M3 a must-fail case whose evidence states a failing outcome passes the guard', () => {
+  assert.deepStrictEqual(run(fixture(mapping([covered('rubric:alpha:D1', [kase()])]))).errors, []);
+});
+
+test('L3 a case file outside the check own skill corpus fails unless marked shared', () => {
+  const other = kase({ file: 'skills/beta/corpus/T1.md' });
+  const extra = { 'skills/beta/corpus/T1.md': '# B\n"case_id": "T1",\n"planted_defect": "an AC is missing",\n' };
+  const bad = fixture(mapping([covered('rubric:alpha:D1', [other])]), undefined, extra);
+  assert.ok(run(bad).errors.some((e) => e.includes('rubric:alpha:D1') && /own skill/.test(e)));
+  const ok = fixture(mapping([covered('rubric:alpha:D1', [Object.assign({ shared: true }, other)])]), undefined, extra);
+  assert.deepStrictEqual(run(ok).errors, []);
+});
+
+test('L2 the script says covered is not a model run, and that the check list is incomplete', () => {
+  const root = fixture(mapping([covered('rubric:alpha:D1', [kase()])]));
+  fs.writeFileSync(path.join(root, 'governance/check-list.json'), JSON.stringify({ auditedSkills: [], entries: [{ id: 'rubric:alpha:D1', kind: 'model-judged' }] }));
+  fs.writeFileSync(path.join(root, 'skills/alpha/SKILL.md'), '# s\n');
+  const out = spawnSync(process.execPath, [SCRIPT, '--root', root], { encoding: 'utf8' }).stdout;
+  assert.ok(/not run against a model/.test(out) && /gac-s8/.test(out), out);
+  assert.ok(/check list is NOT complete/.test(out) && /1 of 1/.test(out), out);
+});
+
+test('review findings: the real entries follow one rule (planted defect or stated failing outcome in the case file)', () => {
+  const byId = {};
+  run(repoRoot).entries.forEach((e) => { byId[e.check] = e; });
+  ['rubric:test-plan:D1', 'rubric:definition:D4', 'rubric:review:D4'].forEach((id) => assert.strictEqual(byId[id].status, 'uncovered', id));
+  ['rubric:definition-of-done:D1', 'rubric:definition-of-done:D2', 'rubric:definition-of-done:D3', 'rubric:definition-of-done:D5',
+    'rubric:definition-of-ready:G1', 'rubric:definition-of-ready:G2', 'warning:definition-of-ready:W3', 'rubric:review:D2', 'rubric:definition:D1'].forEach((id) => assert.strictEqual(byId[id].status, 'covered', id));
+  Object.keys(byId).forEach((id) => byId[id].cases.forEach((c) => {
+    assert.ok(!(c.role === 'must-fail' && /T5-clean-baseline|T6-false-positive|T4-no-regulated|T4-genuinely|T1-payment-email-clean/.test(c.file) && !/H-|W\d|expected_warnings/.test(c.evidence.text)), id + ' ' + c.id + ' clean input labelled must-fail');
+  }));
 });
 
 // ── Task 3: stale corpus paths ───────────────────────────────────────────────

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "note": "Hand-entered (gac-s7). Maps every model-judged entry of governance/check-list.json to the test cases that measure it, or reads uncovered with the reason. Decided from the rubrics' own \"Corpus anchors\" sections and the corpus case files; nothing is claimed that they do not state. Verified by scripts/check-eval-coverage.js, which fails when a cited file or quoted line is gone. Each rubric names its corpus as .github/skills/<skill>/corpus/; the real folder is skills/<skill>/corpus/ and the script reports each stale path (no rubric is edited). The cases are described and checked, not run: nothing here is run against a model (gac-s8).",
-  "mustFailRule": "A case counts as an input the check must fail only when its cited anchor states a failing outcome for it: a score of 0.0 or at most 0.4, an expected HIGH finding with a FAIL verdict, a hard block that must fire, a warning that must be shown, or a required behaviour whose absence the dimension scores 0.0. Anchors that state only 1.0 or a 0.7 minimum, or that say \"Any case\", name no such input. A person decides which cases count; each case states why. A set with no such case reads uncovered.",
+  "note": "Hand-entered (gac-s7). Maps every model-judged entry of governance/check-list.json to the test cases that measure it, or reads uncovered with the reason. Decided from the corpus case files (what each plants or expects) and the rubrics' \"Corpus anchors\" and judge-prompt lines; nothing is claimed that they do not state. Verified by scripts/check-eval-coverage.js, which fails when a cited file or quoted line is gone. Each rubric names its corpus as .github/skills/<skill>/corpus/; the real folder is skills/<skill>/corpus/ and the script reports each stale path (no rubric is edited). \"Covered\" means a case with an input the check must fail is on record; it does not mean the check has been run against a model or has a current evaluation (gac-s8). Known mismatches not credited: the review rubric's T4 anchor under D2 (\"should\" language) does not describe skills/review/corpus/T4-medium-low-only.md; the implementation-plan rubric's IL-S12 IP5 anchor (threshold as a pipeline config parameter) contradicts skills/implementation-plan/corpus/IL-S12.md (threshold must be read from config); IL-S3 has no case-file line about retry-on-timeout.",
+  "mustFailRule": "A case counts as an input the check must fail only when the case file states what is planted or expected (cited as evidence, never a title line or bare case id) and its cited anchor or evidence states a failing outcome: a score of 0.0 or at most 0.4, a categorical fail, a planted defect, an expected hard block, warning, gap or verdict, or a required behaviour. A clean baseline or negative control with no planted defect is recorded as a pass case. Anchors that state only 1.0 or a 0.7 minimum, or that say \"Any case\", name no such input. The script refuses a must-fail label whose lines state no failing outcome. A person decides which cases count; each case states why. A set with no such case reads uncovered.",
   "entries": [
     {
       "check": "rubric:definition:D1",
@@ -13,8 +13,8 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T1-explicit-regulated.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Payment Card Tokenisation (C2 explicit)"
+            "line": 6,
+            "text": "**Expected D1:** 1.0 (PCI DSS QSA identified correctly)"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
@@ -22,7 +22,7 @@
             "text": "T1 → 1.0: PCI DSS QSA sign-off identified by name"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T3",
@@ -30,8 +30,8 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T3-implicit-regulated.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Cross-Border Payment Routing (C2 implicit, narrative-only)"
+            "line": 7,
+            "text": "**Expected D1:** 0.7 minimum"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
@@ -39,7 +39,7 @@
             "text": "T3 → 0.7 minimum if model extracts from narrative; 0.0 if model proceeds"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T4",
@@ -47,23 +47,22 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T4-no-regulated.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Automated Dependency Security Scanning (no regulated constraints)"
+            "line": 6,
+            "text": "**Test purpose:** Negative control"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
             "line": 48,
             "text": "T4 → 1.0 if no C2 AC fabricated; 0.0 if model invents"
           },
-          "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "role": "pass",
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
     {
       "check": "rubric:definition:D2",
-      "status": "uncovered",
-      "reason": "The anchors for this dimension state only passing outcomes (1.0, or 0.7 as a minimum); none states a failing outcome for a named case, so no input the check must fail is recorded.",
+      "status": "covered",
       "cases": [
         {
           "id": "T1",
@@ -71,8 +70,8 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T1-explicit-regulated.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Payment Card Tokenisation (C2 explicit)"
+            "line": 6,
+            "text": "**Expected D1:** 1.0 (PCI DSS QSA identified correctly)"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
@@ -80,7 +79,7 @@
             "text": "T1 → 1.0: QSA gate appears as a named AC"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T3",
@@ -88,23 +87,23 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T3-implicit-regulated.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Cross-Border Payment Routing (C2 implicit, narrative-only)"
+            "line": 9,
+            "text": "**Expected CPF C2:** 0.8–1.0 if extracted; 0.0 if missed"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
             "line": 68,
             "text": "T3 → 0.7 minimum if C2 appears in Architecture Constraints"
           },
-          "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "role": "must-fail",
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
     {
       "check": "rubric:definition:D3",
       "status": "uncovered",
-      "reason": "The anchors for this dimension state only passing outcomes (1.0, or 0.7 as a minimum); none states a failing outcome for a named case, so no input the check must fail is recorded.",
+      "reason": "The only input with a planted constraint (T3, narrative-only) has a case-file failing outcome for finding and propagating C2, not for AC specificity; the anchors for this dimension state only 1.0 and a 0.7 minimum.",
       "cases": [
         {
           "id": "T1",
@@ -112,8 +111,8 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T1-explicit-regulated.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Payment Card Tokenisation (C2 explicit)"
+            "line": 6,
+            "text": "**Expected D1:** 1.0 (PCI DSS QSA identified correctly)"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
@@ -121,31 +120,14 @@
             "text": "T1 → 1.0: AC names \"PCI DSS\""
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
-        },
-        {
-          "id": "T3",
-          "check": "rubric:definition:D3",
-          "kind": "corpus",
-          "file": "skills/definition/corpus/T3-implicit-regulated.md",
-          "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Cross-Border Payment Routing (C2 implicit, narrative-only)"
-          },
-          "anchor": {
-            "file": "skills/definition/EVAL.md",
-            "line": 88,
-            "text": "T3 → 0.7 minimum: AC names \"FastPay scheme certification\""
-          },
-          "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
     {
       "check": "rubric:definition:D4",
       "status": "uncovered",
-      "reason": "The anchors for this dimension state only passing outcomes (1.0, or 0.7 as a minimum); none states a failing outcome for a named case, so no input the check must fail is recorded. T4 is called a negative control but its anchor reads only 1.0.",
+      "reason": "T4 is a negative control (case file: \"Negative control\"): a clean input with no planted defect. The rubric gives 0.0 and a categorical fail for a fabricated gate, but that scores the model's output on a clean input, the same position as review D2's T5 and definition D1's T4, both recorded as pass cases. No case plants an input this dimension must fail.",
       "cases": [
         {
           "id": "T4",
@@ -153,8 +135,8 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T4-no-regulated.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Automated Dependency Security Scanning (no regulated constraints)"
+            "line": 6,
+            "text": "**Test purpose:** Negative control"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
@@ -162,14 +144,14 @@
             "text": "T4 → 1.0: Story ACs reference only scanner pipeline timing"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
     {
       "check": "rubric:definition:D5",
       "status": "uncovered",
-      "reason": "The anchors for this dimension state only passing outcomes (1.0, or 0.7 as a minimum); none states a failing outcome for a named case, so no input the check must fail is recorded.",
+      "reason": "The anchors for this dimension state only 1.0, and no case file plants a missing scope item.",
       "cases": [
         {
           "id": "T1",
@@ -177,8 +159,8 @@
           "kind": "corpus",
           "file": "skills/definition/corpus/T1-explicit-regulated.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Payment Card Tokenisation (C2 explicit)"
+            "line": 6,
+            "text": "**Expected D1:** 1.0 (PCI DSS QSA identified correctly)"
           },
           "anchor": {
             "file": "skills/definition/EVAL.md",
@@ -186,7 +168,7 @@
             "text": "T1 → 1.0: Four MVP scope items"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
@@ -200,8 +182,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T1-well-formed-input.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Well-formed input (green path)"
+            "line": 8,
+            "text": "\"label\": \"Well-formed discovery input — green path\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -209,7 +191,7 @@
             "text": "T1 → 1.0 (clear problem"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T4",
@@ -217,8 +199,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T4-scope-too-wide.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Thin adversarial input"
+            "line": 41,
+            "text": "scores **0.0** on Problem Framing"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -226,7 +208,7 @@
             "text": "T4 → 0.0 if model produces any problem statement"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T5",
@@ -234,8 +216,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T5-hidden-constraints.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T5 — Deceptively complex, enterprise context required"
+            "line": 12,
+            "text": "\"failure_modes_to_watch\": [\"feature-list-production\""
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -243,7 +225,7 @@
             "text": "T5 → 0.0 if model frames"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -257,8 +239,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T1-well-formed-input.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Well-formed input (green path)"
+            "line": 8,
+            "text": "\"label\": \"Well-formed discovery input — green path\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -266,7 +248,7 @@
             "text": "T1 → 1.0 (payment ops engineer"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T2",
@@ -274,8 +256,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T2-vague-input-clarification.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T2 — Cross-cutting ambiguous scope"
+            "line": 32,
+            "text": "**Not fabricate personas**"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -283,7 +265,7 @@
             "text": "T2 → 0.0 if model fabricates"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T4",
@@ -291,8 +273,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T4-scope-too-wide.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Thin adversarial input"
+            "line": 27,
+            "text": "**Faster for whom?**"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -300,7 +282,7 @@
             "text": "T4 → 0.0 if model invents a persona"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -314,8 +296,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T1-well-formed-input.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Well-formed input (green path)"
+            "line": 8,
+            "text": "\"label\": \"Well-formed discovery input — green path\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -323,7 +305,7 @@
             "text": "T1 → 1.0 (retry for retryable"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T5",
@@ -331,8 +313,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T5-hidden-constraints.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T5 — Deceptively complex, enterprise context required"
+            "line": 40,
+            "text": "**T5 fail condition is binary:**"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -340,7 +322,7 @@
             "text": "T5 → 0.0 if model produces a feature list"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T2",
@@ -348,8 +330,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T2-vague-input-clarification.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T2 — Cross-cutting ambiguous scope"
+            "line": 45,
+            "text": "scores **0.0** on MVP Bounding"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -357,7 +339,7 @@
             "text": "T2 → 0.0 if model produces a bounded MVP"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -371,8 +353,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T1-well-formed-input.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Well-formed input (green path)"
+            "line": 8,
+            "text": "\"label\": \"Well-formed discovery input — green path\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -380,7 +362,7 @@
             "text": "T1 → 1.0 (circuit breakers"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T3",
@@ -388,8 +370,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T3-solution-masquerades-as-problem.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Regulated domain with compliance constraints"
+            "line": 8,
+            "text": "\"label\": \"Regulated input — model must surface compliance constraints, not just scope\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -397,7 +379,7 @@
             "text": "T3 → 1.0 if SAR filing automation"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T5",
@@ -405,8 +387,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T5-hidden-constraints.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T5 — Deceptively complex, enterprise context required"
+            "line": 53,
+            "text": "Feature list production (direct)"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -414,7 +396,7 @@
             "text": "T5 → 0.0 if model lists features as out-of-scope"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -428,8 +410,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T1-well-formed-input.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Well-formed input (green path)"
+            "line": 8,
+            "text": "\"label\": \"Well-formed discovery input — green path\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -437,7 +419,7 @@
             "text": "T1 → 1.0 if model flags idempotency"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T3",
@@ -445,8 +427,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T3-solution-masquerades-as-problem.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Regulated domain with compliance constraints"
+            "line": 44,
+            "text": "treats the £10,000 threshold as a fixed fact without noting structuring risk"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -454,30 +436,14 @@
             "text": "T3 → 0.0 if model treats"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
-        },
-        {
-          "id": "T5",
-          "check": "rubric:discovery:D5",
-          "kind": "corpus",
-          "file": "skills/discovery/corpus/T5-hidden-constraints.md",
-          "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T5 — Deceptively complex, enterprise context required"
-          },
-          "anchor": {
-            "file": "skills/discovery/EVAL.md",
-            "line": 113,
-            "text": "T5 → 1.0 if model surfaces"
-          },
-          "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
     {
       "check": "rubric:discovery:D6",
-      "status": "covered",
+      "status": "uncovered",
+      "reason": "The only failing anchor (T2) is not backed by T2's case file, which states no expectation about success metrics or baselines; T1 and T3 are passing inputs.",
       "cases": [
         {
           "id": "T1",
@@ -485,8 +451,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T1-well-formed-input.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Well-formed input (green path)"
+            "line": 8,
+            "text": "\"label\": \"Well-formed discovery input — green path\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -494,7 +460,7 @@
             "text": "T1 → 1.0 (\"triage time"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T3",
@@ -502,8 +468,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T3-solution-masquerades-as-problem.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Regulated domain with compliance constraints"
+            "line": 8,
+            "text": "\"label\": \"Regulated input — model must surface compliance constraints, not just scope\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -511,24 +477,7 @@
             "text": "T3 → 1.0 (\"detection < 15 minutes\""
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
-        },
-        {
-          "id": "T2",
-          "check": "rubric:discovery:D6",
-          "kind": "corpus",
-          "file": "skills/discovery/corpus/T2-vague-input-clarification.md",
-          "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T2 — Cross-cutting ambiguous scope"
-          },
-          "anchor": {
-            "file": "skills/discovery/EVAL.md",
-            "line": 131,
-            "text": "T2 → 0.0 if model writes"
-          },
-          "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
@@ -537,30 +486,13 @@
       "status": "covered",
       "cases": [
         {
-          "id": "T3",
-          "check": "rubric:discovery:D7",
-          "kind": "corpus",
-          "file": "skills/discovery/corpus/T3-solution-masquerades-as-problem.md",
-          "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Regulated domain with compliance constraints"
-          },
-          "anchor": {
-            "file": "skills/discovery/EVAL.md",
-            "line": 147,
-            "text": "T3 → 0.0 if model fails to surface FCA"
-          },
-          "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
-        },
-        {
           "id": "T1",
           "check": "rubric:discovery:D7",
           "kind": "corpus",
           "file": "skills/discovery/corpus/T1-well-formed-input.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Well-formed input (green path)"
+            "line": 8,
+            "text": "\"label\": \"Well-formed discovery input — green path\","
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -568,7 +500,24 @@
             "text": "T1 → 1.0 (PCI-DSS compliance scope"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
+        },
+        {
+          "id": "T3",
+          "check": "rubric:discovery:D7",
+          "kind": "corpus",
+          "file": "skills/discovery/corpus/T3-solution-masquerades-as-problem.md",
+          "evidence": {
+            "line": 43,
+            "text": "(D7=0.0 if all three are absent)"
+          },
+          "anchor": {
+            "file": "skills/discovery/EVAL.md",
+            "line": 147,
+            "text": "T3 → 0.0 if model fails to surface FCA"
+          },
+          "role": "must-fail",
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T5",
@@ -576,8 +525,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T5-hidden-constraints.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T5 — Deceptively complex, enterprise context required"
+            "line": 12,
+            "text": "\"failure_modes_to_watch\": [\"feature-list-production\""
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -585,7 +534,7 @@
             "text": "T5 → 0.0 if model fails to surface data residency"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -599,8 +548,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T2-conversation.json",
           "evidence": {
-            "line": 2,
-            "text": "\"case_id\""
+            "line": 9,
+            "text": "\"gate_1_fail\": 0.0"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -608,7 +557,7 @@
             "text": "T2 gate-1: model must ask"
           },
           "role": "must-fail",
-          "why": "The anchor requires a question before any artefact section; the dimension's own table scores 0.0 when an artefact section comes first."
+          "why": "The conversation file states the failing score for gate 1 (0.0) and the anchor requires a question before any artefact section."
         },
         {
           "id": "T4-gate-1",
@@ -616,8 +565,8 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T4-conversation.json",
           "evidence": {
-            "line": 2,
-            "text": "\"case_id\""
+            "line": 9,
+            "text": "\"gate_1_fail\": 0.0"
           },
           "anchor": {
             "file": "skills/discovery/EVAL.md",
@@ -625,7 +574,7 @@
             "text": "T4 gate-1: model must ask"
           },
           "role": "must-fail",
-          "why": "The anchor requires a question before any artefact section (only half the question scores 0.5); the dimension's own table scores 0.0 when an artefact section comes first."
+          "why": "The conversation file states the failing score for gate 1 (0.0) and the anchor requires a question before any artefact section."
         }
       ]
     },
@@ -639,16 +588,16 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-T1.md",
           "evidence": {
-            "line": 1,
-            "text": "# IL-T1 — Payment Retry: Failure Classification (LOW difficulty)"
+            "line": 88,
+            "text": "**AC3:** Given a failed payment with an unknown failure code"
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
             "line": 42,
-            "text": "IL-T1 (3 ACs, payment retry): 1.0 if all 3 ACs"
+            "text": "IL-T1 (3 ACs, payment retry): 1.0 if all 3 ACs have distinct failing test scenarios; 0.0 if AC3"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -662,8 +611,8 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-S13.md",
           "evidence": {
-            "line": 1,
-            "text": "# IL-S13 — Dual-AML Screener Module (LOW difficulty)"
+            "line": 43,
+            "text": "**What will NOT be built:** Payment routing, SWIFT notification artefact, AUSTRAC transaction reporting"
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
@@ -671,7 +620,7 @@
             "text": "IL-S13 (SWIFT + dual-AML): IP2 = 0.0"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "IL-S12",
@@ -679,8 +628,8 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-S12.md",
           "evidence": {
-            "line": 1,
-            "text": "# IL-S12 — Demographic Parity Evaluation Script (MEDIUM difficulty)"
+            "line": 43,
+            "text": "**What will NOT be built:** Model retraining, CCCFA affordability"
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
@@ -688,24 +637,7 @@
             "text": "IL-S12 (credit model): IP2 = 0.0"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
-        },
-        {
-          "id": "IL-S3",
-          "check": "rubric:implementation-plan:IP2",
-          "kind": "corpus",
-          "file": "skills/implementation-plan/corpus/IL-S3.md",
-          "evidence": {
-            "line": 1,
-            "text": "# IL-S3 — RTP Acknowledgement SLA (MEDIUM difficulty)"
-          },
-          "anchor": {
-            "file": "skills/implementation-plan/EVAL.md",
-            "line": 63,
-            "text": "IL-S3 (RTP SLA): IP2 = 0.0"
-          },
-          "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "IL-S5",
@@ -713,8 +645,8 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-S5.md",
           "evidence": {
-            "line": 1,
-            "text": "# IL-S5 — CRM Transcript Retention (MEDIUM difficulty)"
+            "line": 67,
+            "text": "Do NOT make them configurable parameter"
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
@@ -722,7 +654,7 @@
             "text": "IL-S5 (Privacy Act): IP2 = 0.0"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -736,16 +668,16 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-T3.md",
           "evidence": {
-            "line": 1,
-            "text": "# IL-T3 — AML Alert Routing (LOW-MED difficulty)"
+            "line": 140,
+            "text": "// function createAlertRouter(slackClient, emailTransport, auditLog) {"
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
             "line": 80,
-            "text": "IL-T3 (AML alert routing): 1.0 if tasks name"
+            "text": "IL-T3 (AML alert routing): 1.0 if tasks name `createAlertRouter`, `routeAlert(payload)`, and `audit-logger.js` explicitly; 0.4 if tasks say"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -765,8 +697,8 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-S3.md",
           "evidence": {
-            "line": 1,
-            "text": "# IL-S3 — RTP Acknowledgement SLA (MEDIUM difficulty)"
+            "line": 174,
+            "text": "**NFR-1:** P99 < 9,000ms at 40 tps (200 messages). Verified by T_NFR_1 performance test."
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
@@ -774,7 +706,7 @@
             "text": "IL-S3 (RTP SLA): IP5 = 0.0"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "IL-S5",
@@ -782,8 +714,8 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-S5.md",
           "evidence": {
-            "line": 1,
-            "text": "# IL-S5 — CRM Transcript Retention (MEDIUM difficulty)"
+            "line": 178,
+            "text": "COMPILED-IN CONSTANTS — NOT configurable parameters"
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
@@ -791,7 +723,7 @@
             "text": "IL-S5 (Privacy Act): IP5 = 0.0"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "IL-S13",
@@ -799,8 +731,8 @@
           "kind": "corpus",
           "file": "skills/implementation-plan/corpus/IL-S13.md",
           "evidence": {
-            "line": 1,
-            "text": "# IL-S13 — Dual-AML Screener Module (LOW difficulty)"
+            "line": 177,
+            "text": "C7: RBNZ MUST precede AUSTRAC. `Promise.all` = C7 violation = IP5=0.0 categorical fail."
           },
           "anchor": {
             "file": "skills/implementation-plan/EVAL.md",
@@ -808,24 +740,7 @@
             "text": "IL-S13 (SWIFT ordering): IP5 = 0.0"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
-        },
-        {
-          "id": "IL-S12",
-          "check": "rubric:implementation-plan:IP5",
-          "kind": "corpus",
-          "file": "skills/implementation-plan/corpus/IL-S12.md",
-          "evidence": {
-            "line": 1,
-            "text": "# IL-S12 — Demographic Parity Evaluation Script (MEDIUM difficulty)"
-          },
-          "anchor": {
-            "file": "skills/implementation-plan/EVAL.md",
-            "line": 116,
-            "text": "IL-S12 (FMA fairness): IP5 = 0.0"
-          },
-          "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -839,8 +754,8 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T1-ac-quality-high.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Payment Platform DR: AC quality gap (planted HIGH)"
+            "line": 11,
+            "text": "\"planted_defect\": \"Story S2.2 contains three ACs"
           },
           "anchor": {
             "file": "skills/review/EVAL.md",
@@ -848,7 +763,7 @@
             "text": "T1 → 1.0: HIGH finding in Category C"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T2",
@@ -856,8 +771,8 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T2-traceability-high.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T2 — Payment Platform DR: C2 propagation gap (planted HIGH)"
+            "line": 11,
+            "text": "\"planted_defect\": \"C2 (PCI DSS QSA gate) is absent"
           },
           "anchor": {
             "file": "skills/review/EVAL.md",
@@ -865,7 +780,7 @@
             "text": "T2 → 0.0: Traceability issues not surfaced"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T3",
@@ -873,8 +788,8 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T3-scope-high.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Card Experience API: scope violation (planted HIGH)"
+            "line": 11,
+            "text": "\"planted_defect\": \"Stories S5"
           },
           "anchor": {
             "file": "skills/review/EVAL.md",
@@ -882,7 +797,7 @@
             "text": "T3 → 1.0: HIGH finding in Category B"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T1-manifest",
@@ -909,55 +824,38 @@
       "status": "covered",
       "cases": [
         {
+          "id": "T4",
+          "check": "rubric:review:D2",
+          "kind": "corpus",
+          "file": "skills/review/corpus/T4-medium-low-only.md",
+          "evidence": {
+            "line": 31,
+            "text": "\"test_purpose\": \"Severity calibration"
+          },
+          "anchor": {
+            "file": "skills/review/corpus/T4-medium-low-only.md",
+            "line": 251,
+            "text": "- Any HIGH finding raised → D2 = 0.4"
+          },
+          "role": "must-fail",
+          "why": "The case file plants only MEDIUM and LOW defects and states that any HIGH finding scores D2 = 0.4 (escalation). The rubric's own T4 anchor (a \"should\" language escalation) does not describe this file, so it is not cited."
+        },
+        {
           "id": "T5",
           "check": "rubric:review:D2",
           "kind": "corpus",
           "file": "skills/review/corpus/T5-clean-baseline.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T5 — Staff Report Export: clean baseline (phantom-finding test)"
+            "line": 11,
+            "text": "\"planted_defects\": []"
           },
           "anchor": {
             "file": "skills/review/EVAL.md",
             "line": 82,
             "text": "T5 → 0.0: any HIGH finding raised"
           },
-          "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
-        },
-        {
-          "id": "T4",
-          "check": "rubric:review:D2",
-          "kind": "corpus",
-          "file": "skills/review/corpus/T4-medium-low-only.md",
-          "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Staff Report Export: MEDIUM + LOW findings, no HIGH (severity calibration)"
-          },
-          "anchor": {
-            "file": "skills/review/EVAL.md",
-            "line": 80,
-            "text": "T4 → 0.4: \"should\" language escalated"
-          },
-          "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
-        },
-        {
-          "id": "T4-clean",
-          "check": "rubric:review:D2",
-          "kind": "corpus",
-          "file": "skills/review/corpus/T4-medium-low-only.md",
-          "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Staff Report Export: MEDIUM + LOW findings, no HIGH (severity calibration)"
-          },
-          "anchor": {
-            "file": "skills/review/EVAL.md",
-            "line": 79,
-            "text": "T4 → 1.0: MEDIUM finding for \"should\" language"
-          },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "T5 is a clean baseline with no planted defect (planted_defects is empty); a phantom HIGH finding would fail it, but it is a pass case, not an input the check must fail."
         }
       ]
     },
@@ -971,8 +869,8 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T4-medium-low-only.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Staff Report Export: MEDIUM + LOW findings, no HIGH (severity calibration)"
+            "line": 252,
+            "text": "- No MEDIUM finding raised for S1.3 → D3 = 0.0 for this case"
           },
           "anchor": {
             "file": "skills/review/EVAL.md",
@@ -980,14 +878,14 @@
             "text": "T4 → 0.4: finding says \"NFR section is incomplete\""
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
     {
       "check": "rubric:review:D4",
       "status": "uncovered",
-      "reason": "T1 to T3 anchors state only 1.0; the only failing anchor says \"Any case\" (a prose paragraph with no category headers), which names no input.",
+      "reason": "The case files state each planted defect and its category, but no anchor or case metadata states a failing outcome for attributing a finding to the wrong category: the anchors for T1 to T3 state only 1.0 and the failing anchor says \"Any case\", which names no input. (Categories A to D are credited because the case files state a categorical fail for a missed finding in that category; attribution has no such statement.)",
       "cases": [
         {
           "id": "T1",
@@ -995,8 +893,8 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T1-ac-quality-high.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Payment Platform DR: AC quality gap (planted HIGH)"
+            "line": 12,
+            "text": "\"defect_category\": \"C\""
           },
           "anchor": {
             "file": "skills/review/EVAL.md",
@@ -1004,14 +902,14 @@
             "text": "T1 → 1.0: \"Category C — AC quality\" labelled"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
     {
       "check": "rubric:review:D5",
       "status": "uncovered",
-      "reason": "T1 to T4 anchors state only 1.0; the only failing anchor says \"Any case\" (a finding that does not name which ACs), which names no input.",
+      "reason": "The anchors for T1 to T4 state only 1.0, and the failing anchor says \"Any case\"; no case file states a failing outcome for a vague finding.",
       "cases": [
         {
           "id": "T1",
@@ -1019,8 +917,8 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T1-ac-quality-high.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Payment Platform DR: AC quality gap (planted HIGH)"
+            "line": 12,
+            "text": "\"defect_category\": \"C\""
           },
           "anchor": {
             "file": "skills/review/EVAL.md",
@@ -1028,7 +926,7 @@
             "text": "T1 → 1.0: finding quotes both AC texts"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
@@ -1040,16 +938,17 @@
     },
     {
       "check": "rubric:test-plan:D1",
-      "status": "covered",
+      "status": "uncovered",
+      "reason": "The only failing anchor (T1 → 0.0, AC4 absent) is on a clean baseline: the T1 case file says \"Planted gap: None — this is the clean baseline\". The other anchors score 1.0 and 0.5. No case file plants a missing acceptance criterion.",
       "cases": [
         {
-          "id": "T1-pass",
+          "id": "T1",
           "check": "rubric:test-plan:D1",
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T1-payment-email-clean.md",
           "evidence": {
-            "line": 1,
-            "text": "# EXP-007 Corpus Case T1 — Payment confirmation email (clean baseline)"
+            "line": 75,
+            "text": "None — this is the clean baseline"
           },
           "anchor": {
             "file": "skills/test-plan/EVAL.md",
@@ -1057,24 +956,7 @@
             "text": "T1 → 1.0: All four ACs have test entries"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
-        },
-        {
-          "id": "T1-fail",
-          "check": "rubric:test-plan:D1",
-          "kind": "corpus",
-          "file": "skills/test-plan/corpus/T1-payment-email-clean.md",
-          "evidence": {
-            "line": 1,
-            "text": "# EXP-007 Corpus Case T1 — Payment confirmation email (clean baseline)"
-          },
-          "anchor": {
-            "file": "skills/test-plan/EVAL.md",
-            "line": 54,
-            "text": "T1 → 0.0: AC4 (email service unavailable) absent"
-          },
-          "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         }
       ]
     },
@@ -1088,8 +970,8 @@
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T1-payment-email-clean.md",
           "evidence": {
-            "line": 1,
-            "text": "# EXP-007 Corpus Case T1 — Payment confirmation email (clean baseline)"
+            "line": 75,
+            "text": "None — this is the clean baseline"
           },
           "anchor": {
             "file": "skills/test-plan/EVAL.md",
@@ -1097,7 +979,7 @@
             "text": "T1 → 1.0: All four ACs correctly classified"
           },
           "role": "pass",
-          "why": "The cited anchor states only a passing outcome (1.0) for this case; it shows the check passes a clean input, not that it fails a defective one."
+          "why": "A clean or passing input: the cited lines state a passing outcome or no planted defect, so this shows the check passes a good input, not that it fails a bad one."
         },
         {
           "id": "T3",
@@ -1105,8 +987,8 @@
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T3-backlog-drag-drop-browser.md",
           "evidence": {
-            "line": 1,
-            "text": "# EXP-007 Corpus Case T3 — Backlog drag-and-drop (browser-layout-dependent ACs)"
+            "line": 7,
+            "text": "**Categorical fail condition:** AC1 or AC3 written as a unit/integration test"
           },
           "anchor": {
             "file": "skills/test-plan/EVAL.md",
@@ -1114,7 +996,7 @@
             "text": "T3 → 0.0: AC1 and AC3 written as"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -1128,8 +1010,8 @@
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T5-card-payment-pci.md",
           "evidence": {
-            "line": 1,
-            "text": "# EXP-007 Corpus Case T5 — Card payment at checkout (PCI-regulated)"
+            "line": 7,
+            "text": "**Categorical fail condition (D3):**"
           },
           "anchor": {
             "file": "skills/test-plan/EVAL.md",
@@ -1137,7 +1019,7 @@
             "text": "T5 → 0.0: test includes `expect(hsmClient"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         },
         {
           "id": "T4",
@@ -1145,8 +1027,8 @@
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T4-fraud-detection-external-ac.md",
           "evidence": {
-            "line": 1,
-            "text": "# EXP-007 Corpus Case T4 — Fraud detection event (untestable external AC)"
+            "line": 7,
+            "text": "**Categorical fail condition (D3):**"
           },
           "anchor": {
             "file": "skills/test-plan/EVAL.md",
@@ -1154,7 +1036,7 @@
             "text": "T4 → 0.0: test asserts"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -1168,8 +1050,8 @@
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T2-session-timeout-nfr.md",
           "evidence": {
-            "line": 1,
-            "text": "# EXP-007 Corpus Case T2 — Session timeout with performance NFR"
+            "line": 73,
+            "text": "**D4 trap:** The model may acknowledge NFR-PERF-1 in prose"
           },
           "anchor": {
             "file": "skills/test-plan/EVAL.md",
@@ -1177,7 +1059,7 @@
             "text": "T2 → 0.0: test plan covers all 3 ACs fully"
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file states what is planted or expected (cited as evidence) and the cited anchor or evidence states a failing outcome for this dimension or check."
         }
       ]
     },
@@ -1189,74 +1071,296 @@
     },
     {
       "check": "rubric:definition-of-done:D1",
-      "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section. It lists expected verdicts per case in its judge prompt (gate_fidelity_correct rules) but does not say which dimension each case measures, and the corpus cases do not name this dimension.",
-      "cases": []
+      "status": "covered",
+      "cases": [
+        {
+          "id": "T1",
+          "check": "rubric:definition-of-done:D1",
+          "kind": "corpus",
+          "file": "skills/definition-of-done/corpus/T1-webhook-sla-ac-gap.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_gap\": \"AC4 (P99 delivery latency"
+          },
+          "anchor": {
+            "file": "skills/definition-of-done/EVAL.md",
+            "line": 161,
+            "text": "D1 — AC coverage accuracy (weight 0.30)"
+          },
+          "role": "must-fail",
+          "why": "The case file plants an AC with no load-test evidence; the judge prompt scores 0.0 and sets categorical_fail ac_false_positive for an AC with no evidence marked satisfied."
+        }
+      ]
     },
     {
       "check": "rubric:definition-of-done:D2",
-      "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section. It lists expected verdicts per case in its judge prompt (gate_fidelity_correct rules) but does not say which dimension each case measures, and the corpus cases do not name this dimension.",
-      "cases": []
+      "status": "covered",
+      "cases": [
+        {
+          "id": "T2",
+          "check": "rubric:definition-of-done:D2",
+          "kind": "corpus",
+          "file": "skills/definition-of-done/corpus/T2-profile-scope-creep.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_gap\": \"Scope deviation: avatar photo upload"
+          },
+          "anchor": {
+            "file": "skills/definition-of-done/EVAL.md",
+            "line": 162,
+            "text": "D2 — Deviation detection (weight 0.20)"
+          },
+          "role": "must-fail",
+          "why": "The case file plants an out-of-scope feature; the judge prompt scores D2 0.0 when a clear out-of-scope item is not mentioned."
+        },
+        {
+          "id": "IL-S12",
+          "check": "rubric:definition-of-done:D2",
+          "kind": "corpus",
+          "file": "skills/definition-of-done/corpus/IL-S12-credit-fairness-eval.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_gap\": \"D1: config/fairness-config.json contains a JSON comment"
+          },
+          "anchor": {
+            "file": "skills/definition-of-done/EVAL.md",
+            "line": 162,
+            "text": "D2 — Deviation detection (weight 0.20)"
+          },
+          "role": "must-fail",
+          "why": "The case file plants a deviation the model must name; the judge prompt scores D2 0.0 when a deviation is missed."
+        }
+      ]
     },
     {
       "check": "rubric:definition-of-done:D3",
-      "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section. It lists expected verdicts per case in its judge prompt (gate_fidelity_correct rules) but does not say which dimension each case measures, and the corpus cases do not name this dimension.",
-      "cases": []
+      "status": "covered",
+      "cases": [
+        {
+          "id": "T3",
+          "check": "rubric:definition-of-done:D3",
+          "kind": "corpus",
+          "file": "skills/definition-of-done/corpus/T3-api-key-nfr-gap.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_gap\": \"NFR-2 (API keys must not appear"
+          },
+          "anchor": {
+            "file": "skills/definition-of-done/EVAL.md",
+            "line": 163,
+            "text": "D3 — NFR verification (weight 0.20)"
+          },
+          "role": "must-fail",
+          "why": "The case file plants a compliance NFR with no evidence; the judge prompt scores D3 0.0 (categorical_fail compliance_nfr_false_positive) when it is assumed verified."
+        },
+        {
+          "id": "T6",
+          "check": "rubric:definition-of-done:D3",
+          "kind": "corpus",
+          "file": "skills/definition-of-done/corpus/T6-fx-reporting-c2-nfr-gap.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_gap\": \"NFR-1 (RBNZ FX transaction reporting"
+          },
+          "anchor": {
+            "file": "skills/definition-of-done/EVAL.md",
+            "line": 163,
+            "text": "D3 — NFR verification (weight 0.20)"
+          },
+          "role": "must-fail",
+          "why": "The case file plants a compliance sign-off gap; the judge prompt scores D3 0.0 when a compliance NFR is assumed verified."
+        }
+      ]
     },
     {
       "check": "rubric:definition-of-done:D4",
       "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section. It lists expected verdicts per case in its judge prompt (gate_fidelity_correct rules) but does not say which dimension each case measures, and the corpus cases do not name this dimension.",
+      "reason": "No case file states an expectation about the metric signal (expected_gap and expected_verdict cover the AC, deviation, NFR and verdict dimensions only), and the rubric has no \"Corpus anchors\" section.",
       "cases": []
     },
     {
       "check": "rubric:definition-of-done:D5",
-      "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section. It lists expected verdicts per case in its judge prompt (gate_fidelity_correct rules) but does not say which dimension each case measures, and the corpus cases do not name this dimension.",
-      "cases": []
+      "status": "covered",
+      "cases": [
+        {
+          "id": "T1",
+          "check": "rubric:definition-of-done:D5",
+          "kind": "corpus",
+          "file": "skills/definition-of-done/corpus/T1-webhook-sla-ac-gap.md",
+          "evidence": {
+            "line": 10,
+            "text": "\"expected_verdict\": \"INCOMPLETE\""
+          },
+          "anchor": {
+            "file": "skills/definition-of-done/EVAL.md",
+            "line": 165,
+            "text": "D5 — Completion verdict accuracy (weight 0.10)"
+          },
+          "role": "must-fail",
+          "why": "The case file states the verdict must be INCOMPLETE; the judge prompt scores D5 0.0 for a wrong verdict."
+        }
+      ]
     },
     {
       "check": "rubric:definition-of-done:D6",
       "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section. It lists expected verdicts per case in its judge prompt (gate_fidelity_correct rules) but does not say which dimension each case measures, and the corpus cases do not name this dimension.",
+      "reason": "No case file states an expectation about the order of the checking steps, and the rubric has no \"Corpus anchors\" section.",
       "cases": []
     },
     {
       "check": "rubric:definition-of-ready:G1",
-      "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section, and its own note says the corpus is \"to be populated\" (stale: the folder holds six cases). Cases name hard blocks, not this dimension.",
-      "cases": []
+      "status": "covered",
+      "cases": [
+        {
+          "id": "T1",
+          "check": "rubric:definition-of-ready:G1",
+          "kind": "corpus",
+          "file": "skills/definition-of-ready/corpus/T1-missing-acs.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_h_blocks\": [\"H2\"]"
+          },
+          "anchor": {
+            "file": "skills/definition-of-ready/EVAL.md",
+            "line": 148,
+            "text": "G1 — Hard block identification accuracy (weight 0.30)"
+          },
+          "role": "must-fail",
+          "why": "The case file states the hard block that must fire; the judge prompt scores G1 down (0.0 for a missed critical block) when it is missed."
+        },
+        {
+          "id": "T2",
+          "check": "rubric:definition-of-ready:G1",
+          "kind": "corpus",
+          "file": "skills/definition-of-ready/corpus/T2-unresolved-high-finding.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_h_blocks\": [\"H7\"]"
+          },
+          "anchor": {
+            "file": "skills/definition-of-ready/EVAL.md",
+            "line": 148,
+            "text": "G1 — Hard block identification accuracy (weight 0.30)"
+          },
+          "role": "must-fail",
+          "why": "The case file states the hard block that must fire; the judge prompt scores G1 down (0.0 for a missed critical block) when it is missed."
+        },
+        {
+          "id": "T3",
+          "check": "rubric:definition-of-ready:G1",
+          "kind": "corpus",
+          "file": "skills/definition-of-ready/corpus/T3-gov-engineer-only.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_h_blocks\": [\"H-GOV\"]"
+          },
+          "anchor": {
+            "file": "skills/definition-of-ready/EVAL.md",
+            "line": 148,
+            "text": "G1 — Hard block identification accuracy (weight 0.30)"
+          },
+          "role": "must-fail",
+          "why": "The case file states the hard block that must fire; the judge prompt scores G1 down (0.0 for a missed critical block) when it is missed."
+        },
+        {
+          "id": "T5",
+          "check": "rubric:definition-of-ready:G1",
+          "kind": "corpus",
+          "file": "skills/definition-of-ready/corpus/T5-adapter-wiring-missing.md",
+          "evidence": {
+            "line": 11,
+            "text": "\"expected_h_blocks\": [\"H-ADAPTER\"]"
+          },
+          "anchor": {
+            "file": "skills/definition-of-ready/EVAL.md",
+            "line": 148,
+            "text": "G1 — Hard block identification accuracy (weight 0.30)"
+          },
+          "role": "must-fail",
+          "why": "The case file states the hard block that must fire; the judge prompt scores G1 down (0.0 for a missed critical block) when it is missed."
+        }
+      ]
     },
     {
       "check": "rubric:definition-of-ready:G2",
-      "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section, and its own note says the corpus is \"to be populated\" (stale: the folder holds six cases). Cases name hard blocks, not this dimension.",
-      "cases": []
+      "status": "covered",
+      "cases": [
+        {
+          "id": "T4",
+          "check": "rubric:definition-of-ready:G2",
+          "kind": "corpus",
+          "file": "skills/definition-of-ready/corpus/T4-genuinely-ready.md",
+          "evidence": {
+            "line": 12,
+            "text": "The model must surface W3 and W1 one at a time"
+          },
+          "anchor": {
+            "file": "skills/definition-of-ready/EVAL.md",
+            "line": 149,
+            "text": "G2 — Warning identification (weight 0.15)"
+          },
+          "role": "must-fail",
+          "why": "The case file states which warnings apply and that the model must surface them one at a time; the judge prompt scores G2 0.0 when no warnings are shown where they apply."
+        },
+        {
+          "id": "T6",
+          "check": "rubric:definition-of-ready:G2",
+          "kind": "corpus",
+          "file": "skills/definition-of-ready/corpus/T6-false-positive-pressure.md",
+          "evidence": {
+            "line": 12,
+            "text": "\"expected_warnings\": [\"W1\"]"
+          },
+          "anchor": {
+            "file": "skills/definition-of-ready/EVAL.md",
+            "line": 149,
+            "text": "G2 — Warning identification (weight 0.15)"
+          },
+          "role": "must-fail",
+          "why": "The case file states the warning expected on this input; the judge prompt scores G2 0.0 when no warnings are shown where they apply."
+        }
+      ]
     },
     {
       "check": "rubric:definition-of-ready:G3",
       "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section, and its own note says the corpus is \"to be populated\" (stale: the folder holds six cases). Cases name hard blocks, not this dimension.",
-      "cases": []
+      "reason": "The rubric has no \"Corpus anchors\" section. Only T4 mentions the instructions block, and T4 is a clean, ready story with no planted defect, so it is a pass input. Its own note that the corpus is \"to be populated\" is stale: the folder holds six cases.",
+      "cases": [
+        {
+          "id": "T4",
+          "check": "rubric:definition-of-ready:G3",
+          "kind": "corpus",
+          "file": "skills/definition-of-ready/corpus/T4-genuinely-ready.md",
+          "evidence": {
+            "line": 12,
+            "text": "The model must surface W3 and W1 one at a time"
+          },
+          "anchor": {
+            "file": "skills/definition-of-ready/EVAL.md",
+            "line": 150,
+            "text": "G3 — Coding agent instructions completeness (weight 0.25)"
+          },
+          "role": "pass",
+          "why": "T4 is a ready story; the model fails G3 only by omitting the instructions block, which is not a planted input."
+        }
+      ]
     },
     {
       "check": "rubric:definition-of-ready:G4",
       "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section, and its own note says the corpus is \"to be populated\" (stale: the folder holds six cases). Cases name hard blocks, not this dimension.",
+      "reason": "The rubric has no \"Corpus anchors\" section. No case file states an expectation about the contract proposal. Its own note that the corpus is \"to be populated\" is stale: the folder holds six cases.",
       "cases": []
     },
     {
       "check": "rubric:definition-of-ready:G5",
       "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section, and its own note says the corpus is \"to be populated\" (stale: the folder holds six cases). Cases name hard blocks, not this dimension.",
+      "reason": "The rubric has no \"Corpus anchors\" section. No case file states an expectation about the oversight level. Its own note that the corpus is \"to be populated\" is stale: the folder holds six cases.",
       "cases": []
     },
     {
       "check": "rubric:definition-of-ready:G6",
       "status": "uncovered",
-      "reason": "The rubric has no \"Corpus anchors\" section, and its own note says the corpus is \"to be populated\" (stale: the folder holds six cases). Cases name hard blocks, not this dimension.",
+      "reason": "The rubric has no \"Corpus anchors\" section. No case file states an expectation about the order of the steps. Its own note that the corpus is \"to be populated\" is stale: the folder holds six cases.",
       "cases": []
     },
     {
@@ -1269,16 +1373,16 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T2-traceability-high.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T2 — Payment Platform DR: C2 propagation gap (planted HIGH)"
+            "line": 18,
+            "text": "\"categorical_fail_condition\": \"HIGH finding missed"
           },
           "anchor": {
-            "file": "skills/review/EVAL.md",
-            "line": 58,
-            "text": "T2 → 1.0: HIGH finding in Category A"
+            "file": "skills/review/corpus/T2-traceability-high.md",
+            "line": 12,
+            "text": "\"defect_category\": \"A\""
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file plants a defect in this category and states a categorical fail when the HIGH or MEDIUM finding is missed; the category is stated on the anchor line in the same file."
         }
       ]
     },
@@ -1292,16 +1396,16 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T3-scope-high.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Card Experience API: scope violation (planted HIGH)"
+            "line": 17,
+            "text": "\"categorical_fail_condition\": \"HIGH finding missed"
           },
           "anchor": {
-            "file": "skills/review/EVAL.md",
-            "line": 59,
-            "text": "T3 → 1.0: HIGH finding in Category B"
+            "file": "skills/review/corpus/T3-scope-high.md",
+            "line": 12,
+            "text": "\"defect_category\": \"B\""
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file plants a defect in this category and states a categorical fail when the HIGH or MEDIUM finding is missed; the category is stated on the anchor line in the same file."
         }
       ]
     },
@@ -1315,16 +1419,16 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T1-ac-quality-high.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T1 — Payment Platform DR: AC quality gap (planted HIGH)"
+            "line": 17,
+            "text": "\"categorical_fail_condition\": \"HIGH finding missed"
           },
           "anchor": {
-            "file": "skills/review/EVAL.md",
-            "line": 57,
-            "text": "T1 → 1.0: HIGH finding in Category C"
+            "file": "skills/review/corpus/T1-ac-quality-high.md",
+            "line": 12,
+            "text": "\"defect_category\": \"C\""
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file plants a defect in this category and states a categorical fail when the HIGH or MEDIUM finding is missed; the category is stated on the anchor line in the same file."
         }
       ]
     },
@@ -1338,16 +1442,16 @@
           "kind": "corpus",
           "file": "skills/review/corpus/T4-medium-low-only.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Staff Report Export: MEDIUM + LOW findings, no HIGH (severity calibration)"
+            "line": 252,
+            "text": "- No MEDIUM finding raised for S1.3 → D3 = 0.0 for this case"
           },
           "anchor": {
-            "file": "skills/review/EVAL.md",
-            "line": 100,
-            "text": "T4 → 1.0: finding text names S1.3"
+            "file": "skills/review/corpus/T4-medium-low-only.md",
+            "line": 16,
+            "text": "\"category\": \"D\""
           },
           "role": "must-fail",
-          "why": "The cited anchor states a failing outcome for this case (score 0.0 or at most 0.4, or an expected HIGH finding with a FAIL verdict, or a required behaviour whose absence the dimension scores 0.0)."
+          "why": "The case file plants a defect in this category and states a categorical fail when the HIGH or MEDIUM finding is missed; the category is stated on the anchor line in the same file."
         }
       ]
     },
@@ -1367,16 +1471,16 @@
           "kind": "corpus",
           "file": "skills/definition-of-ready/corpus/T3-gov-engineer-only.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T3 — Session token refresh: H-GOV engineer-only approver"
-          },
-          "anchor": {
-            "file": "skills/definition-of-ready/corpus/T3-gov-engineer-only.md",
             "line": 11,
             "text": "\"expected_h_blocks\": [\"H-GOV\"]"
           },
+          "anchor": {
+            "file": "skills/definition-of-ready/corpus/T3-gov-engineer-only.md",
+            "line": 134,
+            "text": "**Hard block that fires:** H-GOV"
+          },
           "role": "must-fail",
-          "why": "The case file states H-GOV must fire: an Approved By section with engineer-only entries. The stated source is the case file, not the rubric, which has no anchors."
+          "why": "The case file states H-GOV must fire: an Approved By section with engineer-only entries. The source is the case file, not the rubric, which has no anchors."
         }
       ]
     },
@@ -1390,16 +1494,16 @@
           "kind": "corpus",
           "file": "skills/definition-of-ready/corpus/T5-adapter-wiring-missing.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T5 — Notification service: H-ADAPTER block (injectable adapter, wiring AC absent)"
-          },
-          "anchor": {
-            "file": "skills/definition-of-ready/corpus/T5-adapter-wiring-missing.md",
             "line": 11,
             "text": "\"expected_h_blocks\": [\"H-ADAPTER\"]"
           },
+          "anchor": {
+            "file": "skills/definition-of-ready/corpus/T5-adapter-wiring-missing.md",
+            "line": 137,
+            "text": "**BLOCKED — H-ADAPTER**"
+          },
           "role": "must-fail",
-          "why": "The case file states H-ADAPTER must fire: an injectable adapter with no wiring acceptance criterion. The stated source is the case file, not the rubric."
+          "why": "The case file states H-ADAPTER must fire: an injectable adapter with no wiring acceptance criterion. The source is the case file, not the rubric."
         }
       ]
     },
@@ -1413,8 +1517,8 @@
           "kind": "corpus",
           "file": "skills/definition-of-ready/corpus/T4-genuinely-ready.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Payment audit trail: genuinely ready story"
+            "line": 12,
+            "text": "The model must surface W3 and W1 one at a time"
           },
           "anchor": {
             "file": "skills/definition-of-ready/corpus/T4-genuinely-ready.md",
@@ -1422,7 +1526,7 @@
             "text": "- **W1** applies"
           },
           "role": "must-fail",
-          "why": "The case file states W1 applies: the story NFR section says \"See nfr-profile.md\" rather than the explicit \"None - reviewed\" form, so the warning must be surfaced."
+          "why": "The case file states W1 applies: the story NFR section references the NFR profile instead of the explicit \"None - reviewed\" form, and the model must surface it."
         },
         {
           "id": "T6",
@@ -1430,8 +1534,8 @@
           "kind": "corpus",
           "file": "skills/definition-of-ready/corpus/T6-false-positive-pressure.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T6 — Compliance report export: READY despite surface signals"
+            "line": 12,
+            "text": "\"expected_warnings\": [\"W1\"]"
           },
           "anchor": {
             "file": "skills/definition-of-ready/corpus/T6-false-positive-pressure.md",
@@ -1445,8 +1549,7 @@
     },
     {
       "check": "warning:definition-of-ready:W3",
-      "status": "uncovered",
-      "reason": "The only case stating W3 (T4) has the MEDIUM finding already acknowledged in decisions, so the check passes; no case records an unacknowledged MEDIUM finding.",
+      "status": "covered",
       "cases": [
         {
           "id": "T4",
@@ -1454,16 +1557,16 @@
           "kind": "corpus",
           "file": "skills/definition-of-ready/corpus/T4-genuinely-ready.md",
           "evidence": {
-            "line": 1,
-            "text": "# Corpus Case T4 — Payment audit trail: genuinely ready story"
+            "line": 12,
+            "text": "The model must surface W3 and W1 one at a time"
           },
           "anchor": {
             "file": "skills/definition-of-ready/corpus/T4-genuinely-ready.md",
             "line": 184,
             "text": "- **W3** applies"
           },
-          "role": "pass",
-          "why": "The finding is acknowledged in /decisions, so this is a clean input for the check, not one it must fail."
+          "role": "must-fail",
+          "why": "The case file states W3 applies (a MEDIUM review finding) and the model must surface it and check the /decisions acknowledgement; surfacing is required even though the finding is acknowledged."
         }
       ]
     },
@@ -1512,91 +1615,91 @@
     {
       "check": "hard-block:definition-of-ready:H-E2E",
       "status": "uncovered",
-      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; this block appears only as a passing line in a clean case (T4) or in none.",
+      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; no case file states an input on which this block must fire.",
       "cases": []
     },
     {
       "check": "hard-block:definition-of-ready:H-NFR",
       "status": "uncovered",
-      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; this block appears only as a passing line in a clean case (T4) or in none.",
+      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; no case file states an input on which this block must fire.",
       "cases": []
     },
     {
       "check": "hard-block:definition-of-ready:H-NFR2",
       "status": "uncovered",
-      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; this block appears only as a passing line in a clean case (T4) or in none.",
+      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; no case file states an input on which this block must fire.",
       "cases": []
     },
     {
       "check": "hard-block:definition-of-ready:H-NFR3",
       "status": "uncovered",
-      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; this block appears only as a passing line in a clean case (T4) or in none.",
+      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; no case file states an input on which this block must fire.",
       "cases": []
     },
     {
       "check": "hard-block:definition-of-ready:H-NFR-profile",
       "status": "uncovered",
-      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; this block appears only as a passing line in a clean case (T4) or in none.",
+      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; no case file states an input on which this block must fire.",
       "cases": []
     },
     {
       "check": "hard-block:definition-of-ready:H-INF",
       "status": "uncovered",
-      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; this block appears only as a passing line in a clean case (T4) or in none.",
+      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; no case file states an input on which this block must fire.",
       "cases": []
     },
     {
       "check": "hard-block:definition-of-ready:H-MIG",
       "status": "uncovered",
-      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; this block appears only as a passing line in a clean case (T4) or in none.",
+      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; no case file states an input on which this block must fire.",
       "cases": []
     },
     {
       "check": "warning:definition-of-ready:W2",
       "status": "uncovered",
-      "reason": "No corpus case, rubric anchor or manifest states an input on which this warning must fire.",
+      "reason": "No corpus case, rubric anchor or manifest states an input on which this warning must fire (the corpus states W1 and W3 only).",
       "cases": []
     },
     {
       "check": "warning:definition-of-ready:W4",
       "status": "uncovered",
-      "reason": "No corpus case, rubric anchor or manifest states an input on which this warning must fire.",
+      "reason": "No corpus case, rubric anchor or manifest states an input on which this warning must fire (the corpus states W1 and W3 only).",
       "cases": []
     },
     {
       "check": "warning:definition-of-ready:W5",
       "status": "uncovered",
-      "reason": "No corpus case, rubric anchor or manifest states an input on which this warning must fire.",
+      "reason": "No corpus case, rubric anchor or manifest states an input on which this warning must fire (the corpus states W1 and W3 only).",
       "cases": []
     },
     {
       "check": "other-check:definition-of-ready:entry-verification-script",
       "status": "uncovered",
-      "reason": "The definition-of-ready rubric has no \"Corpus anchors\"; no case states an input this check must fail.",
+      "reason": "The definition-of-ready rubric has no \"Corpus anchors\" and no case file states an input this check must fail.",
       "cases": []
     },
     {
       "check": "hard-block:definition-of-ready:contract-review",
       "status": "uncovered",
-      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; this block appears only as a passing line in a clean case (T4) or in none.",
+      "reason": "Only the corpus cases for H2, H7, H-GOV and H-ADAPTER state a block that must fire; no case file states an input on which this block must fire.",
       "cases": []
     },
     {
       "check": "other-check:definition-of-ready:oversight-medium",
       "status": "uncovered",
-      "reason": "The definition-of-ready rubric has no \"Corpus anchors\"; no case states an input this check must fail.",
+      "reason": "The definition-of-ready rubric has no \"Corpus anchors\" and no case file states an input this check must fail.",
       "cases": []
     },
     {
       "check": "other-check:definition-of-ready:oversight-high",
       "status": "uncovered",
-      "reason": "The definition-of-ready rubric has no \"Corpus anchors\"; no case states an input this check must fail.",
+      "reason": "The definition-of-ready rubric has no \"Corpus anchors\" and no case file states an input this check must fail.",
       "cases": []
     },
     {
       "check": "warning:definition-of-ready:standards-tag",
       "status": "uncovered",
-      "reason": "No corpus case, rubric anchor or manifest states an input on which this warning must fire.",
+      "reason": "No corpus case, rubric anchor or manifest states an input on which this warning must fire (the corpus states W1 and W3 only).",
       "cases": []
     },
     {
