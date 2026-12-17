@@ -2793,7 +2793,7 @@ async function handlePostGateConfirm(req, res, pool) {
     if (validateResult.exitCode !== 0) {
       // gac-s3 (AC6): a gate result shown to a person offers a link to the gates view with that gate selected.
       // The checks run here are the definition of ready rule gate.
-      var _gateUrl = '/gates?gate=' + _gatePanel.gateId('definition-of-ready', 'rule');
+      var _gateUrl = '/gates?gate=' + _gatePanel.gateId('definition-of-ready', 'rule') + '#gate-panel';
       var _wantsPage = /text\/html/.test(String((req.headers && req.headers.accept) || ''));
       if (_wantsPage) {
         res.writeHead(422, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });

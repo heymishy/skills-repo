@@ -464,7 +464,7 @@ test('AC6 a failed definition of ready result holds a link to its gate, and the 
   const body = JSON.parse(res._body);
   assert.strictEqual(body.error, 'validation-failed');
   assert.strictEqual(body.detail, 'H3: AC section missing');
-  assert.strictEqual(body.gateUrl, '/gates?gate=definition-of-ready-rule');
+  assert.strictEqual(body.gateUrl, '/gates?gate=definition-of-ready-rule#gate-panel');
   const id = new URL(body.gateUrl, 'http://x').searchParams.get('gate');
   assert.ok(panel().gateIds(picture().buildPicture(realList())).indexOf(id) !== -1, 'the gate is drawn');
   const opened = await openGates('?gate=' + id);
@@ -476,7 +476,7 @@ test('AC6 a browser that asks for a page gets a page with the link, and the fail
   const res = await failedReadiness('text/html,application/xhtml+xml', '<script>alert(1)</script> H3');
   assert.strictEqual(res._status, 422);
   assert.ok(/text\/html/.test(res._headers['Content-Type']));
-  assert.ok(res._body.indexOf('<a href="/gates?gate=definition-of-ready-rule">') !== -1);
+  assert.ok(res._body.indexOf('<a href="/gates?gate=definition-of-ready-rule#gate-panel">') !== -1);
   assert.ok(res._body.indexOf('<script>alert(1)</script>') === -1 && res._body.indexOf('&lt;script&gt;alert(1)&lt;/script&gt;') !== -1);
 });
 
@@ -487,7 +487,7 @@ test('AC6 the failure page uses the shared navigation when the server passes its
   assert.strictEqual(res._status, 422);
   assert.ok(queries.some((q) => /FROM products/.test(q)), 'the navigation data was fetched through the shared wrapper');
   assert.strictEqual(res._headers['X-Content-Type-Options'], 'nosniff');
-  assert.ok(res._body.indexOf('<a href="/gates?gate=definition-of-ready-rule">') !== -1);
+  assert.ok(res._body.indexOf('<a href="/gates?gate=definition-of-ready-rule#gate-panel">') !== -1);
 });
 
 test('AC6 server.js passes its pool to the gate-confirm handler', () => {
