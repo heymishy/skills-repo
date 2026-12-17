@@ -122,6 +122,128 @@ test('AC7 a cited file that is a link out of the repository is refused', () => {
   assert.strictEqual(out.text, undefined);
 });
 
+// ── Task 2: the panel data and HTML (AC1, AC5) ───────────────────────────────
+
+// A made-up list: a rule gate and an AI gate for definition-of-ready, an AI gate for review with no experiment.
+function fixtureList() {
+  const entry = (id, type, stage, kind, enforcement, extra) => Object.assign(
+    { id, type, stage, kind, enforcement, name: id, ci: { enforced: false }, source: { file: 'skills/x/SKILL.md', line: 3 } }, extra || {});
+  return {
+    scopeNote: 'fixture',
+    entries: [
+      entry('gate:definition-of-ready', 'gate', 'definition-of-ready', 'code-rule', 'both', {
+        name: 'Definition of ready <b>gate</b>', note: 'The validator looks at one story file.',
+        enforcedBy: [{ surface: 'cli', file: 'src/gate.js', line: 1 }, { surface: 'web', file: 'src/web.js', line: 2 }],
+      }),
+      entry('hard-block:definition-of-ready:H1', 'hard-block', 'definition-of-ready', 'code-rule', 'both', { name: 'Story has a persona', skill: 'definition-of-ready' }),
+      entry('hard-block:definition-of-ready:H-NFR', 'hard-block', 'definition-of-ready', 'model-judged', 'none', { name: 'NFRs are named <script>x</script>', skill: 'definition-of-ready' }),
+      entry('rubric:definition-of-ready:D1', 'rubric-dimension', 'definition-of-ready', 'model-judged', 'none', { name: 'D1 criterion', skill: 'definition-of-ready', source: { file: 'skills/x/EVAL.md', line: 9 } }),
+      entry('review-category:review:A', 'review-category', 'review', 'model-judged', 'none', { name: 'Traceability', skill: 'review' }),
+    ],
+  };
+}
+
+// A made-up experiments folder.
+function tempExperiments() {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gac-s3-exp-'));
+  const manifest = (name, rows) => {
+    fs.mkdirSync(path.join(dir, name));
+    fs.writeFileSync(path.join(dir, name, 'manifest.md'), '# ' + name + '\n\n| Field | Value |\n|---|---|\n' +
+      Object.keys(rows).map((k) => '| ' + k + ' | ' + rows[k] + ' |').join('\n') + '\n');
+  };
+  manifest('EXP-900-dor', { experiment_id: 'EXP-900-dor', created: '2026-05-14', status: 'complete', skills_swept: 'definition-of-ready', models_compared: 'claude-haiku-4-5, claude-sonnet-4-6' });
+  manifest('EXP-901-planned', { experiment_id: 'EXP-901-planned', created: '2026-05-20', status: 'planned', skills_swept: 'definition-of-ready', models_compared: 'claude-haiku-4-5' });
+  manifest('EXP-902-other', { experiment_id: 'EXP-902-other', created: '2026-06-01', status: 'complete', skills_swept: 'discovery', models_compared: 'gpt-4o' });
+  manifest('EXP-903-slash', { experiment_id: 'EXP-903-slash', created: '2026-06-02', status: '**complete**', skills_swept: '/definition-of-ready, /review', models_compared: '<img src=x onerror=alert(1)>' });
+  fs.mkdirSync(path.join(dir, 'EXP-904-nomanifest'));
+  return dir;
+}
+
+const build = (id, extra) => panel().buildPanel(Object.assign({
+  list: fixtureList(), picture: picture().buildPicture(fixtureList()), id, repoRoot: root, experimentsDir: tempExperiments(),
+}, extra || {}));
+
+test('AC1 gate ids are the stage key and the kind, for every drawn gate', () => {
+  const p = picture().buildPicture(realList());
+  const ids = panel().gateIds(p);
+  assert.ok(ids.indexOf('definition-of-ready-rule') !== -1 && ids.indexOf('definition-of-ready-ai') !== -1 && ids.indexOf('review-ai') !== -1);
+  assert.strictEqual(ids.length, p.stages.reduce((n, s) => n + s.gates.length, 0));
+  assert.strictEqual(new Set(ids).size, ids.length);
+  assert.strictEqual(panel().gateId('definition-of-ready', 'rule'), 'definition-of-ready-rule');
+});
+
+test('AC1 a rule gate panel has what it tests, the platform default, reliability and rule files', () => {
+  const data = build('definition-of-ready-rule');
+  assert.ok(data);
+  assert.strictEqual(data.kind, 'rule');
+  assert.deepStrictEqual(data.checks.map((c) => c.id), ['hard-block:definition-of-ready:H1']);
+  assert.ok(data.tests.some((t) => t.indexOf('The validator looks at one story file.') !== -1));
+  assert.ok(/command line and web/.test(data.platformDefault));
+  assert.strictEqual(data.reliability.status, 'Not measured');
+  assert.deepStrictEqual(data.files.map((f) => f.path), ['skills/x/SKILL.md', 'src/gate.js', 'src/web.js']);
+});
+
+test('AC1 an AI gate panel lists its model-judged checks and its skill and evaluation files', () => {
+  const data = build('definition-of-ready-ai');
+  assert.deepStrictEqual(data.checks.map((c) => c.id), ['hard-block:definition-of-ready:H-NFR']);
+  assert.deepStrictEqual(data.files.map((f) => f.path), ['skills/x/SKILL.md', 'skills/x/EVAL.md']);
+  assert.strictEqual(data.kind, 'ai');
+});
+
+test('AC1 the rendered panel is a labelled region with a heading and all four items, and says how to close it', () => {
+  const html = panel().renderPanel(build('definition-of-ready-rule'), { fileUrl: (f) => '/gates/rule-file?path=' + encodeURIComponent(f) });
+  assert.ok(/<section id="gate-panel" role="region" aria-labelledby="gate-panel-title"/.test(html));
+  assert.ok(/<h2 id="gate-panel-title">Selected: Definition of ready, Rule gate<\/h2>/.test(html));
+  ['What it tests', 'Platform default', 'Measured reliability', 'Rule files', 'Not measured', 'Escape'].forEach((w) => assert.ok(html.indexOf(w) !== -1, w));
+  assert.ok(html.indexOf('/gates/rule-file?path=skills%2Fx%2FSKILL.md') !== -1);
+});
+
+test('AC1 with no evaluation the reliability reads not measured and no old result is shown', () => {
+  const html = panel().renderPanel(build('review-ai', { experimentsDir: path.join(os.tmpdir(), 'gac-s3-none-' + process.pid) }), {});
+  assert.ok(html.indexOf('Not measured') !== -1);
+  assert.ok(html.toLowerCase().indexOf('old result') === -1);
+});
+
+test('AC5 an old result is labelled old, not current, with its models and date from the manifest', () => {
+  const data = build('definition-of-ready-ai');
+  assert.deepStrictEqual(data.oldResults.map((r) => r.id), ['EXP-900-dor', 'EXP-903-slash']);
+  const html = panel().renderPanel(data, {});
+  assert.ok(/Old result, not current: EXP-900-dor/.test(html));
+  assert.ok(html.indexOf('claude-haiku-4-5, claude-sonnet-4-6') !== -1 && html.indexOf('2026-05-14') !== -1);
+  assert.strictEqual(data.reliability.status, 'Not measured');
+  assert.ok(html.indexOf('EXP-901-planned') === -1 && html.indexOf('EXP-902-other') === -1);
+});
+
+test('AC5 a rule gate never shows an old model result', () => {
+  assert.deepStrictEqual(build('definition-of-ready-rule').oldResults, []);
+});
+
+test('AC5 the real experiments are read for the review and definition of ready gates, labelled old', () => {
+  const real = panel().buildPanel({ list: realList(), picture: picture().buildPicture(realList()), id: 'definition-of-ready-ai', repoRoot: root });
+  const ids = real.oldResults.map((r) => r.id);
+  assert.ok(ids.indexOf('EXP-004-dor-rubric') !== -1, ids.join());
+  const exp4 = real.oldResults.find((r) => r.id === 'EXP-004-dor-rubric');
+  assert.strictEqual(exp4.models, 'claude-haiku-4-5, claude-sonnet-4-6');
+  assert.strictEqual(exp4.created, '2026-05-14');
+  const review = panel().buildPanel({ list: realList(), picture: picture().buildPicture(realList()), id: 'review-ai', repoRoot: root });
+  assert.ok(review.oldResults.some((r) => r.id === 'EXP-006-review-rubric'));
+  assert.ok(!review.oldResults.some((r) => r.id === 'EXP-006-definition-rubric'));
+});
+
+test('MC-SEC-01 text from the list and the manifests is escaped', () => {
+  const html = panel().renderPanel(build('definition-of-ready-ai'), {}) + panel().renderPanel(build('definition-of-ready-rule'), {});
+  assert.ok(html.indexOf('<script>x</script>') === -1 && html.indexOf('<img') === -1);
+  assert.ok(html.indexOf('&lt;script&gt;x&lt;/script&gt;') !== -1 && html.indexOf('&lt;img src=x') !== -1);
+});
+
+test('AC3 an unknown gate gives nothing, and a prototype name is not a gate', () => {
+  ['nope', '', '__proto__', 'constructor', '<script>', 'definition-of-ready'].forEach((id) => assert.strictEqual(build(id), null, id));
+});
+
+test('NFR a missing experiments folder gives no old results and no error', () => {
+  assert.deepStrictEqual(build('definition-of-ready-ai', { experimentsDir: path.join(os.tmpdir(), 'gac-s3-none-' + process.pid) }).oldResults, []);
+});
+
 // @@MORE
 
 (async () => {
