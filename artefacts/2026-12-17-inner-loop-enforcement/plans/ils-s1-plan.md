@@ -107,3 +107,11 @@ The review found the gate could be passed with no inner loop work. These rules r
 4. A path with backslashes is refused on every platform.
 5. Local merge instructions: record and gate, remove the worktree, then delete the branch.
 6. The numbered inner loop list in the definition of ready skill includes the implementation review.
+
+## Extension approved by the owner
+
+The owner approved adding `src/enforcement/cli-gate-advance.js` and `skills/subagent-execution/SKILL.md` to the files of this story. Tested first.
+
+1. Through `gate-advance`, the branch complete record must be for the story being advanced, and its artefacts and decisions file must be in that feature's folder.
+2. `gate-advance` writes only the fields and stage values of the named gate, and refuses the whole call otherwise.
+3. Subagent execution says to save the review record.

@@ -11,6 +11,8 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const { validate } = require('../src/enforcement/cli-outer-loop');
+process.env.NODE_ENV = 'test'; // gate-advance: no journey sync from tests
+const { gateAdvance } = require('../src/enforcement/cli-gate-advance');
 const LIST = 'governance/inner-loop-artefacts.json';
 
 let passed = 0;
@@ -260,7 +262,87 @@ console.log('\n[ils-s1] NFR — performance');
   assert(Date.now() - start < 2000, 'gate runs in under 2 seconds');
 }
 
-made.forEach((dir) => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {} });
+// A repository with a pipeline state, for gate-advance.
+function makeStateRepo() {
+  const root = makeRepo();
+  write(root, '.github/pipeline-state.json', JSON.stringify({ version: '1', features: [{ slug: 'f', track: 'short', stories: [
+    { id: 'ab-s1', slug: 'ab-s1-a-long-name', dorStatus: 'signed-off', prStatus: 'merged', testPlan: { status: 'written' } },
+    { id: 'cd-s2', dorStatus: 'signed-off' },
+  ] }] }));
+  return root;
+}
+const storyState = (root) => fs.readFileSync(path.join(root, '.github/pipeline-state.json'), 'utf8');
+const record = (root, artefacts, extra) => write(root, 'record.json', JSON.stringify(Object.assign(
+  { storyId: 'ab-s1', prUrl: 'u', verifyStatus: 'passed', innerLoopArtefacts: artefacts || GOOD }, extra)));
 
-console.log(`\n[ils-s1] ${passed} passed, ${failed} failed`);
-process.exit(failed ? 1 : 0);
+async function gateTests() {
+  console.log('\n[ils-s1] gate-advance — the record is for the story and feature being advanced');
+  const go = (root, storyId, feature) => gateAdvance(feature || 'f', storyId, 'branch-complete', 'record.json', ['stage=branch-complete', 'prStatus=draft'], root);
+  {
+    const root = makeStateRepo();
+    record(root);
+    const ok = await go(root, 'ab-s1');
+    assert(ok.exitCode === 0, `the story's own record advances it (${ok.stderr})`);
+    assert((await go(root, 'ab-s1-a-long-name')).exitCode === 0, 'advancing by the story slug accepts the record naming its id');
+
+    const before = storyState(root);
+    const other = await go(root, 'cd-s2');
+    assert(other.exitCode === 13 && /record is for story "ab-s1"/.test(other.stderr), "another story's record is refused");
+    assert(storyState(root) === before, 'and nothing is written');
+  }
+  {
+    const root = makeStateRepo();
+    write(root, 'artefacts/g/review/beta.md', 'ab-s1\n');
+    record(root, Object.assign({}, GOOD, { 'beta-note': 'artefacts/g/review/beta.md' }));
+    const r = await go(root, 'ab-s1');
+    assert(refused(r, 'beta note') && /artefacts\/f\//.test(r.stderr), "an artefact in another feature's folder is refused");
+    assert(validate('record.json', 'branch-complete', root).exitCode === 0, 'skills validate, which has no story, does not check the feature');
+
+    write(root, 'artefacts/g/decisions.md', 'Skip: ab-s1 beta-note, approved by Sam\n');
+    record(root, Object.assign({}, GOOD, { 'beta-note': { skipped: true, decisions: 'artefacts/g/decisions.md' } }));
+    assert(refused(await go(root, 'ab-s1'), 'beta note'), "a skip in another feature's decisions.md is refused");
+  }
+
+  console.log('\n[ils-s1] gate-advance — only the fields that belong to the gate');
+  {
+    const root = makeStateRepo();
+    record(root);
+    const before = storyState(root);
+    for (const field of ['dodStatus=complete', 'releaseReady=true', 'dorStatus=signed-off', 'stage=definition-of-done',
+      'feature.stage=released', 'testPlan.totalTests=1', 'madeUp=1', 'constructor=1']) {
+      const r = await gateAdvance('f', 'ab-s1', 'branch-complete', 'record.json', ['prStatus=draft', field], root);
+      assert(r.exitCode === 8 && r.stderr.includes('does not write') && r.stderr.includes(field.split('=')[0]), `branch-complete refuses ${field}`);
+    }
+    assert(storyState(root) === before, 'a refused call writes nothing, its allowed fields included');
+  }
+
+  // Calls that skills, documents and tests make. A gate may still fail these on
+  // the artefact (there is none here), but never on the fields.
+  const calls = {
+    'discovery-approved': 'stage=discovery-approved stage=discovery health=green updatedAt=x discoveryStatus=approved regulated=false complianceProfile=standard discoveryArtefact=a feature.stage=discovery feature.health=green',
+    'benefit-metric-active': 'stage=benefit-metric-active stage=benefit-metric health=green feature.stage=benefit-metric',
+    'definition-complete': 'stage=definition-complete stage=definition health=green slicingStrategy=vertical-slice feature.slicingStrategy=risk-first',
+    'test-plan-complete': 'stage=test-plan testPlanWritten=true testPlan.status=written testPlan.totalTests=3 testPlan.passing=0 testPlan.artefact=a acTotal=3 acVerified=0 health=green hasLayoutDependentGaps=false e2eToolingRequired=false updatedAt=x',
+    'dor-signed-off': 'dorStatus=signed-off health=green stage=definition-of-ready stage=dor-signed-off dorArtefact=a dorContractArtefact=b updatedAt=x blocker=',
+    'definition-of-ready': 'dorStatus=signed-off health=green stage=dor-signed-off',
+    'branch-complete': 'stage=branch-complete prStatus=draft prUrl=u prNumber=1 verifyStatus=passed health=green testPlan.passing=3 acVerified=3 updatedAt=x',
+    'definition-of-done': 'stage=definition-of-done dodStatus=complete prStatus=merged health=green releaseReady=true dodArtefact=a updatedAt=x blocker= layoutGapsAtMerge=false layoutGapsRiskAccepted=false acVerified=3',
+  };
+  for (const [gate, fields] of Object.entries(calls)) {
+    const r = await gateAdvance('f', 'ab-s1', gate, 'artefacts/none.md', fields.split(' '), makeStateRepo());
+    assert(!/does not write/.test(r.stderr), `${gate}: documented fields are accepted (${r.stderr.split('\n')[0]})`);
+  }
+}
+
+console.log('\n[ils-s1] subagent execution saves the review record');
+{
+  const text = fs.readFileSync(path.join(ROOT, 'skills/subagent-execution/SKILL.md'), 'utf8');
+  assert(/inner loop artefact/i.test(text) && /save[^\n]*`artefacts\/\[feature\]\/review\/[^`]+\.md`/i.test(text),
+    'subagent-execution: says to save the review record to a file');
+}
+
+gateTests().catch((err) => { console.log(err); failed++; }).then(() => {
+  made.forEach((dir) => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch (_) {} });
+  console.log(`\n[ils-s1] ${passed} passed, ${failed} failed`);
+  process.exit(failed ? 1 : 0);
+});

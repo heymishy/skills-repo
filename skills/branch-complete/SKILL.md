@@ -258,7 +258,7 @@ Skip: [story-id] [artefact-id], approved by [name]
 
 The owner's say-so is required before that line is written, and the name is the person who gave it. Never write it on your own judgement, and do not create a file after the fact to stand in for a step that was not done.
 
-Then run the gate. It sets the stage only if the record passes:
+Then run the gate. It sets the stage only if the record passes, is for the story named in the command, and every file it names is under that feature's `artefacts/[feature-slug]/` folder. The command writes only the fields of this gate; use `bin/skills advance` for any other field:
 
 ```bash
 node bin/skills gate-advance [feature-slug] [story-id] branch-complete artefacts/[feature-slug]/branch-complete/[story-slug]-record.json stage=branch-complete prStatus=draft prUrl=[url]

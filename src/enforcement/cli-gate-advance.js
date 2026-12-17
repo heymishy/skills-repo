@@ -25,6 +25,92 @@ if (process.env.NODE_ENV !== 'test') {
 
 var USAGE = 'Usage: skills gate-advance <feature-slug> <story-id> <gate-name> <artefact-path> [field=value...]';
 
+// The feature and story in pipeline-state.json; either is undefined when the
+// file cannot be read or holds no match.
+function findInState(featureSlug, storyId, repoRoot) {
+  var state;
+  try {
+    state = JSON.parse(fs.readFileSync(path.join(repoRoot, '.github', 'pipeline-state.json'), 'utf8'));
+  } catch (_) {
+    return {};
+  }
+  var feature = (state.features || []).find(function(f) { return f.slug === featureSlug || f.id === featureSlug; });
+  return { feature: feature, story: feature && findStory(feature, storyId) };
+}
+
+// ils-s1: what a branch-complete record must match: the story being advanced,
+// under any of its names, and its feature's artefact folder.
+function recordContext(featureSlug, storyId, repoRoot) {
+  var found = findInState(featureSlug, storyId, repoRoot);
+  var story = found.story || {};
+  return {
+    storyIds: [storyId, story.id, story.slug].filter(Boolean),
+    featureFolder: (found.feature && found.feature.slug) || featureSlug,
+  };
+}
+
+// ils-s1: the fields each gate may write, taken from the state updates its skill
+// describes and from existing calls. Passing one gate does not license writing
+// another gate's fields; anything else goes through `skills advance`.
+var ANY_GATE_FIELDS = ['stage', 'health', 'blocker', 'updatedAt'];
+var DOR_WRITES = {
+  stages: ['definition-of-ready', 'dor-signed-off'],
+  fields: ['dorStatus', 'dorArtefact', 'dorContractArtefact', 'dorPath', 'dorContractPath', 'dorSignedOffAt', 'dorApprover', 'oversightLevel'],
+};
+// featureLevel: the gate is for the whole feature, so `feature.<field>` is allowed.
+var GATE_WRITES = {
+  'discovery-approved': {
+    featureLevel: true,
+    stages: ['discovery', 'discovery-approved'],
+    fields: ['discoveryStatus', 'discoveryArtefact', 'artefact', 'regulated', 'complianceProfile', 'complianceFrameworks', 'sensitiveDataCategories'],
+  },
+  'benefit-metric-active': {
+    featureLevel: true,
+    stages: ['benefit-metric', 'benefit-metric-active'],
+    fields: ['benefitMetricStatus', 'benefitMetricArtefact', 'artefact'],
+  },
+  'definition-complete': {
+    featureLevel: true,
+    stages: ['definition', 'definition-complete'],
+    fields: ['slicingStrategy', 'epicCount', 'storyCount', 'artefact'],
+  },
+  'test-plan-complete': {
+    stages: ['test-plan', 'test-plan-complete'],
+    fields: ['testPlan.status', 'testPlan.totalTests', 'testPlan.passing', 'testPlan.artefact', 'testPlanArtefact', 'testPlanStatus',
+      'testPlanWritten', 'testPlanWrittenAt', 'verificationScriptArtefact', 'acTotal', 'acVerified', 'hasLayoutDependentGaps', 'e2eToolingRequired'],
+  },
+  'dor-signed-off': DOR_WRITES,
+  'definition-of-ready': DOR_WRITES,
+  'branch-complete': {
+    stages: ['branch-complete'],
+    fields: ['prStatus', 'prUrl', 'prNumber', 'verifyStatus', 'testPlan.passing', 'acVerified', 'branch', 'mergeCommit', 'mergedAt'],
+  },
+  'definition-of-done': {
+    stages: ['definition-of-done'],
+    fields: ['dodStatus', 'dodArtefact', 'dodPath', 'dodDate', 'dodCompletedAt', 'releaseReady', 'prStatus', 'mergeCommit', 'mergedAt',
+      'testPlan.passing', 'acVerified', 'traceStatus', 'layoutGapsAtMerge', 'layoutGapsRiskAccepted'],
+  },
+};
+
+// Why the call may not write what it asks to, or null. An unknown gate is left
+// to validate(), and an argument with no "=" to advance().
+function checkGateFields(gateName, rawFields) {
+  if (!Object.prototype.hasOwnProperty.call(GATE_WRITES, gateName)) { return null; }
+  var writes = GATE_WRITES[gateName];
+  var refused = (rawFields || []).filter(function(raw) {
+    var eq = raw.indexOf('=');
+    if (eq === -1) { return false; }
+    var field = raw.slice(0, eq);
+    if (writes.featureLevel && field.indexOf('feature.') === 0) { field = field.slice('feature.'.length); }
+    if (field === 'stage') { return writes.stages.indexOf(raw.slice(eq + 1)) === -1; }
+    return ANY_GATE_FIELDS.indexOf(field) === -1 && writes.fields.indexOf(field) === -1;
+  });
+  if (!refused.length) { return null; }
+  return 'FIELD FAIL: gate ' + gateName + ' does not write ' + refused.join(', ') +
+    '. Its stage values are ' + writes.stages.join(', ') + '; its other fields are ' + ANY_GATE_FIELDS.slice(1).concat(writes.fields).join(', ') +
+    '. Nothing was written. Use `skills advance` for a field that does not cross a gate.';
+}
+
 // fsae-s1: cross-gate sequencing enforcement. Found during
 // artefacts/2026-11-11-framework-scaling-and-architecture-evolution's own
 // ideation (Lens B data-proxy check, 2026-11-11) — validate() checks each
@@ -49,19 +135,11 @@ var USAGE = 'Usage: skills gate-advance <feature-slug> <story-id> <gate-name> <a
 //   - definition-of-done requires its own entry condition verbatim: "PR has
 //     been merged (not just opened or approved)", i.e. story.prStatus === 'merged'
 function checkGateSequencing(featureSlug, storyId, gateName, repoRoot) {
-  var stateFile = path.join(repoRoot, '.github', 'pipeline-state.json');
-  var state;
-  try {
-    state = JSON.parse(fs.readFileSync(stateFile, 'utf8'));
-  } catch (_) {
-    // No state file yet, or unreadable — nothing to sequence-check against;
-    // let validate() run and report its own, more specific failure.
-    return null;
-  }
-
-  var feature = (state.features || []).find(function(f) { return f.slug === featureSlug || f.id === featureSlug; });
-  if (!feature) { return null; }
-  var story = findStory(feature, storyId);
+  // No state file, feature or story — nothing to sequence-check against;
+  // let validate() run and report its own, more specific failure.
+  var found = findInState(featureSlug, storyId, repoRoot);
+  var feature = found.feature;
+  var story = found.story;
   if (!story) { return null; }
 
   // gstc (2026-11-11): short-track features (CLAUDE.md's "/test-plan ->
@@ -126,8 +204,14 @@ async function gateAdvance(featureSlug, storyId, gateName, artefactPath, rawFiel
     return { exitCode: 8, stdout: '', stderr: seqError };
   }
 
+  var fieldError = checkGateFields(gateName, rawFields);
+  if (fieldError) {
+    return { exitCode: 8, stdout: '', stderr: fieldError };
+  }
+
   // AC1: run the gate validation — if non-zero, propagate and do not touch state
-  var valResult = validate(artefactPath, gateName, repoRoot);
+  var context = gateName === 'branch-complete' ? recordContext(featureSlug, storyId, repoRoot) : undefined;
+  var valResult = validate(artefactPath, gateName, repoRoot, context);
   if (valResult.exitCode !== 0) {
     return valResult;
   }

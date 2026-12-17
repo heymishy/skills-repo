@@ -289,10 +289,13 @@ function skipApprover(content, storyId, artefactId) {
 }
 
 // Whether a skip is recorded: { approver } or { problem }.
-function checkSkip(entry, artefact, storyId, repoRoot) {
+function checkSkip(entry, artefact, storyId, repoRoot, context) {
   const file = readRecordedFile(entry.decisions, repoRoot);
   if (file.problem) return { problem: `skipped, but its decisions file is not usable: ${file.problem}` };
   if (path.basename(entry.decisions) !== 'decisions.md') return { problem: `skipped, but ${entry.decisions} is not a decisions.md file` };
+  if (context && (file.parts[0] !== 'artefacts' || file.parts[1] !== context.featureFolder)) {
+    return { problem: `skipped, but ${entry.decisions} is not in artefacts/${context.featureFolder}/` };
+  }
   const approver = skipApprover(file.content, storyId, artefact.id);
   if (approver) return { approver };
   return { problem: `skipped, but ${entry.decisions} has no line "Skip: ${storyId} ${artefact.id}, approved by <name>"` };
@@ -300,18 +303,19 @@ function checkSkip(entry, artefact, storyId, repoRoot) {
 
 // Why a recorded file does not stand for the artefact, or null. `used` maps the
 // files already accounted for to what they are.
-function fileProblem(relPath, artefact, storyId, repoRoot, used) {
+function fileProblem(relPath, artefact, storyId, repoRoot, used, context) {
   const file = readRecordedFile(relPath, repoRoot);
   if (file.problem) return file.problem;
   if (used.has(file.identity)) return `${relPath} is already ${used.get(file.identity)}`;
   used.set(file.identity, `the file for "${artefact.name}"`);
-  if (file.parts.length < 4 || file.parts[0] !== 'artefacts' || file.parts[2] !== artefact.folder) {
-    return `${relPath} is not in artefacts/<feature>/${artefact.folder}/`;
+  const feature = context ? context.featureFolder : null;
+  if (file.parts.length < 4 || file.parts[0] !== 'artefacts' || file.parts[2] !== artefact.folder || (feature && file.parts[1] !== feature)) {
+    return `${relPath} is not in artefacts/${feature || '<feature>'}/${artefact.folder}/`;
   }
   return namesStory(file.content, storyId) ? null : `${relPath} does not name story ${storyId}`;
 }
 
-function checkInnerLoopArtefacts(data, repoRoot, recordPath) {
+function checkInnerLoopArtefacts(data, repoRoot, recordPath, context) {
   let list;
   try {
     list = JSON.parse(fs.readFileSync(path.join(repoRoot, INNER_LOOP_LIST), 'utf8').replace(/^\uFEFF/, '')).artefacts;
@@ -323,6 +327,9 @@ function checkInnerLoopArtefacts(data, repoRoot, recordPath) {
   }
   const storyId = data.storyId;
   if (typeof storyId !== 'string' || !storyId.trim()) return { errors: ['the record has no storyId'], skips: [] };
+  if (context && !context.storyIds.includes(storyId)) {
+    return { errors: [`the record is for story "${storyId}", not the story being advanced (${context.storyIds[0]})`], skips: [] };
+  }
 
   const recorded = data.innerLoopArtefacts || {};
   const used = new Map([[fileIdentity(recordPath), 'the record itself']]);
@@ -332,18 +339,18 @@ function checkInnerLoopArtefacts(data, repoRoot, recordPath) {
     const entry = recorded[artefact.id];
     let problem;
     if (entry && entry.skipped === true) {
-      const skip = checkSkip(entry, artefact, storyId, repoRoot);
+      const skip = checkSkip(entry, artefact, storyId, repoRoot, context);
       problem = skip.problem;
       if (!problem) skips.push(`"${artefact.name}" skipped, approved by ${skip.approver}, recorded in ${entry.decisions}`);
     } else {
-      problem = fileProblem(entry, artefact, storyId, repoRoot, used);
+      problem = fileProblem(entry, artefact, storyId, repoRoot, used, context);
     }
     if (problem) errors.push(`inner loop artefact "${artefact.name}": ${problem}`);
   });
   return { errors, skips };
 }
 
-function validateBranchComplete(resolved, repoRoot) {
+function validateBranchComplete(resolved, repoRoot, context) {
   let raw;
   try {
     raw = fs.readFileSync(resolved, 'utf8');
@@ -365,7 +372,7 @@ function validateBranchComplete(resolved, repoRoot) {
     return { exitCode: EXIT.BRANCH_COMPLETE, stdout: '', stderr: `BRANCH_COMPLETE FAIL: verifyStatus is "${data.verifyStatus}", expected "passed"` };
   }
 
-  const { errors, skips } = checkInnerLoopArtefacts(data, repoRoot, resolved);
+  const { errors, skips } = checkInnerLoopArtefacts(data, repoRoot, resolved, context);
   if (errors.length) {
     return { exitCode: EXIT.BRANCH_COMPLETE, stdout: '', stderr: errors.map((e) => `BRANCH_COMPLETE FAIL: ${e}`).join('\n') };
   }
@@ -422,7 +429,8 @@ function validateDefinitionOfDone(resolved) {
  * @param {string} repoRoot     - Absolute path to the repository root
  * @returns {{ exitCode: number, stdout: string, stderr: string }}
  */
-function validate(artefactPath, gateName, repoRoot) {
+// context (ils-s1): from gate-advance only, the story and feature being advanced.
+function validate(artefactPath, gateName, repoRoot, context) {
   // ── Path traversal guard (OWASP A01) ───────────────────────────────────────
   const resolved = path.isAbsolute(artefactPath)
     ? path.resolve(artefactPath)
@@ -454,7 +462,7 @@ function validate(artefactPath, gateName, repoRoot) {
   if (gateName === 'benefit-metric-active') return validateBenefitMetricActive(resolved);
   if (gateName === 'definition-complete')   return validateDefinitionComplete(resolved);
   if (gateName === 'test-plan-complete')    return validateTestPlanComplete(resolved, repoRoot);
-  if (gateName === 'branch-complete')       return validateBranchComplete(resolved, repoRoot);
+  if (gateName === 'branch-complete')       return validateBranchComplete(resolved, repoRoot, context);
   if (gateName === 'definition-of-done')    return validateDefinitionOfDone(resolved);
 
   // ── H1: story artefact exists (embedded scan) ───────────────────────────────
