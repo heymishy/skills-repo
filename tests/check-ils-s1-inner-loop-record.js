@@ -316,6 +316,11 @@ async function gateTests() {
     assert(storyState(root) === before, 'a refused call writes nothing, its allowed fields included');
   }
 
+  for (const field of ['prStatus=merged', 'prStatus=open', 'dodStatus=complete']) {
+    const r = await gateAdvance('f', 'ab-s1', 'dor-signed-off', 'artefacts/none.md', [field], makeStateRepo());
+    assert(r.exitCode === 8 && r.stderr.includes('does not write ' + field), `dor-signed-off refuses ${field}`);
+  }
+
   // Calls that skills, documents and tests make. A gate may still fail these on
   // the artefact (there is none here), but never on the fields.
   const calls = {
@@ -323,7 +328,7 @@ async function gateTests() {
     'benefit-metric-active': 'stage=benefit-metric-active stage=benefit-metric health=green feature.stage=benefit-metric',
     'definition-complete': 'stage=definition-complete stage=definition health=green slicingStrategy=vertical-slice feature.slicingStrategy=risk-first',
     'test-plan-complete': 'stage=test-plan testPlanWritten=true testPlan.status=written testPlan.totalTests=3 testPlan.passing=0 testPlan.artefact=a acTotal=3 acVerified=0 health=green hasLayoutDependentGaps=false e2eToolingRequired=false updatedAt=x',
-    'dor-signed-off': 'dorStatus=signed-off health=green stage=definition-of-ready stage=dor-signed-off dorArtefact=a dorContractArtefact=b updatedAt=x blocker=',
+    'dor-signed-off': 'dorStatus=signed-off health=green stage=definition-of-ready stage=dor-signed-off dorArtefact=a dorContractArtefact=b updatedAt=x blocker= prStatus=draft prStatus=none',
     'definition-of-ready': 'dorStatus=signed-off health=green stage=dor-signed-off',
     'branch-complete': 'stage=branch-complete prStatus=draft prUrl=u prNumber=1 verifyStatus=passed health=green testPlan.passing=3 acVerified=3 updatedAt=x',
     'definition-of-done': 'stage=definition-of-done dodStatus=complete prStatus=merged health=green releaseReady=true dodArtefact=a updatedAt=x blocker= layoutGapsAtMerge=false layoutGapsRiskAccepted=false acVerified=3',

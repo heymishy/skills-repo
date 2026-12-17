@@ -55,6 +55,8 @@ function recordContext(featureSlug, storyId, repoRoot) {
 var ANY_GATE_FIELDS = ['stage', 'health', 'blocker', 'updatedAt'];
 var DOR_WRITES = {
   stages: ['definition-of-ready', 'dor-signed-off'],
+  // No pull request is merged at sign-off, and "merged" unlocks definition-of-done.
+  only: { prStatus: ['none', 'draft'] },
   fields: ['dorStatus', 'dorArtefact', 'dorContractArtefact', 'dorPath', 'dorContractPath', 'dorSignedOffAt', 'dorApprover', 'oversightLevel'],
 };
 // featureLevel: the gate is for the whole feature, so `feature.<field>` is allowed.
@@ -103,6 +105,7 @@ function checkGateFields(gateName, rawFields) {
     var field = raw.slice(0, eq);
     if (writes.featureLevel && field.indexOf('feature.') === 0) { field = field.slice('feature.'.length); }
     if (field === 'stage') { return writes.stages.indexOf(raw.slice(eq + 1)) === -1; }
+    if (writes.only && Object.prototype.hasOwnProperty.call(writes.only, field)) { return writes.only[field].indexOf(raw.slice(eq + 1)) === -1; }
     return ANY_GATE_FIELDS.indexOf(field) === -1 && writes.fields.indexOf(field) === -1;
   });
   if (!refused.length) { return null; }

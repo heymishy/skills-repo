@@ -180,7 +180,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 154,
+          "line": 157,
           "text": "if (!isShortTrack && story.reviewStatus !== 'passed') {"
         }
       ],
@@ -275,7 +275,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 214,
+          "line": 217,
           "text": "var valResult = validate(artefactPath, gateName, repoRoot, context);"
         },
         {
@@ -643,7 +643,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 214,
+          "line": 217,
           "text": "var valResult = validate(artefactPath, gateName, repoRoot, context);"
         },
         {
@@ -2658,7 +2658,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 154,
+          "line": 157,
           "text": "if (!isShortTrack && story.reviewStatus !== 'passed') {"
         }
       ],
@@ -2971,7 +2971,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 154,
+          "line": 157,
           "text": "if (!isShortTrack && story.reviewStatus !== 'passed') {"
         }
       ],
@@ -3378,7 +3378,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 202,
+          "line": 205,
           "text": "var seqError = checkGateSequencing(featureSlug, storyId, gateName, repoRoot);"
         }
       ],
@@ -3393,7 +3393,7 @@
       "stage": "all stages",
       "source": {
         "file": "src/enforcement/cli-gate-advance.js",
-        "line": 137,
+        "line": 140,
         "text": "function checkGateSequencing(featureSlug, storyId, gateName, repoRoot) {"
       },
       "note": "Covers test-plan-complete, dor-signed-off, branch-complete and definition-of-done. Skipped when pipeline-state.json, the feature or the story is not found."
@@ -3405,7 +3405,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 207,
+          "line": 210,
           "text": "var fieldError = checkGateFields(gateName, rawFields);"
         }
       ],
@@ -3420,7 +3420,7 @@
       "stage": "all stages",
       "source": {
         "file": "src/enforcement/cli-gate-advance.js",
-        "line": 97,
+        "line": 99,
         "text": "function checkGateFields(gateName, rawFields) {"
       },
       "note": "gate-advance refuses the whole call if any field or stage value does not belong to the named gate. bin/skills advance is not restricted."
@@ -3432,7 +3432,7 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 213,
+          "line": 216,
           "text": "var context = gateName === 'branch-complete' ? recordContext(featureSlug, storyId, repoRoot) : undefined;"
         }
       ],
