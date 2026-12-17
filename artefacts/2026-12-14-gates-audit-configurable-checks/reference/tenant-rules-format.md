@@ -69,6 +69,15 @@ In a new platform file `governance/platform-floors.json` (numbers and minimum mo
 2. **gac-s10b: reading it.** Fetch the file through the existing product repository connection as an injectable adapter (unwired stub throws, production wiring its own task, a wiring test of behaviour), the 5-minute cache and refresh, organisation isolation, the "no file", "malformed" and "no repository" notices in the gates view, and the hash recorded with each result.
 3. **gac-s10c: applying it.** The web confirm step and the command line use the effective thresholds and modes, the gates view shows platform value and organisation value side by side, and a test shows that a raised value actually changes a verdict on both surfaces.
 
+**Revised 2026-12-18 after review run 2 (owner approved, decisions.md):** gac-s10b and gac-s10c are split further.
+
+- **gac-s10b1:** the reader, adapter wiring and test mode, cache and refresh, isolation, and the confirm-path refusal (unreadable or malformed: the move on is refused).
+- **gac-s10b2:** recording the state, hash and settings with each result, the migration, and the four read-state notices on the gates view.
+- **gac-s10c1:** thresholds applied on the web and the command line.
+- **gac-s10c2:** modes applied on the web (may fold into gac-s10c1).
+- **gac-s10c3:** the continuous integration gate judges the base branch file, with a repair path.
+- **gac-s10c4:** the settings view beside the platform's.
+
 Left for later stories: tenant-added checks (the story's AC6) and showing the file's own text in the view (AC8).
 
 ## Questions for the owner

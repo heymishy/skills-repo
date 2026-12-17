@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10b1 and gac-s10b2 (split after review run 2; owner-approved).**
+
 ## Story: Read an organisation's rule file through the product repository connection and record which rules were applied
 
 **Story ID:** gac-s10b

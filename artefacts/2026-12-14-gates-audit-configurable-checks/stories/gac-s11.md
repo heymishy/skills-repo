@@ -27,7 +27,7 @@ So that **our stricter rules apply with a clear record of who agreed**.
 
 ## Dependencies
 
-- **Upstream:** gac-s10c, gac-s18 (for added checks, AC6), gac-s6, gac-s3. AC6 (added checks) also depends on the version 2 rule file format decision (gac-s18-spike, not yet created), because version 1 of the format has no way to describe a check.
+- **Upstream:** gac-s10c1, gac-s10c2, gac-s10c3, gac-s10c4, gac-s18 (for added checks, AC6), gac-s6, gac-s3. AC6 (added checks) also depends on the version 2 rule file format decision (gac-s18-spike, not yet created), because version 1 of the format has no way to describe a check.
 - **Downstream:** gac-s12
 
 ## Acceptance Criteria

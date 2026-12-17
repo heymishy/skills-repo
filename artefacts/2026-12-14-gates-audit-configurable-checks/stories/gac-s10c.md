@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10c1, gac-s10c2, gac-s10c3 and gac-s10c4 (split after review run 2; owner-approved).**
+
 ## Story: Apply the organisation's effective settings on the web, the command line and continuous integration, and show them beside the platform's
 
 **Story ID:** gac-s10c

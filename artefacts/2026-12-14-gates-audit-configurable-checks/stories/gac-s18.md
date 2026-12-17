@@ -33,15 +33,15 @@ So that **our own standards are enforced in the same place, and nobody mistakes 
 
 - **Format decision needed first:** version 1 of the rule file (`reference/tenant-rules-format.md`) has no way to describe a check. Before this story can be built, a version 2 of the format must be designed, approved by the owner and recorded in `decisions.md`: what a check may be (data the shared function interprets, never code from the file), how it is named, and how it stays within the platform floors. Until then this story is Unstable and is not ready for a test plan.
 - ADR-013 (architecture decision record 13): added checks run only in the shared governance package; no surface runs code from an organisation's repository. A check described by data is interpreted by a fixed, reviewed set of check types.
-- ADR-012: the file is read through the gac-s10b adapter; results are saved through the gac-s4 results store with a check identifier carrying the organisation's prefix so it cannot shadow a platform check.
+- ADR-012: the file is read through the gac-s10b1 adapter; results are saved through the gac-s4 results store with a check identifier carrying the organisation's prefix so it cannot shadow a platform check.
 - An added check can only add requirements; it never replaces, disables or weakens a platform check (product constraint 2, floors cannot be weakened).
 - Product constraint 5: the file hash in force is recorded with each result.
 - Design system: the label in the view follows `DESIGN.md`; `hasDesignSystemTrack: true`.
-- Tenant isolation, path and input validation and escaping as in gac-s10b (MC-SEC-01, the mandatory security constraint on unsanitised text).
+- Tenant isolation, path and input validation and escaping as in gac-s10b1 (MC-SEC-01, the mandatory security constraint on unsanitised text).
 
 ## Dependencies
 
-- **Upstream:** gac-s10c, and the version 2 format decision recorded in `decisions.md`
+- **Upstream:** gac-s10c1, gac-s10c4 and gac-s10b1, and the version 2 format decision recorded in `decisions.md`
 - **Downstream:** gac-s11 (acceptance criterion 6, added checks)
 
 ## Acceptance Criteria

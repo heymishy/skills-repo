@@ -26,7 +26,7 @@ So that **our edit cannot quietly weaken a check**.
 
 ## Dependencies
 
-- **Upstream:** gac-s11, gac-s7, gac-s8
+- **Upstream:** gac-s11, gac-s7, gac-s8, gac-s10b1 (the shared rule file reader and cache; an editor reads the raw text so a malformed file cannot block its own repair)
 - **Downstream:** None
 
 ## Acceptance Criteria
