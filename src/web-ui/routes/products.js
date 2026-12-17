@@ -3934,7 +3934,7 @@ async function handlePostBoardAdvance(req, res, _next, pool, posthog) {
   // left exactly as it was, and goes to the board in the response below.
   req.gateNoticeInline = true;
   await _journeyRoutes.handlePostGateConfirm(req, mockRes);
-  var _gateNotice = req.gateConfirmResult && req.gateConfirmResult.notice;
+  var _gateNotice = Object.prototype.hasOwnProperty.call(req, 'gateConfirmResult') && req.gateConfirmResult && req.gateConfirmResult.notice;
   delete req.gateNoticeInline;
   delete req.gateConfirmResult;
 
@@ -4001,7 +4001,7 @@ async function handlePostBoardAdvance(req, res, _next, pool, posthog) {
     return;
   }
   var _advanced = { advanced: true, stage: stageAfter };
-  if (_gateNotice) _advanced.notice = { kind: _gateNotice.kind, recorded: _gateNotice.recorded, failed: _gateNotice.failed };
+  if (_gateNotice) _advanced.notice = { kind: _gateNotice.kind, recorded: _gateNotice.recorded, validatorError: _gateNotice.validatorError === true, failed: _gateNotice.failed };
   respond(200, _advanced);
 }
 

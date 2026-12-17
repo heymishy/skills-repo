@@ -555,7 +555,7 @@ test('NFR performance confirming a stage with recording adds well under 2 second
 const PRODUCTS_PATH = path.join(root, 'src/web-ui/routes/products.js');
 
 // Runs the board's real advance route over the real gate confirm for one stage.
-async function boardAdvance(stage, kind) {
+async function boardAdvance(stage, kind, validateFn) {
   const { journey, store } = freshJourney();
   store._clear();
   delete require.cache[require.resolve(PRODUCTS_PATH)];
@@ -569,7 +569,7 @@ async function boardAdvance(stage, kind) {
   const session = { skillName: stage, done: true, artefactPath: rel, artefactContent: fs.readFileSync(path.join(tmpRoot, rel), 'utf8'), journeyId: j.journeyId, turns: [], systemPrompt: 't' };
   journey.setJourneyStoreModule(store); journey.setRegisterHtmlSession(() => {}); journey.setLinkSessionToJourney(() => {}); journey.setRepoRoot(tmpRoot);
   journey.setGetHtmlSession((s) => (s === sid ? session : null));
-  journey.setValidate(validate()); journey.setPipelineStateWriter(() => {}); journey.setWriteTrace(() => {});
+  journey.setValidate(validateFn || validate()); journey.setPipelineStateWriter(() => {}); journey.setWriteTrace(() => {});
   products.setGetHtmlSessionsBulk((ids) => { const m = {}; (ids || []).forEach((x) => { if (x === sid) m[x] = session; }); return m; });
   const pool = { query: async (sql) => ({ rows: /FROM journeys WHERE journey_id/i.test(sql) ? [{ tenant_id: 't1' }] : [] }) };
   const req = { session: { tenantId: 't1', accessToken: 'tok', login: 'alice', csrfToken: 'c' }, params: { journeyId: j.journeyId }, body: { _csrf: 'c' } };
@@ -627,6 +627,8 @@ test('B5 the board relay does not change how a definition of ready refusal is re
   assert.strictEqual(body.error, 'validation-failed');
 });
 
+const boardAdvanceWith = boardAdvance;
+
 // ── The board page shows the notice (kanban-view.js) ─────────────────────────
 
 function boardScript() {
@@ -677,8 +679,8 @@ test('V2 the board says "Not recorded:" and shows nothing as passed when the res
 
 test('V3 both board paths (button and drag) go through one function that shows the notice before reloading', () => {
   const { script } = boardScript();
-  assert.strictEqual((script.match(/_kbAfterAdvance\(result\.body\)/g) || []).length, 2);
-  assert.ok(/function _kbAfterAdvance\(body\) \{ if \(body && body\.notice\) \{ _kbShowNotice\(body\.notice\); return; \} window\.location\.reload\(\); \}/.test(script));
+  assert.strictEqual((script.match(/_kbAfterAdvance\(result\.body(, btn)?\)/g) || []).length, 2);
+  assert.ok(/function _kbAfterAdvance\(body, btn\) \{ if \(body && body\.notice\) \{/.test(script));
   assert.ok(!/style=/.test(script.slice(script.indexOf('function _kbShowNotice'), script.indexOf('function _kbAfterAdvance'))), 'no colour set inline');
 });
 
@@ -733,6 +735,92 @@ test('L3 a definition of ready refusal with a failed save leaves no notice behin
 test('L4 the plan and the code say the notice lives only in the in-memory session', () => {
   assert.ok(/in-memory session/i.test(fs.readFileSync(RESULTS_PATH, 'utf8')));
   assert.ok(/in-memory session/i.test(fs.readFileSync(path.join(root, 'artefacts/2026-12-14-gates-audit-configurable-checks/plans/gac-s4-plan.md'), 'utf8')));
+});
+
+// ── Third review: malformed notices, validator errors, prototype pollution ───
+
+test('LOW1 the board shows something for every malformed or hostile notice, never nothing and never a throw', () => {
+  const hostile = [
+    undefined, null, {}, 'text', 5, [],
+    { kind: 'warning' },
+    { kind: 'warning', recorded: false, failed: [] },
+    { kind: 'warning', recorded: 'yes', failed: [] },
+    { kind: 'warning', recorded: true, failed: 'not a list' },
+    { kind: 'warning', recorded: true, failed: { length: 3 } },
+    { kind: 'warning', recorded: true, failed: [null, 5, 'x', { name: { a: 1 } }, { detail: 7 }, { name: '<b>why</b>', detail: '<script>1</script>' }] },
+    { recorded: true, failed: [] },
+  ];
+  hostile.forEach((n, i) => {
+    const box = showNotice(n);
+    assert.ok(box, 'case ' + i + ' shows a box');
+    assert.strictEqual(box.attrs.role, 'alert', 'case ' + i);
+    const text = textOf(box);
+    assert.ok(/Not recorded:|Warning:/.test(text), 'case ' + i + ' has a label: ' + text);
+    assert.ok(/Reload the board/.test(text), 'case ' + i + ' has the reload button');
+    assert.ok(!/pass/i.test(text), 'case ' + i);
+    assert.ok(!/0 rule check/.test(text), 'case ' + i + ' never says 0 checks did not succeed');
+  });
+  assert.ok(/Not recorded:/.test(textOf(showNotice({ kind: 'warning' }))), 'no recorded:true means not recorded');
+  assert.ok(/Not recorded:/.test(textOf(showNotice({ kind: 'warning', recorded: 'yes', failed: [] }))), 'only recorded === true counts');
+  const good = textOf(showNotice({ kind: 'warning', recorded: true, failed: [{ name: 'why-now', detail: 'x' }] }));
+  assert.ok(/Warning:/.test(good) && /1 rule check/.test(good));
+});
+
+test('LOW3 a validator that could not run is said so on the board, and in the data', async () => {
+  const text = textOf(showNotice({ kind: 'not-recorded', recorded: false, validatorError: true, failed: [] }));
+  assert.ok(/could not be run/.test(text) && !/could not be saved/.test(text) && !/pass/i.test(text));
+  assert.strictEqual(results().noticeData({ validatorError: true, recorded: false, failed: [] }).validatorError, true);
+  results().wireGateCheckResults(createFakeTestDb());
+  const realError = console.error; console.error = () => {};
+  try {
+    const { body } = await boardAdvanceWith('discovery', 'pass', () => { throw new Error('validator broke'); });
+    assert.strictEqual(body.notice.kind, 'not-recorded');
+    assert.strictEqual(body.notice.validatorError, true);
+    assert.strictEqual(body.notice.recorded, false);
+  } finally { console.error = realError; }
+});
+
+test('LOW2 the clicked card shows "Advanced" and stays disabled when a notice is shown, and a plain advance still reloads', () => {
+  const vm = require('vm');
+  const { script } = boardScript();
+  const doc = fakeDom();
+  let reloads = 0;
+  const ctx = { document: doc, window: { location: { reload() { reloads++; } } } };
+  vm.createContext(ctx);
+  vm.runInContext(script.slice(script.indexOf('function _kbShowNotice'), script.indexOf('function _kbAdvanceErrorMessage')), ctx);
+  const btn = { textContent: 'Advancing…', disabled: true };
+  ctx._kbAfterAdvance({ notice: { kind: 'warning', recorded: true, failed: [{ name: 'a' }] } }, btn);
+  assert.strictEqual(btn.textContent, 'Advanced');
+  assert.strictEqual(btn.disabled, true);
+  assert.strictEqual(reloads, 0);
+  ctx._kbAfterAdvance({ notice: { kind: 'warning' } });
+  assert.strictEqual(reloads, 0, 'a notice with no button still waits for the reload button');
+  ctx._kbAfterAdvance({ advanced: true }, btn);
+  assert.strictEqual(reloads, 1);
+});
+
+test('LOW5 the board relay keeps the definition of ready refusal fields gateUrl and gateName', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  const { res, body } = await boardAdvance('definition-of-ready', 'fail');
+  assert.strictEqual(res._status, 422);
+  assert.ok(/^\/gates\?gate=.+#gate-panel$/.test(body.gateUrl), String(body.gateUrl));
+  assert.strictEqual(body.gateName, 'Definition of ready, rule gate');
+});
+
+test('HARDEN a polluted Object.prototype cannot switch the browser notice off, or add one to the board', async () => {
+  results().wireGateCheckResults(createFakeTestDb());
+  Object.prototype.gateNoticeInline = true;
+  try {
+    const { res, page } = await confirm('discovery', 'fail');
+    assert.strictEqual(res._headers.Location.endsWith('/gate-notice'), true, 'still redirects to the notice page');
+    assert.ok(page && page._status === 200);
+  } finally { delete Object.prototype.gateNoticeInline; }
+  Object.prototype.gateConfirmResult = { notice: { kind: 'warning', recorded: true, failed: [{ name: 'planted' }] } };
+  try {
+    const { body } = await boardAdvance('discovery', 'pass');
+    assert.strictEqual(body.advanced, true);
+    assert.strictEqual(body.notice, undefined, 'a planted result is not shown');
+  } finally { delete Object.prototype.gateConfirmResult; }
 });
 
 // ── Production wiring is its own piece of work (AC8) ─────────────────────────

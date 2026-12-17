@@ -272,7 +272,7 @@ function holdRedirectForNotice(res, session, journeyId, outcome, req) {
   const writeHead = res.writeHead.bind(res);
   res.writeHead = function (status, headers) {
     if (status === 303 && headers && headers.Location) {
-      if (req && req.gateNoticeInline) {
+      if (req && Object.prototype.hasOwnProperty.call(req, 'gateNoticeInline') && req.gateNoticeInline === true) {
         req.gateConfirmResult = { notice: noticeData(outcome) };
         return writeHead(status, headers);
       }
