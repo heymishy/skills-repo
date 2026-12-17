@@ -53821,11 +53821,11 @@
           "id": "ils-s1",
           "slug": "ils-s1",
           "name": "A story cannot be marked branch complete without its inner loop artefacts",
-          "stage": "branch-complete",
+          "stage": "definition-of-done",
           "health": "green",
           "acTotal": 8,
           "acVerified": 8,
-          "updatedAt": "2026-12-17T00:48:20.564Z",
+          "updatedAt": "2026-12-17T00:55:16.629Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
@@ -53836,7 +53836,9 @@
           },
           "dorStatus": "signed-off",
           "verifyStatus": "passed",
-          "prStatus": "draft"
+          "prStatus": "merged",
+          "dodStatus": "complete",
+          "releaseReady": true
         }
       ]
     },
@@ -53855,11 +53857,11 @@
           "id": "rsr-s1",
           "slug": "rsr-s1",
           "name": "Remove the unused comment sign-off route",
-          "stage": "branch-complete",
+          "stage": "definition-of-done",
           "health": "green",
           "acTotal": 3,
           "acVerified": 3,
-          "updatedAt": "2026-12-17T00:34:09.061Z",
+          "updatedAt": "2026-12-17T00:55:16.224Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
@@ -53870,7 +53872,9 @@
           },
           "dorStatus": "signed-off",
           "verifyStatus": "passed",
-          "prStatus": "draft"
+          "prStatus": "merged",
+          "dodStatus": "complete",
+          "releaseReady": true
         }
       ]
     }
