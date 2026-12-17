@@ -22,3 +22,10 @@
 
 - **Context:** the three added lines in `assurance-gate.yml` moved a line that `governance/check-list.json` pins at line 155 in 14 entries, so `scripts/check-gate-list.js` failed.
 - **Decision:** the owner approved adding `governance/check-list.json` to the contract for that one change (155 to 158 in those 14 entries). Given in conversation as "Yes" to "Do you approve adding governance/check-list.json (14 line numbers, 155 to 158) to wfh-s1's contract?"
+
+---
+
+## 2026-12-18: story widened to values from earlier steps, an end-of-options marker and a wider scan
+
+- **Context:** after the first change, further values in `assurance-gate.yml` were still placed in script text, and the test's scan covered only some ways of writing them.
+- **Decision:** the owner agreed ("Yes") to widen wfh-s1 to the feature slug override and resolved feature slug produced by earlier steps, an end-of-options marker before the branch-name argument, and a wider scan in the test. The earlier sign-off covered the narrower scope, so sign-off is reset and awaits the owner. Wording stays generic while the repository is public.

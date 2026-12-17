@@ -8,8 +8,8 @@
 
 ## Contract
 
-**What will be built:** the commit message in `trace-commit.yml` and the head branch name in `assurance-gate.yml` are passed to their scripts through environment variables; a new test extracts and runs the scripts with ordinary and awkward values and fails if a workflow pastes a free-text event value into script text.
-**What will NOT be built:** no other workflow change; no permissions change; no branch protection or repository settings change; the `ref:` checkout inputs and derived step outputs are left as they are.
+**What will be built:** the commit message in `trace-commit.yml` and the head branch name in `assurance-gate.yml` are passed to their scripts through environment variables; in `assurance-gate.yml` the feature slug override and the resolved feature slug (run line and github-script text) also reach their scripts through environment variables; an end-of-options marker (`--`) goes before the branch-name argument to the `node -e` program; a new test extracts and runs the scripts with ordinary and awkward values and fails if a workflow pastes a free-text value (event values, step and needs outputs, github-script text, bracket-style expressions, and the other kinds listed in AC8) into script text, with an explicit allow-list for ids and shas.
+**What will NOT be built:** no other workflow change; no permissions change; no branch protection or repository settings change; the `ref:` checkout inputs and the `slug_source` output are left as they are.
 **How each AC will be verified:** as the test plan's table.
 **schemaDepends:** []
 **Estimated touch points:** Files: .github/workflows/trace-commit.yml, .github/workflows/assurance-gate.yml, tests/check-wfh-s1-workflow-input-hardening.js, and only if one needs an edit to keep passing: tests/check-assurance-gate.js, tests/check-bkn-s1-bookkeeping-push-noise.js, tests/check-caa2-adapter.js, tests/check-caa3-config.js, tests/check-gpa-sc04-test-output-format.js, tests/check-gpa-sc07-inline-js-extraction.js, tests/check-trw1-trace-writer.js. Services: none. APIs: none.
@@ -52,4 +52,4 @@ Oversight level: Medium
 
 **Oversight level:** Medium
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** Hamish King, as engineering lead, 2026-12-18. Given in conversation as "Yes" to "As engineering lead, do you sign off wfh-s1 (workflow input hardening) to be built?"
+**Signed off by:** Hamish King, as engineering lead, 2026-12-18, for the widened scope (derived values, end-of-options marker, wider scan). Given in conversation as "Yes" to "As engineering lead, do you sign off the widened wfh-s1 (workflow input hardening) to be built?" An earlier sign-off the same day covered the narrower scope.

@@ -53965,9 +53965,9 @@
           "name": "Pass event values to workflow scripts through environment variables",
           "stage": "definition-of-ready",
           "health": "green",
-          "acTotal": 5,
+          "acTotal": 8,
           "acVerified": 0,
-          "updatedAt": "2026-12-17T19:03:28.970Z",
+          "updatedAt": "2026-12-17T19:36:38.901Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "testPlan": {
