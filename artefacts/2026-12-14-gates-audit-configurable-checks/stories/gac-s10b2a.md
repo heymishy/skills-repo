@@ -23,14 +23,14 @@ So that **an outage, a missing file and a file in force are never confused in th
 - **Columns.** `gate_check_results` (gac-s4, append-only) gets four nullable columns through `migrateGateCheckResultsSchema` in `src/web-ui/modules/gate-check-results.js`, run after the `CREATE TABLE` (so a fresh database works) with `ADD COLUMN IF NOT EXISTS`: `product_id`, `rule_file_hash`, `rule_file_state` (`file`, `no-file`, `no-repository`, `no-product` or `not-read-test-mode`) and `applied_settings` (JSON text: the settings, the rejections, the not recognised list, the schema version, the notice kinds including `floors-unreadable` and `modes-unreadable`, and `appliedToVerdict` copied from `resolvedRules`). `product_id` lives only in its column. `none` is recorded only for a confirmed absence (`no-file`, `no-repository`, `no-product`) and for `not-read-test-mode`.
 - **Index.** The migration also creates an index on `(tenant_id, product_id, recorded_at)`; the only existing index is `gate_check_results_tenant_feature` on `(tenant_id, feature_slug, recorded_at)`.
 - **Store method.** `latestRuleFileHash(tenantId, productId)` returns `{ hash, recordedAt }` for the product's most recent row (`recorded_at` is the table's time column), scoped to the tenant, or nothing when the product has no row.
-- **Refused is not "Not recorded".** When gac-s10b1c refuses (unreadable or malformed) nothing is recorded, because the refusal comes before `runAndRecord`. The existing gac-s4 "Not recorded" notice (`Not recorded: the results of the rule checks for this stage could not be saved.`) means the read was fine and saving failed. The refusal message contains `this refusal stops the move on to the next stage`; the Not recorded notice never does.
+- **Refused is not "Not recorded".** When gac-s10b1c1 refuses (unreadable or malformed) nothing is recorded, because the refusal comes before `runAndRecord`. The existing gac-s4 "Not recorded" notice (`Not recorded: the results of the rule checks for this stage could not be saved.`) means the read was fine and saving failed. The refusal message contains `this refusal stops the move on to the next stage`; the Not recorded notice never does.
 - `appliedToVerdict` is `false` until gac-s10c1a uses the settings in the validators and sets it `true` on `resolvedRules`; this story records whatever the object holds, so a row never claims settings were applied that the validators did not use. `not-read-test-mode` is reachable only with the fake database wired in test mode (`runAndRecord` otherwise returns `ran: false` in test mode with no store).
 - **Touchpoints.** `COLUMNS`, `buildRows`, `pgStore.insert` and `select` and `runAndRecord` in `gate-check-results.js`; `src/web-ui/adapters/fake-test-db.js` must understand the four columns, the index statement and the new store query; `governance/check-list.json` and the tests that run `node scripts/check-gate-list.js` if a cited line moves.
 - Product constraint 5 (files versioned and hashed; results append-only: nothing is updated or deleted).
 
 ## Dependencies
 
-- **Upstream:** gac-s10b1c (and so gac-s10b1a, gac-s10b1b); gac-s4 (done)
+- **Upstream:** gac-s10b1c1 and gac-s10b1c2 (and so gac-s10b1a, gac-s10b1b); gac-s4 (done)
 - **Downstream:** gac-s10b2b, gac-s10c4a
 
 ## Acceptance Criteria
@@ -65,7 +65,7 @@ So that **an outage, a missing file and a file in force are never confused in th
 
 ## Out of Scope
 
-- Reading, caching and refusing (gac-s10b1a to gac-s10b1c); the view and its notices (gac-s10b2b, gac-s10c4a); using settings in verdicts (gac-s10c1a).
+- Reading, caching and refusing (gac-s10b1a to gac-s10b1c2); the view and its notices (gac-s10b2b, gac-s10c4a); using settings in verdicts (gac-s10c1a).
 
 ## NFRs
 
@@ -86,6 +86,7 @@ Run 1: 1-H2 (recorded status for unreadable): AC4 to AC6, AC10. 1-M4 (audit wind
 Run 2: 2-M8 (check-list touchpoint): AC14. 2-L4 (test-mode state): AC12. gac-s10a 2-L5 (floors and modes notices recorded): AC8. gac-s10c 2-M3 (no product column or query for the hash): AC6, AC13.
 Run 3 (`review/gac-s10b2-review-3.md`): 3-M2 (name the object, `recorded_at`): the object reference and AC13. 3-M3 (exact strings for the negative check): AC11. 3-L1 (index): AC3. 3-L3 (`product_id` duplicated): one source. 3-L4 (AC9 stale after c1a): AC9 says it is replaced. 3-M5 (size): split from the view stories. 3-M1 and 3-M4 (notice table, live read cost): gac-s10b2b.
 Run 4 (decisions.md, 2026-12-18): the new `no-product` state is recorded (AC5, AC6).
+Run 5 (names): the refusal that records nothing is gac-s10b1c1's; upstream is gac-s10b1c1 and gac-s10b1c2.
 Answered rather than fixed: none.
 
 ## Definition of Ready Pre-check

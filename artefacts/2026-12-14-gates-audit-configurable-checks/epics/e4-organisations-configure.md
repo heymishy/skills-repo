@@ -19,10 +19,10 @@ An organisation keeps its own rule files in its repository, edits them through a
 
 | Metric | Current baseline | Target | How this epic moves it |
 |--------|-----------------|--------|----------------------|
-| Metric 2 (the diagram matches what actually runs) | No diagram | 0 mismatches (proposed) | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s13, gac-s14, gac-s18 |
-| Metric 5 (tenants use the configurability) | 0 | 1 other tenant in 8 weeks (proposed) | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s11, gac-s12, gac-s13, gac-s18, gac-s19 |
+| Metric 2 (the diagram matches what actually runs) | No diagram | 0 mismatches (proposed) | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s13, gac-s14, gac-s18 |
+| Metric 5 (tenants use the configurability) | 0 | 1 other tenant in 8 weeks (proposed) | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s11, gac-s12, gac-s13, gac-s18, gac-s19 |
 | Meta Metric 3 (a tenant's edit can be scored fairly) | No tenant editing | 5 of 5 (proposed) | gac-s12 |
-| Tier 3 metric (no edit takes effect below a platform floor) | 0 | 0 | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s11 |
+| Tier 3 metric (no edit takes effect below a platform floor) | 0 | 0 | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s11 |
 | Tier 3 metric (no model-judged edit takes effect without an approver and passing test cases) | 0 | 0 | gac-s12 |
 | Tier 3 metric (no tenant CI credential outside the secrets store) | 0 | 0 | gac-s14 |
 
@@ -36,7 +36,9 @@ An organisation keeps its own rule files in its repository, edits them through a
 - [ ] gac-s10b: superseded by the gac-s10b1x and gac-s10b2x stories (`stories/gac-s10b.md`, `stories/gac-s10b1.md`, `stories/gac-s10b2.md`)
 - [ ] gac-s10b1a: Resolve a product's repository for its own tenant and read its rule file through the repository connection (`stories/gac-s10b1a.md`)
 - [ ] gac-s10b1b: Cache the organisation's rule file per organisation and repository, and let a person refresh it (`stories/gac-s10b1b.md`)
-- [ ] gac-s10b1c: Refuse the move on when an organisation's rule file cannot be read or is malformed (the confirm handler, the stories route, the board relay and the journey page), and prove two tenants read their own files (`stories/gac-s10b1c.md`)
+- [ ] gac-s10b1c: superseded by gac-s10b1c1 and gac-s10b1c2 (`stories/gac-s10b1c.md`)
+- [ ] gac-s10b1c1: Refuse the move on, in the gate confirm and the stories route, when an organisation's rule file cannot be read or is malformed (`stories/gac-s10b1c1.md`)
+- [ ] gac-s10b1c2: Deliver the refusal to the board and the journey page without a database pool, and wire the real reader for two tenants (`stories/gac-s10b1c2.md`)
 - [ ] gac-s10-require-product (named only, not written): require a product for a new journey when the tenant has a connected product, closing the `no-product` gap (follow-on to this group, decisions.md 2026-12-18)
 - [ ] gac-s10b2a: Record which rule file was in force with each check result (`stories/gac-s10b2a.md`)
 - [ ] gac-s10b2b: Show the read state of the organisation's rule file on the gates view, with a refresh control (`stories/gac-s10b2b.md`)
@@ -75,9 +77,9 @@ The owner approved splitting gac-s10 (decisions.md, 2026-12-18; format in `refer
 |----------------|---------|-----------|
 | AC1 | A raised threshold is applied on any surface and the view shows default and tenant values | gac-s10c1a (web thresholds), gac-s10c1b (command line, advisory), gac-s10c2 (web modes), gac-s10c3 (CI, advisory), gac-s10c4a and gac-s10c4b (the side by side view) |
 | AC2 | A value below the platform floor is rejected, the floor applied, the rejection recorded and shown | gac-s10a1 (AC3), recorded in gac-s10b2a (AC7), shown in gac-s10c4a (AC2) |
-| AC3 | A malformed file is refused (changed 2026-12-18: it no longer falls back to platform defaults) and the view says it is malformed and why | gac-s10a1 (AC8), gac-s10b1c (AC3 to AC8), gac-s10b2b (AC4), gac-s10c1b (AC10), gac-s10c3 (AC3, AC4), gac-s10c4b (AC3) |
+| AC3 | A malformed file is refused (changed 2026-12-18: it no longer falls back to platform defaults) and the view says it is malformed and why | gac-s10a1 (AC8), gac-s10b1c1 (AC3 to AC9), gac-s10b2b (AC4), gac-s10c1b (AC10), gac-s10c3 (AC3, AC4), gac-s10c4b (AC3) |
 | AC4 | No file: the view says platform defaults apply | gac-s10b1a (AC7), gac-s10b2b (AC3); a repository the token cannot see is not "no file" (gac-s10b1a AC8, gac-s10b2b AC1) |
-| AC5 | Two tenants each see only their own settings | gac-s10b1a (AC2), gac-s10b1b (AC6, AC7), gac-s10b1c (AC14), gac-s10c4a (AC11) |
+| AC5 | Two tenants each see only their own settings | gac-s10b1a (AC2), gac-s10b1b (AC6, AC7), gac-s10b1c2 (AC6), gac-s10c4a (AC11) |
 | AC6 | A tenant rule file that adds a check runs with the platform checks, labelled as the tenant's | gac-s18 |
 | AC7 | No connected repository: defaults and a link to the connection page | gac-s10b1a (AC4), gac-s10b2b (AC2) |
 | AC8 | A tenant's own rule file text shown in the view with its version, only to that tenant and those granted access | gac-s19 |

@@ -1,4 +1,4 @@
-**Superseded 2026-12-18 by gac-s10b1a, gac-s10b1b, gac-s10b1c, gac-s10b2a and gac-s10b2b (split after review runs 2 and 3; owner-approved).**
+**Superseded 2026-12-18 by gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a and gac-s10b2b (split after review runs 2 and 3; owner-approved).**
 
 ## Story: Read an organisation's rule file through the product repository connection and record which rules were applied
 

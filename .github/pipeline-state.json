@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "definition",
       "health": "green",
-      "updatedAt": "2026-12-18T00:24:26.038Z",
+      "updatedAt": "2026-12-18T00:56:20.256Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53809,7 +53809,7 @@
               "health": "green",
               "acTotal": 14,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
+              "updatedAt": "2026-12-18T00:56:20.256Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false
             },
@@ -53833,7 +53833,7 @@
               "health": "green",
               "acTotal": 16,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
+              "updatedAt": "2026-12-18T00:56:20.256Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false
             },
@@ -53843,9 +53843,9 @@
               "name": "Platform floors, the loader and the validators reading their numbers",
               "stage": "definition",
               "health": "green",
-              "acTotal": 16,
+              "acTotal": 18,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
+              "updatedAt": "2026-12-18T00:56:20.256Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false
             },
@@ -53857,7 +53857,7 @@
               "health": "green",
               "acTotal": 19,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
+              "updatedAt": "2026-12-18T00:56:20.256Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false
             },
@@ -53867,21 +53867,9 @@
               "name": "Cache and refresh the rule file read",
               "stage": "definition",
               "health": "green",
-              "acTotal": 19,
+              "acTotal": 21,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
-              "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
-            },
-            {
-              "id": "gac-s10b1c",
-              "slug": "gac-s10b1c",
-              "name": "Refuse the move on when the rule file cannot be read",
-              "stage": "definition",
-              "health": "green",
-              "acTotal": 20,
-              "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
+              "updatedAt": "2026-12-18T00:56:20.256Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false
             },
@@ -53891,9 +53879,9 @@
               "name": "Apply the effective thresholds on the web",
               "stage": "definition",
               "health": "green",
-              "acTotal": 13,
+              "acTotal": 16,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
+              "updatedAt": "2026-12-18T00:56:20.256Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false
             },
@@ -53905,7 +53893,7 @@
               "health": "green",
               "acTotal": 14,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
+              "updatedAt": "2026-12-18T00:56:20.256Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false
             },
@@ -53954,6 +53942,30 @@
               "acTotal": 13,
               "acVerified": 0,
               "updatedAt": "2026-12-18T00:05:42.775Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
+            },
+            {
+              "id": "gac-s10b1c1",
+              "slug": "gac-s10b1c1",
+              "name": "Refuse the move on when the rule file cannot be read: the handler",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 14,
+              "acVerified": 0,
+              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false
+            },
+            {
+              "id": "gac-s10b1c2",
+              "slug": "gac-s10b1c2",
+              "name": "Deliver the refusal: relay, board, journey page and the real wiring",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 9,
+              "acVerified": 0,
+              "updatedAt": "2026-12-18T00:56:20.256Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false
             }

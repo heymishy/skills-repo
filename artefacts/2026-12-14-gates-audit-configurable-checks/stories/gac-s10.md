@@ -1,4 +1,4 @@
-**Superseded 2026-12-18 by gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s18 and gac-s19 (owner-approved split, revised after review runs 2 and 3; see decisions.md and reference/tenant-rules-format.md).**
+**Superseded 2026-12-18 by gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s18 and gac-s19 (owner-approved split, revised after review runs 2 and 3; see decisions.md and reference/tenant-rules-format.md).**
 
 ## Story: Read an organisation's rule files on every surface and enforce the minimum
 

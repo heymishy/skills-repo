@@ -25,8 +25,8 @@
 | NFR | Requirement | Standard or clause | Applies to story |
 |-----|-------------|-------------------|-----------------|
 | Authentication | Signed-in only, except the granted read-only route | Discovery | gac-s2, gac-s16 |
-| Authorisation | Tenant isolation; only the named approver approves; only the platform owner changes check mode | Product constraints 2 and 4 | gac-s5, gac-s6, gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s11, gac-s12, gac-s15, gac-s16 |
-| Input validation | Tenant and repository text is sanitised; malformed files are refused, never defaulted | MC-SEC-01 | gac-s2, gac-s10b1c, gac-s13 |
+| Authorisation | Tenant isolation; only the named approver approves; only the platform owner changes check mode | Product constraints 2 and 4 | gac-s5, gac-s6, gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s11, gac-s12, gac-s15, gac-s16 |
+| Input validation | Tenant and repository text is sanitised; malformed files are refused, never defaulted | MC-SEC-01 | gac-s2, gac-s10b1c1, gac-s13 |
 | Secrets management | Model keys and CI credentials only from the secrets store | Product constraint 12, MC-SEC-02 | gac-s8, gac-s12, gac-s14, gac-s15 |
 | Audit logging | Append-only results, approvals, mode changes and access grants | Product constraint 5 | gac-s4, gac-s6, gac-s11, gac-s12, gac-s15 |
 

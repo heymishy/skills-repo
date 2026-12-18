@@ -39,7 +39,7 @@ So that **I can see in the pull request when a story would fail our own rules, a
 
 ## Dependencies
 
-- **Upstream:** gac-s10a1, gac-s10a2, gac-s10b1c; gac-s10b2b (the view block it adds to); gac-s10c1b (the shared `validate` settings use)
+- **Upstream:** gac-s10a1, gac-s10a2, gac-s10b1c1; gac-s10b2b (the view block it adds to); gac-s10c1b (the shared `validate` settings use)
 - **Downstream:** gac-s11
 
 ## Acceptance Criteria

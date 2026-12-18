@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10b1c1 and gac-s10b1c2 (split after review run 5; owner-approved).**
+
 ## Story: Refuse the move on when an organisation's rule file cannot be read or is malformed, and prove two tenants read their own files
 
 **Story ID:** gac-s10b1c
