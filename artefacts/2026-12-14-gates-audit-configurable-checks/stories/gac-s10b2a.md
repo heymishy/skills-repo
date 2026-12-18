@@ -20,7 +20,7 @@ So that **an outage, a missing file and a file in force are never confused in th
 ## Architecture Constraints
 
 - ADR-013 (architecture decision record 13: rules are interpreted only in the shared governance package, `src/enforcement/`): this story records what gac-s10b1a resolved; it interprets nothing. The `resolvedRules` object (fields named in gac-s10b1a) reaches `runAndRecord` as `args.rules`.
-- **Columns.** `gate_check_results` (gac-s4, append-only) gets four nullable columns through `migrateGateCheckResultsSchema` in `src/web-ui/modules/gate-check-results.js`, run after the `CREATE TABLE` (so a fresh database works) with `ADD COLUMN IF NOT EXISTS`: `product_id`, `rule_file_hash`, `rule_file_state` (`file`, `no-file`, `no-repository` or `not-read-test-mode`) and `applied_settings` (JSON text: the settings, the rejections, the not recognised list, the schema version, the notice kinds including `floors-unreadable` and `modes-unreadable`, and `appliedToVerdict` copied from `resolvedRules`). `product_id` lives only in its column. `none` is recorded only for a confirmed absence (`no-file`, `no-repository`) and for `not-read-test-mode`.
+- **Columns.** `gate_check_results` (gac-s4, append-only) gets four nullable columns through `migrateGateCheckResultsSchema` in `src/web-ui/modules/gate-check-results.js`, run after the `CREATE TABLE` (so a fresh database works) with `ADD COLUMN IF NOT EXISTS`: `product_id`, `rule_file_hash`, `rule_file_state` (`file`, `no-file`, `no-repository`, `no-product` or `not-read-test-mode`) and `applied_settings` (JSON text: the settings, the rejections, the not recognised list, the schema version, the notice kinds including `floors-unreadable` and `modes-unreadable`, and `appliedToVerdict` copied from `resolvedRules`). `product_id` lives only in its column. `none` is recorded only for a confirmed absence (`no-file`, `no-repository`, `no-product`) and for `not-read-test-mode`.
 - **Index.** The migration also creates an index on `(tenant_id, product_id, recorded_at)`; the only existing index is `gate_check_results_tenant_feature` on `(tenant_id, feature_slug, recorded_at)`.
 - **Store method.** `latestRuleFileHash(tenantId, productId)` returns `{ hash, recordedAt }` for the product's most recent row (`recorded_at` is the table's time column), scoped to the tenant, or nothing when the product has no row.
 - **Refused is not "Not recorded".** When gac-s10b1c refuses (unreadable or malformed) nothing is recorded, because the refusal comes before `runAndRecord`. The existing gac-s4 "Not recorded" notice (`Not recorded: the results of the rule checks for this stage could not be saved.`) means the read was fine and saving failed. The refusal message contains `this refusal stops the move on to the next stage`; the Not recorded notice never does.
@@ -43,9 +43,9 @@ So that **an outage, a missing file and a file in force are never confused in th
 
 **AC4:** Given a stage confirmed for a product with a readable valid file, When its rows are saved, Then each row carries `rule_file_state` `file` and `rule_file_hash` equal to the gac-s10a1 hash of the file.
 
-**AC5:** Given states `no-file` and `no-repository` (one row each), When rows are saved, Then `rule_file_state` is that state and `rule_file_hash` is `none`.
+**AC5:** Given states `no-file`, `no-repository` and `no-product` (one row each), When rows are saved, Then `rule_file_state` is that state and `rule_file_hash` is `none`.
 
-**AC6:** Given a journey with a product, When rows are saved, Then `product_id` is the product's id; and for a journey with no product it is null.
+**AC6:** Given a journey with a product, When rows are saved, Then `product_id` is the product's id; and for a journey with no product it is null and `rule_file_state` is `no-product`.
 
 **AC7:** Given a file with a rejected setting and an unknown key, When rows are saved, Then `applied_settings` holds the settings, the rejection (setting, value given, floor), the not recognised key and the schema version.
 
@@ -85,6 +85,7 @@ So that **an outage, a missing file and a file in force are never confused in th
 Run 1: 1-H2 (recorded status for unreadable): AC4 to AC6, AC10. 1-M4 (audit window and mapping): AC7 to AC9. 1-M5 (migration touchpoints, old rows): AC1, AC2, AC14.
 Run 2: 2-M8 (check-list touchpoint): AC14. 2-L4 (test-mode state): AC12. gac-s10a 2-L5 (floors and modes notices recorded): AC8. gac-s10c 2-M3 (no product column or query for the hash): AC6, AC13.
 Run 3 (`review/gac-s10b2-review-3.md`): 3-M2 (name the object, `recorded_at`): the object reference and AC13. 3-M3 (exact strings for the negative check): AC11. 3-L1 (index): AC3. 3-L3 (`product_id` duplicated): one source. 3-L4 (AC9 stale after c1a): AC9 says it is replaced. 3-M5 (size): split from the view stories. 3-M1 and 3-M4 (notice table, live read cost): gac-s10b2b.
+Run 4 (decisions.md, 2026-12-18): the new `no-product` state is recorded (AC5, AC6).
 Answered rather than fixed: none.
 
 ## Definition of Ready Pre-check

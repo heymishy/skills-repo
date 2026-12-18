@@ -20,11 +20,11 @@ So that **stage confirmations stay fast and one person's access can never hide a
 ## Architecture Constraints
 
 - ADR-013 and ADR-012 as in gac-s10b1a. The cache wraps `resolveTenantRules` (gac-s10b1a) in `src/web-ui/modules/tenant-rules-cache.js`.
-- **What is cached.** Per key: the normalised text, its hash, the state (`file`, `no-file` or `malformed`), the schema version and the read time. Effective settings are recomputed from the text on every use. The key is `JSON.stringify([tenantId, productId, owner, repo, path])`. Entries live 5 minutes on an injectable clock (`setClock(fn)`). Only a completed read is cached, including one that finds a malformed file (a stable fact about the text, kept until expiry or refresh). An `unreadable` result is never cached and never replaces a cached entry, from a normal read or a refresh. Concurrent misses for one key share one read (single flight).
-- **One person's access never hides another's lack of it.** The cache holds file text for the organisation; it does not prove the current person can read the repository. A per-person reachability record, keyed `JSON.stringify([tenantId, productId, owner, repo, login])`, holds the time this person's token last succeeded in reading the repository (the file fetch or the root listing) and is valid 60 seconds on the injectable clock. On a cache hit, a person with no valid record triggers one root listing with their own token inside the 1500 millisecond budget: a failure makes the result `unreadable` for that person (the move on is refused, gac-s10b1c) even though the file is cached; a success writes the record. The note and the file text are returned only to a person with a valid record. A person whose reachability check fails is told `unreadable` and sees no cached content. Cost: at most one extra GitHub request per person per product per minute.
+- **What is cached.** Per key: the normalised text, its hash, the state (`file`, `no-file` or `malformed`), the schema version and the read time. Effective settings are recomputed from the text on every use. The key is `JSON.stringify([tenantId, productId, owner, repo, path])`. Entries live 5 minutes on an injectable clock (`setClock(fn)`). Only a completed read is cached, including one that finds a malformed file (a stable fact about the text, kept until expiry or refresh). An `unreadable` result is never cached and never replaces a cached entry, from a normal read or a refresh. Concurrent misses for one key share one file read (single flight), but the shared read is only of the file text: a waiter never inherits the first caller's reachability or result. After the shared read each waiter runs the cache-hit path (reachability record, else one root listing with its own token); a shared `unreadable` result is not handed to waiters, and each waiter retries once with its own token. The second read always uses the caller's own token.
+- **One person's access never hides another's lack of it.** The cache holds file text for the organisation; it does not prove the current person can read the repository. A per-person reachability record, keyed `JSON.stringify([tenantId, productId, owner, repo, login])`, holds the time this person's token last succeeded in reading the repository (the file fetch or the root listing) and is valid 60 seconds on the injectable clock. On a cache hit, a person with no valid record triggers one root listing with their own token inside the 1500 millisecond budget: a failure makes the result `unreadable` for that person (the move on is refused, gac-s10b1c) even though the file is cached; a success writes the record. The note and the file text are returned only to a person with a valid record. A person whose reachability check fails is told `unreadable`, with the class of the listing failure (`repository-not-visible` for a 404, `fetch-failed`, `timeout`), and sees no cached content. An empty login never writes or reads a record (the check always lists), so a session with no login cannot vouch for others. Cost: at most one extra GitHub request per person per product per minute.
 - **Lag, stated honestly.** A confirmation can use a copy up to 5 minutes old in either direction: a file added or a number raised can take up to 5 minutes to apply (a cached `no-file` is the likeliest case), and a file removed or loosened up to 5 minutes to stop applying. A person on the same server also waits until a refresh is pressed or the entry expires. With several server machines the cache is per process, a refresh reaches one machine, and two machines can serve different versions for up to 5 minutes; the recorded hash (gac-s10b2a) says which was used. Accepted, recorded in decisions.md.
-- **Refresh route.** A state-changing POST `/gates/rules/refresh` guarded by `_csrf.csrfGuard` as `handlePostGateConfirm` is. Any signed-in person of the tenant may refresh a product of their own tenant; the product id must be a UUID of a product of that tenant, otherwise 404 (a product of another tenant answers the same 404, never revealing it exists). A refresh re-reads at once, limited to one refresh per product per 30 seconds. A failed refresh leaves the cached entry in place. The button and its notices are drawn by gac-s10b2b; until that story ships there is no button, and nothing in gac-s10b1c tells a person to press one.
-- Tenant isolation (product constraint 4) and MC-SEC-01 (mandatory security constraint on unsanitised text). Touchpoints: the route is registered in `src/web-ui/server.js` and handled in `src/web-ui/routes/gates.js`.
+- **Refresh route.** A state-changing POST `/gates/rules/refresh` guarded by `_csrf.csrfGuard` as `handlePostGateConfirm` is. Any signed-in person of the tenant may refresh a product of their own tenant; the product id must be a UUID of a product of that tenant, otherwise 404 (a product of another tenant answers the same 404, never revealing it exists). A refresh re-reads at once, limited to one refresh per product per 30 seconds. A failed refresh leaves the cached entry in place and does not start the 30-second window. Refresh requires the same non-viewer role as gate-confirm (`requireNonViewer` in `server.js`); a viewer is refused as gate-confirm refuses a viewer. The button and its notices are drawn by gac-s10b2b; until that story ships there is no button, and nothing in gac-s10b1c tells a person to press one.
+- The deadline uses the real clock, not `setClock`, so deadline tests use the fake server (gac-s10b1a). The likely later replacement for the per-person check is a conditional request on the file with the cached validator (it gives access check and freshness together; 304 answers do not count against GitHub's rate limit) but needs the reader to expose headers: noted, not a change now. Tenant isolation (product constraint 4) and MC-SEC-01 (mandatory security constraint on unsanitised text). Touchpoints: the route is registered in `src/web-ui/server.js` and handled in `src/web-ui/routes/gates.js`.
 
 ## Dependencies
 
@@ -41,11 +41,11 @@ So that **stage confirmations stay fast and one person's access can never hide a
 
 **AC4:** Given a malformed result was read, When the product is resolved again within 5 minutes, Then the cached malformed result is served without a new file fetch.
 
-**AC5:** Given ten concurrent resolutions for one key on a cold cache, When they run, Then the file adapter is called once.
+**AC5:** Given ten concurrent resolutions for one key on a cold cache by people who can read the repository, When they run, Then the file adapter is called once.
 
 **AC6:** Given two tenants on the same repository, and tenant and repository names that would concatenate to the same string, When each is resolved, Then each has its own cache entry and key.
 
-**AC7:** Given a colleague with repository access has warmed the cache and a person whose token cannot read the repository, When that person resolves the product, Then the state is `unreadable` for them and the result carries no text, note or settings.
+**AC7:** Given a colleague with repository access has warmed the cache and a person whose token cannot read the repository (the root listing answers not found), When that person resolves the product, Then the state is `unreadable` with class `repository-not-visible` and the result carries no text, note or settings; and with a listing failure of 5xx or a timeout the class is `fetch-failed` or `timeout`.
 
 **AC8:** Given a person whose reachability record is under 60 seconds old, When they resolve again, Then no root listing is made.
 
@@ -59,9 +59,17 @@ So that **stage confirmations stay fast and one person's access can never hide a
 
 **AC13:** Given a refresh POST with no valid CSRF token, When it is received, Then it is rejected and nothing is read.
 
-**AC14:** Given a refresh POST for a product of another tenant, When it is received, Then the answer is 404 and nothing is read.
+**AC14:** Given a refresh POST for a product of another tenant, and in a second row one whose product id is not a UUID, When it is received, Then the answer is 404 and nothing is read and no query is made.
 
-**AC15:** Given a refresh POST whose product id is not a UUID, When it is received, Then the answer is 404 and no query is made.
+**AC15:** Given a person with the viewer role, When they POST refresh, Then it is refused as gate-confirm refuses a viewer and nothing is read.
+
+**AC16:** Given ten concurrent resolutions of a warm cache where the first caller's token cannot read the repository and nine colleagues' tokens can, When they run, Then the first caller is `unreadable` and the nine are not refused (each runs its own reachability check).
+
+**AC17:** Given a shared read that ended `unreadable` for the first caller, When waiters resume, Then each waiter retries once with its own token and the retry result is its own.
+
+**AC18:** Given a session with an empty login, When it resolves a cached product twice, Then a root listing is made both times and no reachability record is written or read.
+
+**AC19:** Given a refresh that fails, When another refresh is posted immediately, Then it is not refused as too soon (a failed refresh does not start the window).
 
 ## Out of Scope
 
@@ -86,6 +94,7 @@ So that **stage confirmations stay fast and one person's access can never hide a
 Run 1: 1-M1 (cache semantics): all bullets and AC1 to AC6, AC10 to AC12. 1-L4 (key collision): AC6.
 Run 2: 2-M2 (tightening never lags is false): the lag paragraph. 2-M7 (CSRF, cross-tenant): AC13, AC14. 2-L6 (single flight): AC5.
 Run 3 (`review/gac-s10b1-review-3.md`): 3-M4 (shared cache hides a person's lack of access, note shown to people without access): the reachability paragraph and AC7 to AC9. 3-L1 (same-server wait): the lag paragraph. 3-L4 (refresh id not validated): AC15. 3-H2 (size): split. 3-M5 (who draws the button): gac-s10b2b draws it, stated in the refresh paragraph.
+Run 4 (`review/gac-s10b1b-review-4.md`): 4-M1 (single flight shares one person's token): the single flight rule and AC5, AC16, AC17. 4-M2 (class when the reachability listing fails): AC7. 4-M3 (empty login collapses to one key): AC18. 4-L1 (failed refresh and viewer): AC15, AC19. 4-L2 (per-person check weaknesses, conditional request as likely replacement): noted in the paragraph. 4-L3 (whose token the second read uses): the caller's, stated. 4-L4 (deadline uses the real clock): stated.
 Answered rather than fixed: none. The per-person reachability record is a new rule for the owner to see (decisions.md).
 
 ## Definition of Ready Pre-check
