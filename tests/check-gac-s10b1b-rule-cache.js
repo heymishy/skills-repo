@@ -784,6 +784,140 @@ test('N3 no token appears in a cache key, a value, a result or a log line', run(
   assert.ok(!/console\./.test(src), 'the cache module logs nothing');
 }));
 
+// ---- review follow-ups: no record is ever written on a failure path; keys; deadlines; races; the id gate ----
+test('R1 AC7 no reachability record follows a failed shared read or a failed retry', run(async () => {
+  const w = world();
+  const gate = heldReader(w, { 'tok-f': () => unr('fetch-failed'), 'tok-w': () => unr('timeout') });
+  const all = [person('f'), person('w')].map((p) => w.resolve(p));
+  while (w.readCalls.length === 0) await sleep(1);
+  await sleep(10);
+  gate.resolve();
+  await Promise.all(all);
+  w.rd.setReadTenantRulesFile(async (a) => { w.readCalls.push(a); return txt(GOOD_A); });
+  await w.resolve(alice);
+  w.check = () => unr('repository-not-visible');
+  assert.strictEqual((await w.resolve(person('f'))).state, 'unreadable');
+  assert.strictEqual((await w.resolve(person('w'))).state, 'unreadable');
+}));
+
+test('R2 AC7 a failed refresh writes no record for the person who pressed it', run(async () => {
+  const w = world();
+  await w.resolve(alice);
+  w.read = () => unr('fetch-failed');
+  await refresh(w, { session: { accessToken: 'tok-bob', login: 'bob' } });
+  w.check = () => unr('repository-not-visible');
+  assert.strictEqual((await w.resolve(bob)).state, 'unreadable');
+}));
+
+test('R3 AC7 a listing that throws writes no record', run(async () => {
+  const w = world();
+  await w.resolve(alice);
+  w.rd.setCheckRepositoryReadable(async () => { throw new Error('boom'); });
+  await w.resolve(bob);
+  w.rd.setCheckRepositoryReadable(async (a) => { w.checkCalls.push(a); return unr('repository-not-visible'); });
+  assert.strictEqual((await w.resolve(bob)).state, 'unreadable');
+}));
+
+test('R4 AC6 the same product id in two tenants has separate entries and separate records', run(async () => {
+  const w = world([
+    { product_id: PA, tenant_id: 'tenant-a', repo_provider: 'github', repo_owner: 'acme', repo_name: 'rules' },
+    { product_id: PA, tenant_id: 'tenant-b', repo_provider: 'github', repo_owner: 'acme', repo_name: 'rules' },
+  ]);
+  w.read = () => txt(w.readCalls.length === 1 ? GOOD_A : GOOD_B);
+  const inB = { journeyTenantId: 'tenant-b', sessionTenantId: 'tenant-b' };
+  assert.strictEqual((await w.resolve(alice)).note, 'NOTE-CANARY-A');
+  assert.strictEqual((await w.resolve(bob, inB)).note, 'NOTE-CANARY-B');
+  assert.strictEqual(w.readCalls.length, 2);
+  w.check = () => unr('repository-not-visible');
+  const out = await w.resolve(alice, inB);
+  assert.strictEqual(out.state, 'unreadable', 'alice of tenant-a never vouches for alice of tenant-b');
+  hasNoText(out, 'NOTE-CANARY-B');
+}));
+
+test('R5 AC6 a record for one repository is not a record for another', run(async () => {
+  const w = world();
+  await w.resolve(alice);
+  await w.resolve(alice, { productId: PA2 });
+  await w.resolve(bob);
+  w.check = () => unr('repository-not-visible');
+  const out = await w.resolve(bob, { productId: PA2 });
+  assert.strictEqual(out.state, 'unreadable', 'bob has a record for the first repository only');
+  assert.strictEqual(w.checkCalls.length, 2);
+}));
+
+test('R6 the budgets are 1500 ms from the start of each read and each listing', run(async () => {
+  const w = world();
+  const before = Date.now();
+  await w.resolve(alice);
+  await w.resolve(bob);
+  const after = Date.now();
+  [w.readCalls[0], w.checkCalls[0]].forEach((c) => assert.ok(c.deadline >= before + 1495 && c.deadline <= after + 1505, 'deadline ' + (c.deadline - before)));
+}));
+
+test('R7 a slow earlier read never overwrites the entry a refresh stored', run(async () => {
+  const w = world();
+  const gate = deferred();
+  w.rd.setReadTenantRulesFile(async (a) => { w.readCalls.push(a); if (w.readCalls.length === 1) { await gate.promise; return txt(GOOD_A); } return txt(GOOD_B); });
+  const slow = w.resolve(alice);
+  while (w.readCalls.length < 1) await sleep(1);
+  const out = await refresh(w, { session: { accessToken: 'tok-bob', login: 'bob' } });
+  assert.strictEqual(loc(out), '/gates?product=' + PA + '&refresh=ok');
+  gate.resolve();
+  await slow;
+  const after = await w.resolve(bob);
+  assert.strictEqual(after.note, 'NOTE-CANARY-B');
+  assert.strictEqual(w.readCalls.length, 2);
+}));
+
+test('R8 a caller that arrives after a waiter stored its entry is not reading again', run(async () => {
+  const w = world();
+  const gate = heldReader(w, { 'tok-f': () => unr('fetch-failed'), 'tok-w1': () => txt(GOOD_A), 'tok-w2': () => txt(GOOD_A) });
+  const all = [person('f'), person('w1')].map((p) => w.resolve(p));
+  while (w.readCalls.length === 0) await sleep(1);
+  await sleep(10);
+  gate.resolve();
+  await Promise.all(all);
+  const n = w.readCalls.length;
+  await w.resolve(person('w2'));
+  assert.strictEqual(w.readCalls.length, n);
+}));
+
+test('R9 AC14 only a whole UUID passes the id gate', run(async () => {
+  for (const bad of ['x' + PA, PA + 'x', PA.replace(/-/g, ''), '11111111-zzzz-4111-8111-111111111111', '11111111-1111-4111-8111-1111111111111', ' ' + PA, PA + '\n', PA + '&refresh=ok', 'a\r\nSet-Cookie: x=1']) {
+    const w = world();
+    const res = await refresh(w, { body: { _csrf: 'c', product: bad } });
+    assert.strictEqual(res.status, 404, JSON.stringify(bad));
+    assert.strictEqual(w.statements.length, 0);
+  }
+  const w = world();
+  const res = await refresh(w, { body: { _csrf: 'c', product: PA.toUpperCase() } });
+  assert.notStrictEqual(res.status, 404, 'an upper case UUID is a UUID');
+}));
+
+test('R10 AC15 the route returns after the role gate refuses (source scan of the registration)', () => {
+  const server = strip(fs.readFileSync(P('src/web-ui/server.js'), 'utf8'));
+  const at = server.indexOf("pathname === '/gates/rules/refresh' && req.method === 'POST'");
+  const branch = server.slice(at, server.indexOf('} else if', at + 10));
+  assert.ok(branch.indexOf('if (!_rnvOk) return;') !== -1);
+  assert.ok(branch.indexOf('if (!_rnvOk) return;') < branch.indexOf('handlePostRulesRefresh('));
+});
+
+test('R11 AC20 the tenant and the token come from the session, never from the form', run(async () => {
+  const w = world();
+  const res = await refresh(w, { body: { _csrf: 'c', product: PB, tenant: 'tenant-b', tenantId: 'tenant-b' } });
+  assert.strictEqual(res.status, 404);
+  assert.deepStrictEqual(w.statements[0].params, [PB, 'tenant-a']);
+  const ok = await refresh(w, { body: { _csrf: 'c', product: PA, token: 'tok-evil', login: 'evil' } });
+  assert.strictEqual(loc(ok), '/gates?product=' + PA + '&refresh=ok');
+  assert.strictEqual(w.readCalls[0].token, 'tok-alice');
+}));
+
+test('R12 the 404 carries the nosniff header', run(async () => {
+  const w = world();
+  const res = await refresh(w, { body: { _csrf: 'c', product: 'abc' } });
+  assert.strictEqual(res.headers['X-Content-Type-Options'], 'nosniff');
+}));
+
 // ---- runner ----
 (async () => {
   console.info = () => {}; // the CSRF guard logs one line per check
