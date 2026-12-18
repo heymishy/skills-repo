@@ -401,6 +401,13 @@ function runTests() {
       const r = await h.relay();
       assert.strictEqual(r.body.error, 'advance-failed');
       assert.strictEqual(r.body.reason, undefined);
+      // Another error value that carries a string message is not passed through either (review finding LOW-1).
+      h.journey.handlePostGateConfirm = async (req, res) => { res.writeHead(502, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'artefact-commit-failed', message: 'x' })); };
+      const r2 = await h.relay();
+      assert.strictEqual(r2.status, 502);
+      assert.strictEqual(r2.body.error, 'advance-failed');
+      assert.strictEqual(r2.body.reason, undefined);
+      assert.strictEqual(r2.body.detail, JSON.stringify({ error: 'artefact-commit-failed', message: 'x' }));
     } finally { h.journey.handlePostGateConfirm = real; }
   });
   test('I10 AC3 the relay branches for other failures are unchanged', async () => {
