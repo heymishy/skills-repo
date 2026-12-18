@@ -89,4 +89,4 @@ function build() {
   return { floors: f.floors, platformModes: m.modes, notices: found };
 }
 
-module.exports = { loadPlatformFloors, LAST_RESORT, STAGE_NAMES, readModesFile, setPlatformDir, setModesPath, getModesPath, resetPlatformCache };
+module.exports = { loadPlatformFloors, LAST_RESORT, STAGE_NAMES, MIN_FLOOR, MAX_FLOOR, readModesFile, setPlatformDir, setModesPath, getModesPath, resetPlatformCache };
