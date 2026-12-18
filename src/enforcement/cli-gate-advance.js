@@ -214,9 +214,13 @@ async function gateAdvance(featureSlug, storyId, gateName, artefactPath, rawFiel
 
   // AC1: run the gate validation — if non-zero, propagate and do not touch state
   var context = gateName === 'branch-complete' ? recordContext(featureSlug, storyId, repoRoot) : undefined;
-  var valResult = validate(artefactPath, gateName, repoRoot, context);
+  // gac-s10c1b: only the threshold gates read the working copy rule file; settings travel in the fifth parameter, never in
+  // context. An unreadable or malformed file fails closed before validate runs, so the state file is never touched.
+  var rules = require('./working-copy-rules').thresholdRules(gateName, repoRoot);
+  if (rules.refusal) return rules.refusal;
+  var valResult = validate(artefactPath, gateName, repoRoot, context, rules.settings);
   if (valResult.exitCode !== 0) {
-    return valResult;
+    return rules.decorate(valResult);
   }
 
   // AC2: validation passed — advance pipeline-state fields
@@ -276,7 +280,7 @@ async function gateAdvance(featureSlug, storyId, gateName, artefactPath, rawFiel
     }
   }
 
-  return advanceResult;
+  return rules.decorate(advanceResult);
 }
 
 module.exports = { gateAdvance };
