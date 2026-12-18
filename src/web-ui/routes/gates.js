@@ -16,6 +16,7 @@ const { buildPicture } = require('../modules/gates-picture');
 const { drawWide, drawNarrow, DIAGRAM_CSS, KIND_LABEL } = require('../modules/gates-svg');
 const { gateId, buildPanel, renderPanel, PANEL_CSS, NOT_FOUND } = require('../modules/gates-panel');
 const { createRuleFileReader } = require('../modules/rule-file-reader');
+const { refreshTenantRules } = require('../modules/tenant-rules');
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
@@ -300,4 +301,49 @@ async function handleGetRuleFile(req, res, pool, deps) {
   await sendPage(req, res, pool, out.status, await shellOptions(req, session, pool, 'Rule file', ['Gates', 'Rule file'], body));
 }
 
-module.exports = { handleGetGates, handleGetRuleFile, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+// The fixed class names a failed refresh may name in the redirect; anything else is shown as fetch-failed, never echoed.
+const REFRESH_CLASSES = new Set(['repository-not-visible', 'fetch-failed', 'timeout', 'not-a-file', 'reader-not-wired', 'tenant-mismatch', 'product-not-found', 'lookup-failed', 'provider-unsupported']);
+
+function redirectTo(res, location) {
+  res.writeHead(303, { Location: location });
+  res.end();
+}
+
+/**
+ * POST /gates/rules/refresh (gac-s10b1b; behind authGuard and requireNonViewer in server.js). Re-reads a product's
+ * rule file at once, with this person's own token, limited to one refresh per product per 30 seconds. The product id
+ * arrives in the form field `product`. Every outcome is a 303 redirect to /gates?product=<id>&refresh=<outcome>, except a
+ * product id that is not a UUID or not this tenant's product (404, the same answer for both).
+ */
+async function handlePostRulesRefresh(req, res, pool) {
+  if (!req.session || !req.session.accessToken) {
+    res.writeHead(302, { Location: '/auth/github' });
+    res.end();
+    return;
+  }
+  const csrfOk = await _csrf.csrfGuard(req, res);
+  if (!csrfOk) return;
+  const session = req.session;
+  const raw = req.body && typeof req.body.product === 'string' ? req.body.product : '';
+  const notFound = () => {
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+    res.end('Not found');
+  };
+  if (!UUID_PATTERN.test(raw)) { notFound(); return; }
+  let out;
+  try {
+    out = await refreshTenantRules({ pool, sessionTenantId: session.tenantId, productId: raw, token: session.accessToken, login: session.login });
+  } catch (_) {
+    out = { outcome: 'failed', class: 'fetch-failed' };
+  }
+  if (out.outcome === 'not-found') { notFound(); return; }
+  const base = '/gates?product=' + raw + '&refresh=';
+  if (out.outcome === 'failed') {
+    redirectTo(res, base + 'failed&class=' + (REFRESH_CLASSES.has(out.class) ? out.class : 'fetch-failed'));
+    return;
+  }
+  redirectTo(res, base + (out.outcome === 'ok' || out.outcome === 'too-soon' || out.outcome === 'no-repository' ? out.outcome : 'failed&class=fetch-failed'));
+}
+
+module.exports = { handleGetGates, handleGetRuleFile, handlePostRulesRefresh, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };

@@ -11,6 +11,7 @@ const { loadPlatformFloors } = require('../../enforcement/platform-floors');
 const { getProductRepoForTenant } = require('./product-repo');
 const { getDbPool } = require('../adapters/export-data-source');
 const reader = require('../adapters/tenant-rules-reader');
+const cache = require('./tenant-rules-cache');
 
 const DEADLINE_MS = 1500;
 const READ_CLASSES = new Set(['repository-not-visible', 'fetch-failed', 'timeout', 'not-a-file', 'reader-not-wired']);
@@ -40,7 +41,8 @@ function build(platform, state, fields) {
   };
 }
 
-async function resolveTenantRules(input) {
+// meta is set only by a refresh: it receives { outcome: 'ok' | 'too-soon' | 'failed', class } (gac-s10b1b).
+async function run(input, meta) {
   const args = input || {};
   const log = typeof args.log === 'function' ? args.log : defaultLog;
   const platform = loadPlatformFloors();
@@ -84,15 +86,23 @@ async function resolveTenantRules(input) {
   if (!row.repo_owner || !row.repo_name) return build(platform, 'no-repository', { settings: platformSettings() });
   if (row.repo_provider !== null && String(row.repo_provider).toLowerCase() !== 'github') return refuse('provider-unsupported');
 
-  // (5) The read, with one deadline from its start.
+  // (5) The read, with one deadline from its start, through the cache (gac-s10b1b): the product lookup above is never cached.
   if (!reader.isReaderWired()) return refuse('reader-not-wired');
-  const readAt = Date.now();
-  let result;
-  try {
-    result = await reader.readTenantRulesFile({ owner: row.repo_owner, repo: row.repo_name, token: args.token, deadline: readAt + DEADLINE_MS });
-  } catch (err) {
-    return refuse(reader.classifyReadError(err));
+  const ctx = {
+    reader, tenantId, productId: args.productId, owner: row.repo_owner, repo: row.repo_name, path: reader.RULES_FILE_PATH,
+    token: args.token, login: args.login, deadlineMs: DEADLINE_MS
+  };
+  let got;
+  if (meta) {
+    const out = await cache.refreshRules(ctx);
+    if (out.outcome === 'too-soon') { meta.outcome = 'too-soon'; return refuse('fetch-failed'); }
+    got = out.outcome === 'ok' ? out : { completed: false, result: out.result };
+    meta.outcome = out.outcome;
+  } else {
+    got = await cache.getRules(ctx);
   }
+  const readAt = got.completed ? got.readAt : Date.now();
+  const result = got.result;
   if (!result || typeof result !== 'object') return refuse('fetch-failed');
 
   if (result.outcome === 'unreadable') return refuse(READ_CLASSES.has(result.class) ? result.class : 'fetch-failed');
@@ -119,4 +129,23 @@ async function resolveTenantRules(input) {
   return refuse('fetch-failed');
 }
 
-module.exports = { resolveTenantRules };
+const resolveTenantRules = (input) => run(input, null);
+
+// The refresh route's entry: re-reads at once (limited per product) and says what happened. 'not-found' covers a product
+// that is not this tenant's, so the route can answer the same 404 for both.
+async function refreshTenantRules(input) {
+  const meta = {};
+  const resolved = await run(input, meta);
+  if (meta.outcome === 'too-soon') return { outcome: 'too-soon' };
+  if (meta.outcome === 'ok' && resolved.state !== 'unreadable') return { outcome: 'ok' };
+  if (resolved.state === 'no-repository') return { outcome: 'no-repository' };
+  if (resolved.state === 'no-product') return { outcome: 'not-found' };
+  if (resolved.state === 'not-read-test-mode') return { outcome: 'failed', class: 'reader-not-wired' };
+  if (resolved.state === 'unreadable') {
+    if (resolved.class === 'product-not-found') return { outcome: 'not-found' };
+    return { outcome: 'failed', class: resolved.class };
+  }
+  return { outcome: 'failed', class: 'fetch-failed' };
+}
+
+module.exports = { resolveTenantRules, refreshTenantRules };
