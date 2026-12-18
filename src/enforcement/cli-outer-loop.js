@@ -523,14 +523,6 @@ function checkDefinitionOfDone(resolved, mark) {
   return { exitCode: EXIT.OK, stdout: 'validate OK: definition-of-done — 0 violations found', stderr: '' };
 }
 
-/**
- * Validate an artefact against a gate.
- *
- * @param {string} artefactPath - Path to the artefact (absolute or relative to repoRoot)
- * @param {string} gateName     - Gate to validate against (e.g. 'definition-of-ready')
- * @param {string} repoRoot     - Absolute path to the repository root
- * @returns {{ exitCode: number, stdout: string, stderr: string }}
- */
 // gac-s10a2: the minimums the two threshold validators use. `settings` ({ acceptanceCriteriaMinimum, givenWhenThenMinimum })
 // is optional. A value that is not an integer from MIN_FLOOR to MAX_FLOOR becomes the platform floor from the loader; a valid
 // value below the floor is raised to it, so a direct caller cannot go below the platform. Validators take no modes.
@@ -545,6 +537,14 @@ function resolveMinimums(settings) {
   };
 }
 
+/**
+ * Validate an artefact against a gate.
+ *
+ * @param {string} artefactPath - Path to the artefact (absolute or relative to repoRoot)
+ * @param {string} gateName     - Gate to validate against (e.g. 'definition-of-ready')
+ * @param {string} repoRoot     - Absolute path to the repository root
+ * @returns {{ exitCode: number, stdout: string, stderr: string }}
+ */
 // context (ils-s1): from gate-advance only, the story and feature being advanced.
 // settings (gac-s10a2): read only by definition-complete, definition-of-ready and dor-signed-off; every other gate ignores it.
 function validate(artefactPath, gateName, repoRoot, context, settings) {

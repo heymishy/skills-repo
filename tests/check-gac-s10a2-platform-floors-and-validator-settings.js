@@ -744,5 +744,50 @@ test('T81 the rule version differs from the one recorded in the frozen fixture',
   assert.notStrictEqual(web().ruleVersion(), fixture().oldRuleVersion);
 });
 
+// ── Review follow-up: a returned result is a copy, and a leading byte order mark is tolerated ──
+
+test('T82 loadPlatformFloors returns a copy: mutating a result changes neither the cache nor the next load', () => {
+  withPlatform({}, () => {
+    const fresh = JSON.parse(JSON.stringify(pf().loadPlatformFloors()));
+    const first = pf().loadPlatformFloors();
+    first.floors.acceptanceCriteriaMinimum = 99;
+    delete first.floors.givenWhenThenMinimum;
+    first.floors.extra = ['x'];
+    first.platformModes.discovery = 'block';
+    delete first.platformModes.definition;
+    first.platformModes.added = { nested: [1] };
+    first.notices.push({ kind: 'forged', text: 'x' });
+    const second = pf().loadPlatformFloors();
+    assert.deepStrictEqual(second, fresh);
+    second.notices.push({ kind: 'forged' });
+    assert.deepStrictEqual(pf().loadPlatformFloors(), fresh);
+    pf().resetPlatformCache();
+    assert.deepStrictEqual(pf().loadPlatformFloors(), fresh, 'equal to a fresh read from disk');
+  });
+  // a result with notices: the notices array and its entries are copies too
+  withPlatform({ floors: '{not json' }, () => {
+    const a = pf().loadPlatformFloors();
+    a.notices[0].text = 'changed';
+    a.notices.length = 0;
+    assert.strictEqual(pf().loadPlatformFloors().notices[0].text, "the platform's own floors file could not be read; the last resort values 3, 3 and block are in force");
+  });
+});
+
+test('T83 a floors file and a modes file that start with a byte order mark load normally; garbage before the JSON still fails closed', () => {
+  const BOM = '﻿';
+  withPlatform({ floors: BOM + JSON.stringify(floorsOf(5, 6)), modes: BOM + modesFile(stagesWith({ definition: 'block' })) }, () => {
+    const r = pf().loadPlatformFloors();
+    assert.deepStrictEqual(r.floors, floorsOf(5, 6));
+    assert.deepStrictEqual(r.platformModes, stagesWith({ definition: 'block' }));
+    assert.deepStrictEqual(r.notices, []);
+  });
+  withPlatform({ floors: 'x' + JSON.stringify(floorsOf(5, 6)), modes: 'x' + modesFile(stagesWith({ definition: 'warn' })) }, () => {
+    const r = pf().loadPlatformFloors();
+    assert.deepStrictEqual(r.floors, LAST);
+    assert.deepStrictEqual(r.platformModes, ALL_BLOCK);
+    assert.deepStrictEqual(notices(r).sort(), ['floors-unreadable', 'modes-unreadable']);
+  });
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed > 0 ? 1 : 0);
