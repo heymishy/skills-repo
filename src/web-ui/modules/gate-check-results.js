@@ -70,6 +70,19 @@ function readCheckModes(file) {
   return readModesFile(file || getModesPath(), Object.keys(STAGE_GATES));
 }
 
+// The mode for a stage and the sentence explaining an unreadable modes file (or null). Settings present: the mode is
+// settings.modes[stage] and the sentence is the text of the modes-unreadable notice. No settings: the one modes reader.
+function effectiveModeFor(stage, rules) {
+  const settings = rules && typeof rules === 'object' ? rules.settings : null;
+  const given = settings && settings.modes ? settings.modes[stage] : undefined;
+  if (given === 'warn' || given === 'block') {
+    const notice = Array.isArray(rules.notices) ? rules.notices.find((n) => n && n.kind === 'modes-unreadable') : null;
+    return { mode: given, problem: notice && typeof notice.text === 'string' ? notice.text : null };
+  }
+  const modes = readCheckModes();
+  return { mode: modes.modes[stage], problem: modes.problem };
+}
+
 // ── Rule version ─────────────────────────────────────────────────────────────
 
 // A short hash of the validator's source, so it changes whenever the validator does. It hashes the whole validator
@@ -203,10 +216,13 @@ async function runAndRecord(args) {
     return { ran: true, validatorError: true, recorded: false, failed: [], mode: null };
   }
   if (!validation || !Array.isArray(validation.checks)) return { ran: false };
-  const modes = readCheckModes();
-  const mode = modes.modes[args.stage];
+  // gac-s10c2: the mode acted on is the effective mode already worked out in rules.settings.modes (the stricter of the platform's
+  // and the organisation's, never weaker than the platform's). The modes file is read here only when there are no settings; the
+  // problem sentence then comes from the resolver's own modes-unreadable notice.
+  const effective = effectiveModeFor(args.stage, args.rules);
+  const mode = effective.mode;
   const failed = validation.checks.filter((c) => c.result === 'fail');
-  const outcome = { ran: true, validation, mode, modeProblem: modes.problem, failed, recorded: false };
+  const outcome = { ran: true, validation, mode, modeProblem: effective.problem, failed, recorded: false };
   for (let i = 0; i < failed.length && !outcome.orgSentence; i++) outcome.orgSentence = thresholdSentence(failed[i].detail, args.rules);
   try {
     await saveResults(buildRows({

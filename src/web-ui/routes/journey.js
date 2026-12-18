@@ -2927,7 +2927,7 @@ async function handlePostGateConfirm(req, res, pool) {
         return;
       }
       res.writeHead(422, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'validation-failed', exitCode: validateResult.exitCode, detail: _failureText, gateUrl: _gateUrl, gateName: 'Definition of ready, rule gate' }));
+      res.end(JSON.stringify({ error: 'validation-failed', mode: 'block', exitCode: validateResult.exitCode, detail: _failureText, gateUrl: _gateUrl, gateName: 'Definition of ready, rule gate' }));
       return;
     }
   }

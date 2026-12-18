@@ -387,7 +387,7 @@ test('AC3 a stage whose mode is block (a modes file that could not be read) refu
     assert.strictEqual(res._status, 422);
     const body = JSON.parse(res._body);
     assert.strictEqual(body.error, 'validation-failed');
-    assert.ok(/check-modes/.test(body.detail), 'it says the modes file was the reason');
+    assert.ok(/modes file could not be read/.test(body.detail), 'it says the modes file was the reason');
     assert.ok(/already recorded as complete/.test(body.detail), 'it says the stage was already recorded as complete');
     assert.ok((await read()).some((r) => r.result === 'fail' && r.mode === 'block'));
   } finally { results().setModesPath(null); }
