@@ -30,7 +30,7 @@ So that **our stricter stages are real, for our organisation only, and definitio
 
 ## Dependencies
 
-- **Upstream:** gac-s10a2, gac-s10c1a
+- **Upstream:** gac-s10a2, gac-s10c1a, gac-s10c1b (its fixtures are reused in AC10)
 - **Downstream:** gac-s10c4a, gac-s11
 
 ## Acceptance Criteria
