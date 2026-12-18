@@ -7,6 +7,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { findStory } = require('./cli-advance');
+const { loadPlatformFloors, MIN_FLOOR, MAX_FLOOR } = require('./platform-floors');
 
 // gav-s1: 'definition-of-ready' kept as a permanent alias of the canonical
 // 'dor-signed-off' name (src/enforcement/gate-map.js) -- both route through
@@ -211,11 +212,11 @@ function checkBenefitMetricActive(resolved, mark) {
 }
 
 // ── gav-s1: definition-complete (AC4) ────────────────────────────────────────
-function validateDefinitionComplete(resolved) {
-  return withChecks(DEFINITION_CHECKS, (mark) => checkDefinitionComplete(resolved, mark));
+function validateDefinitionComplete(resolved, minimums) {
+  return withChecks(DEFINITION_CHECKS, (mark) => checkDefinitionComplete(resolved, mark, minimums));
 }
 
-function checkDefinitionComplete(resolved, mark) {
+function checkDefinitionComplete(resolved, mark, minimums) {
   let content;
   try {
     content = fs.readFileSync(resolved, 'utf8');
@@ -226,8 +227,8 @@ function checkDefinitionComplete(resolved, mark) {
   let acCount = 0;
   const acMarkerRe = /\*\*AC(\d+):\*\*/g;
   while (acMarkerRe.exec(content) !== null) acCount++;
-  if (acCount < 3) {
-    return { exitCode: EXIT.DEFINITION_COMPLETE, stdout: '', stderr: `DEFINITION_COMPLETE FAIL: minimum 3 ACs required, found ${acCount}` };
+  if (acCount < minimums.acceptanceCriteriaMinimum) {
+    return { exitCode: EXIT.DEFINITION_COMPLETE, stdout: '', stderr: `DEFINITION_COMPLETE FAIL: minimum ${minimums.acceptanceCriteriaMinimum} ACs required, found ${acCount}` };
   }
 
   mark('out-of-scope');
@@ -522,6 +523,20 @@ function checkDefinitionOfDone(resolved, mark) {
   return { exitCode: EXIT.OK, stdout: 'validate OK: definition-of-done — 0 violations found', stderr: '' };
 }
 
+// gac-s10a2: the minimums the two threshold validators use. `settings` ({ acceptanceCriteriaMinimum, givenWhenThenMinimum })
+// is optional. A value that is not an integer from MIN_FLOOR to MAX_FLOOR becomes the platform floor from the loader; a valid
+// value below the floor is raised to it, so a direct caller cannot go below the platform. Validators take no modes.
+function resolveMinimums(settings) {
+  const floors = loadPlatformFloors().floors;
+  const pick = (value, floor) => (Number.isInteger(value) && value >= MIN_FLOOR && value <= MAX_FLOOR ? Math.max(value, floor) : floor);
+  const given = settings && typeof settings === 'object' ? settings : {};
+  return {
+    acceptanceCriteriaMinimum: pick(given.acceptanceCriteriaMinimum, floors.acceptanceCriteriaMinimum),
+    givenWhenThenMinimum: pick(given.givenWhenThenMinimum, floors.givenWhenThenMinimum),
+    floors,
+  };
+}
+
 /**
  * Validate an artefact against a gate.
  *
@@ -531,7 +546,8 @@ function checkDefinitionOfDone(resolved, mark) {
  * @returns {{ exitCode: number, stdout: string, stderr: string }}
  */
 // context (ils-s1): from gate-advance only, the story and feature being advanced.
-function validate(artefactPath, gateName, repoRoot, context) {
+// settings (gac-s10a2): read only by definition-complete, definition-of-ready and dor-signed-off; every other gate ignores it.
+function validate(artefactPath, gateName, repoRoot, context, settings) {
   // ── Path traversal guard (OWASP A01) ───────────────────────────────────────
   const resolved = path.isAbsolute(artefactPath)
     ? path.resolve(artefactPath)
@@ -561,16 +577,17 @@ function validate(artefactPath, gateName, repoRoot, context) {
   // a separate implementation).
   if (gateName === 'discovery-approved')    return validateDiscoveryApproved(resolved);
   if (gateName === 'benefit-metric-active') return validateBenefitMetricActive(resolved);
-  if (gateName === 'definition-complete')   return validateDefinitionComplete(resolved);
+  if (gateName === 'definition-complete')   return validateDefinitionComplete(resolved, resolveMinimums(settings));
   if (gateName === 'test-plan-complete')    return validateTestPlanComplete(resolved, repoRoot);
   if (gateName === 'branch-complete')       return validateBranchComplete(resolved, repoRoot, context);
   if (gateName === 'definition-of-done')    return validateDefinitionOfDone(resolved);
 
-  return withChecks(DOR_CHECKS, (mark, skip) => checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark, skip));
+  const minimums = resolveMinimums(settings);
+  return withChecks(DOR_CHECKS, (mark, skip) => checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark, skip, minimums));
 }
 
 // gac-s4: the definition of ready checks H1 to H9, unchanged, now told which check is running.
-function checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark, skip) {
+function checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark, skip, minimums) {
   // ── H1: story artefact exists (embedded scan) ───────────────────────────────
   let content;
   try {
@@ -601,6 +618,16 @@ function checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark,
   // If no header-format story reference exists, H2-H9 are not applicable.
   const storyHeaderMatch = STORY_REF_HEADER_RE.exec(content);
   if (!storyHeaderMatch) {
+    // gac-s10a2 (owner decision, option b): with no header there is no story to count, so the organisation's minimum cannot be
+    // checked. That fails only when the effective minimum is above the platform floor; at the floor the skip is unchanged.
+    if (minimums.acceptanceCriteriaMinimum > minimums.floors.acceptanceCriteriaMinimum || minimums.givenWhenThenMinimum > minimums.floors.givenWhenThenMinimum) {
+      mark('H2');
+      return {
+        exitCode: EXIT.H2,
+        stdout: '',
+        stderr: "H2 FAIL: the definition-of-ready artefact has no story reference header, so the organisation's minimum cannot be checked",
+      };
+    }
     DOR_CHECKS.slice(1).forEach(skip);
     return {
       exitCode: EXIT.OK,
@@ -640,11 +667,11 @@ function checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark,
       acMarkers.push({ n: parseInt(m[1], 10), pos: m.index });
     }
 
-    if (acMarkers.length < 3) {
+    if (acMarkers.length < minimums.acceptanceCriteriaMinimum) {
       return {
         exitCode: EXIT.H2,
         stdout: '',
-        stderr: `H2 FAIL: minimum 3 ACs required, found ${acMarkers.length}`,
+        stderr: `H2 FAIL: minimum ${minimums.acceptanceCriteriaMinimum} ACs required, found ${acMarkers.length}`,
       };
     }
 
@@ -657,11 +684,11 @@ function checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark,
         gwtCount++;
       }
     }
-    if (gwtCount < 3) {
+    if (gwtCount < minimums.givenWhenThenMinimum) {
       return {
         exitCode: EXIT.H2,
         stdout: '',
-        stderr: `H2 FAIL: fewer than 3 ACs in Given/When/Then format (found ${gwtCount})`,
+        stderr: `H2 FAIL: fewer than ${minimums.givenWhenThenMinimum} ACs in Given/When/Then format (found ${gwtCount})`,
       };
     }
   }
