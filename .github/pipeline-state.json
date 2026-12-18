@@ -53863,22 +53863,27 @@
               "id": "gac-s10a2",
               "slug": "gac-s10a2",
               "name": "Platform floors, the loader and the validators reading their numbers",
-              "stage": "definition-of-ready",
+              "stage": "definition-of-done",
               "health": "green",
               "acTotal": 18,
-              "acVerified": 0,
-              "updatedAt": "2026-12-18T04:57:56.690Z",
+              "acVerified": 18,
+              "updatedAt": "2026-12-18T10:12:40.122Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "reviewStatus": "passed",
               "highFindings": 0,
               "testPlan": {
                 "status": "written",
-                "totalTests": 89,
-                "passing": 0,
+                "totalTests": 96,
+                "passing": 96,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10a2-test-plan.md"
               },
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "prStatus": "merged",
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1206",
+              "verifyStatus": "passed",
+              "dodStatus": "complete",
+              "releaseReady": true
             },
             {
               "id": "gac-s10b1a",
