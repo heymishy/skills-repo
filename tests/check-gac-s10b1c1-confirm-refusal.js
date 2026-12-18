@@ -284,7 +284,18 @@ test('T21 AC5 malformed: one rule_file_malformed event line carrying the reason'
   assert.strictEqual(r.events.length, 1);
   assert.strictEqual(r.events[0].event, 'rule_file_malformed');
   assert.strictEqual(r.events[0].reason, 'not valid JSON');
+  assert.deepStrictEqual(Object.keys(r.events[0]).sort(), ['event', 'reason', 'stage'], 'the event carries only its name, reason and stage');
   assertCleanLog(r);
+});
+test('T64 AC3 a resolver that throws is refused (fail closed, 503), never passed', async () => {
+  const saved = tenantRules.resolveTenantRules;
+  tenantRules.resolveTenantRules = async () => { throw new Error('boom'); };
+  try {
+    const r = await confirm({});
+    assert.strictEqual(r.status, 503, r.text);
+    assert.strictEqual(refuseBody(r).detail, 'lookup-failed');
+    assert.strictEqual(runCalls.length, 0);
+  } finally { tenantRules.resolveTenantRules = saved; }
 });
 test('T22 AC5 fetch-failed: one rule_file_unreadable event line carrying the class', async () => {
   const r = await confirm({ row: 'fetch-failed' });

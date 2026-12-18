@@ -2628,7 +2628,9 @@ function _logRuleFileEvent(event) {
 // Only the states unreadable and malformed refuse; every other state proceeds.
 async function _readRulesForJourney(req, journey, stage, pool) {
   if (!stage || !Object.prototype.hasOwnProperty.call(_gateChecks.STAGE_GATES, stage)) return { rules: undefined, refusal: null };
-  var rules = await _tenantRules.resolveTenantRules({
+  var rules;
+  try {
+    rules = await _tenantRules.resolveTenantRules({
     journeyTenantId: journey.tenantId || null,
     sessionTenantId: req.session.tenantId || null,
     productId: journey.productId || null,
@@ -2640,7 +2642,11 @@ async function _readRulesForJourney(req, journey, stage, pool) {
     log: function (e) {
       if (e && e.reason === 'tenant-mismatch') _logRuleFileEvent({ event: 'rule_file_unreadable', class: 'tenant-mismatch', reason: 'tenant-mismatch', stage: stage });
     }
-  });
+    });
+  } catch (_resolveErr) {
+    // Fail closed: a resolver that throws is a platform fault, refused like any other lookup fault (never a silent pass).
+    rules = { state: 'unreadable', class: 'lookup-failed' };
+  }
   if (rules && rules.state === 'unreadable') {
     var row = _RULE_FILE_UNREADABLE[rules.class] || _RULE_FILE_UNREADABLE['fetch-failed'];
     var cls = _RULE_FILE_UNREADABLE[rules.class] ? rules.class : 'fetch-failed';
