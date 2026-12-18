@@ -2661,9 +2661,26 @@ async function _readRulesForJourney(req, journey, stage, pool) {
   return { rules: rules, refusal: null };
 }
 
-function _sendRuleFileRefusal(res, refusal) {
-  res.writeHead(refusal.status, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify(refusal.body));
+// gac-s10b1c2: a browser (Accept: text/html) from the journey form gets a titled page with the escaped message and a back link,
+// sent with the refusal's own status; every other caller (the board relay, a script) still gets the JSON body. The shared
+// navigation wrapper is used when a pool is available, as the definition of ready page does (web-ui-patterns.md).
+async function _sendRuleFileRefusal(req, res, refusal, pool) {
+  var wantsPage = /text\/html/.test(String((req && req.headers && req.headers.accept) || ''));
+  if (!wantsPage) {
+    res.writeHead(refusal.status, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(refusal.body));
+    return;
+  }
+  var render = pool && req.session ? function (o) { return _renderShellWithNav(pool, req.session.tenantId, Object.assign({ active: 'journey' }, o)); } : function (o) { return Promise.resolve(renderShell(o)); };
+  var html = await render({
+    title: 'Rule file refused',
+    user: { login: (req.session && req.session.login) || '' },
+    bodyContent: '<div class="sw-page-content"><h1>The rule file stopped this stage moving on</h1>' +
+      '<p>' + escHtml(String(refusal.body.message || '')) + '</p>' +
+      '<p><a href="/journey">Back to journeys</a></p></div>'
+  });
+  res.writeHead(refusal.status, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+  res.end(html);
 }
 
 /**
@@ -2856,7 +2873,7 @@ async function handlePostGateConfirm(req, res, pool) {
   // this handler with `_stageDone` already true). The stage is already recorded complete and its artefact committed, so a
   // refusal stops the move on, before any check is run or recorded.
   var _ruleRead = await _readRulesForJourney(req, journey, session.skillName, pool);
-  if (_ruleRead.refusal) { _sendRuleFileRefusal(res, _ruleRead.refusal); return; }
+  if (_ruleRead.refusal) { await _sendRuleFileRefusal(req, res, _ruleRead.refusal, pool); return; }
   var _gateRun = await _gateChecks.runAndRecord({
     stage: session.skillName, absPath: absPath, repoRoot: repoRoot, validate: _validate, rules: _ruleRead.rules,
     tenantId: journey.tenantId || req.session.tenantId || '', featureSlug: journey.featureSlug,
@@ -3512,7 +3529,7 @@ async function handlePostStories(req, res) {
   var _definitionDone = (journey.completedStages || []).some(function(s) { return s && s.skillName === 'definition'; });
   if (_definitionDone) {
     var _storiesRuleRead = await _readRulesForJourney(req, journey, 'definition', null);
-    if (_storiesRuleRead.refusal) { _sendRuleFileRefusal(res, _storiesRuleRead.refusal); return; }
+    if (_storiesRuleRead.refusal) { await _sendRuleFileRefusal(req, res, _storiesRuleRead.refusal, null); return; }
   }
   _journeyStore.setStoryList(journeyId, slugs);
   // Build priorArtefacts from completed stages

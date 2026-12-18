@@ -3957,6 +3957,17 @@ async function handlePostBoardAdvance(req, res, _next, pool, posthog) {
   var gcStatus = captured.statusCode || 0;
   var gcLocation = String((captured.headers && (captured.headers.Location || captured.headers.location)) || '');
 
+  // gac-s10b1c2: a refused rule file (gac-s10b1c1) keeps its own status and reaches the board with `reason` set to the full
+  // message, whatever the status: the board shows body.reason, and without this a 5xx became "Advance failed." and a 404
+  // lost its body. Only these two error values with a message are passed through; every other failure is mapped as before.
+  if (gcStatus >= 400) {
+    var _ruleBody = null;
+    try { _ruleBody = JSON.parse(captured.body); } catch (_e) { _ruleBody = null; }
+    if (_ruleBody && (_ruleBody.error === 'rule-file-unreadable' || _ruleBody.error === 'rule-file-malformed') && typeof _ruleBody.message === 'string' && _ruleBody.message) {
+      failAfterConfirm(gcStatus, { error: _ruleBody.error, reason: _ruleBody.message, message: _ruleBody.message, detail: _ruleBody.detail });
+      return;
+    }
+  }
   if (gcStatus === 422) {
     // AC5: surface the real validation-failure reason, not a generic message.
     var errBody;
