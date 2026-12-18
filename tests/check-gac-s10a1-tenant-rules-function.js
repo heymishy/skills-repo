@@ -769,5 +769,70 @@ test('T66: the hash is none only when there is no text, and a 64 character hex s
   ].forEach((t) => assert.ok(HEX64.test(run(t).hash), String(t)));
 });
 
+// ---------------------------------------------------------------------------------------------------------------------
+// Review fixes: the function never throws on tenant text (H1), a long rejected structure is cut (M1), arrays are not key frames (M2)
+// ---------------------------------------------------------------------------------------------------------------------
+console.log('Review fixes');
+
+[2000, 4900].forEach((depth) => {
+  const deep = '['.repeat(depth) + ']'.repeat(depth);
+  [
+    ['thresholds', '{"schemaVersion":1,"thresholds":' + deep + '}', 'thresholds'],
+    ['modes', '{"schemaVersion":1,"modes":' + deep + '}', 'modes'],
+    ['thresholds.acceptanceCriteriaMinimum', '{"schemaVersion":1,"thresholds":{"acceptanceCriteriaMinimum":' + deep + '}}', 'thresholds.acceptanceCriteriaMinimum'],
+    ['thresholds.givenWhenThenMinimum', '{"schemaVersion":1,"thresholds":{"givenWhenThenMinimum":' + deep + '}}', 'thresholds.givenWhenThenMinimum'],
+    ['modes.discovery', '{"schemaVersion":1,"modes":{"discovery":' + deep + '}}', 'modes.discovery'],
+    ['note', '{"schemaVersion":1,"note":' + deep + '}', 'note'],
+  ].forEach(([label, text, setting]) => {
+    test('H1: a rejected ' + label + ' nested ' + depth + ' deep does not throw and gives a short given', () => {
+      assert.ok(Buffer.byteLength(text) <= 10240);
+      let r;
+      assert.doesNotThrow(() => {
+        r = run(text);
+      });
+      if (r.state === 'malformed') {
+        // JSON.parse itself may refuse extreme depth; that is a normal malformed result, not a throw
+        assert.strictEqual(r.notices[0].text, 'not valid JSON');
+        return;
+      }
+      assert.strictEqual(r.state, 'file');
+      assert.strictEqual(r.rejections.length, 1);
+      assert.strictEqual(r.rejections[0].setting, setting);
+      assert.strictEqual(typeof r.rejections[0].given, 'string');
+      assert.ok(Array.from(r.rejections[0].given).length <= 100);
+    });
+  });
+});
+
+test('H1b: a deep object nest as a rejected value does not throw either', () => {
+  const n = 1500;
+  const text = '{"schemaVersion":1,"thresholds":{"acceptanceCriteriaMinimum":' + '{"a":'.repeat(n) + '1' + '}'.repeat(n) + '}}';
+  let r;
+  assert.doesNotThrow(() => {
+    r = run(text);
+  });
+  assert.ok(r.state === 'malformed' || (typeof r.rejections[0].given === 'string' && Array.from(r.rejections[0].given).length <= 100));
+});
+
+test('M1: a rejected array or object value over 100 code points gives a given of at most 100 code points', () => {
+  const arr = run('{"schemaVersion":1,"thresholds":{"acceptanceCriteriaMinimum":' + JSON.stringify(Array.from({ length: 200 }, (_, i) => 'item' + i)) + '}}');
+  const obj = run('{"schemaVersion":1,"modes":{"discovery":' + JSON.stringify({ k: 'v'.repeat(500) }) + '}}');
+  [arr, obj].forEach((r) => {
+    assert.strictEqual(r.rejections.length, 1);
+    assert.strictEqual(typeof r.rejections[0].given, 'string');
+    assert.ok(Array.from(r.rejections[0].given).length <= 100);
+    assert.ok(Array.from(r.rejections[0].given).length > 0);
+  });
+});
+
+test('M2: an array is not a key frame: repeated values and repeated keys in sibling objects are accepted', () => {
+  assert.strictEqual(run('{"schemaVersion":1,"x":["a","a"]}').state, 'file');
+  assert.strictEqual(run('{"schemaVersion":1,"x":[{"a":1},{"a":2}]}').state, 'file');
+  assert.strictEqual(run('{"schemaVersion":1,"x":["a","a",{"a":1},"a"]}').state, 'file');
+});
+test('M2b: a duplicate key inside an object inside an array is refused', () => {
+  assertMalformed(run('{"schemaVersion":1,"x":[{"a":1,"a":2}]}'), DUPLICATE);
+});
+
 console.log('[gac-s10a1] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);

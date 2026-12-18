@@ -151,7 +151,15 @@ const cut = (str) => Array.from(str).slice(0, GIVEN_POINTS).join('');
 // their JSON text, cut; numbers, booleans and null are carried as they are.
 function givenOf(value) {
   if (typeof value === 'string') return cut(value);
-  if (value !== null && typeof value === 'object') return cut(JSON.stringify(value));
+  if (value !== null && typeof value === 'object') {
+    // A deeply nested value can overflow the stack when serialised; the function must never throw on file text, so fall
+    // back to a fixed type tag.
+    try {
+      return cut(JSON.stringify(value));
+    } catch (_) {
+      return Array.isArray(value) ? '[array]' : '[object]';
+    }
+  }
   return value;
 }
 
