@@ -378,3 +378,11 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Test-isolation edit accepted:** `tests/check-gac-s10b1a-resolve-tenant-rules.js` gained four lines that reset the rule cache for tests that resolve twice for one key, because the cache is process wide. No assertion changed. It sits outside the contract and was accepted as a small mechanical addition under the owner's standing instruction that such additions are decided by a reviewer.
 - **Public repositories:** the per-person reachability check passes when the root listing of the repository succeeds for the person's own token. On a public repository the listing succeeds for any signed-in token, so there "reachable" means "publicly readable", and the rule file is already public. Accepted as intended; no extra protection is needed for content that is already public.
 - **Untested boundaries:** the exact edges at 5 minutes (entry life), 60 seconds (reachability record) and 30 seconds (refresh window) are not tested, because the story does not say whether an age equal to the limit counts as inside or outside it. Either choice is acceptable; if the owner wants one pinned, a later story should state it and add the test.
+
+---
+
+## 2026-12-19: gac-s10b1c1 merged: release rule and releaseReady
+
+- **Context:** gac-s10b1c1 (PR 1209) added the refusals in the gate confirm and the stories route, but the real rule file reader is wired in gac-s10b1c2, so no refusal is reachable in the test-mode app or in production.
+- **Decision:** the pipeline state records `releaseReady` as `false` for gac-s10b1c1 although all 14 acceptance criteria are covered and the definition of done is complete with deviations. It is to be set true only together with gac-s10b1c2.
+- **Rationale:** once the reader is wired this story alone makes every checked confirmation depend on a GitHub read and refuse on an unreadable or malformed file, with no refusal page, relay message or two-tenant test yet. Marking it releasable on its own would contradict the story's release order. The owner can change this; the rule is stated at the top of `dod/gac-s10b1c1-dod.md`.
