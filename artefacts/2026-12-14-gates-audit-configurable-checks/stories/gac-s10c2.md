@@ -41,19 +41,19 @@ So that **our stricter stages are real, for our organisation only, and definitio
 
 **AC3:** Given two organisations of which only one sets discovery to `block`, When each confirms a failing discovery, Then the other organisation's stage only warns and continues.
 
-**AC4:** Given a file that sets definition-of-ready to `warn` and a failing definition of ready, When it is confirmed, Then it is still refused with HTTP 422 (the refusal at definition of ready comes from the second validator call of gac-s10c1a, not from the mode).
+**AC4:** Given a file that sets definition-of-ready to `warn` and a failing definition of ready, When it is confirmed, Then it is still refused with HTTP 422 (the refusal at definition of ready comes from the second validator call of gac-s10c1a, not from the mode, and that call's 422 body keeps its other fields, `exitCode` and `gateName`, unchanged).
 
-**AC5:** Given platform `block` with organisation `warn`, platform `warn` with organisation `warn`, and platform `warn` with organisation `block` (one table row each), When the effective mode is computed, Then it is `block`, `warn` and `block`.
+**AC5:** Given platform `block` with organisation `warn`, platform `warn` with organisation `warn`, and platform `warn` with organisation `block` (one table row each), When `interpretTenantRules` computes the effective mode (and again through the confirm), Then it is `block`, `warn` and `block`.
 
-**AC6:** Given `governance/check-modes.json` missing or with one invalid stage value (set through `setModesPath`), When a failing check is confirmed at each of `discovery`, `benefit-metric`, `definition`, `test-plan` and `definition-of-ready` (one table row per stage), Then each row's response is HTTP 422, the recorded mode is `block`, and the 422 body has `mode: 'block'` (for definition of ready the body is built at the second call, which gains the field); and for the four stages whose 422 comes from the first branch the detail begins with the modes problem sentence.
+**AC6:** Given `governance/check-modes.json` missing or with one invalid stage value (set through `setModesPath`), When a failing check is confirmed at each of `discovery`, `benefit-metric`, `definition`, `test-plan` and `definition-of-ready` (one table row per stage), Then each row's response is HTTP 422, the recorded mode is `block`, and the 422 body has `mode: 'block'` (for definition of ready the body is built at the second call, which gains the field); and for the four stages whose 422 comes from the first branch the detail begins with the `text` of the `modes-unreadable` notice (gac-s10a2: `the platform's own modes file could not be read; every stage is block`) followed by `. The stage is already recorded as complete; this refusal stops the move on to the next stage.`
 
 **AC7:** Given `readCheckModes` called with a path to a valid modes file, When it returns, Then the shape is `{ modes, failedClosed, problem }` as before and the existing tests for it pass.
 
 **AC8:** Given a stage confirmed with an organisation file, When its rows are saved, Then the recorded mode equals `outcome.mode`.
 
-**AC9:** Given a board Advance press at a stage whose effective mode is `block` and whose check fails, When the relay runs, Then the board shows the 422 refusal as it shows others.
+**AC9:** Given a board Advance press at a stage whose effective mode is `block` and whose check fails, When the relay runs, Then the board shows the 422 refusal as it shows others (the same `Advance failed: ` shape and recovery sentence as the existing modes-file refusal).
 
-**AC10:** Given the command line (a regression guard), When the same failing story is advanced with an organisation mode of `warn` and with `block`, Then the exit code and the unchanged state file are identical.
+**AC10:** Given the command line (a guard: it passes today and fails only if the implementation changes the command line), When the same failing story is advanced with an organisation mode of `warn` and with `block`, Then the exit code and the unchanged state file are identical.
 
 **AC11:** Given no organisation file, When every checked stage is examined, Then each stage's mode equals the mode in `governance/check-modes.json` as set through `setModesPath`, asserted against that file path and not a copy.
 
@@ -88,6 +88,7 @@ Run 2: 2-M7 (contradiction with production): the refused wording and the 422 ver
 Run 3 (`review/gac-s10c2-review-3.md`): 3-M1 (wrapper cannot keep the shape): the shape `{ modes, failedClosed, problem }` is kept with its file argument, AC7; one invalid stage blocks every stage, AC6. 3-M2 (implementation-described and compound ACs): one assertion per AC, AC6 asserts behaviour. 3-M3 (how the mode reaches `runAndRecord` and the 422 branch): "How the effective mode reaches the code", AC8, AC9. 3-L1 (AC8 cannot fail): labelled a regression guard, AC10. 3-L2 (fold into c1a): ordered after gac-s10c1a, folding allowed. 3-L3 (name the file path): AC11.
 Run 4 (`review/gac-s10c2-review-4.md`): 4-M1 (two sources of the modes file): "One modes source" with `setModesPath` shared, AC6, AC11. 4-M2 (`rules` named earlier): the `rules` argument is named in gac-s10b1c1 AC1 and gac-s10c1a and used here unchanged. 4-M3 (compound ACs, five stages, AC4's source): AC2 split into AC2 and AC13; AC8 split into AC8 and AC14; AC6 is a five-row table with its own outcome per stage; AC4 says the refusal comes from the second call. 4-L1: stated in Fixtures. 4-L3 (fixtures listed): Fixtures. 4-L2, 4-L4: no change.
 Run 5 (`review/gac-s10c2-review-5.md`): 5-M1 (AC6's definition-of-ready row cannot pass: the second 422 has no `mode`): the second call's body gains `mode: 'block'`, named at `journey.js` about lines 2833 to 2834, AC6. 5-L1 (problem sentence source): the `modes-unreadable` notice, AC6. 5-L2 (AC14 asserted an implementation line): AC14 is behavioural. 5-L3 (two modules export `setModesPath`): one owner and a re-export. PARTLY item 4-M1 (two modes sources): the loader cache is tied to `setModesPath` and complete.
+Run 6 (test plan, `test-plans/gac-s10c2-test-plan.md`): AC6 pins the modes problem sentence and its join; AC4 says the second call's body keeps its other fields; AC5 names its surfaces; AC9 defines "as"; AC10 is labelled a guard.
 Answered rather than fixed: none.
 
 ## Definition of Ready Pre-check
