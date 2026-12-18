@@ -53805,11 +53805,11 @@
               "id": "gac-s10c2",
               "slug": "gac-s10c2",
               "name": "Apply the effective stage modes on the web",
-              "stage": "definition-of-ready",
+              "stage": "definition-of-done",
               "health": "green",
               "acTotal": 14,
-              "acVerified": 0,
-              "updatedAt": "2026-12-18T04:58:01.842Z",
+              "acVerified": 14,
+              "updatedAt": "2026-12-18T23:50:35.330Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "reviewStatus": "passed",
@@ -53817,10 +53817,15 @@
               "testPlan": {
                 "status": "written",
                 "totalTests": 53,
-                "passing": 0,
+                "passing": 53,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c2-test-plan.md"
               },
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "prStatus": "merged",
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1213",
+              "verifyStatus": "passed",
+              "dodStatus": "complete",
+              "releaseReady": false
             },
             {
               "id": "gac-s10c3",
