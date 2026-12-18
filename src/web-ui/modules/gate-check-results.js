@@ -16,9 +16,9 @@ const fs = require('fs');
 const path = require('path');
 
 const { escHtml } = require('../utils/html-shell');
+const { readModesFile, setModesPath, getModesPath } = require('../../enforcement/platform-floors');
 
 const VALIDATOR_FILE = path.join(__dirname, '..', '..', 'enforcement', 'cli-outer-loop.js');
-const DEFAULT_MODES_FILE = path.join(__dirname, '..', '..', '..', 'governance', 'check-modes.json');
 
 // The stages the web journey confirms that have a code check, and the gate each is checked against.
 const STAGE_GATES = {
@@ -29,34 +29,15 @@ const STAGE_GATES = {
   'definition-of-ready': 'definition-of-ready',
 };
 
-// ── Modes ────────────────────────────────────────────────────────────────────
+// ── Modes ──────────────────────────────────────────────────────────────────────────────
 
-let _modesFile = DEFAULT_MODES_FILE;
-function setModesPath(file) { _modesFile = file || DEFAULT_MODES_FILE; }
+// The platform's modes are read by the shared governance package (gac-s10a2), which owns the one stored path:
+// setModesPath is re-exported from there, so the web and the loader read the same modes file.
 
 // Reads each stage's mode ("warn" or "block"). A file that is missing, cannot be parsed or does not give a valid
 // mode for every stage fails closed: every stage blocks, and `problem` says why.
 function readCheckModes(file) {
-  const target = file || _modesFile;
-  const closed = (why) => {
-    const modes = {};
-    Object.keys(STAGE_GATES).forEach((stage) => { modes[stage] = 'block'; });
-    return { modes, failedClosed: true, problem: 'governance/check-modes.json ' + why + ', so every stage blocks' };
-  };
-  let data;
-  try {
-    data = JSON.parse(fs.readFileSync(target, 'utf8').replace(/^﻿/, ''));
-  } catch (_) {
-    return closed('is missing or could not be read');
-  }
-  const stages = data && typeof data === 'object' && data.stages;
-  if (!stages || typeof stages !== 'object') return closed('has no stages');
-  const modes = {};
-  for (const stage of Object.keys(STAGE_GATES)) {
-    if (stages[stage] !== 'warn' && stages[stage] !== 'block') return closed('has no valid mode for ' + stage);
-    modes[stage] = stages[stage];
-  }
-  return { modes, failedClosed: false, problem: null };
+  return readModesFile(file || getModesPath(), Object.keys(STAGE_GATES));
 }
 
 // ── Rule version ─────────────────────────────────────────────────────────────
