@@ -173,7 +173,7 @@
         "line": 29,
         "text": "GATE_TO_JOURNEY_STAGE['definition-complete']   = 'definition';"
       },
-      "note": "The validator looks at one story file: at least 3 acceptance criteria (3 by default, raised by an organisation's rule file), an Out of Scope section and a complexity rating. In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record. The web hands the organisation's rule file values (read from the product repository's default branch) to this check, so a raised acceptance criteria minimum changes the recorded result, and a failure caused by a raised value says so; on the web the count is taken across the whole consolidated definition file, not one story."
+      "note": "The validator looks at one story file: at least 3 acceptance criteria (3 by default, raised by an organisation's rule file), an Out of Scope section and a complexity rating. In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record. The web hands the organisation's rule file values (read from the product repository's default branch) to this check, so a raised acceptance criteria minimum changes the recorded result, and a failure caused by a raised value says so; on the web the count is taken across the whole consolidated definition file, not one story. The command line (gate-advance definition-complete and skills validate) also applies a raised minimum, read from the working copy file governance/tenant-rules.json of the checkout that holds the command; it is advisory for an organisation's own rules (deleting or reverting the file locally gives the platform values) and says so on every run, and it fails closed on a file it cannot read or understand. definition-complete is judged nowhere in CI, so a stricter organisation minimum at the definition stage is enforced only on the web."
     },
     {
       "origin": "found by script",
@@ -278,8 +278,8 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 217,
-          "text": "var valResult = validate(artefactPath, gateName, repoRoot, context);"
+          "line": 221,
+          "text": "var valResult = validate(artefactPath, gateName, repoRoot, context, rules.settings);"
         },
         {
           "surface": "web",
@@ -321,7 +321,7 @@
         "line": 31,
         "text": "GATE_TO_JOURNEY_STAGE['dor-signed-off']        = 'definition-of-ready';"
       },
-      "note": "The validator covers only H1 to H9 and H8-ext. The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header. In the web the check runs at gate confirm, after the chat turn has already recorded the stage as complete: a failure blocks the sign-off write and the move on, not that record. The web saves each result, with its mode and the rule version, to an append-only table before it refuses; a failed save is told to the person and does not weaken the refusal. The web hands the organisation's rule file values to the definition of ready checks (at the recorded run and at this refusal), so raised acceptance criteria and Given/When/Then minimums change the verdict; the validator then fails H2 for a readiness file with no story reference header when the organisation's minimum is above the platform minimum."
+      "note": "The validator covers only H1 to H9 and H8-ext. The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header. In the web the check runs at gate confirm, after the chat turn has already recorded the stage as complete: a failure blocks the sign-off write and the move on, not that record. The web saves each result, with its mode and the rule version, to an append-only table before it refuses; a failed save is told to the person and does not weaken the refusal. The web hands the organisation's rule file values to the definition of ready checks (at the recorded run and at this refusal), so raised acceptance criteria and Given/When/Then minimums change the verdict; the validator then fails H2 for a readiness file with no story reference header when the organisation's minimum is above the platform minimum. The command line (gate-advance dor-signed-off and skills validate definition-of-ready) applies the same raised minimums from the working copy file governance/tenant-rules.json of the checkout that holds the command; it is advisory for an organisation's own rules (deleting or reverting the file locally gives the platform values), says so on every run and prints the hash of the file it judged, and it fails closed on a file it cannot read or understand."
     },
     {
       "origin": "found by script",
@@ -646,8 +646,8 @@
         {
           "surface": "cli",
           "file": "src/enforcement/cli-gate-advance.js",
-          "line": 217,
-          "text": "var valResult = validate(artefactPath, gateName, repoRoot, context);"
+          "line": 221,
+          "text": "var valResult = validate(artefactPath, gateName, repoRoot, context, rules.settings);"
         },
         {
           "surface": "web",

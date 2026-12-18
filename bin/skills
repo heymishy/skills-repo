@@ -33,7 +33,10 @@ if (subcommand === 'validate') {
     }
     const [artefactPath, gateName] = args;
     const repoRoot = path.resolve(__dirname, '..');
-    const result = validate(artefactPath, gateName, repoRoot);
+    // gac-s10c1b: the threshold gates judge the working copy rule file (advisory, said plainly); other gates are untouched.
+    const { thresholdRules } = require('../src/enforcement/working-copy-rules');
+    const rules = thresholdRules(gateName, repoRoot);
+    const result = rules.refusal || rules.decorate(validate(artefactPath, gateName, repoRoot, undefined, rules.settings));
     if (result.stdout) process.stdout.write(result.stdout + '\n');
     if (result.stderr) process.stderr.write(result.stderr + '\n');
     process.exit(result.exitCode);
