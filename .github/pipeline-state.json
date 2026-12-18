@@ -53805,13 +53805,22 @@
               "id": "gac-s10c2",
               "slug": "gac-s10c2",
               "name": "Apply the effective stage modes on the web",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 14,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "updatedAt": "2026-12-18T04:58:01.842Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 53,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c2-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10c3",
@@ -53829,73 +53838,127 @@
               "id": "gac-s10a1",
               "slug": "gac-s10a1",
               "name": "Rule file interpretation: the pure function",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 16,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "updatedAt": "2026-12-18T04:57:51.484Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 66,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10a1-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10a2",
               "slug": "gac-s10a2",
               "name": "Platform floors, the loader and the validators reading their numbers",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 18,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "updatedAt": "2026-12-18T04:57:56.690Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 89,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10a2-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10b1a",
               "slug": "gac-s10b1a",
               "name": "Resolve the product repository and read the rule file",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 19,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "updatedAt": "2026-12-18T04:57:57.436Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 56,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b1a-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10b1b",
               "slug": "gac-s10b1b",
               "name": "Cache and refresh the rule file read",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 21,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "updatedAt": "2026-12-18T04:57:58.165Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 56,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b1b-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10c1a",
               "slug": "gac-s10c1a",
               "name": "Apply the effective thresholds on the web",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 16,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "updatedAt": "2026-12-18T04:58:00.408Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 56,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c1a-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10c1b",
               "slug": "gac-s10c1b",
               "name": "Apply the effective thresholds on the command line",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 14,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "updatedAt": "2026-12-18T04:58:01.132Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 73,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c1b-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10b2a",
@@ -53949,26 +54012,44 @@
               "id": "gac-s10b1c1",
               "slug": "gac-s10b1c1",
               "name": "Refuse the move on when the rule file cannot be read: the handler",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 14,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:56:20.256Z",
+              "updatedAt": "2026-12-18T04:57:58.918Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 68,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b1c1-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10b1c2",
               "slug": "gac-s10b1c2",
               "name": "Deliver the refusal: relay, board, journey page and the real wiring",
-              "stage": "definition",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 9,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T04:53:14.825Z",
+              "updatedAt": "2026-12-18T04:57:59.638Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
-              "hasDesignSystemTrack": "true"
+              "hasDesignSystemTrack": "true",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 33,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b1c2-test-plan.md"
+              },
+              "dorStatus": "signed-off"
             }
           ]
         },

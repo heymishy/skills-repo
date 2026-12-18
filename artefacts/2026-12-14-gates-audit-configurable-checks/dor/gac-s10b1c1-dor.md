@@ -45,7 +45,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: Yes, once the owner signs off
+Proceed: Yes
 Story: Refuse the move on, in the gate confirm and the stories route, when an organisation's rule file cannot be read or is malformed - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s10b1c1.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b1c1-test-plan.md
 Merge first: gac-s10b1a and gac-s10b1b must be merged first (the handler calls `resolveTenantRules`, which holds the cache), and with them gac-s10a1 and gac-s10a2. Do not deploy this story to production without gac-s10b1c2 (see Release order in the warnings).
@@ -73,4 +73,4 @@ Oversight level: High
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
 **Proceed:** Yes, once the owner signs off
-**Signed off by:** Awaiting the owner's sign-off
+**Signed off by:** Hamish King, as engineering lead, 2026-12-18. Given in conversation as "Yes" to "As engineering lead, do you sign off gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10c1a, gac-s10c1b and gac-s10c2 to be built, confirming every item in the confirmations file as recommended?" The items confirmed are listed in reference/gac-s10-group-owner-confirmations.md and recorded in decisions.md.
