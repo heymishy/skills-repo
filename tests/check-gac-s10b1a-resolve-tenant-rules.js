@@ -14,6 +14,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const READER_PATH = path.join(ROOT, 'src/web-ui/adapters/tenant-rules-reader.js');
 const RESOLVER_PATH = path.join(ROOT, 'src/web-ui/modules/tenant-rules.js');
+const CACHE_PATH = path.join(ROOT, 'src/web-ui/modules/tenant-rules-cache.js'); // gac-s10b1b: a fresh module state also means an empty cache
 
 const FILE_PATH = 'governance/tenant-rules.json';
 const VALID_TEXT = '{"schemaVersion":1,"thresholds":{"acceptanceCriteriaMinimum":4}}';
@@ -85,6 +86,7 @@ let eds; // export-data-source
 function fresh() {
   delete require.cache[READER_PATH];
   delete require.cache[RESOLVER_PATH];
+  delete require.cache[CACHE_PATH];
   const tr = require(RESOLVER_PATH);
   const rd = require(READER_PATH);
   return { tr, rd };
@@ -251,6 +253,7 @@ test('T11 a null provider is treated as GitHub', () => withEnv(PROD, async () =>
   for (const provider of [null, 'github']) {
     const res = await resolveAcme(tr, { pool: makePool([prod('p1', 't-a', 'o1', 'r1', provider)]) });
     assert.strictEqual(res.state, 'file');
+    require(CACHE_PATH).resetRulesCache(); // gac-s10b1b: the second resolve must read again
   }
   assert.strictEqual(reader.calls.length, 2);
   assert.deepStrictEqual([reader.calls[0].owner, reader.calls[0].repo], ['o1', 'r1']);
@@ -410,6 +413,7 @@ test('T40 shape: malformed (not json, and too large)', () => withEnv(PROD, async
   await checkShape(res, { state: 'malformed', read: true });
   assert.strictEqual(res.reason, 'not valid JSON');
   assert.ok(isHex64(res.hash));
+  require(CACHE_PATH).resetRulesCache(); // gac-s10b1b
   rd.setReadTenantRulesFile(recReader({ outcome: 'too-large' }));
   const big = await resolveAcme(tr);
   await checkShape(big, { state: 'malformed', read: true, noFile: true });
