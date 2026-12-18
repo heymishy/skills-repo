@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10b1a, gac-s10b1b and gac-s10b1c (split after review run 3; owner-approved).**
+
 ## Story: Read an organisation's rule file through the product repository connection, cache it, and refuse the move on when it cannot be read or is malformed
 
 **Story ID:** gac-s10b1

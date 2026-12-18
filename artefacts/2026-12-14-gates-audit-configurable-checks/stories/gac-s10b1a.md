@@ -1,0 +1,107 @@
+## Story: Resolve a product's repository for its own tenant and read its rule file through the repository connection
+
+**Story ID:** gac-s10b1a
+**Epic reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/epics/e4-organisations-configure.md`
+**Discovery reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/discovery.md`
+**Benefit-metric reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/benefit-metric.md`
+**Domain:** [web-ui]
+
+## User Story
+
+As a **sceptical lead engineer**,
+I want to **have the platform find my own product's repository and read my organisation's rule file from it with my own sign-in**,
+So that **our rules are read from our own repository, never from another organisation's, and every way the read can fail is named**.
+
+## Benefit Linkage
+
+**Metric moved:** Metric 2 (the diagram matches what actually runs); Metric 5 (tenants use the configurability); Tier 3 metric (no edit takes effect below a platform floor)
+**How:** It reads the file through the existing product repository connection without a second connection and classifies every outcome, so later stories can refuse instead of defaulting.
+
+## Architecture Constraints
+
+- **Owner decisions (decisions.md, 2026-12-18).** The signed-in person's own token reads the file (option 2 of `review/gac-s10b-review-1.md`). A repository that is configured but unreadable, and a malformed file, both refuse the move on; only "no connected repository" and "repository readable, no file" mean the platform values apply. A last known good copy and a stored product-level credential are not part of this decision.
+- ADR-013 (architecture decision record 13: rules are interpreted only in the shared governance package, `src/enforcement/`); the text is interpreted only by `interpretTenantRules` (gac-s10a1). ADR-012 (architecture decision record 12: vendor-specific access behind an adapter): this story reuses the existing product repository connection (the `repo_provider`, `repo_owner` and `repo_name` columns in `src/web-ui/modules/product-repo.js` and the repository path adapter in `src/web-ui/adapters/artefact-fetcher.js`) and builds no second connection.
+- **Isolation: the lookup is by `journey.productId` and `journey.tenantId`, never by feature slug.** `ownerRepoForFeature` in `src/web-ui/adapters/export-data-source.js` selects by feature slug with no tenant condition. This story adds `getProductRepoForTenant(pool, tenantId, productId)` in `src/web-ui/modules/product-repo.js`: `SELECT repo_provider, repo_owner, repo_name FROM products WHERE product_id = $1 AND tenant_id = $2` (the table's key column is `product_id`). The in-memory `src/web-ui/adapters/fake-test-db.js` must understand this query. `ownerRepoForFeature` is not called.
+- **Provider.** A row with owner and name set and `repo_provider` null is treated as GitHub (rows created before the column was populated; the connection flow supports only GitHub). A non-null `repo_provider` other than `github` is refused as `provider-unsupported`: the adapter calls only the GitHub API, a known limitation and not a decision.
+- **The resolved rules object, named once.** `resolveTenantRules({ pool, tenantId, productId, token, login })` in `src/web-ui/modules/tenant-rules.js` returns `resolvedRules = { state, class, reason, hash, schemaVersion, settings, rejections, notRecognised, notices, note, readAt, appliedToVerdict }`. `state` is `no-repository`, `no-file`, `file`, `malformed`, `unreadable` or `not-read-test-mode`; `class` is set only for `unreadable` (one of `repository-not-visible`, `fetch-failed`, `timeout`, `not-a-file`, `reader-not-wired`, `product-not-found`, `provider-unsupported`); `reason` only for `malformed`; `settings` is `null` for `malformed` and `unreadable`; the platform values for `no-repository`, `no-file` and `not-read-test-mode`; `appliedToVerdict` starts `false` and is set `true` by gac-s10c1a when a validator receives the settings. Every later story uses this object and no other.
+- **States.** `no-repository`: a journey with no `productId`, a product row with no `repo_owner` or `repo_name`, or no database pool wired (local mode): platform values, no network call. `product-not-found`: a `productId` that is not a product of the journey's tenant. Pool: the handler's own `pool` argument when present, otherwise `getDbPool()` of `export-data-source.js` (wired at startup); when neither exists the state is `no-repository`, never an exception.
+- **The reader interface.** One injectable adapter, `readTenantRulesFile({ owner, repo, token, deadline })` in `src/web-ui/adapters/tenant-rules-reader.js`, set with `setReadTenantRulesFile(fn)`, returning `{ outcome: 'text', text }`, `{ outcome: 'no-file' }`, `{ outcome: 'too-large' }` or `{ outcome: 'unreadable', class }`. The real implementation uses the wired `getFetchRepoPath()` in two steps. Step 1 fetches `governance/tenant-rules.json`. On `ArtefactNotFoundError` only, step 2 lists the repository root with an empty path: success means the repository is readable and there is no file (`no-file`); a second not found means the repository is invisible to this token (GitHub answers 404 for a private repository the token cannot see): `unreadable`, `repository-not-visible`. An `ArtefactFetchError` is `fetch-failed` unless its `cause` is `timeout` (class `timeout`); a folder (array result) or a `TypeError` (symbolic link or submodule) is `not-a-file`; the unwired stub's throw is `reader-not-wired`. `realFetchRepoPath` with an empty path requests `.../contents/` and an empty repository (no commits) answers 404, so it shows as `repository-not-visible`.
+- **A file over 1 MB.** GitHub returns it as empty text, which gac-s10a1 would call "empty". When the file fetch returns empty text the reader lists the `governance` folder and checks the entry's `size`: over 1048576 bytes gives `too-large`, which `resolveTenantRules` reports as `malformed` with the reason `the file is over 1 MB and cannot be read`; otherwise the empty text goes to gac-s10a1 (`the file is empty`). The listing mapping in `realFetchRepoPath` (`src/web-ui/adapters/artefact-fetcher.js`) gains the entry's `size` field, a backward compatible one-line change and a named touchpoint.
+- **One total budget.** An uncached read has one deadline of 1500 milliseconds from its start across all its requests (the platform's rule checks may add at most 2 seconds to a stage confirmation; the artefact commit is outside it). `realFetchRepoPath(owner, repo, path, token, timeoutMs)` applies `timeoutMs` per request, so the reader passes `deadline - now()` before each request, starts no request when nothing remains, and calls the wired function through `getFetchRepoPath()` with five arguments (the four-argument wrapper cannot carry it). A test double wired with `setFetchRepoPath` ignores `timeoutMs`, so the timeout test uses a slow local fake GitHub server.
+- **Injectable adapter rule (CLAUDE.md D37), split across two stories.** Part 1 (the unwired default throws `Adapter not wired: readTenantRulesFile. Call setReadTenantRulesFile() with a real implementation before use.`) and part 3 (the implementation plan names the wiring as its own task) are here; part 2 (an acceptance criterion for the wiring in `server.js`) and part 4 (the two-tenant behavioural wiring test) are gac-s10b1c.
+- **Test mode.** In `NODE_ENV=test` with no reader wired `resolveTenantRules` returns `not-read-test-mode` with the platform values; when a test wires a reader with `setReadTenantRulesFile` it is used. Outside test mode an unwired reader gives `unreadable`, `reader-not-wired`.
+- **Mock shapes.** Doubles use the real shapes: file text as a string; a folder as an array of `{ name, path, type, size }`; `new ArtefactNotFoundError(featureSlug, artefactType)` (two arguments) for 404; `new ArtefactFetchError(message, cause)` for other failures; a `TypeError` for a symbolic link. The test plan reads the real wiring in `server.js` first (`setFetchRepoPath(realFetchRepoPath)` is wired only when `NODE_ENV !== 'test'`).
+- Tenant isolation (product constraint 4); the token is `req.session.accessToken` and never appears in a key, log or message; the command line and CI have no session token and do not use this reader. Reasons for `malformed` come from gac-s10a1 and never echo file content.
+
+## Dependencies
+
+- **Upstream:** gac-s10a1, gac-s10a2; gac-s4 (done)
+- **Downstream:** gac-s10b1b, gac-s10b1c, gac-s18 (reuses the reader), gac-s19 (needs text, hash and schema version)
+
+## Acceptance Criteria
+
+**AC1:** Given a product with a connected repository holding `governance/tenant-rules.json`, When `resolveTenantRules` runs, Then the adapter is called once with the product's owner, repository, the person's token and a deadline, and the result has state `file` and the settings from `interpretTenantRules`.
+
+**AC2:** Given two tenants whose journeys have the same feature slug and different products, When each resolves, Then each gets its own product's owner and repository from `getProductRepoForTenant` and neither ever receives the other's.
+
+**AC3:** Given a `productId` that is not a product of the journey's tenant, When it resolves, Then the state is `unreadable` with class `product-not-found` and no platform value is applied.
+
+**AC4:** Given a journey with no `productId`, a product with no repository owner or name, or no database pool wired, When it resolves, Then the state is `no-repository`, the platform values apply and no network call is made and no exception is thrown.
+
+**AC5:** Given a product with owner and name set and a null `repo_provider`, When it resolves, Then the read proceeds as for GitHub.
+
+**AC6:** Given a `repo_provider` of `gitlab`, When it resolves, Then the state is `unreadable` with class `provider-unsupported` and no network call is made.
+
+**AC7:** Given a readable repository (the root listing succeeds) with no rule file, When it resolves, Then the state is `no-file` and the platform values apply.
+
+**AC8:** Given a repository the token cannot see (the file fetch and the root listing both answer not found), When it resolves, Then the state is `unreadable` with class `repository-not-visible`.
+
+**AC9:** Given the file fetch fails with an `ArtefactFetchError` (401, 403, 5xx or rate limit), When it resolves, Then the class is `fetch-failed`.
+
+**AC10:** Given the file path holds a folder, or the adapter throws a `TypeError`, When it resolves, Then the class is `not-a-file`.
+
+**AC11:** Given a slow local fake GitHub server in which each request takes 900 milliseconds, When an uncached read runs, Then the second request is given only the remaining budget, the read ends within 1750 milliseconds, and the class is `timeout`; and an `ArtefactFetchError` whose `cause` is `timeout` is classed `timeout`, not `fetch-failed`.
+
+**AC12:** Given a file of 1,200,000 bytes (the fake server returns empty text and a listing entry with that size), When it resolves, Then the state is `malformed` with the reason `the file is over 1 MB and cannot be read`.
+
+**AC13:** Given the reader is unwired and `NODE_ENV` is not `test`, When it resolves, Then the state is `unreadable` with class `reader-not-wired`, and the unwired stub throws the stated message when called.
+
+**AC14:** Given `NODE_ENV=test` and no reader wired, When it resolves, Then the state is `not-read-test-mode` with the platform values; and Given a test wires a reader, Then it is used.
+
+**AC15:** Given each of the six states, When `resolveTenantRules` returns, Then the object has exactly the fields named in "The resolved rules object", `class` set only for `unreadable`, `reason` only for `malformed`, and `settings` null for `malformed` and `unreadable`.
+
+## Out of Scope
+
+- Caching, refresh and per-person reachability (gac-s10b1b); the confirm-path refusal, the board relay and the two-tenant wiring test (gac-s10b1c).
+- Recording and screens (gac-s10b2a, gac-s10b2b); applying settings to verdicts (gac-s10c stories).
+- A second repository connection, a stored credential, a last known good copy; non-GitHub providers (refused, a known limitation).
+
+## NFRs
+
+- **Performance:** An uncached read has one 1500 millisecond deadline across both requests.
+- **Security:** Tenant-scoped lookup; no token, raw path or file text in logs or messages.
+- **Accessibility:** Not applicable: no screen.
+- **Audit:** Not applicable here; recording is gac-s10b2a.
+
+## Complexity Rating
+
+**Rating:** 3
+**Reason:** A tenant-scoped resolver, a two-step adapter with classification and one deadline, a named result object that three later stories depend on.
+**Scope stability:** Unstable (it depends on the existing connection being able to list the repository root and the governance folder)
+
+## Review findings answered
+
+Run 1 (`review/gac-s10b-review-1.md`): 1-H1 (whose token) and 1-H2 (no state for unreadable): the owner decisions, the states and AC3, AC6 to AC13. 1-M3 (unit of lookup): AC2 to AC4. 1-M6 (timeout): AC11. 1-M8 (mock shapes): the mock shapes bullet. 1-L1, 1-L2: upstream and abbreviations corrected.
+Run 2 (`review/gac-s10b-review-2.md`): 2-M1 (resolver not tenant scoped): the isolation bullet and AC2, AC3. 2-M4 (budget across two requests, timeout cause): AC11. 2-M5 (two adapters, test mode, ordering): the reader interface, AC13, AC14 (the fake server ordering constraint is in gac-s10b1c). 2-L1 (non-GitHub provider): AC5, AC6.
+Run 3 (`review/gac-s10b1-review-3.md`): 3-H1 (relay has no pool): `getDbPool()` fallback, AC4, and the relay tests in gac-s10b1c. 3-H2 (size): split in three. 3-M1 (wrong column, null provider): the isolation and provider bullets, AC5, AC6. 3-M6 (resolved rules object undefined): the named object and AC15. 3-M7 (large file reason): the 1 MB bullet and AC12. 3-L2 (tolerance undefined): 1750 milliseconds. 3-L5 (ADR-012 and non-GitHub): stated as a known limitation. 3-M2 to 3-M5: gac-s10b1b and gac-s10b1c.
+Answered rather than fixed: none.
+
+## Definition of Ready Pre-check
+
+- [ ] ACs are testable without ambiguity
+- [ ] Out of scope is declared (not "N/A")
+- [ ] Benefit linkage is written (not a technical dependency description)
+- [ ] Complexity rated
+- [ ] No dependency on an incomplete upstream story
+- [ ] NFRs identified (or explicitly "None")
+- [ ] Human oversight level confirmed from parent epic

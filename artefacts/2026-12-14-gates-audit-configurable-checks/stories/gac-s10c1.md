@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10c1a and gac-s10c1b (split after review run 3; owner-approved).**
+
 ## Story: Apply an organisation's raised thresholds to the definition checks on the web and the command line
 
 **Story ID:** gac-s10c1

@@ -69,14 +69,14 @@ In a new platform file `governance/platform-floors.json` (numbers and minimum mo
 2. **gac-s10b: reading it.** Fetch the file through the existing product repository connection as an injectable adapter (unwired stub throws, production wiring its own task, a wiring test of behaviour), the 5-minute cache and refresh, organisation isolation, the "no file", "malformed" and "no repository" notices in the gates view, and the hash recorded with each result.
 3. **gac-s10c: applying it.** The web confirm step and the command line use the effective thresholds and modes, the gates view shows platform value and organisation value side by side, and a test shows that a raised value actually changes a verdict on both surfaces.
 
-**Revised 2026-12-18 after review run 2 (owner approved, decisions.md):** gac-s10b and gac-s10c are split further.
+**Final split, revised 2026-12-18 after review run 3 (owner approved, decisions.md).** Build order: gac-s10a1, gac-s10a2; gac-s10b1a, gac-s10b1b, gac-s10b1c; gac-s10c1a, gac-s10c1b, gac-s10c2; then gac-s10b2a, gac-s10b2b, gac-s10c3, gac-s10c4a, gac-s10c4b. The first group is the thin slice that changes what an organisation can enforce.
 
-- **gac-s10b1:** the reader, adapter wiring and test mode, cache and refresh, isolation, and the confirm-path refusal (unreadable or malformed: the move on is refused).
-- **gac-s10b2:** recording the state, hash and settings with each result, the migration, and the four read-state notices on the gates view.
-- **gac-s10c1:** thresholds applied on the web and the command line.
-- **gac-s10c2:** modes applied on the web (may fold into gac-s10c1).
-- **gac-s10c3:** the continuous integration gate judges the base branch file, with a repair path.
-- **gac-s10c4:** the settings view beside the platform's.
+- **gac-s10a1:** the pure function that reads the file text against the floors. **gac-s10a2:** the floors and modes loader with its fail closed rules, the `settings` parameter of the validators, templated messages and the frozen verdict fixture.
+- **gac-s10b1a:** the tenant-scoped resolver and the reader adapter. **gac-s10b1b:** the cache, per-person reachability and refresh. **gac-s10b1c:** the confirm-path refusal and the two-tenant wiring test.
+- **gac-s10b2a:** recording the state, hash and settings. **gac-s10b2b:** the read-state notices and refresh control on the gates view.
+- **gac-s10c1a:** thresholds on the web. **gac-s10c1b:** thresholds on the command line (advisory). **gac-s10c2:** modes on the web.
+- **gac-s10c3:** continuous integration, advisory: reports against the base branch file and does not block (owner decision, option b).
+- **gac-s10c4a:** the settings display and rejections. **gac-s10c4b:** states with no organisation column, platform faults, the test seam and the visual test.
 
 Left for later stories: tenant-added checks (the story's AC6) and showing the file's own text in the view (AC8).
 

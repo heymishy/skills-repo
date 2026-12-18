@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10b2a and gac-s10b2b (split after review run 3; owner-approved).**
+
 ## Story: Record which rule file was in force with each check result, and show the four read states on the gates view
 
 **Story ID:** gac-s10b2

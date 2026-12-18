@@ -10,7 +10,7 @@
 
 As a **sceptical lead engineer**,
 I want to **switch a stage from warn to block for my organisation in the rule file and see the web refuse the move on when a check at that stage fails**,
-So that **our stricter stages are real, for our organisation only, and the definition-of-ready stage can never be weakened**.
+So that **our stricter stages are real, for our organisation only, and definition of ready can never be weakened**.
 
 ## Benefit Linkage
 
@@ -19,43 +19,47 @@ So that **our stricter stages are real, for our organisation only, and the defin
 
 ## Architecture Constraints
 
-- ADR-013 (architecture decision record 13): the mode comes only from `interpretTenantRules` (gac-s10a), the stricter of the platform mode and the organisation's. Warn then block (decisions.md): an organisation may only tighten a mode; a file cannot make a blocking stage warn (rejected by gac-s10a and re-tested here at the surface).
-- **Modes apply on the web only.** The command line has no warn: `cli-gate-advance.js` already refuses to change state on any validation failure, so an organisation's `warn` or `block` has no effect there, and CI evaluates the definition-of-ready checks as blocking (gac-s10c3). Nothing in this story changes either.
-- **One reader of the platform modes.** `loadPlatformFloors` (gac-s10a) is the only reader of `governance/check-modes.json`. `readCheckModes` in `src/web-ui/modules/gate-check-results.js` becomes a thin wrapper that calls it and keeps its present return shape (`{ modes, problem }`) and its present tests; a corrupt or missing modes file still makes every stage `block`. There are no two independent fail closed readers.
-- **What refused means on the web.** For a stage whose mode is `block` the stage is already recorded complete when the outcome is reached; what is refused is the move on to the next stage, with HTTP 422 `validation-failed` and the detail text `The stage is already recorded as complete; this refusal stops the move on to the next stage.` (the existing wording in `routes/journey.js`). Definition of ready is refused by its own second call (gac-s10c1, site 2), also 422. This is not the gac-s10b1 refusal for an unreadable or malformed file (HTTP 502).
-- Touchpoints: `src/web-ui/modules/gate-check-results.js` (mode selection in `runAndRecord`, `readCheckModes`), `src/web-ui/routes/journey.js` (the 422 branch); `governance/check-list.json` and the tests that run `node scripts/check-gate-list.js`.
-- Tenant isolation: one organisation's modes never apply to another.
+- ADR-013 (architecture decision record 13: rules are interpreted only in the shared governance package, `src/enforcement/`). Warn then block (decisions.md): an organisation may only tighten a mode; a file cannot make a blocking stage warn (rejected by gac-s10a1, re-tested here at the surface). The effective mode is the stricter of the platform mode and the organisation's, computed in gac-s10a1.
+- **Modes apply on the web only.** The command line has no warn (`cli-gate-advance.js` refuses on any failure) and CI is advisory (gac-s10c3). Nothing here changes either.
+- **How the effective mode reaches the code.** Today `runAndRecord` (`src/web-ui/modules/gate-check-results.js`) takes the mode from `readCheckModes()`. After this story it takes `resolvedRules.settings.modes[stage]` from `args.rules` (the object gac-s10b1c hands on), and falls back to `readCheckModes()` only when `settings` is null. `runAndRecord` returns that value as `outcome.mode`; the 422 branch in `routes/journey.js` (about line 2794, `_gateRun.mode === 'block'`) and the recorded rows both use that one value. Definition of ready's second call (about line 2807, gac-s10c1a site 2) acts regardless of mode, as today.
+- **One reader of the modes file.** `readCheckModes(file)` keeps its present return shape `{ modes, failedClosed, problem }` and its optional file argument (the existing tests pass one), and now calls the shared `readModesFile(path)` of `platform-floors.js` (gac-s10a2). One invalid value makes every stage `block`; this is the same rule for the loader and for `readCheckModes`, so there are no two independent fail closed readers.
+- **What refused means on the web.** For a stage whose mode is `block` the stage is already recorded complete when the outcome is reached; what is refused is the move on, with HTTP 422 `validation-failed` and the detail `The stage is already recorded as complete; this refusal stops the move on to the next stage.` (the existing wording in `routes/journey.js`). The board relay and the notice page show a `block` outcome as they show other 422 refusals. This is not the 502 refusal of gac-s10b1c for an unreadable or malformed file.
+- **Touchpoints.** `gate-check-results.js`, `routes/journey.js`, `src/web-ui/routes/products.js` (the board relay, for its test), `platform-floors.js`; `governance/check-list.json` and the tests that run `node scripts/check-gate-list.js`. Tenant isolation: one organisation's modes never apply to another.
 
 ## Dependencies
 
-- **Upstream:** gac-s10a, gac-s10b1, gac-s10c1 (the resolved settings object passed at the web call sites)
-- **Downstream:** gac-s10c4, gac-s11
+- **Upstream:** gac-s10a2, gac-s10c1a
+- **Downstream:** gac-s10c4a, gac-s11
 
 ## Acceptance Criteria
 
-**AC1:** Given an organisation file setting the discovery stage to `block`, When a failing discovery is confirmed on the web, Then the stage is recorded complete and the response is HTTP 422 `validation-failed` with mode `block`, and the move on to the next stage is refused.
+**AC1:** Given an organisation file setting discovery to `block` and a failing discovery, When the stage is confirmed on the web, Then the response is HTTP 422 `validation-failed` with mode `block`.
 
-**AC2:** Given two organisations of which only one sets discovery to `block`, When each confirms a failing discovery, Then the other organisation's stage only warns and continues.
+**AC2:** Given the same confirmation, When the response is sent, Then the stage is recorded complete and the detail says the move on is what is refused.
 
-**AC3:** Given a file that sets definition-of-ready to `warn`, When a failing definition of ready is confirmed, Then it is still refused with HTTP 422.
+**AC3:** Given two organisations of which only one sets discovery to `block`, When each confirms a failing discovery, Then the other organisation's stage only warns and continues.
 
-**AC4:** Given the effective mode is the stricter of two, When the platform mode is `block` and the organisation's is `warn`, and When both are `warn`, and When the platform is `warn` and the organisation `block`, Then the effective modes are `block`, `warn` and `block`.
+**AC4:** Given a file that sets definition-of-ready to `warn` and a failing definition of ready, When it is confirmed, Then it is still refused with HTTP 422.
 
-**AC5:** Given `governance/check-modes.json` is missing or corrupt, When any stage is confirmed, Then every stage is `block`, through `readCheckModes` calling `loadPlatformFloors`.
+**AC5:** Given platform `block` with organisation `warn`, platform `warn` with organisation `warn`, and platform `warn` with organisation `block` (one table row each), When the effective mode is computed, Then it is `block`, `warn` and `block`.
 
-**AC6:** Given `readCheckModes`, When it is called on a valid modes file, Then it returns the same `{ modes, problem }` shape as before and the existing tests for it pass.
+**AC6:** Given `governance/check-modes.json` is missing or has one invalid stage value, When a failing check at any checked stage is confirmed, Then the response is HTTP 422 with mode `block` for every stage.
 
-**AC7:** Given a stage confirmed with an organisation file, When its rows are saved, Then the recorded mode equals the mode the response acted on.
+**AC7:** Given `readCheckModes` called with a path to a valid modes file, When it returns, Then the shape is `{ modes, failedClosed, problem }` as before and the existing tests for it pass.
 
-**AC8:** Given the command line, When the same failing story is advanced with an organisation mode of `warn` and again with `block`, Then the exit code and the unchanged state file are identical.
+**AC8:** Given a stage confirmed with an organisation file, When its rows are saved, Then the recorded mode equals `outcome.mode` and the mode the 422 branch acted on.
 
-**AC9:** Given no organisation file, When every stage is checked, Then each stage's mode equals the mode in `governance/check-modes.json`, asserted against the file and not against a copy.
+**AC9:** Given a board Advance press at a stage whose effective mode is `block` and whose check fails, When the relay runs, Then the board shows the 422 refusal as it shows others.
 
-**AC10:** Given the edits to `gate-check-results.js` and `journey.js`, When `node scripts/check-gate-list.js` and the tests that run it execute, Then they pass with `governance/check-list.json` updated.
+**AC10:** Given the command line (a regression guard), When the same failing story is advanced with an organisation mode of `warn` and with `block`, Then the exit code and the unchanged state file are identical.
+
+**AC11:** Given no organisation file, When every checked stage is examined, Then each stage's mode equals the mode in `governance/check-modes.json`, asserted against that file path and not a copy.
+
+**AC12:** Given the edits to `gate-check-results.js` and `journey.js`, When `node scripts/check-gate-list.js` and the tests that run it execute, Then they pass with `governance/check-list.json` updated.
 
 ## Out of Scope
 
-- Thresholds (gac-s10c1), CI (gac-s10c3), the view (gac-s10c4).
+- Thresholds (gac-s10c1a, gac-s10c1b), CI (gac-s10c3), the view (gac-s10c4a, gac-s10c4b).
 - Switching the platform's own modes (gac-s6).
 
 ## NFRs
@@ -68,12 +72,15 @@ So that **our stricter stages are real, for our organisation only, and the defin
 ## Complexity Rating
 
 **Rating:** 2
-**Reason:** Small, once gac-s10c1 has passed the settings to the web call sites.
-**Scope stability:** Stable. This story is small and may be folded into gac-s10c1 at definition of ready if the team prefers one pull request; it is kept separate so the mode behaviour can be reviewed alone.
+**Reason:** Small, once gac-s10c1a has passed the resolved settings to the web call sites.
+**Scope stability:** Stable (small enough to fold into gac-s10c1a at definition of ready if one pull request is preferred; kept separate so mode behaviour can be reviewed alone)
 
 ## Review findings answered
 
-Run 1 (`review/gac-s10c-review-1.md`): 1-M1 (modes overclaimed): "Modes apply on the web only" and AC8. 1-M2 (refused wording, two assertions): "What refused means" and AC1, AC2 split. Run 2 (`review/gac-s10c-review-2.md`): 2-M7 (contradiction with production): the wording matches production and separates this 422 from the 502 refusal. 2-M8 (two readers of the modes file): "One reader" and AC5, AC6. 2-M10 (size): the split. Answered rather than fixed: none.
+Run 1: 1-M1 (modes overclaimed): "Modes apply on the web only", AC10. 1-M2 (refused wording, two assertions): AC1, AC2, AC3 split.
+Run 2: 2-M7 (contradiction with production): the refused wording and the 422 versus 502 separation. 2-M8 (two readers of the modes file): "One reader of the modes file" and AC6, AC7.
+Run 3 (`review/gac-s10c2-review-3.md`): 3-M1 (wrapper cannot keep the shape): the shape `{ modes, failedClosed, problem }` is kept with its file argument, AC7; one invalid stage blocks every stage, AC6. 3-M2 (implementation-described and compound ACs): one assertion per AC, AC6 asserts behaviour. 3-M3 (how the mode reaches `runAndRecord` and the 422 branch): "How the effective mode reaches the code", AC8, AC9. 3-L1 (AC8 cannot fail): labelled a regression guard, AC10. 3-L2 (fold into c1a): ordered after gac-s10c1a, folding allowed. 3-L3 (name the file path): AC11.
+Answered rather than fixed: none.
 
 ## Definition of Ready Pre-check
 

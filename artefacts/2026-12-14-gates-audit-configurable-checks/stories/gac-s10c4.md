@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10c4a and gac-s10c4b (split after review run 3; owner-approved).**
+
 ## Story: Show the organisation's settings beside the platform's on the gates view
 
 **Story ID:** gac-s10c4

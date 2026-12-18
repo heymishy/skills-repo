@@ -1,0 +1,100 @@
+## Story: Hold the platform floors as data and let the definition validators take organisation settings, with unchanged verdicts proven
+
+**Story ID:** gac-s10a2
+**Epic reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/epics/e4-organisations-configure.md`
+**Discovery reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/discovery.md`
+**Benefit-metric reference:** `artefacts/2026-12-14-gates-audit-configurable-checks/benefit-metric.md`
+**Domain:** [enforcement]
+
+## User Story
+
+As a **platform owner**,
+I want to **keep the platform's minimum numbers and modes in data files, fail closed when they are unreadable, and let the two threshold validators take settings without changing any existing verdict**,
+So that **an organisation's raised numbers can later reach the validators and no existing story's pass or fail changes meanwhile**.
+
+## Benefit Linkage
+
+**Metric moved:** Metric 2 (the diagram matches what actually runs); Tier 3 metric (no edit takes effect below a platform floor)
+**How:** It turns the three hard-coded minimums into data with a fail closed last resort, adds the settings parameter the web, the command line and CI will use, and proves with a frozen fixture that nothing changes with no organisation file.
+
+## Architecture Constraints
+
+- ADR-013 (architecture decision record 13: rules are interpreted only in the shared governance package, `src/enforcement/`). `src/enforcement/platform-floors.js` holds the loader `loadPlatformFloors(repoRoot)`, the constant `LAST_RESORT = { acceptanceCriteriaMinimum: 3, givenWhenThenMinimum: 3, mode: 'block' }` (the only platform numbers left in code) and the shared function `readModesFile(path)`. It returns `{ floors, platformModes, notices }` for `interpretTenantRules` (gac-s10a1). It is the only code in the two stories that touches a file.
+- **New file.** `governance/platform-floors.json` holds `{ "acceptanceCriteriaMinimum": 3, "givenWhenThenMinimum": 3 }`. Platform modes stay in `governance/check-modes.json`; the floors file names it as the modes source and the loader reads the modes from it rather than duplicating them.
+- **Fail closed on missing platform data.** When the floors file is missing, unreadable, not valid JSON, not an object, or holds a floor that is not an integer from 3 to 20, the loader returns the last resort numbers and a notice of kind `floors-unreadable`. When `governance/check-modes.json` is missing, unreadable, not valid JSON, or lacks a valid `warn` or `block` for any stage, then **every stage** is `block` (one bad value blocks all stages) and a notice of kind `modes-unreadable` is returned. This is the rule `readCheckModes` in `src/web-ui/modules/gate-check-results.js` already follows. `readModesFile(path)` implements it once and `readCheckModes(file)` calls it keeping its own return shape (gac-s10c2). The last resort is the current floor, not the floor in a corrupt file: if the platform raised a floor to 5 and the file is then corrupted, 3 applies (accepted).
+- **How validators receive settings (a separate parameter; `context` is untouched).** `validate(artefactPath, gateName, repoRoot, context, settings)` in `src/enforcement/cli-outer-loop.js` gains a fifth optional parameter `settings`, `{ acceptanceCriteriaMinimum, givenWhenThenMinimum }`. `context` keeps its meaning (the branch-complete gate tests it for truthiness and reads `context.featureFolder` and `context.storyIds`), so no caller builds a settings-only `context`. Both gate names that run definition of ready read `settings`: `definition-of-ready` and its alias `dor-signed-off` (they fall through to the same code); so does `definition-complete`. Every other gate ignores it. Without `settings` the validator uses the platform values from the loader. A value that is not an integer from 3 to 20 (`undefined`, `NaN`, `"4"`) becomes the last resort 3, even if the platform floor has since been raised; the no-weakening guarantee lives in `interpretTenantRules` and no caller may pass anything except values from its result. Validators take no modes (modes are applied by the web, gac-s10c2).
+- **Messages keep their text.** The three comparisons in `src/enforcement/cli-outer-loop.js` (lines about 229, 643 and 660) are templated so the text for the default value is unchanged: `DEFINITION_COMPLETE FAIL: minimum ${n} ACs required, found ${count}`, `H2 FAIL: minimum ${n} ACs required, found ${count}` and `H2 FAIL: fewer than ${n} ACs in Given/When/Then format (found ${count})`. Check H2 returns at its first failure, so each message needs its own story shape: a story with 3 criteria and a criteria minimum of 4 gives the first; a story with 4 criteria of which 3 are in Given/When/Then form and a Given/When/Then minimum of 4 gives the third.
+- **Touchpoints.** `governance/check-list.json` quotes the H2 line verbatim (the two quotes are at lines about 1146 and 1189 of that json file; it does not quote the `DEFINITION_COMPLETE FAIL` line) and `src/enforcement/check-list.js` and `scripts/check-gate-list.js` fail when a cited line moves or stops quoting the text; every other entry citing `cli-outer-loop.js` may shift line number. The contract names `governance/check-list.json` (quotes, line numbers and the note near line 176, now "3 by default, raised by an organisation's rule file"), `tests/check-cli-outer-loop.js` (T8c and T9c look for `minimum 3 ACs required`) and the test that runs `node scripts/check-gate-list.js`. `ruleVersion()` hashes the whole validator file, so every result recorded afterwards carries a new rule version, which is expected.
+- **The frozen fixture.** `tests/fixtures/gac-s10a-old-verdicts.json`, generated once by a one-off script (committed beside it) from the unchanged validators before any source edit, keyed on the definition-of-ready artefacts that reach check H2 (the files `artefacts/*/dor/*-dor.md` whose story reference header resolves to a story file). Each entry holds the DoR file's path and SHA-256, the referenced story's path and SHA-256, the old verdict at definition of ready and the old verdict of the definition-complete gate on that story. Living files drift, so the coverage floor stops silent erosion: the test fails (not skips) when fewer than 40 entries still match, or fewer than 5 matching entries fail H2. The platform owner regenerates the fixture, in a reviewed pull request, only when the matching count falls to within 10 of the floor; the test never regenerates it.
+- Product constraints 2 and 5 as in gac-s10a1.
+
+## Dependencies
+
+- **Upstream:** gac-s10a1
+- **Downstream:** gac-s10b1a, gac-s10c1a, gac-s10c1b, gac-s10c3
+
+## Acceptance Criteria
+
+**AC1:** Given `governance/platform-floors.json` deleted, empty, corrupt, an array, or holding a floor that is not an integer from 3 to 20 (one table-driven test, one row per case), When `loadPlatformFloors` runs, Then it returns the floors 3 and 3 and a notice of kind `floors-unreadable`, never `undefined` or `NaN`.
+
+**AC2:** Given a corrupt floors file and an organisation file raising the criteria minimum to 4, When the loader and `interpretTenantRules` run, Then the effective criteria minimum is 4.
+
+**AC3:** Given `governance/check-modes.json` deleted, corrupt, or valid for four stages and invalid for the fifth, When `loadPlatformFloors` runs, Then every stage is `block` and a notice of kind `modes-unreadable` is returned.
+
+**AC4:** Given `validate` with no `settings`, When it checks a story with 3 criteria, Then the minimums are the platform values (3).
+
+**AC5:** Given `settings` `{ acceptanceCriteriaMinimum: 4, givenWhenThenMinimum: 4 }` and a story with 3 acceptance criteria, When `validate` runs the `definition-complete` gate, Then it fails with `DEFINITION_COMPLETE FAIL: minimum 4 ACs required, found 3`.
+
+**AC6:** Given the same `settings` and the same 3-criteria story, When `validate` runs a DoR artefact for it under the name `definition-of-ready`, Then check H2 fails with `H2 FAIL: minimum 4 ACs required, found 3`.
+
+**AC7:** Given the same `settings` and a story with 4 criteria of which 3 are in Given/When/Then form, When `validate` runs its DoR artefact, Then check H2 fails with `H2 FAIL: fewer than 4 ACs in Given/When/Then format (found 3)`.
+
+**AC8:** Given the alias, When the same call is made under the name `dor-signed-off`, Then the result is the same as under `definition-of-ready`.
+
+**AC9:** Given a value in `settings` that is `undefined`, `NaN` or `"4"`, When `validate` runs, Then 3 is used for that value even if a test floors file says 5.
+
+**AC10:** Given the `branch-complete` gate, When `validate` is called with `settings` and no `context`, and with `settings` and a real `context`, Then the verdicts equal those of the same calls without `settings`, and discovery, benefit-metric, test-plan and definition-of-done give the same result with and without `settings`.
+
+**AC11:** Given the default value, When the three templated comparisons fail, Then each message equals the text above character for character (exact equality, not substring).
+
+**AC12:** Given the edits to `cli-outer-loop.js`, When `node scripts/check-gate-list.js` runs, Then it passes with the updated `governance/check-list.json`, and the tests T8c and T9c in `tests/check-cli-outer-loop.js` pass.
+
+**AC13:** Given the frozen fixture, When the comparison test runs over every entry whose DoR file and story hashes still match, Then every verdict equals the fixture, and the test fails when fewer than 40 entries match or fewer than 5 matching entries fail H2.
+
+**AC14:** Given `src/enforcement/cli-outer-loop.js`, When a guard test scans it, Then no literal 3 is used in an acceptance criteria or Given/When/Then comparison.
+
+## Out of Scope
+
+- The pure function (gac-s10a1); reading the organisation's file from any place; passing settings at any call site (gac-s10c1a, gac-s10c1b, gac-s10c3).
+- Modes in the validators (the web applies modes, gac-s10c2).
+- Switching the platform's own modes (gac-s6).
+
+## NFRs
+
+- **Performance:** The loader adds under 5 milliseconds to a validator call.
+- **Security:** A corrupt platform file can only make the platform stricter, never weaker than the last resort.
+- **Accessibility:** Not applicable: no screen.
+- **Audit:** Rule versions of results recorded after this story differ from earlier ones, by design.
+
+## Complexity Rating
+
+**Rating:** 3
+**Reason:** It touches the numbers that decide pass or fail on every existing story, a fixture generated before the edit, and the check list that quotes the changed lines.
+**Scope stability:** Stable
+
+## Review findings answered
+
+Run 1 (`review/gac-s10a-review-1.md`): 1-H1 (floors file fails open): AC1 to AC3. 1-M1 (interface and call sites): "How validators receive settings" and AC4 to AC8. 1-M4 (old verdicts not testable): AC13 (fixture), AC11 (messages). 1-M5 (check-list and test touchpoints, rule version): "Touchpoints" and AC12.
+Run 2 (`review/gac-s10a-review-2.md`): 2-M1 (`context` is a truthiness flag): the separate parameter and AC10. 2-M3 (fixture cannot reach H2): the DoR-file keyed fixture and AC13. 2-L3 (validator guards only 3 to 20): the settings bullet and AC9. 2-L4 (last resort is the current floor): accepted in the fail closed bullet. 2-L6 (AC14 three things): AC11 and AC12 are separate. 2-L5: the notices are shown and recorded by gac-s10b2a and gac-s10c4b.
+Run 3 (`review/gac-s10a-review-3.md`): 3-M1 (impossible two-message AC): AC5 to AC7, each with its own story shape. 3-M2 (alias): AC8. 3-M3 (partly bad modes file): one rule, every stage blocks, AC3. 3-M4 (size): the split. 3-L1 (line numbers are lines of the json): the touchpoints bullet. 3-L3 (who regenerates the fixture): the fixture bullet. 3-L4 (value guard is 3): AC9.
+Answered rather than fixed: none.
+
+## Definition of Ready Pre-check
+
+- [ ] ACs are testable without ambiguity
+- [ ] Out of scope is declared (not "N/A")
+- [ ] Benefit linkage is written (not a technical dependency description)
+- [ ] Complexity rated
+- [ ] No dependency on an incomplete upstream story
+- [ ] NFRs identified (or explicitly "None")
+- [ ] Human oversight level confirmed from parent epic

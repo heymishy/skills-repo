@@ -1,3 +1,5 @@
+**Superseded 2026-12-18 by gac-s10a1 and gac-s10a2 (split after review run 3; owner-approved).**
+
 ## Story: Hold the platform floors as data and read an organisation's rule file text against them
 
 **Story ID:** gac-s10a
