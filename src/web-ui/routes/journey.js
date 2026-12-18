@@ -138,6 +138,7 @@ var _tenantPlan   = require('../modules/tenant-plan');
 var _posthog      = require('../modules/posthog-server');
 var _mockLlmGateway = require('../modules/mock-llm-gateway'); // bri-s3.2
 var _gatePanel = require('../modules/gates-panel'); // gac-s3 -- gate ids for the link from a failed gate result
+var _tenantRules = require('../modules/tenant-rules'); // gac-s10b1c1 -- the organisation's rule file, read once per confirmation
 
 /**
  * bri-s3.2: resolve the mock-gateway scenarioName for a newly created stage
@@ -2599,6 +2600,72 @@ function _readJsonBody(req) {
   });
 }
 
+// gac-s10b1c1: refuse the move on when the organisation's rule file cannot be read or is malformed. The sentences below are
+// the only source for the recovery wording (gac-s10b2b reuses them word for word). The message never mentions a refresh
+// button: that button arrives with gac-s10b2b. Never 403 for a repository that is not visible: the board relay turns a 403
+// into "the security token is missing or expired".
+var _RULE_FILE_HEAD = 'Rule file governance/tenant-rules.json';
+var _RULE_FILE_TAIL = ' The stage is already recorded as complete and its artefact committed; this refusal stops the move on to the next stage.';
+var _RULE_FILE_UNREADABLE = {
+  'repository-not-visible': { status: 502, sentence: 'Your sign-in cannot see this repository, or it is empty. Ask a repository owner to give you access, then confirm again.' },
+  'fetch-failed': { status: 502, sentence: 'GitHub refused or failed the request (for example an expired sign-in, a rate limit, or an organisation approval or single sign-on restriction that answers 403). Sign in again, or ask an organisation owner to approve the application, then confirm again.' },
+  'timeout': { status: 504, sentence: 'GitHub did not answer in time. Confirm again in a minute.' },
+  'not-a-file': { status: 422, sentence: 'governance/tenant-rules.json is a folder, a link or a submodule. Replace it with a plain file, then confirm again.' },
+  'reader-not-wired': { status: 503, sentence: 'The platform could not read rule files (a configuration fault). Tell your platform team.' },
+  'product-not-found': { status: 503, sentence: 'This journey\'s product could not be found for your organisation. Tell your platform team.' },
+  'provider-unsupported': { status: 503, sentence: 'This product\'s repository is not on GitHub, and rule files can only be read from GitHub. Tell your platform team.' },
+  'lookup-failed': { status: 503, sentence: 'The platform could not look up this product (a database fault). Tell your platform team.' },
+  'tenant-mismatch': { status: 404, sentence: 'This journey does not belong to your organisation. Check that you are signed in to the right organisation.' }
+};
+var _RULE_FILE_MALFORMED_SENTENCE = 'Fix the file at governance/tenant-rules.json and commit it; it is read again automatically within 5 minutes (another server can take that long too), then confirm again.';
+
+function _logRuleFileEvent(event) {
+  try { console.log(JSON.stringify(event)); } catch (_) { /* a log failure never changes a refusal */ }
+}
+
+// Reads the rules once for one journey and one stage. Returns { rules, refusal }: `rules` is the one resolvedRules object
+// (undefined for a stage with no rule checks, which is never read and never refused), `refusal` is null or { status, body }.
+// Only the states unreadable and malformed refuse; every other state proceeds.
+async function _readRulesForJourney(req, journey, stage, pool) {
+  if (!stage || !Object.prototype.hasOwnProperty.call(_gateChecks.STAGE_GATES, stage)) return { rules: undefined, refusal: null };
+  var rules;
+  try {
+    rules = await _tenantRules.resolveTenantRules({
+    journeyTenantId: journey.tenantId || null,
+    sessionTenantId: req.session.tenantId || null,
+    productId: journey.productId || null,
+    token: req.session.accessToken,
+    login: req.session.login || '',
+    pool: pool || undefined,
+    // The resolver reports a tenant mismatch here; it is logged as the one refusal event. Its other reports are not logged
+    // twice: the handler logs every other refusal itself.
+    log: function (e) {
+      if (e && e.reason === 'tenant-mismatch') _logRuleFileEvent({ event: 'rule_file_unreadable', class: 'tenant-mismatch', reason: 'tenant-mismatch', stage: stage });
+    }
+    });
+  } catch (_resolveErr) {
+    // Fail closed: a resolver that throws is a platform fault, refused like any other lookup fault (never a silent pass).
+    rules = { state: 'unreadable', class: 'lookup-failed' };
+  }
+  if (rules && rules.state === 'unreadable') {
+    var row = _RULE_FILE_UNREADABLE[rules.class] || _RULE_FILE_UNREADABLE['fetch-failed'];
+    var cls = _RULE_FILE_UNREADABLE[rules.class] ? rules.class : 'fetch-failed';
+    if (cls !== 'tenant-mismatch') _logRuleFileEvent({ event: 'rule_file_unreadable', class: cls, stage: stage });
+    return { rules: rules, refusal: { status: row.status, body: { error: 'rule-file-unreadable', message: _RULE_FILE_HEAD + ': ' + row.sentence + _RULE_FILE_TAIL, detail: cls } } };
+  }
+  if (rules && rules.state === 'malformed') {
+    var reason = rules.reason || 'the file is not valid';
+    _logRuleFileEvent({ event: 'rule_file_malformed', reason: reason, stage: stage });
+    return { rules: rules, refusal: { status: 422, body: { error: 'rule-file-malformed', message: _RULE_FILE_HEAD + ' is malformed: ' + reason + '. ' + _RULE_FILE_MALFORMED_SENTENCE + _RULE_FILE_TAIL, detail: reason } } };
+  }
+  return { rules: rules, refusal: null };
+}
+
+function _sendRuleFileRefusal(res, refusal) {
+  res.writeHead(refusal.status, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify(refusal.body));
+}
+
 /**
  * POST /api/journey/:journeyId/gate-confirm — save artefact, build handoff, route to next stage.
  */
@@ -2785,8 +2852,13 @@ async function handlePostGateConfirm(req, res, pool) {
   // definition-of-ready). A warns-only failure is shown and the person continues; a save failure is said plainly. The
   // definition of ready refusal just below is unchanged: this block only saves its results first.
   var _gateStoryRaw = (journey.stories && journey.stories[journey.currentStoryIndex]) || (journey.storyList && journey.storyList[journey.currentStoryIndex]) || null;
+  // gac-s10b1c1: read the organisation's rules once, here and not inside the `_stageDone` block above (production reaches
+  // this handler with `_stageDone` already true). The stage is already recorded complete and its artefact committed, so a
+  // refusal stops the move on, before any check is run or recorded.
+  var _ruleRead = await _readRulesForJourney(req, journey, session.skillName, pool);
+  if (_ruleRead.refusal) { _sendRuleFileRefusal(res, _ruleRead.refusal); return; }
   var _gateRun = await _gateChecks.runAndRecord({
-    stage: session.skillName, absPath: absPath, repoRoot: repoRoot, validate: _validate,
+    stage: session.skillName, absPath: absPath, repoRoot: repoRoot, validate: _validate, rules: _ruleRead.rules,
     tenantId: journey.tenantId || req.session.tenantId || '', featureSlug: journey.featureSlug,
     storyId: _gateStoryRaw && typeof _gateStoryRaw === 'object' ? (_gateStoryRaw.id || _gateStoryRaw.slug || null) : _gateStoryRaw,
     actor: req.session.login || ''
@@ -3434,6 +3506,13 @@ async function handlePostStories(req, res) {
     res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(renderShell({ title: 'Error', bodyContent: '<p>Invalid story slug.</p>' }));
     return;
+  }
+  // gac-s10b1c1: after a refused definition confirm this route would reach review with the definition checks never run, so
+  // it reads the same rules (same cache) and returns the same refusal. It acts only when definition is completed.
+  var _definitionDone = (journey.completedStages || []).some(function(s) { return s && s.skillName === 'definition'; });
+  if (_definitionDone) {
+    var _storiesRuleRead = await _readRulesForJourney(req, journey, 'definition', null);
+    if (_storiesRuleRead.refusal) { _sendRuleFileRefusal(res, _storiesRuleRead.refusal); return; }
   }
   _journeyStore.setStoryList(journeyId, slugs);
   // Build priorArtefacts from completed stages
