@@ -2893,7 +2893,7 @@ async function handlePostGateConfirm(req, res, pool) {
   if (session.skillName === 'definition-of-ready') {
     var validateResult;
     try {
-      validateResult = _validate(absPath, 'definition-of-ready', repoRoot);
+      validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));
     } catch (validErr) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: validErr.message }));
@@ -2902,6 +2902,13 @@ async function handlePostGateConfirm(req, res, pool) {
     if (validateResult.exitCode !== 0) {
       // gac-s3 (AC6): a gate result shown to a person offers a link to the gates view with that gate selected.
       // The checks run here are the definition of ready rule gate.
+      // gac-s10c1a: a raised value that caused the failure says so; a readiness file with no story reference header, judged against
+      // a raised minimum, is logged once (the validator names that case only when the effective minimum is above the platform floor).
+      var _orgSentence = _gateChecks.thresholdSentence(String(validateResult.stderr || ''), _ruleRead.rules);
+      var _failureText = String(validateResult.stderr || '') + (_orgSentence ? (validateResult.stderr ? '\n' : '') + _orgSentence : '');
+      if (/^H2 FAIL: the definition-of-ready artefact has no story reference header/.test(String(validateResult.stderr || ''))) {
+        _logRuleFileEvent({ event: 'org_thresholds_not_applied', stage: 'definition-of-ready', story: (_gateStoryRaw && typeof _gateStoryRaw === 'object' ? (_gateStoryRaw.id || _gateStoryRaw.slug || null) : _gateStoryRaw) || null, reason: 'no story reference header' });
+      }
       var _gateUrl = '/gates?gate=' + _gatePanel.gateId('definition-of-ready', 'rule') + '#gate-panel';
       var _wantsPage = /text\/html/.test(String((req.headers && req.headers.accept) || ''));
       if (_wantsPage) {
@@ -2913,14 +2920,14 @@ async function handlePostGateConfirm(req, res, pool) {
           user: { login: req.session.login || '' },
           bodyContent: '<div class="sw-page-content"><h1>The definition of ready check did not pass</h1>' +
             '<p>Exit code ' + escHtml(String(validateResult.exitCode)) + '.</p>' +
-            (validateResult.stderr ? '<pre style="white-space:pre-wrap">' + escHtml(String(validateResult.stderr)) + '</pre>' : '') +
+            (_failureText ? '<pre style="white-space:pre-wrap">' + escHtml(_failureText) + '</pre>' : '') +
             '<p><a href="' + escHtml(_gateUrl) + '">See what this gate checks and where its rule is written</a></p>' +
             '<p><a href="/journey">Back to journeys</a></p></div>'
         }));
         return;
       }
       res.writeHead(422, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'validation-failed', exitCode: validateResult.exitCode, detail: validateResult.stderr || '', gateUrl: _gateUrl, gateName: 'Definition of ready, rule gate' }));
+      res.end(JSON.stringify({ error: 'validation-failed', exitCode: validateResult.exitCode, detail: _failureText, gateUrl: _gateUrl, gateName: 'Definition of ready, rule gate' }));
       return;
     }
   }
