@@ -369,3 +369,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Unrecognised keys are tenant text:** the entries in `notRecognised` can be up to about 10 KB, can contain control characters and dots (a key `a.b` and a path `a` then `b` look the same). gac-s10b2a (recording) and gac-s10c4a (display) escape and truncate each entry and cap the count wherever it is stored or shown. The function itself does not cap them.
 - **Cosmetic:** a threshold written `-0` or `1e999` can appear in a rejection's `given` as `-0` or `Infinity` (which serialises to null); recorders treat `given` as display text only.
 - **Large input:** the function normalises, decodes and hashes the whole input before the size check; callers fetch through the contents API (bounded), and the story keeps the order.
+
+---
+
+## 2026-12-19: gac-s10b1b merged: three notes for the record
+
+- **Context:** the independent review of gac-s10b1b passed with findings and no code defect; these three points belong in the record.
+- **Test-isolation edit accepted:** `tests/check-gac-s10b1a-resolve-tenant-rules.js` gained four lines that reset the rule cache for tests that resolve twice for one key, because the cache is process wide. No assertion changed. It sits outside the contract and was accepted as a small mechanical addition under the owner's standing instruction that such additions are decided by a reviewer.
+- **Public repositories:** the per-person reachability check passes when the root listing of the repository succeeds for the person's own token. On a public repository the listing succeeds for any signed-in token, so there "reachable" means "publicly readable", and the rule file is already public. Accepted as intended; no extra protection is needed for content that is already public.
+- **Untested boundaries:** the exact edges at 5 minutes (entry life), 60 seconds (reachability record) and 30 seconds (refresh window) are not tested, because the story does not say whether an age equal to the limit counts as inside or outside it. Either choice is acceptable; if the owner wants one pinned, a later story should state it and add the test.
