@@ -30,6 +30,23 @@ async function migrateProductRepoColumns(pool, logger) {
   log.info('[prc-s1.1] products repo columns ready (repo_provider, repo_owner, repo_name)');
 }
 
+// gac-s10b1a: a product's repository, looked up by product id AND tenant id (ADR-025: tenant scoping at the application
+// layer), never by feature slug. Returns { repo_provider, repo_owner, repo_name } (each null when unset) or null when the
+// tenant has no such product. A query failure is left to the caller.
+const PRODUCT_REPO_FOR_TENANT_SQL = 'SELECT repo_provider, repo_owner, repo_name FROM products WHERE product_id = $1 AND tenant_id = $2';
+
+async function getProductRepoForTenant(pool, tenantId, productId) {
+  const result = await pool.query(PRODUCT_REPO_FOR_TENANT_SQL, [productId, tenantId]);
+  const row = result && result.rows && result.rows[0];
+  if (!row) return null;
+  return {
+    repo_provider: row.repo_provider === undefined ? null : row.repo_provider,
+    repo_owner: row.repo_owner === undefined ? null : row.repo_owner,
+    repo_name: row.repo_name === undefined ? null : row.repo_name
+  };
+}
+
 module.exports = {
-  migrateProductRepoColumns
+  migrateProductRepoColumns,
+  getProductRepoForTenant
 };

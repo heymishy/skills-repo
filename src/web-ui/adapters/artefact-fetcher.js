@@ -297,7 +297,7 @@ async function realFetchRepoPath(owner, repo, path, token, timeoutMs) {
   const data = await fetchGithubContentsResponse(url, token, [`${owner}/${repo}`, path], 'Network error fetching repo path', timeoutMs);
 
   if (Array.isArray(data)) {
-    return data.map(entry => ({ name: entry.name, path: entry.path, type: entry.type }));
+    return data.map(entry => ({ name: entry.name, path: entry.path, type: entry.type, size: entry.size }));
   }
 
   return Buffer.from(data.content.replace(/\n/g, ''), 'base64').toString('utf8');
