@@ -170,6 +170,15 @@ function createFakeTestDb() {
         .map(function(r) { return { repo_owner: r.repo_owner || null, repo_name: r.repo_name || null }; });
       return Promise.resolve({ rows: matchRepoGate });
     }
+    // gac-s10b1a: getProductRepoForTenant (modules/product-repo.js) selects a product's repository by product id AND tenant
+    // id, never by feature slug. Params: [product_id, tenant_id].
+    if (s.indexOf('SELECT REPO_PROVIDER, REPO_OWNER, REPO_NAME FROM PRODUCTS WHERE PRODUCT_ID') === 0) {
+      var gacPid = p[0];
+      var gacTenant = p[1];
+      return Promise.resolve({ rows: products
+        .filter(function(r) { return r.product_id === gacPid && r.tenant_id === gacTenant; })
+        .map(function(r) { return { repo_provider: r.repo_provider || null, repo_owner: r.repo_owner || null, repo_name: r.repo_name || null }; }) });
+    }
     // bri-s3.4: added alongside handleGetProductKanban / standardsPost's
     // tenant-ownership check.
     if (s.indexOf('SELECT TENANT_ID FROM PRODUCTS WHERE PRODUCT_ID') === 0) {
