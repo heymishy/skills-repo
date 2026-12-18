@@ -433,7 +433,7 @@ test('AC1 every entry names a line that holds its text', () => {
 
 test('AC2 only definition of ready is enforced in the web, and command line claims cite the command line gate code', () => {
   const calls = fs.readFileSync(path.join(repoRoot, 'src/web-ui/routes/journey.js'), 'utf8').match(/_validate\([^)]*\)/g);
-  assert.deepStrictEqual(calls, ["_validate(absPath, 'definition-of-ready', repoRoot)"]);
+  assert.deepStrictEqual(calls, ["_validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules)"]);
   const entries = realList().entries;
   const web = entries.filter((e) => e.enforcement === 'web' || e.enforcement === 'both');
   assert.ok(web.length > 0);

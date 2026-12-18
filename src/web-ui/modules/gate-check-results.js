@@ -29,6 +29,36 @@ const STAGE_GATES = {
   'definition-of-ready': 'definition-of-ready',
 };
 
+// gac-s10c1a: the gates whose checks read an organisation's thresholds. Only these receive `rules.settings`; every other
+// stage's validator ignores the fifth parameter, so none is handed it.
+const THRESHOLD_GATES = ['definition-complete', 'definition-of-ready', 'dor-signed-off'];
+
+// The settings to hand to a validator for this gate (the one `rules.settings` object, never a copy), or undefined. Handing them
+// over sets `rules.appliedToVerdict`: it means "the settings were handed to a validator" and does not depend on the check passing.
+function settingsForGate(gate, rules) {
+  if (!rules || typeof rules !== 'object' || !rules.settings || THRESHOLD_GATES.indexOf(gate) === -1) return undefined;
+  rules.appliedToVerdict = true;
+  return rules.settings;
+}
+
+// The sentence added to a failure that a raised value caused: the count found is at or above the platform floor and below the
+// organisation's minimum. The count and the minimum are read only from the validator's own fixed failure texts (anchored, so
+// words in a file cannot make one), and the floor comes from `rules.floors`, never a constant. Returns '' for every other failure.
+const COUNT_FAIL_RE = /^(?:DEFINITION_COMPLETE|H2) FAIL: minimum (\d+) ACs required, found (\d+)$/;
+const GWT_FAIL_RE = /^H2 FAIL: fewer than (\d+) ACs in Given\/When\/Then format \(found (\d+)\)$/;
+function thresholdSentence(text, rules) {
+  if (typeof text !== 'string' || !rules || !rules.floors) return '';
+  const line = text.trim();
+  let m = COUNT_FAIL_RE.exec(line);
+  let floor = m ? rules.floors.acceptanceCriteriaMinimum : undefined;
+  if (!m) { m = GWT_FAIL_RE.exec(line); floor = m ? rules.floors.givenWhenThenMinimum : undefined; }
+  if (!m || !Number.isInteger(floor)) return '';
+  const minimum = Number(m[1]);
+  const found = Number(m[2]);
+  if (!(found >= floor && found < minimum)) return '';
+  return "Set by your organisation's rule file; the platform minimum is " + floor + '.';
+}
+
 // ── Modes ──────────────────────────────────────────────────────────────────────────────
 
 // The platform's modes are read by the shared governance package (gac-s10a2), which owns the one stored path:
@@ -165,7 +195,8 @@ async function runAndRecord(args) {
   if (!isWired() && process.env.NODE_ENV === 'test') return { ran: false };
   let validation;
   try {
-    validation = args.validate(args.absPath, gate, args.repoRoot);
+    // gac-s10c1a: the organisation's settings travel in the fifth parameter, only for the threshold gates (never in `context`).
+    validation = args.validate(args.absPath, gate, args.repoRoot, undefined, settingsForGate(gate, args.rules));
   } catch (err) {
     // The definition of ready refusal path reports a validator that throws itself; nothing more is added here.
     if (args.stage === 'definition-of-ready') return { ran: false };
@@ -176,6 +207,7 @@ async function runAndRecord(args) {
   const mode = modes.modes[args.stage];
   const failed = validation.checks.filter((c) => c.result === 'fail');
   const outcome = { ran: true, validation, mode, modeProblem: modes.problem, failed, recorded: false };
+  for (let i = 0; i < failed.length && !outcome.orgSentence; i++) outcome.orgSentence = thresholdSentence(failed[i].detail, args.rules);
   try {
     await saveResults(buildRows({
       checks: validation.checks, mode, tenantId: args.tenantId, featureSlug: args.featureSlug, storyId: args.storyId,
@@ -211,7 +243,8 @@ function renderGateNotice(outcome, next) {
     if (outcome.failed.length) {
       const items = outcome.failed.map((c) => '<li>' + escHtml(c.name) + (c.detail ? ': ' + escHtml(c.detail) : '') + '</li>').join('');
       parts.push('<div role="alert"><p><strong>Warning:</strong> ' + outcome.failed.length + (outcome.failed.length === 1 ? ' rule check' : ' rule checks') +
-        ' did not succeed. This stage only warns, so you can continue.</p><ul>' + items + '</ul></div>');
+        ' did not succeed. This stage only warns, so you can continue.</p><ul>' + items + '</ul>' +
+        (outcome.orgSentence ? '<p>' + escHtml(outcome.orgSentence) + '</p>' : '') + '</div>');
     }
     if (!outcome.recorded) {
       parts.push('<div role="alert"><p><strong>Not recorded:</strong> the results of the rule checks for this stage could not be saved. Tell your platform team if this keeps happening.</p></div>');
@@ -267,7 +300,7 @@ function holdRedirectForNotice(res, session, journeyId, outcome, req) {
       if (!/text\/html/i.test(accept)) {
         return writeHead(303, Object.assign({}, headers, { 'X-Gate-Check-Notice': noticeData(outcome).kind }));
       }
-      session.gateNotice = Object.assign(noticeData(outcome), { journeyId, next: headers.Location, at: Date.now() });
+      session.gateNotice = Object.assign(noticeData(outcome), { orgSentence: outcome.orgSentence || '', journeyId, next: headers.Location, at: Date.now() });
       return writeHead(303, Object.assign({}, headers, { Location: noticePath(journeyId) }));
     }
     return writeHead(status, headers);
@@ -283,7 +316,7 @@ function noticeFor(session, journeyId) {
 }
 
 module.exports = {
-  STAGE_GATES, readCheckModes, setModesPath, ruleVersion, ruleVersionOf,
+  STAGE_GATES, THRESHOLD_GATES, settingsForGate, thresholdSentence, readCheckModes, setModesPath, ruleVersion, ruleVersionOf,
   setStore, isWired, migrateGateCheckResultsSchema, wireGateCheckResults,
   buildRows, saveResults, readResults, runAndRecord,
   needsNotice, renderGateNotice, holdRedirectForNotice, noticeData, noticeFor, noticePath, safeNext,
