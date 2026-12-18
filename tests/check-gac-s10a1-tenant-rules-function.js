@@ -546,7 +546,7 @@ test('T37: a rejected note is cut to its first 100 code points in given (rule ou
 
 test('T56: Given/When/Then above the effective criteria minimum is rejected, from the named fixture (AC13)', () => {
   const buf = fs.readFileSync(FIXTURE_PATH);
-  assert.strictEqual(buf.toString('utf8'), '{"schemaVersion":1,"thresholds":{"acceptanceCriteriaMinimum":4,"givenWhenThenMinimum":5}}\n');
+  assert.strictEqual(buf.toString('utf8').replace(/\r\n/g, '\n'), '{"schemaVersion":1,"thresholds":{"acceptanceCriteriaMinimum":4,"givenWhenThenMinimum":5}}\n');
   const a = run(buf.toString('utf8'));
   const b = run(buf);
   [a, b].forEach((r) => {
