@@ -13,6 +13,7 @@ const { getDbPool } = require('../adapters/export-data-source');
 const reader = require('../adapters/tenant-rules-reader');
 
 const DEADLINE_MS = 1500;
+const READ_CLASSES = new Set(['repository-not-visible', 'fetch-failed', 'timeout', 'not-a-file', 'reader-not-wired']);
 const TOO_LARGE_REASON = 'the file is over 1 MB and cannot be read';
 
 function defaultLog(event) {
@@ -66,7 +67,8 @@ async function resolveTenantRules(input) {
   if (!tenantId) return refuse('product-not-found');
 
   // (4) The product lookup, by product id and tenant id.
-  const pool = args.pool || getDbPool();
+  let pool;
+  try { pool = args.pool || getDbPool(); } catch (_) { emit('lookup-failed'); return refuse('lookup-failed'); }
   if (!pool) {
     if (process.env.DATABASE_URL) { emit('lookup-failed'); return refuse('lookup-failed'); }
     return build(platform, 'no-repository', { settings: platformSettings() });
@@ -93,7 +95,7 @@ async function resolveTenantRules(input) {
   }
   if (!result || typeof result !== 'object') return refuse('fetch-failed');
 
-  if (result.outcome === 'unreadable') return refuse(typeof result.class === 'string' ? result.class : 'fetch-failed');
+  if (result.outcome === 'unreadable') return refuse(READ_CLASSES.has(result.class) ? result.class : 'fetch-failed');
   if (result.outcome === 'too-large') return build(platform, 'malformed', { reason: TOO_LARGE_REASON, readAt });
   if (result.outcome === 'no-file') {
     const none = interpretTenantRules(null, platform.floors, platform.platformModes);
