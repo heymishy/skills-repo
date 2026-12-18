@@ -386,3 +386,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Context:** gac-s10b1c1 (PR 1209) added the refusals in the gate confirm and the stories route, but the real rule file reader is wired in gac-s10b1c2, so no refusal is reachable in the test-mode app or in production.
 - **Decision:** the pipeline state records `releaseReady` as `false` for gac-s10b1c1 although all 14 acceptance criteria are covered and the definition of done is complete with deviations. It is to be set true only together with gac-s10b1c2.
 - **Rationale:** once the reader is wired this story alone makes every checked confirmation depend on a GitHub read and refuse on an unreadable or malformed file, with no refusal page, relay message or two-tenant test yet. Marking it releasable on its own would contradict the story's release order. The owner can change this; the rule is stated at the top of `dod/gac-s10b1c1-dod.md`.
+
+---
+
+## 2026-12-19: gac-s10b1c2 merged: driven browser check, known flake repeat, real GitHub smoke still open
+
+- **Context:** gac-s10b1c2 (PR 1210) delivered the refusal to the board and the journey page and wired the real rule file reader for each organisation.
+- **Driven browser check:** a Chrome session drove the real application against a local fake GitHub server, seeded with a malformed rule file for one case and a valid rule file for another. The malformed file gave a titled "Rule file refused" page on the journey confirm and the full sentence in the board alert; the valid file advanced a card from discovery to benefit-metric. This is browser evidence against a fake server, not real GitHub.
+- **Known flake repeated:** the pull request's first Scenario A end-to-end run failed on `dsh-s4-resume-conversation-survives-restart`, the known chat-panel timing flake, and passed on re-run with no code change. It is not a regression.
+- **Still open:** the manual smoke step against real GitHub (an empty repository, an organisation approval or single sign-on restriction on the person's token, and rate limits) has not been done. `releaseReady` is recorded `false` for gac-s10b1c2 so that the pair with gac-s10b1c1 (the owner's pending decision, also `false`) is released together after that step or an explicit acceptance of the risk.
