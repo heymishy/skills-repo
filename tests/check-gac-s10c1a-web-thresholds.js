@@ -607,6 +607,26 @@ test('T43 4 and 4, DoR, three plain criteria: H2 fails the count first', async (
   });
 });
 
+// ── Review follow-ups: stage narrowness and the two floors ──────────────────
+test('T53 only the threshold gates are handed the settings (the other stages get undefined and the flag stays false)', () => {
+  ['discovery-approved', 'benefit-metric-active', 'test-plan-complete', 'branch-complete', 'definition-of-done'].forEach((g) => {
+    const rules = { settings: { acceptanceCriteriaMinimum: 4, givenWhenThenMinimum: 4 }, appliedToVerdict: false };
+    assert.strictEqual(results.settingsForGate(g, rules), undefined, g);
+    assert.strictEqual(rules.appliedToVerdict, false, g);
+  });
+  ['definition-complete', 'definition-of-ready', 'dor-signed-off'].forEach((g) => {
+    const rules = { settings: { acceptanceCriteriaMinimum: 4, givenWhenThenMinimum: 4 }, appliedToVerdict: false };
+    assert.strictEqual(results.settingsForGate(g, rules), rules.settings, g);
+    assert.strictEqual(rules.appliedToVerdict, true, g);
+  });
+});
+test('T54 the sentence uses the criteria floor for a count failure and the Given/When/Then floor for a Given/When/Then failure', () => {
+  const rules = { floors: { acceptanceCriteriaMinimum: 3, givenWhenThenMinimum: 5 } };
+  assert.strictEqual(results.thresholdSentence('H2 FAIL: minimum 6 ACs required, found 4', rules), SENTENCE(3));
+  assert.strictEqual(results.thresholdSentence('H2 FAIL: fewer than 7 ACs in Given/When/Then format (found 5)', rules), SENTENCE(5));
+  assert.strictEqual(results.thresholdSentence('H2 FAIL: fewer than 7 ACs in Given/When/Then format (found 4)', rules), '');
+});
+
 // ── AC11: the check list stays true to the code ──────────────────────────────
 const WEB_FILES = ['src/web-ui/routes/journey.js', 'src/web-ui/modules/gate-check-results.js'];
 function citedWebLines(listText) {
