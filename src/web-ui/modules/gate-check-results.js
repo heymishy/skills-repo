@@ -103,11 +103,13 @@ function ruleVersion() {
 function _unwired() {
   throw new Error('Adapter not wired: gateCheckResultsStore. Call setStore() with a real implementation before use.');
 }
-let _store = { insert: _unwired, select: _unwired };
+let _store = { insert: _unwired, select: _unwired, latestRuleFileHash: _unwired };
 function setStore(store) { _store = store; }
 function isWired() { return _store.insert !== _unwired; }
 
-const COLUMNS = ['id', 'tenant_id', 'feature_slug', 'story_id', 'stage', 'check_id', 'result', 'mode', 'rule_version', 'actor', 'recorded_at'];
+// gac-s10b2a: fifteen columns. The last four are nullable and say which rule file was in force (product, hash, state, settings read).
+const COLUMNS = ['id', 'tenant_id', 'feature_slug', 'story_id', 'stage', 'check_id', 'result', 'mode', 'rule_version', 'actor', 'recorded_at',
+  'product_id', 'rule_file_hash', 'rule_file_state', 'applied_settings'];
 
 async function migrateGateCheckResultsSchema(pool) {
   await pool.query(`
@@ -125,7 +127,13 @@ async function migrateGateCheckResultsSchema(pool) {
       recorded_at  TIMESTAMPTZ NOT NULL
     )
   `);
+  // gac-s10b2a: four nullable columns, added only when missing, so the migration repeats safely and old rows are left as they are.
+  await pool.query('ALTER TABLE gate_check_results ADD COLUMN IF NOT EXISTS product_id TEXT');
+  await pool.query('ALTER TABLE gate_check_results ADD COLUMN IF NOT EXISTS rule_file_hash TEXT');
+  await pool.query('ALTER TABLE gate_check_results ADD COLUMN IF NOT EXISTS rule_file_state TEXT');
+  await pool.query('ALTER TABLE gate_check_results ADD COLUMN IF NOT EXISTS applied_settings TEXT');
   await pool.query('CREATE INDEX IF NOT EXISTS gate_check_results_tenant_feature ON gate_check_results (tenant_id, feature_slug, recorded_at)');
+  await pool.query('CREATE INDEX IF NOT EXISTS gate_check_results_tenant_product ON gate_check_results (tenant_id, product_id, recorded_at)');
 }
 
 // The database-backed store: one multi-row INSERT, so a run is saved whole or not at all, and a SELECT by tenant.
@@ -146,6 +154,16 @@ function pgStore(pool) {
         [tenantId, featureSlug]);
       return res.rows;
     },
+    // gac-s10b2a: the hash of the rule file on the product's most recent row, for this tenant only. The driver returns a date value;
+    // it is converted here, so the exported function hands back an ISO 8601 string unchanged.
+    latestRuleFileHash: async (tenantId, productId) => {
+      const res = await pool.query(
+        'SELECT rule_file_hash, recorded_at FROM gate_check_results WHERE tenant_id = $1 AND product_id = $2 ORDER BY recorded_at DESC LIMIT 1',
+        [tenantId, productId]);
+      const row = res && res.rows && res.rows[0];
+      if (!row) return null;
+      return { hash: row.rule_file_hash, recordedAt: row.recorded_at instanceof Date ? row.recorded_at.toISOString() : new Date(row.recorded_at).toISOString() };
+    },
   };
 }
 
@@ -157,10 +175,45 @@ function wireGateCheckResults(pool) {
   return migrateGateCheckResultsSchema(pool);
 }
 
+// gac-s10b2a: what is recorded about the rule file in force. `rules` is the resolved rules object (gac-s10b1a) or undefined. The
+// product id is never read from it. The hash is the one the resolver already computed for a file, and the text `none` for every
+// state with no file. Only the first 20 unknown keys are kept, each cut to 100 code points, and the note and notice text are
+// never stored. `appliedToVerdict` is read here, after the validator has run, because handing the settings over sets it.
+const NOT_RECOGNISED_MAX = 20;
+const NOT_RECOGNISED_POINTS = 100;
+const cutPoints = (v) => Array.from(String(v)).slice(0, NOT_RECOGNISED_POINTS).join('');
+function appliedSettingsText(rules) {
+  const rejections = (Array.isArray(rules.rejections) ? rules.rejections : []).map((r) => ({
+    setting: r.setting,
+    // A rejected note would carry the note's own text; the note is never stored.
+    given: r.setting === 'note' ? null : (typeof r.given === 'string' ? cutPoints(r.given) : (r.given === undefined ? null : r.given)),
+    floor: r.floor === undefined ? null : r.floor, reason: r.reason }));
+  return JSON.stringify({
+    settings: rules.settings === undefined ? null : rules.settings,
+    rejections,
+    notRecognised: (Array.isArray(rules.notRecognised) ? rules.notRecognised : []).slice(0, NOT_RECOGNISED_MAX).map(cutPoints),
+    schemaVersion: rules.schemaVersion === undefined ? null : rules.schemaVersion,
+    noticeKinds: (Array.isArray(rules.notices) ? rules.notices : []).map((n) => n && n.kind).filter((k) => typeof k === 'string'),
+    appliedToVerdict: rules.appliedToVerdict === true,
+  });
+}
+function ruleColumns(run) {
+  const productId = run.productId ? String(run.productId) : null;
+  const rules = run.rules && typeof run.rules === 'object' ? run.rules : null;
+  if (!rules) return { product_id: productId, rule_file_hash: null, rule_file_state: null, applied_settings: null };
+  return {
+    product_id: productId,
+    rule_file_hash: rules.state === 'file' && typeof rules.hash === 'string' ? rules.hash : 'none',
+    rule_file_state: rules.state,
+    applied_settings: appliedSettingsText(rules),
+  };
+}
+
 // One row for each check of one run. Times rise by a millisecond for each check so the order of the checks is kept.
 function buildRows(run) {
   const base = Date.now();
-  return (run.checks || []).map((check, i) => ({
+  const ruleCols = ruleColumns(run);
+  return (run.checks || []).map((check, i) => Object.assign({
     id: crypto.randomUUID(),
     tenant_id: run.tenantId,
     feature_slug: run.featureSlug,
@@ -172,7 +225,7 @@ function buildRows(run) {
     rule_version: ruleVersion(),
     actor: run.actor,
     recorded_at: new Date(base + i).toISOString(),
-  }));
+  }, ruleCols));
 }
 
 async function saveResults(rows) {
@@ -193,6 +246,13 @@ async function readResults(query) {
     .filter((r) => r.tenant_id === query.tenantId)
     .filter((r) => !query.storyId || r.story_id === query.storyId)
     .filter((r) => !query.stage || r.stage === query.stage);
+}
+
+// gac-s10b2a: the hash of the rule file on a product's most recent row, for this tenant only: { hash, recordedAt } or null when the
+// product has no row. A store without the method (an older double) is a wiring fault and throws, never a silent null.
+async function latestRuleFileHash(tenantId, productId) {
+  if (!_store || typeof _store.latestRuleFileHash !== 'function') _unwired();
+  return _store.latestRuleFileHash(tenantId, productId);
 }
 
 // ── Running a stage's checks and recording them ──────────────────────────────
@@ -227,7 +287,7 @@ async function runAndRecord(args) {
   try {
     await saveResults(buildRows({
       checks: validation.checks, mode, tenantId: args.tenantId, featureSlug: args.featureSlug, storyId: args.storyId,
-      stage: args.stage, actor: args.actor,
+      stage: args.stage, actor: args.actor, productId: args.productId, rules: args.rules,
     }));
     outcome.recorded = true;
   } catch (err) {
@@ -334,6 +394,6 @@ function noticeFor(session, journeyId) {
 module.exports = {
   STAGE_GATES, THRESHOLD_GATES, settingsForGate, thresholdSentence, readCheckModes, setModesPath, ruleVersion, ruleVersionOf,
   setStore, isWired, migrateGateCheckResultsSchema, wireGateCheckResults,
-  buildRows, saveResults, readResults, runAndRecord,
+  buildRows, saveResults, readResults, latestRuleFileHash, runAndRecord,
   needsNotice, renderGateNotice, holdRedirectForNotice, noticeData, noticeFor, noticePath, safeNext,
 };

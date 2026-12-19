@@ -237,7 +237,7 @@ test('constraint 5 results are only added: confirming twice leaves two sets, and
   const rows = await results().readResults({ tenantId: 't1', featureSlug: 'feat' });
   assert.strictEqual(rows.length, 12);
   assert.strictEqual(new Set(rows.map((r) => r.id)).size, 12);
-  const writes = issued.filter((w) => w !== 'SELECT' && w !== 'CREATE');
+  const writes = issued.filter((w) => w !== 'SELECT' && w !== 'CREATE' && w !== 'ALTER');
   assert.deepStrictEqual([...new Set(writes)], ['INSERT']);
   assert.strictEqual(issued.filter((w) => w === 'UPDATE' || w === 'DELETE').length, 0);
 });

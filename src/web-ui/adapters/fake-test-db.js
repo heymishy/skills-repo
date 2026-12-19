@@ -582,17 +582,24 @@ function createFakeTestDb() {
       return Promise.resolve({ rows: [], rowCount: 1 });
     }
     // -- gate_check_results (gac-s4) -----------------------------------------
-    // One multi-row INSERT (11 parameters per row) and a SELECT by tenant and feature. Rows are only ever added.
+    // One multi-row INSERT (15 parameters per row, gac-s10b2a) and a SELECT by tenant and feature. Rows are only ever added.
+    // A row saved without the last four values comes back with null in each (as a row from before the columns existed does).
     if (s.indexOf('INSERT INTO GATE_CHECK_RESULTS') === 0) {
-      var gcrCols = ['id', 'tenant_id', 'feature_slug', 'story_id', 'stage', 'check_id', 'result', 'mode', 'rule_version', 'actor', 'recorded_at'];
+      var gcrCols = ['id', 'tenant_id', 'feature_slug', 'story_id', 'stage', 'check_id', 'result', 'mode', 'rule_version', 'actor', 'recorded_at', 'product_id', 'rule_file_hash', 'rule_file_state', 'applied_settings'];
       for (var gcrAt = 0; gcrAt + gcrCols.length <= p.length; gcrAt += gcrCols.length) {
         var gcrRow = {};
-        gcrCols.forEach(function(c, i) { gcrRow[c] = p[gcrAt + i]; });
+        gcrCols.forEach(function(c, i) { gcrRow[c] = p[gcrAt + i] === undefined ? null : p[gcrAt + i]; });
         gateCheckResults.push(gcrRow);
       }
       return Promise.resolve({ rows: [], rowCount: p.length / gcrCols.length });
     }
-    if (s.indexOf('SELECT ID, TENANT_ID, FEATURE_SLUG, STORY_ID, STAGE, CHECK_ID, RESULT, MODE, RULE_VERSION, ACTOR, RECORDED_AT FROM GATE_CHECK_RESULTS WHERE TENANT_ID = $1 AND FEATURE_SLUG = $2') === 0) {
+    if (s.indexOf('SELECT RULE_FILE_HASH, RECORDED_AT FROM GATE_CHECK_RESULTS WHERE TENANT_ID = $1 AND PRODUCT_ID = $2') === 0) {
+      var gcrLatest = gateCheckResults
+        .filter(function(r) { return r.tenant_id === p[0] && r.product_id === p[1]; })
+        .sort(function(a, b) { return a.recorded_at < b.recorded_at ? 1 : (a.recorded_at > b.recorded_at ? -1 : 0); })[0];
+      return Promise.resolve({ rows: gcrLatest ? [{ rule_file_hash: gcrLatest.rule_file_hash, recorded_at: gcrLatest.recorded_at }] : [] });
+    }
+    if (s.indexOf('SELECT ID, TENANT_ID, FEATURE_SLUG, STORY_ID, STAGE, CHECK_ID, RESULT, MODE, RULE_VERSION, ACTOR, RECORDED_AT, PRODUCT_ID, RULE_FILE_HASH, RULE_FILE_STATE, APPLIED_SETTINGS FROM GATE_CHECK_RESULTS WHERE TENANT_ID = $1 AND FEATURE_SLUG = $2') === 0) {
       return Promise.resolve({ rows: gateCheckResults
         .filter(function(r) { return r.tenant_id === p[0] && r.feature_slug === p[1]; })
         .map(function(r) { return Object.assign({}, r); }) });
