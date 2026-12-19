@@ -439,3 +439,25 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Held for the owner:** gac-s10b2b, gac-s10c3, gac-s10c4a and gac-s10c4b were not edited, test-planned or taken to a definition of ready record, because their HIGH or MEDIUM findings need decisions that belong to the owner: splits of gac-s10b2b and gac-s10c3, moving acceptance criteria between stories, a conflict with merged refusal tests, and the test seam of the visual spec. The items and the recommended answers are in `reference/gac-s10-group2-owner-confirmations.md`. No sign-off was given or written and no `dor-signed-off` advance was run for any story.
 - **Open for the owner on gac-s10b2a:** what `runAndRecord` does when called without `rules` (item A2 of the group 2 confirmations); acceptance of the stated gap that no runnable real PostgreSQL check covers the migration.
 - **Contract additions for gac-s10b2a:** an independent reviewer (`review/gac-s10b2a-contract-additions-judgement.md`) judged additions (a), (b), (d) and (e) mechanical, which rests on the owner's standing instruction that mechanical contract additions are decided by a reviewer; they stay in the contract. Addition (c) is split: the control character reading is consistent with decisions.md; the first 20 keys with no dropped count is for the owner (item A4 of the group 2 confirmations).
+
+
+## 2026-12-19 — Real GitHub smoke step on staging for the first build group
+
+**Context:** the first build group (gac-s10a1 to gac-s10c2) had only been proven against doubles, a local fake server and a driven browser check against a fake GitHub server. The manual smoke step named in the definition of done records for gac-s10b1c1, gac-s10b1c2, gac-s10c1a and gac-s10c2 was run on staging (build for pull request 1213, the gac-s10c2 merge) against a real GitHub repository.
+
+**What was done:** the owner created a throwaway repository (`heymishy/skills-framework-throwaway-1`, public, empty at the start) and signed in to staging in the browser; a new staging product named "gac smoke test (safe to delete)" was created, using staging's mock model gateway so no token cost, and the repository was connected to it. The owner agreed that stage artefact commits from the mock model may land in that repository. Only `governance/tenant-rules.json` was written to it by the smoke step itself, one variant at a time; the refresh route (`POST /gates/rules/refresh`) was used between variants so the five-minute cache did not hide a change.
+
+**Results (all on real GitHub, with the signed-in person's own token):**
+- **Empty repository (no commits):** the read answered `repository-not-visible`, as already accepted in owner confirmation D3 (an empty repository shows as `repository-not-visible`).
+- **Malformed rule file (`{ not json`):** a discovery confirm from the real confirm form landed on the titled "Rule file refused" page with the full sentence (malformed: not valid JSON; fix it and commit it; read again within 5 minutes; the stage is already recorded complete and its artefact committed; the refusal stops the move on).
+- **Valid rule file raising both minimums to 4 with discovery set to `block`:** after a refresh, a new feature's discovery confirm was refused with HTTP 422 `{"error":"validation-failed","mode":"block", ...}` and the sentence that the stage is already recorded complete; the failure shown was the mock artefact's missing "Who It Affects" section.
+
+**Not covered by this smoke step:**
+- The raised-threshold notice and refusal at the definition and definition of ready stages on real GitHub (needs journeys driven through those stages; covered locally and in the tests).
+- An organisation approval or single sign-on restriction answering 403 on the person's token, and rate limits: not testable with a personal repository.
+- The repository was public, so "reachable" meant publicly readable and the private-repository path with the person's token was not exercised.
+- The absent-file control on real GitHub (no `governance/tenant-rules.json`) was not run separately.
+
+**Decision still open (owner):** whether to treat the smoke step as sufficient and set `releaseReady` true together for gac-s10b1c1, gac-s10b1c2, gac-s10c1a and gac-s10c2 (all held at false), or to run the remaining cases first. Production promotion remains the owner's. Nothing was promoted and no `releaseReady` value was changed by this step.
+
+**Cleanup left to the owner:** the staging product and its two features, and the throwaway repository with its rule file and the mock artefact commits, can be deleted; the smoke step deleted nothing.
