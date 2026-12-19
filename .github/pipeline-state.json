@@ -53828,18 +53828,6 @@
               "releaseReady": true
             },
             {
-              "id": "gac-s10c3",
-              "slug": "gac-s10c3",
-              "name": "Report the organisation rule file in continuous integration (advisory)",
-              "stage": "definition",
-              "health": "green",
-              "acTotal": 15,
-              "acVerified": 0,
-              "updatedAt": "2026-12-18T00:05:42.775Z",
-              "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
-            },
-            {
               "id": "gac-s10a1",
               "slug": "gac-s10a1",
               "name": "Rule file interpretation: the pure function",
@@ -54016,28 +54004,19 @@
               "dorStatus": "signed-off"
             },
             {
-              "id": "gac-s10b2b",
-              "slug": "gac-s10b2b",
-              "name": "Show the rule file read states in the view",
-              "stage": "definition",
-              "health": "green",
-              "acTotal": 15,
-              "acVerified": 0,
-              "updatedAt": "2026-12-18T00:24:26.038Z",
-              "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
-            },
-            {
               "id": "gac-s10c4a",
               "slug": "gac-s10c4a",
               "name": "Show platform and organisation settings side by side",
               "stage": "definition",
               "health": "green",
-              "acTotal": 13,
+              "acTotal": 19,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:05:42.775Z",
+              "updatedAt": "2026-12-19T04:54:41.102Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0
             },
             {
               "id": "gac-s10c4b",
@@ -54045,11 +54024,14 @@
               "name": "Show the states with no organisation column, platform faults, and the visual test",
               "stage": "definition",
               "health": "green",
-              "acTotal": 13,
+              "acTotal": 16,
               "acVerified": 0,
-              "updatedAt": "2026-12-18T00:05:42.775Z",
+              "updatedAt": "2026-12-19T04:54:41.324Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0
             },
             {
               "id": "gac-s10b1c1",
@@ -54103,6 +54085,64 @@
               "verifyStatus": "passed",
               "dodStatus": "complete",
               "releaseReady": true
+            },
+            {
+              "id": "gac-s10b2b1",
+              "slug": "gac-s10b2b1",
+              "name": "Show the rule file read states, product selector and refresh control on the gates view",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 18,
+              "acVerified": 0,
+              "updatedAt": "2026-12-19T04:54:39.982Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0
+            },
+            {
+              "id": "gac-s10b2b2",
+              "slug": "gac-s10b2b2",
+              "name": "Point a refused move on at the refresh control and bound the live read cost",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 16,
+              "acVerified": 0,
+              "updatedAt": "2026-12-19T04:54:40.260Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0
+            },
+            {
+              "id": "gac-s10c3a",
+              "slug": "gac-s10c3a",
+              "name": "Read the rule file from the base branch for the CI report",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 9,
+              "acVerified": 0,
+              "updatedAt": "2026-12-19T04:54:40.551Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0
+            },
+            {
+              "id": "gac-s10c3b",
+              "slug": "gac-s10c3b",
+              "name": "Report the organisation rule file in continuous integration (advisory)",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 16,
+              "acVerified": 0,
+              "updatedAt": "2026-12-19T04:54:40.822Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0
             }
           ]
         },
