@@ -241,7 +241,7 @@ Only this person's entry for this product is forgotten; a colleague's entry and 
 
 **Steps:**
 1. Run `node scripts/check-design-tokens.js src/web-ui/modules/tenant-rules-view-memo.js` (the same check is test T63).
-2. Run `node scripts/check-design-tokens.js src/web-ui/routes/journey.js --base master` and `node scripts/check-design-tokens.js src/web-ui/routes/gates.js --base master`.
+2. Run `node scripts/check-design-tokens.js src/web-ui/routes/journey.js --base master` `node scripts/check-design-tokens.js src/web-ui/routes/gates.js --base master` and `node scripts/check-design-tokens.js src/web-ui/routes/products.js --base master`.
 
 **Expected outcome:**
 > Each command ends with exit code 0 and no colour outside the design tokens is reported as added by this story. The refusal link uses the existing link style, and the existing 768 pixel behaviour of the shared page shell is unchanged.

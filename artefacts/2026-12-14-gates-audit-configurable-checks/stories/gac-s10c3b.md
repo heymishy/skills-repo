@@ -74,7 +74,7 @@ So that **I can see in the log of the Assurance Gate check on the pull request w
 
 **AC10:** Given the reader throws or `git` cannot be started, When `skills validate --story <slug> --ci` runs, Then the single line `ADVISORY (organisation rules): the report could not be produced` is printed (the report is built completely before anything is printed, so no half report precedes it) and the exit code and other output are those of `checkHGates`.
 
-**AC10b:** Given an unsigned story slug with no definition-of-ready file, When `skills validate --story <slug> --ci` runs, Then `ADVISORY (organisation rules): no definition-of-ready file was found for <slug>; nothing was judged` is printed, the exit code is that of `checkHGates` (1) and the line `the report could not be produced` is not printed.
+**AC10b:** Given an unsigned story slug with no definition-of-ready file, When `skills validate --story <slug> --ci` runs, Then `ADVISORY (organisation rules): no definition-of-ready file was found for <slug>; nothing was judged` is printed, the exit code is that of `checkHGates` (1 for a slug that is not signed off; a signed-off slug returns the SKIP result first) and the line `the report could not be produced` is not printed.
 
 **AC11:** Given the named variables `SKIP_RULE_FILE`, `CI`, `GITHUB_EVENT_NAME` and `GITHUB_HEAD_REF` set in turn, When the report runs, Then the file judged and the result are unchanged.
 

@@ -58,7 +58,7 @@ So that **the view never shows an empty column or a silent fault, and the side b
 
 **AC5c:** Given a corrupt platform file and a usable state (a readable valid organisation file), When the view is opened, Then the platform fault notice is shown as a `role="alert"` block as well as the settings table.
 
-**AC6:** Given `NODE_ENV=test` and no wired reader, When `handleGetGates` renders the view (a unit test), Then it shows the platform values and `Rule files are not read in test mode` (and, as a behavioural check of the seam, the same page for a wired reader double shows the organisation column).
+**AC6:** Given `NODE_ENV=test` and no wired reader, When `handleGetGates` renders the view (a unit test), Then it shows the platform values, the line `These are the platform's own values.` and `Rule files are not read in test mode` (and, as a behavioural check of the seam, the same page for a wired reader double shows the organisation column).
 
 **AC7:** Given `NODE_ENV=test` and a reader double serving the raised fixture (with a repository readable double), When `handleGetGates` renders the view (a unit test), Then the Your organisation column reads 4 and 4 and the Platform column reads 3 and 3 in the same page.
 

@@ -78,6 +78,8 @@ Test counts by kind: 25 unit (T1 to T25: `buildSettingsView` called directly wit
 
 ## Coverage gaps
 
+**Untested seam default (found at DoR drafting).** No numbered test pins that `deps.latestRuleFileHash` defaults to the real exported function of `gate-check-results.js` (every test passes a double). The DoR contract carries a build rule that the default is that real function called at request time and never a stub, and the builder adds one test to the planned file that calls `handleGetGates` with no hash seam and a wired store and asserts the stored hash appears (recorded as test T43, added at build; the numbered count in the plan and the state entry stay 42 plus 4 non-functional until then).
+
 No acceptance criterion is left without an automated test. No criterion depends on browser layout, so no gap carries the `CSS-layout-dependent` type; the criteria that do (AC9 to AC12 of gac-s10c4b) are classified in that story.
 
 | Gap | AC | Gap type | Reason | Handling |
