@@ -64,3 +64,17 @@ How to read the abbreviations: AC is acceptance criterion; DoR is definition of 
 | gac-s10c3 | PASS, 0 HIGH, 9 MEDIUM | held for C1 to C4 |
 | gac-s10c4a | FAIL, 1 HIGH, 8 MEDIUM | held for D1 to D4 and the b2b outcome |
 | gac-s10c4b | FAIL, 1 HIGH, 7 MEDIUM | held for D5, D6 |
+
+
+---
+
+## Owner decisions, 2026-12-19
+
+Hamish King, as engineering lead, 2026-12-19. Given in conversation as "Yes" to "Do you approve the recommendations, and sign off gac-s10b2a to be built?", asked after the decisions above were presented with a recommendation for every item. Every recommendation in this file is approved as written: A1, A2, A3, A4, B1, B2, B3, B4, C1, C2, C3, C4, D1, D2, D3, D4, D5 (option A: render the real page body as `gac-s2-gates-view.spec.js` does, no server change) and D6.
+
+What follows from the approval:
+- **gac-s10b2a** is signed off to be built (the DoR record carries the sign-off). Item A2 (`runAndRecord` throws when called without `rules` for a checked stage) is approved as a decision but is a behaviour change on merged code that gac-s10b2a does not specify; it is NOT part of gac-s10b2a and goes into a separate small follow-on story. gac-s10b2a leaves the current behaviour alone and writes no test for it.
+- **gac-s10b2b** is split into gac-s10b2b1 (the view) and gac-s10b2b2 (the refusal link plus the live-read memo), with criteria 11 and 15 moved out to a later story that lists results by feature; gac-s10c4a shows "No result recorded for this product yet" meanwhile (B1, B2, B3, B4).
+- **gac-s10c3** is split into gac-s10c3a (reading the base file) and gac-s10c3b (the report); the continuous-integration note moves to gac-s10c4a, shown in every state (C1, C2, C3, C4).
+- **gac-s10c4a** and **gac-s10c4b** are repaired against the decisions (D1 to D6) and the split outcomes.
+- The split and repaired stories are NOT yet signed off: each needs its own review run, test plan, definition of ready and the owner's named sign-off before it is built.

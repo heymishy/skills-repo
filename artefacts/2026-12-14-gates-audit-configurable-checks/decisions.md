@@ -461,3 +461,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Decision still open (owner):** whether to treat the smoke step as sufficient and set `releaseReady` true together for gac-s10b1c1, gac-s10b1c2, gac-s10c1a and gac-s10c2 (all held at false), or to run the remaining cases first. Production promotion remains the owner's. Nothing was promoted and no `releaseReady` value was changed by this step.
 
 **Cleanup left to the owner:** the staging product and its two features, and the throwaway repository with its rule file and the mock artefact commits, can be deleted; the smoke step deleted nothing.
+
+
+## 2026-12-19 — Owner approved the second group decisions; gac-s10b2a signed off
+
+**Context:** the second-group readiness run (review run 6) found problems in four stories that needed owner decisions, collected with recommendations in `reference/gac-s10-group2-owner-confirmations.md`.
+
+**Decision:** Hamish King, as engineering lead, approved every recommendation (A1 to D6) and signed off gac-s10b2a to be built, given in conversation as "Yes" to "Do you approve the recommendations, and sign off gac-s10b2a to be built?". gac-s10b2b and gac-s10c3 are to be split, the criteria moved as recommended, and gac-s10c4a and gac-s10c4b repaired. Item A2 (`runAndRecord` throws without `rules` for a checked stage) is approved as a later behaviour change in its own small story, not part of gac-s10b2a.
+
+**Rationale:** the recommendations keep each story to one build, move criteria to where their data exists, and keep the merged code safe. The split and repaired stories still need their own reviews, test plans, definition of ready and named sign-off; none is signed off yet.

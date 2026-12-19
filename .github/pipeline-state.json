@@ -54002,7 +54002,7 @@
               "health": "green",
               "acTotal": 17,
               "acVerified": 0,
-              "updatedAt": "2026-12-19T00:46:36.788Z",
+              "updatedAt": "2026-12-19T01:19:11.340Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "reviewStatus": "passed",
@@ -54012,7 +54012,8 @@
                 "totalTests": 56,
                 "passing": 0,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b2a-test-plan.md"
-              }
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s10b2b",

@@ -47,7 +47,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Record which rule file was in force with each check result - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s10b2a.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b2a-test-plan.md
 Merge first: gac-s10b1c1 and gac-s10b1c2 must be merged first (and so gac-s10a1, gac-s10a2, gac-s10b1a and gac-s10b1b). All are merged already (remote master be4fa5cff, checked 2026-12-19); pull master before creating the worktree.
@@ -66,7 +66,7 @@ Constraints:
 - Injectable adapter rule (D37): the default `_store` gains `latestRuleFileHash: _unwired`; the exported `latestRuleFileHash(tenantId, productId)` throws the unwired error when the wired store lacks the method (an older double) and returns `{ hash, recordedAt }` (ISO 8601 string, converted in the store method) or `null` when there is no row for that tenant and product. Name these as separate tasks in the implementation plan: the `pgStore` method with its exact statement (`SELECT rule_file_hash, recorded_at FROM gate_check_results WHERE tenant_id = $1 AND product_id = $2 ORDER BY recorded_at DESC LIMIT 1`), the fake database branch for its upper case prefix, and the recording. `server.js` already wires the store through `wireGateCheckResults`; do not edit it, and keep T6 passing (the wiring still runs the migration and wires the store).
 - `applied_settings` is JSON text with exactly the keys `settings`, `rejections`, `notRecognised`, `schemaVersion`, `noticeKinds` and `appliedToVerdict`. Notice kinds only, never notice text; no note, no file text, no hash, no read time. `appliedToVerdict` is read from `resolvedRules` after the validator call, not before. `notRecognised` keeps at most 20 entries (the first 20 in file order, the dropped count not recorded), each cut to 100 code points (not UTF-16 units, no split pair), and is stored as JSON text so control characters are escaped.
 - `rule_file_hash` is the gac-s10a1 hash from the resolver for a `file` row (do not hash again) and the text `none` for `no-file`, `no-repository`, `no-product` and `not-read-test-mode`. A refusal from gac-s10b1c1 saves no row, and the existing `Not recorded` notice (a save failure) never contains `this refusal stops the move on to the next stage`.
-- Open for the owner, do not decide: what `runAndRecord` does when called without `rules` for a checked stage (6-M5, item A2 in reference/gac-s10-group2-owner-confirmations.md). Leave the current behaviour alone and write no test for it; test T54 is reserved. Do not change `settingsForGate` or the `THRESHOLD_GATES` list (that is merged gac-s10c1a code).
+- Decided by the owner on 2026-12-19 (item A2 in reference/gac-s10-group2-owner-confirmations.md, recommendation approved): `runAndRecord` called without `rules` for a checked stage is to throw. That is a behaviour change on merged code and is NOT part of this story: it is recorded as a decision for a later change. In this story leave the current behaviour alone and write no test for it; test T54 stays reserved. Do not change `settingsForGate` or the `THRESHOLD_GATES` list (that is merged gac-s10c1a code).
 - Run `node scripts/check-journey-fixture-usage.js tests/check-gac-s10b2a-rule-columns.js` before the pull request (T52). Build every request in the new test file with `journeyFixture` from `tests/helpers/journey-fixture.js`. The new test file writes nothing under `tests/` or `tests/fixtures/`.
 - Do not claim the migration was proved on a real PostgreSQL database unless it was; say so as stated in the pull request.
 - Open a draft pull request; do not mark it ready for review
@@ -78,8 +78,8 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not yet signed off
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-19. Given in conversation as "Yes" to "Do you approve the recommendations, and sign off gac-s10b2a to be built?", asked after the group 2 owner confirmations file (`reference/gac-s10-group2-owner-confirmations.md`) was presented with a recommendation for every item. The "Yes" approves every recommendation in that file, including A1 (record `appliedToVerdict` as built), A2 (the missing-`rules` case: `runAndRecord` throws for a checked stage, recorded as a decision for a later change; this story still leaves current behaviour alone and writes no test for it, T54 stays reserved), A3, and A4.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s10b2a to be built?
 
