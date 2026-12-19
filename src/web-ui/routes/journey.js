@@ -2878,7 +2878,7 @@ async function handlePostGateConfirm(req, res, pool) {
     stage: session.skillName, absPath: absPath, repoRoot: repoRoot, validate: _validate, rules: _ruleRead.rules,
     tenantId: journey.tenantId || req.session.tenantId || '', featureSlug: journey.featureSlug,
     storyId: _gateStoryRaw && typeof _gateStoryRaw === 'object' ? (_gateStoryRaw.id || _gateStoryRaw.slug || null) : _gateStoryRaw,
-    actor: req.session.login || ''
+    actor: req.session.login || '', productId: journey.productId || null
   });
   if (_gateRun.ran && session.skillName !== 'definition-of-ready' && _gateRun.mode === 'block' && _gateRun.failed.length) {
     res.writeHead(422, { 'Content-Type': 'application/json' });
