@@ -41,7 +41,7 @@ So that **I can see exactly what is in force without leaving the page**.
 
 ## Dependencies
 
-- **Upstream:** gac-s10b1b, gac-s10b2b, gac-s10c4a (the gates view it appears in)
+- **Upstream:** gac-s10b1b, gac-s10b2b1, gac-s10c4a (the gates view it appears in)
 - **Downstream:** None
 
 ## Acceptance Criteria
@@ -54,7 +54,7 @@ So that **I can see exactly what is in force without leaving the page**.
 
 **AC4:** Given a person the organisation has granted access, When they open it, Then the text is shown.
 
-**AC5:** Given no file, a malformed file or no connected repository, When the link is opened, Then the notice from gac-s10b2b is shown instead of text.
+**AC5:** Given no file, a malformed file or no connected repository, When the link is opened, Then the notice from gac-s10b2b1 is shown instead of text.
 
 **AC6:** Given the view at a width under 768 pixels, When the text is shown, Then it scrolls inside its own block and the page does not scroll sideways.
 

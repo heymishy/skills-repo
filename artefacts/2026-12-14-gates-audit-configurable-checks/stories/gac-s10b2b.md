@@ -1,3 +1,5 @@
+**Superseded 2026-12-19 by gac-s10b2b1 (the view) and gac-s10b2b2 (the refusal link and the live read memo) (split after review run 6; owner-approved, items B1 to B4 in `reference/gac-s10-group2-owner-confirmations.md`). Criteria 11 and 15 moved to the later story gac-s20 (list recorded results by feature). Kept for history; do not build from this file.**
+
 ## Story: Show the read state of the organisation's rule file on the gates view, with a refresh control
 
 **Story ID:** gac-s10b2b

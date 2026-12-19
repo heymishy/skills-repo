@@ -1,3 +1,5 @@
+**Superseded 2026-12-19 by gac-s10c3a (read the base branch file) and gac-s10c3b (the advisory report) (split after review run 6; owner-approved, items C1 to C4 in `reference/gac-s10-group2-owner-confirmations.md`). The gates view note moved to gac-s10c4a. Kept for history; do not build from this file.**
+
 ## Story: Report, in continuous integration, how a pull request fares against the base branch's rule file (advisory)
 
 **Story ID:** gac-s10c3

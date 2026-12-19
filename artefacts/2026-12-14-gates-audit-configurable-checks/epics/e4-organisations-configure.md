@@ -19,10 +19,10 @@ An organisation keeps its own rule files in its repository, edits them through a
 
 | Metric | Current baseline | Target | How this epic moves it |
 |--------|-----------------|--------|----------------------|
-| Metric 2 (the diagram matches what actually runs) | No diagram | 0 mismatches (proposed) | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s13, gac-s14, gac-s18 |
-| Metric 5 (tenants use the configurability) | 0 | 1 other tenant in 8 weeks (proposed) | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s11, gac-s12, gac-s13, gac-s18, gac-s19 |
+| Metric 2 (the diagram matches what actually runs) | No diagram | 0 mismatches (proposed) | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b1, gac-s10b2b2, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3a, gac-s10c3b, gac-s10c4a, gac-s10c4b, gac-s13, gac-s14, gac-s18 |
+| Metric 5 (tenants use the configurability) | 0 | 1 other tenant in 8 weeks (proposed) | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b1, gac-s10b2b2, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3a, gac-s10c3b, gac-s10c4a, gac-s10c4b, gac-s11, gac-s12, gac-s13, gac-s18, gac-s19 |
 | Meta Metric 3 (a tenant's edit can be scored fairly) | No tenant editing | 5 of 5 (proposed) | gac-s12 |
-| Tier 3 metric (no edit takes effect below a platform floor) | 0 | 0 | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3, gac-s10c4a, gac-s10c4b, gac-s11 |
+| Tier 3 metric (no edit takes effect below a platform floor) | 0 | 0 | gac-s10a1, gac-s10a2, gac-s10b1a, gac-s10b1b, gac-s10b1c1, gac-s10b1c2, gac-s10b2a, gac-s10b2b1, gac-s10b2b2, gac-s10c1a, gac-s10c1b, gac-s10c2, gac-s10c3a, gac-s10c3b, gac-s10c4a, gac-s10c4b, gac-s11 |
 | Tier 3 metric (no model-judged edit takes effect without an approver and passing test cases) | 0 | 0 | gac-s12 |
 | Tier 3 metric (no tenant CI credential outside the secrets store) | 0 | 0 | gac-s14 |
 
@@ -41,14 +41,20 @@ An organisation keeps its own rule files in its repository, edits them through a
 - [ ] gac-s10b1c2: Deliver the refusal to the board and the journey page without a database pool, and wire the real reader for two tenants (`stories/gac-s10b1c2.md`)
 - [ ] gac-s10-require-product (named only, not written): require a product for a new journey when the tenant has a connected product, closing the `no-product` gap (follow-on to this group, decisions.md 2026-12-18)
 - [ ] gac-s10b2a: Record which rule file was in force with each check result (`stories/gac-s10b2a.md`)
-- [ ] gac-s10b2b: Show the read state of the organisation's rule file on the gates view, with a refresh control (`stories/gac-s10b2b.md`)
+- [ ] gac-s10b2b: superseded 2026-12-19 by gac-s10b2b1 and gac-s10b2b2 (`stories/gac-s10b2b.md`)
+- [ ] gac-s10b2b1: Show the read state of the organisation's rule file on the gates view, with a product selector and a refresh control (`stories/gac-s10b2b1.md`)
+- [ ] gac-s10b2b2: Point a refused move on at the refresh control, and bound the cost of the live read on the gates view (`stories/gac-s10b2b2.md`)
+- [ ] gac-s20: placeholder, not ready: list recorded check results by feature, with the rule file labels for older rows (`stories/gac-s20.md`)
+- [ ] gac-s21: placeholder, not ready: make runAndRecord throw when called without rules for a checked stage (`stories/gac-s21.md`)
 - [ ] gac-s10c: superseded by the gac-s10c1x to gac-s10c4x stories (`stories/gac-s10c.md`, `stories/gac-s10c1.md`, `stories/gac-s10c4.md`)
 - [ ] gac-s10c1a: Apply an organisation's raised thresholds to the definition checks on the web (`stories/gac-s10c1a.md`)
 - [ ] gac-s10c1b: Apply an organisation's raised thresholds on the command line, advisory for its own rules (`stories/gac-s10c1b.md`)
 - [ ] gac-s10c2: Apply an organisation's stricter stage modes on the web (`stories/gac-s10c2.md`)
-- [ ] gac-s10c3: Report, in continuous integration, how a pull request fares against the base branch's rule file (advisory) (`stories/gac-s10c3.md`)
+- [ ] gac-s10c3: superseded 2026-12-19 by gac-s10c3a and gac-s10c3b (`stories/gac-s10c3.md`)
+- [ ] gac-s10c3a: Read the rule file from the base branch for the continuous integration report (`stories/gac-s10c3a.md`)
+- [ ] gac-s10c3b: Report, in continuous integration, how a story fares against the base branch's rule file (advisory) (`stories/gac-s10c3b.md`)
 - [ ] gac-s10c4a: Show the organisation's settings beside the platform's, with rejections and the file's hash, on the gates view (`stories/gac-s10c4a.md`)
-- [ ] gac-s10c4b: Show the gates view when there is no organisation column, when a platform file is faulty, and at three widths (`stories/gac-s10c4b.md`)
+- [ ] gac-s10c4b: Show the gates view when there is no organisation column, when a platform file is faulty, and at four widths (`stories/gac-s10c4b.md`)
 - [ ] gac-s11: Edit a code-rule threshold with a named approver (`stories/gac-s11.md`)
 - [ ] gac-s12: Edit an AI check's criteria only with passing test cases and an approver (`stories/gac-s12.md`)
 - [ ] gac-s13: Declare an organisation's CI checks and show them on the diagram (`stories/gac-s13.md`)

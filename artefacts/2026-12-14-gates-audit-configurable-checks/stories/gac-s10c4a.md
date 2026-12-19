@@ -10,8 +10,8 @@
 ## User Story
 
 As a **sceptical lead engineer**,
-I want to **see my organisation's values and the platform's side by side, with what was rejected and which file version is in force**,
-So that **anyone checking can see our rules are real, never below the platform minimum, and which version of the file they came from**.
+I want to **see my organisation's values and the platform's side by side, with what was rejected and which file version is in force, and to be told that continuous integration only reports**,
+So that **anyone checking can see our rules are real, never below the platform minimum, which version of the file they came from, and that nobody believes continuous integration enforces what it only reports**.
 
 ## Benefit Linkage
 
@@ -20,55 +20,70 @@ So that **anyone checking can see our rules are real, never below the platform m
 
 ## Architecture Constraints
 
-- ADR-013 (architecture decision record 13: rules are interpreted only in the shared governance package, `src/enforcement/`): the view shows only what `interpretTenantRules` (gac-s10a1) returned through `resolveTenantRules` and the cache (gac-s10b1a, gac-s10b1b); it computes nothing itself. Design system: `DESIGN.md` including its 768px rule; `hasDesignSystemTrack: true`; server rendered through `renderShellWithNav`. Structural compliance of the side by side layout is manual reviewer judgement by the platform owner at definition of ready (DoR); the layout-dependent AC is in gac-s10c4b.
-- **Source.** The product's current effective settings from the cache (the same reading the next confirmation uses) and, alongside, the hash and time of the most recent recorded result from `latestRuleFileHash(tenantId, productId)` (gac-s10b2a). The view does not rebuild settings from recorded rows, so an organisation that has never confirmed a stage still sees its settings. The note is not recorded and is shown from the current read, and only to a person who passed the reachability check of gac-s10b1b. "In force" means the value the next confirmation will apply; the thresholds are applied by gac-s10c1a and the modes by gac-s10c2, and the view is released with them.
-- **Touchpoints.** `handleGetGates` in `src/web-ui/routes/gates.js` and `src/web-ui/modules/gates-panel.js`: the settings block is rendered below gac-s10b2b's notice block and above the rule diagram (gac-s10c3 adds its note below the settings block). `governance/check-list.json` and the tests that run `node scripts/check-gate-list.js` if a cited line moves.
-- **Fixtures** (one organisation file per criterion, under `tests/fixtures/`): `gac-s10c-tenant-rules-raised.json` (both minimums 4); `gac-s10c4a-rules-dor-warn.json` (`modes.definition-of-ready` `warn`, plus a valid `modes.discovery` `block`); `gac-s10c4a-rules-unknown-keys.json` (`foo`, `thresholds.foo`, `modes.deploy`); `gac-s10c4a-rules-gwt-above.json` (criteria 4, Given/When/Then 5); `gac-s10c4a-rules-high.json` (both 10); `gac-s10c4a-rules-note.json` (a 500 code point note containing markup).
-- MC-SEC-01 (mandatory security constraint on unsanitised text): the note, rejection text and not recognised keys are escaped plain text through the one escaping function gac-s19 will also use. Tenant isolation: the view shows only the signed-in person's own organisation's settings. Product constraints 2 and 5.
+- **Repaired 2026-12-19 after run 6 and the owner decisions** (`reference/gac-s10-group2-owner-confirmations.md`: B1, C2, D1 to D4). It is released together with gac-s10c4b (the states with no organisation column and the visual test), so the stacked layout is never in production unverified, and with gac-s10b2b1 and gac-s10b2b2 (the product selection and notices it sits below).
+- ADR-013 (architecture decision record 13: rules are interpreted only in the shared governance package, `src/enforcement/`): the view computes no rule. **The Platform column comes from `loadPlatformFloors()` (gac-s10a2: `{ floors, platformModes, notices }`) and the Your organisation column from `resolvedRules.settings` (the effective values) of `resolveTenantRules` (gac-s10b1a) and the cache (gac-s10b1b).** The view is rendered only for a person whose own reachability check passed; the resolver is called with the viewer's own token and the session's tenant.
+- **"In force" (D1).** `In force: your organisation` means the effective value differs from the platform value; otherwise `In force: platform`. The resolver cannot show whether a file set a value equal to the platform's, so such a row reads `In force: platform`; a value the file set that was rejected also reads `In force: platform` (the rejection is listed separately).
+- **Design system and markup.** `DESIGN.md` including its 768px rule; `hasDesignSystemTrack: true`; server rendered through `renderShellWithNav`. New CSS uses the design tokens only and `node scripts/check-design-tokens.js` is run on each changed file. Markup: a `<table>` with `<th scope="col">` headings above 768 pixels; at 768 pixels and below each row is shown as a block whose cells keep their text labels in the page (`<span>Platform:</span>`, `<span>Your organisation:</span>`, visually hidden above 768 pixels, never CSS `content`), so reading order and text labels are the same at every width. Structural compliance is the platform owner's manual review at definition of ready (DoR); the layout-dependent criteria are classified in gac-s10c4b (AC9 to AC12 there).
+- **Source of the hash line.** `latestRuleFileHash(tenantId, productId)` (gac-s10b2a) returns `{ hash, recordedAt }` or `null`. The hash line is shown in every state of the view, including those of gac-s10c4b. The view does not rebuild settings from recorded rows, so an organisation that has never confirmed a stage still sees its settings.
+- **Hash line rules (D3).** `none` is a real confirmed absence and is compared; a null hash is not compared and is labelled `recorded before rule files existed`. When no row is found for the selected product the line reads `No result recorded for this product yet` (owner decision B1; the later story gac-s20 lists rows by feature). The time is shown in the view's existing date format.
+- **High minimum notice (D2).** When an effective minimum is 10 or more the view shows `Stories need <n> acceptance criteria to pass, and stories with fewer will fail` (and, for the Given/When/Then minimum, `Stories need <n> Given/When/Then criteria to pass`).
+- **Display limits for not recognised keys (D4).** Each entry is cut to its first 100 code points and at most 20 entries are shown, followed by `and <n> more not shown` (the same numbers as gac-s10b2a AC15).
+- **The CI note (C2).** The view shows, in every state and for a viewer with no product too, below the settings block (or in its place when there is none), the exact note `Continuous integration only reports organisation rules on a pull request; it does not block the pull request.`
+- **Touchpoints.** `renderGatesBody` and `handleGetGates` in `src/web-ui/routes/gates.js` (the settings block after gac-s10b2b1's notice block and before the legend and diagrams; its data goes in a new `view.settings` field), a new module `src/web-ui/modules/gates-settings.js` (render functions), `deps.resolveTenantRules` and a `deps.loadPlatformFloors` seam for tests. `gates-panel.js` is not changed (its `PANEL_CSS` already holds `.gv-notice`). Tests: `tests/check-gac-s10c4a-gates-settings.js` (new); tests that read committed files tolerate CRLF checkouts. `governance/check-list.json` cites no line of the files edited, so `node scripts/check-gate-list.js` is a DoR check, not a criterion.
+- **Fixtures** (one organisation file per criterion, under `tests/fixtures/`): `gac-s10c-tenant-rules-raised.json` (both minimums 4, exists); `gac-s10c4a-rules-dor-warn.json` (`modes.definition-of-ready` `warn`, plus a valid `modes.discovery` `block`); `gac-s10c4a-rules-unknown-keys.json` (`foo`, `thresholds.foo`, `modes.deploy`); `tests/fixtures/gac-s10a1-gwt-above-criteria.json` (exists: criteria 4, Given/When/Then 5; reused); `gac-s10c4a-rules-high.json` (both 10); `gac-s10c4a-rules-note.json` (a 500 code point note containing markup).
+- MC-SEC-01 (mandatory security constraint on unsanitised text): the note, rejection text and not recognised keys are escaped plain text through `escapeText` (`escHtml`, exported from `routes/gates.js`, the one function gac-s19 will also use). Tenant isolation: the view shows only the signed-in person's own organisation's settings. Product constraints 2 and 5.
 
 ## Dependencies
 
-- **Upstream:** gac-s10b2a, gac-s10b1b, gac-s10a1 (the in-force statement is true once gac-s10c1a and gac-s10c2 ship)
-- **Downstream:** gac-s10c4b, gac-s19, gac-s11
+- **Upstream:** gac-s10b2a (`latestRuleFileHash`), gac-s10b2b1 (the product selection and the notice block this block sits below), gac-s10b1b, gac-s10a1, gac-s10a2 (`loadPlatformFloors`); the in-force statement is true once gac-s10c1a and gac-s10c2 ship (both merged, held `releaseReady: false`, so the view must not ship before they do)
+- **Downstream:** gac-s10c4b, gac-s19, gac-s11, gac-s20
 
 ## Acceptance Criteria
 
-**AC1:** Given a product with a readable valid file, When the gates view is opened, Then one table lists the two thresholds and the five stage modes, each row with the platform value, the organisation's value under the headings `Platform` and `Your organisation`, and the words `In force: platform` or `In force: your organisation`.
+**AC1:** Given a product with a readable valid file, When the gates view is opened, Then one table has the headings `Setting`, `Platform` and `Your organisation` and seven rows (the two thresholds, then the five stage modes in the order discovery, benefit-metric, definition, test-plan, definition-of-ready); each row shows the platform value and the effective organisation value, and carries `In force: your organisation` when the effective value differs from the platform value and `In force: platform` when it does not.
+
+**AC1b:** Given `gac-s10c-tenant-rules-raised.json`, Then both threshold rows read 4 and `In force: your organisation` and every mode row reads `In force: platform`; and Given `gac-s10c4a-rules-dor-warn.json`, Then the `modes.discovery` row reads `block` and `In force: your organisation` (the platform's discovery mode in `governance/check-modes.json` is `warn`, so the value differs), and the `modes.definition-of-ready` row reads `block` and `In force: platform`.
 
 **AC2:** Given `gac-s10c4a-rules-dor-warn.json`, When the view is opened, Then a rejection is listed with the setting `modes.definition-of-ready`, the value `warn` and the platform mode `block`.
 
 **AC3:** Given `gac-s10c4a-rules-unknown-keys.json`, When the view is opened, Then `foo`, `thresholds.foo` and `modes.deploy` are listed under `Not recognised`.
 
+**AC3b:** Given a file with 30 unknown keys of 200 characters each, When the view is opened, Then 20 entries of at most 100 code points are shown, followed by `and 10 more not shown`.
+
 **AC4:** Given `gac-s10c4a-rules-note.json`, When the view is opened, Then the note text equals the input after unescaping and the markup is escaped in the page.
 
-**AC5:** Given an organisation that has never confirmed a stage, When the view is opened, Then its settings show and the hash line says `No stage confirmed yet`.
+**AC5:** Given an organisation that has never confirmed a stage, When the view is opened, Then its settings show and the hash line says `No result recorded for this product yet`.
 
-**AC6:** Given a stored row whose hash equals the hash of the file now in force, When the view is opened, Then the hash line shows it as `Last recorded hash`.
+**AC6:** Given a stored row whose hash equals the hash of the file now in force, When the view is opened, Then the hash line shows it as `Last recorded hash` with the recorded time.
 
-**AC7:** Given a stored row (inserted directly, not by a confirmation) whose hash differs from the file now in force, When the view is opened, Then the view says the file changed since the last confirmation and shows both hashes.
+**AC7:** Given a stored row (inserted directly, not by a confirmation) whose hash differs from the hash of the file now in force, When the view is opened, Then the view shows `The rule file changed since the last confirmation.` and both hashes, labelled `Last recorded hash` and `Hash now in force`.
 
-**AC8:** Given the most recent row has a null or `none` hash, When the view is opened, Then it is labelled per gac-s10b2b (`recorded before rule files existed` or none) and not compared.
+**AC8:** Given the most recent row has a null hash, When the view is opened, Then the hash line reads `Last recorded hash: recorded before rule files existed` and the hashes are not compared.
 
-**AC9:** Given `gac-s10c4a-rules-gwt-above.json`, When the view is opened, Then it lists the gac-s10a1 rejection that says the value can never be met and shows the Given/When/Then minimum 3 in force.
+**AC8b:** Given the most recent row has the hash `none` and a file is now in force, When the view is opened, Then the view shows `The rule file changed since the last confirmation.` with `Last recorded hash: none`.
 
-**AC10:** Given `gac-s10c4a-rules-high.json`, When the view is opened, Then it shows a notice that a story needs 10 acceptance criteria to pass and stories below it will fail.
+**AC9:** Given `tests/fixtures/gac-s10a1-gwt-above-criteria.json`, When the view is opened, Then it lists the gac-s10a1 rejection `is above the acceptance criteria minimum of 4, so no story could meet it` and shows the Given/When/Then minimum 3 in force (the platform's, since the value was rejected).
+
+**AC10:** Given `gac-s10c4a-rules-high.json` (both minimums 10), When the view is opened, Then it shows `Stories need 10 acceptance criteria to pass, and stories with fewer will fail` and, as a separate notice, `Stories need 10 Given/When/Then criteria to pass`; and Given an effective minimum below 10 (the raised fixture), Then neither notice is shown.
 
 **AC11:** Given two organisations with different files, When each opens the view, Then each sees only its own settings.
 
-**AC12:** Given the table, When the page markup is read, Then the headings `Platform` and `Your organisation` are text, in reading order, with no state carried by colour alone (a markup assertion, not a screen reader run).
+**AC12:** Given a file with a note and rejections that is cached for one person, and a second person whose own reachability check fails, When the second person opens the view, Then the note, the organisation column and the rejections are not shown and the `Could not read` notice is.
 
-**AC13:** Given the edits to the gates view, When `node scripts/check-gate-list.js` and the tests that run it execute, Then they pass.
+**AC13:** Given the table at both layouts, When the page markup is read, Then the headings `Platform` and `Your organisation` are text, in reading order, the per row labels are text in the page (not CSS `content`), and no state is carried by colour alone (a markup assertion, not a screen reader run).
+
+**AC14:** Given any state of the view (a readable file, no repository, unreadable, malformed, no product) and a viewer, When the page is opened, Then it contains the exact note `Continuous integration only reports organisation rules on a pull request; it does not block the pull request.` once.
 
 ## Out of Scope
 
-- The states with no organisation column, platform faults, the test seam and the visual test (gac-s10c4b); the state notices and refresh (gac-s10b2b); the CI note (gac-s10c3).
-- Applying settings to verdicts (gac-s10c1a, gac-s10c1b, gac-s10c2); the file's own text (gac-s19); editing (gac-s11, gac-s12).
+- The states with no organisation column, platform fault notices and the visual test (gac-s10c4b); the state notices and refresh (gac-s10b2b1, gac-s10b2b2); the continuous integration report itself (gac-s10c3a, gac-s10c3b).
+- Applying settings to verdicts (gac-s10c1a, gac-s10c1b, gac-s10c2); the file's own text (gac-s19); editing (gac-s11, gac-s12); listing recorded results by feature (gac-s20).
 
 ## NFRs
 
-- **Performance:** One cached read and one indexed hash query; under 100 milliseconds when cached.
-- **Security:** Tenant isolation; all file-derived text escaped.
-- **Accessibility:** Text headings in reading order; no colour-only state.
+- **Performance:** One cached read and one indexed hash query; under 100 milliseconds when cached; a view within 60 seconds of a successful read by the same person adds no repository request beyond gac-s10b2b1's.
+- **Security:** Tenant isolation; all file-derived text escaped; a person whose own check fails sees no colleague's text.
+- **Accessibility:** Text headings in reading order; no colour-only state; notices are `role="alert"` where gac-s10b2b1 defines them.
 - **Audit:** The hash shown is the one recorded with results.
 
 ## Complexity Rating
@@ -79,9 +94,8 @@ So that **anyone checking can see our rules are real, never below the platform m
 
 ## Review findings answered
 
-Run 1: 1-H3 (AC5 data source contradicts itself, four assertions): the source paragraph and AC1 to AC8. 1-M6 (lock-out): AC9, AC10. 1-L1, 1-L2: exact rejection strings, one escaping function.
-Run 2: 2-M3 (no query for the hash): `latestRuleFileHash`, AC6 to AC8.
-Run 3 (`review/gac-s10c4-review-3.md`): 3-M1 (fixture per AC): the fixtures paragraph and each AC names its file. 3-M2 (one display described twice): AC1 merges thresholds, modes and "in force" with the exact words; the rejection AC has one example. 3-M3 (touchpoints, order of insertion): the touchpoints paragraph. 3-M4 (how the test creates the differing hash): AC7 inserts a row directly, AC8 covers null and none. 3-M5 (size): split. 3-L1 (two assertions): AC4 one. 3-L2 (c1 dependency): dropped, the in-force statement explains the release order. 3-L3 (screen reader): AC12 is a markup assertion. 3-L4 (RISK-ACCEPT category): in gac-s10c4b.
+Runs 1 to 3: carried from the earlier text (1-H3, 1-M6, 1-L1, 1-L2, 2-M3, 3-M1 to 3-M5, 3-L1 to 3-L4).
+Run 6 (`review/gac-s10c4a-review-6.md`) and owner decisions D1 to D4, C2, B1: 6-H1 (AC1 undefined cells): the Platform column source, the "In force" rule (D1), AC1, AC1b. 6-M1 (dependency): corrected. 6-M2 (wrong module): the touchpoints bullet. 6-M3 (AC8 and none): AC6 to AC8b (D3). 6-M4 (AC10 text): AC10 (D2). 6-M5 (display cap): AC3b (D4). 6-M6 (reachability criterion): AC12. 6-M7 (stacked layout markup): the markup bullet, AC13. 6-M8 (tokens): the design bullet. 6-L2 (fixture reuse, quoted rejection): the fixtures bullet, AC9. 6-L3 (escaping function name): MC-SEC-01. 6-L4 (hash line in every state): the hash line source. 6-L5 (released together): the first bullet. 6-L6 (process step): a DoR check. The CI note moved here from gac-s10c3 (C2): AC14.
 Answered rather than fixed: none.
 
 ## Definition of Ready Pre-check
