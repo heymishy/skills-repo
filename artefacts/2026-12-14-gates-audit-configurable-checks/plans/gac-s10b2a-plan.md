@@ -43,7 +43,7 @@ Read only: tenant-rules.js, platform-floors.js, server.js (not edited), governan
 
 ## Green run
 
-After the edits: 56 passed, 0 failed (53 numbered tests and N1 to N3). The neighbouring suites pass: gac-s4 76, gac-s1 56, gac-s10c2 53, gac-s10b1c1 69, gac-s10a2 96, gac-s10b1a 56, gac-s10b1c2 33, gac-s10c1a 58, and `scripts/check-gate-list.js` reports 124 entries matching the sources.
+After the edits: 56 passed, 0 failed (53 numbered tests and N1 to N3); after the independent review two tests were added (T55, T56, killing two surviving mutations), giving 58 passed, 0 failed. The neighbouring suites pass: gac-s4 76, gac-s1 56, gac-s10c2 53, gac-s10b1c1 69, gac-s10a2 96, gac-s10b1a 56, gac-s10b1c2 33, gac-s10c1a 58, and `scripts/check-gate-list.js` reports 124 entries matching the sources.
 
 ## Decisions made while building (not stated in the story)
 

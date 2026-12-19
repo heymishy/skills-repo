@@ -528,6 +528,21 @@ test('T35 AC15 control characters in a key are stored as escaped JSON text', asy
   assert.deepStrictEqual(JSON.parse(rows[0].applied_settings).notRecognised, [key]);
 });
 
+test('T55 AC7 a rules object with no settings still stores exactly the six keys, settings null', async () => {
+  const rules = rulesOf('file', { hash: hashRuleText(VALID_TEXT) });
+  delete rules.settings;
+  const { rows } = await record({ rules, productId: 'p1', validate: okValidate(1) });
+  const o = JSON.parse(rows[0].applied_settings);
+  assert.deepStrictEqual(Object.keys(o).sort(), ['appliedToVerdict', 'notRecognised', 'noticeKinds', 'rejections', 'schemaVersion', 'settings']);
+  assert.strictEqual(o.settings, null);
+});
+test('T56 AC4 a rules object with no state is recorded as a null state, never as file', async () => {
+  const rules = rulesOf(undefined, { hash: hashRuleText(VALID_TEXT) });
+  const { rows } = await record({ rules, productId: 'p1', validate: okValidate(1) });
+  assert.strictEqual(rows[0].rule_file_state, null);
+  assert.strictEqual(rows[0].rule_file_hash, 'none');
+});
+
 // -- T36 to T47, T53: through the gate confirm ------------------------------------
 test('T36 AC4 the real hash through the gate confirm, CRLF or LF', async () => {
   const lf = VALID_TEXT; const crlf = '{\r\n"schemaVersion":1,\r\n"thresholds":{"acceptanceCriteriaMinimum":4}\r\n}';

@@ -204,7 +204,7 @@ function ruleColumns(run) {
   return {
     product_id: productId,
     rule_file_hash: rules.state === 'file' && typeof rules.hash === 'string' ? rules.hash : 'none',
-    rule_file_state: rules.state,
+    rule_file_state: typeof rules.state === 'string' ? rules.state : null,
     applied_settings: appliedSettingsText(rules),
   };
 }
