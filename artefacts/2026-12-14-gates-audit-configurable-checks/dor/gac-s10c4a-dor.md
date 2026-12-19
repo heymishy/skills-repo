@@ -46,7 +46,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Show the organisation's settings beside the platform's, with rejections and the file's hash, on the gates view - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s10c4a.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c4a-test-plan.md
 Merge first: gac-s10b2a (it builds latestRuleFileHash; signed off and being built elsewhere), gac-s10b2b1 and gac-s10b2b2 must be merged first. NONE of the three is on master (remote master 51de10589, checked 2026-12-19). Do not create the worktree until you have pulled master and confirmed that src/web-ui/modules/gate-check-results.js exports latestRuleFileHash and that src/web-ui/modules/gates-rule-notices.js exists. This story is released together with gac-s10c4b, gac-s10b2b1 and gac-s10b2b2.
@@ -76,8 +76,8 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed by:** not signed
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-19. Given in conversation as "Sign off all" to "As engineering lead, do you sign off gac-s10b2b1, gac-s10b2b2, gac-s10c3a, gac-s10c3b, gac-s10c4a and gac-s10c4b to be built?", asked together with whether the owner accepts items E1 to E8 of `reference/gac-s10-group2b-owner-confirmations.md` as recommended (every item is recommended "accept"). The owner's "all" is recorded as yes to both parts; E1 to E8 are therefore accepted as recommended, and any item the owner wants answered differently is to be raised before that story is built.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s10c4a to be built?
 

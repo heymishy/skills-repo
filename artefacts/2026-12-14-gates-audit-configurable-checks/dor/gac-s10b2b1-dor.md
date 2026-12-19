@@ -50,7 +50,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Show the read state of the organisation's rule file on the gates view, with a product selector and a refresh control - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s10b2b1.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b2b1-test-plan.md
 Merge first: gac-s10b1a, gac-s10b1b and gac-s10b1c1 must be merged first (and so gac-s10a1, gac-s10a2 and gac-s10b1c2). All are merged already (remote master 51de10589, checked 2026-12-19); pull master before creating the worktree. gac-s10b2a is not a prerequisite. Do not build gac-s10b2b2 before this story is built: it drives the view this story creates.
@@ -84,8 +84,8 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not signed
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-19. Given in conversation as "Sign off all" to "As engineering lead, do you sign off gac-s10b2b1, gac-s10b2b2, gac-s10c3a, gac-s10c3b, gac-s10c4a and gac-s10c4b to be built?", asked together with whether the owner accepts items E1 to E8 of `reference/gac-s10-group2b-owner-confirmations.md` as recommended (every item is recommended "accept"). The owner's "all" is recorded as yes to both parts; E1 to E8 are therefore accepted as recommended, and any item the owner wants answered differently is to be raised before that story is built.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s10b2b1 to be built?
 

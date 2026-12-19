@@ -46,7 +46,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Read the rule file from the base branch for the continuous integration report - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s10c3a.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c3a-test-plan.md
 Merge first: gac-s10b1a must be merged first. It is merged already (remote master 51de10589, checked 2026-12-19); pull master before creating the worktree. This story must itself be merged before gac-s10c3b is built or merged.
@@ -75,8 +75,8 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed by:** not signed
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-19. Given in conversation as "Sign off all" to "As engineering lead, do you sign off gac-s10b2b1, gac-s10b2b2, gac-s10c3a, gac-s10c3b, gac-s10c4a and gac-s10c4b to be built?", asked together with whether the owner accepts items E1 to E8 of `reference/gac-s10-group2b-owner-confirmations.md` as recommended (every item is recommended "accept"). The owner's "all" is recorded as yes to both parts; E1 to E8 are therefore accepted as recommended, and any item the owner wants answered differently is to be raised before that story is built.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s10c3a to be built?
 

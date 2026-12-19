@@ -493,3 +493,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 **Rationale:** Each split keeps one reviewable build per story; each added behaviour was either required to make an approved decision testable or closes a way a failure could be read as a pass. Nothing was signed off: every new story is at review passed and awaits its own definition of ready sign-off.
 
 **Bookkeeping:** `.github/pipeline-state.json`: initial entries created by a one-off script for gac-s10b2b1, gac-s10b2b2, gac-s10c3a and gac-s10c3b (the permitted exception), the superseded entries for gac-s10b2b and gac-s10c3 removed (the first group kept none for superseded stories), `hasDesignSystemTrack: true` and the real `acTotal` set on gac-s10c4a and gac-s10c4b through `node bin/skills advance` and then corrected from the text `"true"` the harness wrote to the boolean by a second one-off script (the harness coerces integers only); integrity check passes.
+
+
+## 2026-12-19 — Six second-group stories signed off; items E1 to E8 accepted
+
+**Context:** after the owner approved the group 2 decisions, the readiness run split and repaired the remaining stories (review runs 7 and 8, test plans, verification scripts and unsigned definition of ready records for gac-s10b2b1, gac-s10b2b2, gac-s10c3a, gac-s10c3b, gac-s10c4a and gac-s10c4b). Eight smaller items (E1 to E8) were collected in `reference/gac-s10-group2b-owner-confirmations.md`, each recommended "accept".
+
+**Decision:** Hamish King, as engineering lead, signed off all six stories to be built, given in conversation as "Sign off all" to "As engineering lead, do you sign off gac-s10b2b1, gac-s10b2b2, gac-s10c3a, gac-s10c3b, gac-s10c4a and gac-s10c4b to be built?", asked together with whether E1 to E8 are accepted as recommended; E1 to E8 are recorded as accepted. The six stories were advanced with `node bin/skills gate-advance` to the definition of ready gate.
+
+**Rationale and notes:** every item was recommended "accept" and none blocked a build. Merge order governs the builds: gac-s10b2b1 before gac-s10b2b2, gac-s10c3a before gac-s10c3b, gac-s10c4a after gac-s10b2a, gac-s10b2b1 and gac-s10b2b2, and gac-s10c4b after gac-s10c4a. Items listed in the test plans as criteria needing a story edit are not decided by this sign-off. Process note: the first write of the sign-off lines removed one blank line per record; it was restored before the commit.

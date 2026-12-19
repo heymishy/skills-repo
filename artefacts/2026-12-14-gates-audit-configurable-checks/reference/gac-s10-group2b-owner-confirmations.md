@@ -39,3 +39,12 @@ How to read the abbreviations: AC is acceptance criterion; DoR is definition of 
 | E6 | gac-s10b2b1 | accept | no |
 | E7 | gac-s10b2b2 | accept | no |
 | E8 | several | for information | no |
+
+
+---
+
+## Owner decisions, 2026-12-19
+
+Hamish King, as engineering lead, 2026-12-19. Given in conversation as "Sign off all" to "As engineering lead, do you sign off gac-s10b2b1, gac-s10b2b2, gac-s10c3a, gac-s10c3b, gac-s10c4a and gac-s10c4b to be built?", asked together with whether the owner accepts items E1 to E8 of this file as recommended. The "all" is recorded as yes to both parts: the six stories are signed off to be built, and E1 to E8 are accepted as recommended (every item was recommended "accept"). If the owner wants any item answered differently, it is to be raised before the story it belongs to is built.
+
+Build order follows the merges: gac-s10b2b1 before gac-s10b2b2, and gac-s10c3a before gac-s10c3b; gac-s10c4a needs gac-s10b2a, gac-s10b2b1 and gac-s10b2b2 merged first; gac-s10c4b needs gac-s10c4a. The open items listed in the test plans under "Criteria that need a story edit" are not decided by the sign-off: the builder is told to stop and report them.
