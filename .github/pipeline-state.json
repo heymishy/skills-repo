@@ -54011,12 +54011,18 @@
               "health": "green",
               "acTotal": 19,
               "acVerified": 0,
-              "updatedAt": "2026-12-19T04:54:41.102Z",
+              "updatedAt": "2026-12-19T05:00:22.989Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": true,
               "reviewStatus": "passed",
-              "highFindings": 0
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 46,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c4a-test-plan.md"
+              }
             },
             {
               "id": "gac-s10c4b",
@@ -54026,12 +54032,18 @@
               "health": "green",
               "acTotal": 16,
               "acVerified": 0,
-              "updatedAt": "2026-12-19T04:54:41.324Z",
+              "updatedAt": "2026-12-19T05:00:23.306Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": true,
               "reviewStatus": "passed",
-              "highFindings": 0
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 39,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c4b-test-plan.md"
+              }
             },
             {
               "id": "gac-s10b1c1",
@@ -54094,12 +54106,18 @@
               "health": "green",
               "acTotal": 18,
               "acVerified": 0,
-              "updatedAt": "2026-12-19T04:54:39.982Z",
+              "updatedAt": "2026-12-19T05:00:22.076Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": true,
               "reviewStatus": "passed",
-              "highFindings": 0
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 50,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b2b1-test-plan.md"
+              }
             },
             {
               "id": "gac-s10b2b2",
@@ -54109,12 +54127,18 @@
               "health": "green",
               "acTotal": 16,
               "acVerified": 0,
-              "updatedAt": "2026-12-19T04:54:40.260Z",
+              "updatedAt": "2026-12-19T05:00:22.371Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": true,
               "reviewStatus": "passed",
-              "highFindings": 0
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 67,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b2b2-test-plan.md"
+              }
             },
             {
               "id": "gac-s10c3a",
@@ -54124,11 +54148,17 @@
               "health": "green",
               "acTotal": 9,
               "acVerified": 0,
-              "updatedAt": "2026-12-19T04:54:40.551Z",
+              "updatedAt": "2026-12-19T05:00:16.937Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "reviewStatus": "passed",
-              "highFindings": 0
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 44,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c3a-test-plan.md"
+              }
             },
             {
               "id": "gac-s10c3b",
@@ -54138,11 +54168,17 @@
               "health": "green",
               "acTotal": 16,
               "acVerified": 0,
-              "updatedAt": "2026-12-19T04:54:40.822Z",
+              "updatedAt": "2026-12-19T05:00:22.673Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "reviewStatus": "passed",
-              "highFindings": 0
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 75,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10c3b-test-plan.md"
+              }
             }
           ]
         },
