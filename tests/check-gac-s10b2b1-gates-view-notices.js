@@ -80,6 +80,7 @@ function makePool(lists, spy) {
 async function get(query, opts) {
   const o = opts || {};
   const calls = [];
+  require(P('src/web-ui/modules/tenant-rules-view-memo.js')).reset(); // gac-s10b2b2 test isolation: the view now remembers an unreadable result for 10 seconds; each open here starts clean
   const resolverValue = o.resolver !== undefined ? o.resolver : fileOk;
   const deps = Object.assign({
     resolveTenantRules: async (arg) => {

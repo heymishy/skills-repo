@@ -76,6 +76,9 @@ const TOKEN = 'tok-TOKEN-CANARY';
 const PRODUCT_ID = '11111111-1111-4111-8111-111111111111';
 const TAIL = ' The stage is already recorded as complete and its artefact committed; this refusal stops the move on to the next stage.';
 const HEAD = 'Rule file governance/tenant-rules.json';
+// gac-s10b2b2: for these eight classes the refusal ends with a pointer to the refresh control and carries refreshUrl; the other two do not.
+const REFRESH = ' Or press refresh on the gates view for this product.';
+const EIGHT = new Set(['malformed', 'repository-not-visible', 'fetch-failed', 'timeout', 'not-a-file', 'reader-not-wired', 'provider-unsupported', 'lookup-failed']);
 const SENTENCES = {
   'repository-not-visible': 'Your sign-in cannot see this repository, or it is empty. Ask a repository owner to give you access, then confirm again.',
   'fetch-failed': 'GitHub refused or failed the request (for example an expired sign-in, a rate limit, or an organisation approval or single sign-on restriction that answers 403). Sign in again, or ask an organisation owner to approve the application, then confirm again.',
@@ -219,8 +222,8 @@ const refuseBody = (r) => { assert.ok(r.body && r.body.error && r.body.message &
 const readResultsFor = (h) => results.readResults({ tenantId: 'tenant-a', featureSlug: 'feat' });
 
 function expectedMessage(row, reason) {
-  if (row === 'malformed') return HEAD + ' is malformed: ' + (reason || 'not valid JSON') + '. ' + SENTENCES.malformed + TAIL;
-  return HEAD + ': ' + SENTENCES[row] + TAIL;
+  if (row === 'malformed') return HEAD + ' is malformed: ' + (reason || 'not valid JSON') + '. ' + SENTENCES.malformed + TAIL + REFRESH;
+  return HEAD + ': ' + SENTENCES[row] + TAIL + (EIGHT.has(row) ? REFRESH : '');
 }
 
 // ── AC1: one resolve, one rules object, five checked stages ──────────────────
@@ -254,7 +257,8 @@ ROWS.forEach((row, i) => {
     assert.strictEqual(r.status, STATUS[row], r.text);
     const b = refuseBody(r);
     assert.strictEqual(b.error, row === 'malformed' ? 'rule-file-malformed' : 'rule-file-unreadable');
-    assert.deepStrictEqual(Object.keys(b).sort(), ['detail', 'error', 'message']);
+    if (EIGHT.has(row)) { assert.deepStrictEqual(Object.keys(b).sort(), ['detail', 'error', 'message', 'refreshUrl']); assert.strictEqual(b.refreshUrl, '/gates?product=' + PRODUCT_ID); }
+    else { assert.deepStrictEqual(Object.keys(b).sort(), ['detail', 'error', 'message']); assert.ok(!('refreshUrl' in b)); }
     if (row === 'malformed') assert.strictEqual(b.detail, 'not valid JSON'); else assert.strictEqual(b.detail, row);
     assert.notStrictEqual(r.status, 403);
   });
@@ -364,10 +368,15 @@ ROWS.forEach((row, i) => {
   });
 });
 
-test('T46 AC9 no refusal mentions refresh', async () => {
+test('T46 AC9 the eight classes point at refresh, the two (tenant-mismatch, product-not-found) do not', async () => {
   for (const row of ROWS) {
     const r = await confirm({ row });
-    assert.ok(!/refresh/i.test(r.text), row);
+    if (EIGHT.has(row)) {
+      assert.ok(refuseBody(r).message.endsWith(REFRESH), row);
+      assert.strictEqual(r.body.refreshUrl, '/gates?product=' + PRODUCT_ID, row);
+    } else {
+      assert.ok(!/refresh/i.test(r.text), row);
+    }
   }
 });
 
