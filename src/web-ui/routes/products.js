@@ -3964,7 +3964,10 @@ async function handlePostBoardAdvance(req, res, _next, pool, posthog) {
     var _ruleBody = null;
     try { _ruleBody = JSON.parse(captured.body); } catch (_e) { _ruleBody = null; }
     if (_ruleBody && (_ruleBody.error === 'rule-file-unreadable' || _ruleBody.error === 'rule-file-malformed') && typeof _ruleBody.message === 'string' && _ruleBody.message) {
-      failAfterConfirm(gcStatus, { error: _ruleBody.error, reason: _ruleBody.message, message: _ruleBody.message, detail: _ruleBody.detail });
+      var _ruleRelay = { error: _ruleBody.error, reason: _ruleBody.message, message: _ruleBody.message, detail: _ruleBody.detail };
+      // gac-s10b2b2: the refresh address is carried only when it is an address on the gates view (never an off-site or odd value).
+      if (typeof _ruleBody.refreshUrl === 'string' && _ruleBody.refreshUrl.indexOf('/gates?product=') === 0) _ruleRelay.refreshUrl = _ruleBody.refreshUrl;
+      failAfterConfirm(gcStatus, _ruleRelay);
       return;
     }
   }

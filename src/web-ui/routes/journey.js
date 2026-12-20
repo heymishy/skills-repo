@@ -2602,13 +2602,23 @@ function _readJsonBody(req) {
 
 // gac-s10b1c1: refuse the move on when the organisation's rule file cannot be read or is malformed. The recovery wording (the nine class
 // sentences, their statuses and the malformed sentence) lives in modules/rule-file-wording.js, the one source the gates view shares with
-// this refusal. The message never mentions a refresh button. Never 403 for a repository that is not visible: the board relay turns a 403
+// this refusal. gac-s10b2b2: eight classes end with a pointer to the refresh control on the gates view (see _REFRESH_CLASSES). Never 403 for a repository that is not visible: the board relay turns a 403
 // into "the security token is missing or expired".
 var _ruleWording = require('../modules/rule-file-wording');
 var _RULE_FILE_HEAD = 'Rule file governance/tenant-rules.json';
 var _RULE_FILE_TAIL = ' The stage is already recorded as complete and its artefact committed; this refusal stops the move on to the next stage.';
 var _RULE_FILE_UNREADABLE = _ruleWording.UNREADABLE;
 var _RULE_FILE_MALFORMED_SENTENCE = _ruleWording.MALFORMED_SENTENCE;
+// gac-s10b2b2: for these classes (and a malformed file) the recovery is a refresh on the gates view for the journey's product. The two
+// other classes (tenant-mismatch, product-not-found) get no pointer: the view answers 404 for another organisation's product, and the refresh route for a missing one.
+var _REFRESH_CLASSES = { 'repository-not-visible': 1, 'fetch-failed': 1, 'timeout': 1, 'not-a-file': 1, 'reader-not-wired': 1, 'provider-unsupported': 1, 'lookup-failed': 1 };
+var _REFRESH_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+var _REFRESH_URL = /^\/gates\?product=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+// The address of the gates view for the journey's product, from a validated UUID only (lower-cased), or null.
+function _refreshUrlFor(journey) {
+  var id = journey && journey.productId;
+  return (typeof id === 'string' && _REFRESH_UUID.test(id)) ? '/gates?product=' + id.toLowerCase() : null;
+}
 
 function _logRuleFileEvent(event) {
   try { console.log(JSON.stringify(event)); } catch (_) { /* a log failure never changes a refusal */ }
@@ -2642,12 +2652,18 @@ async function _readRulesForJourney(req, journey, stage, pool) {
     var row = _RULE_FILE_UNREADABLE[rules.class] || _RULE_FILE_UNREADABLE['fetch-failed'];
     var cls = _RULE_FILE_UNREADABLE[rules.class] ? rules.class : 'fetch-failed';
     if (cls !== 'tenant-mismatch') _logRuleFileEvent({ event: 'rule_file_unreadable', class: cls, stage: stage });
-    return { rules: rules, refusal: { status: row.status, body: { error: 'rule-file-unreadable', message: _RULE_FILE_HEAD + ': ' + row.sentence + _RULE_FILE_TAIL, detail: cls } } };
+    var _unreadableBody = { error: 'rule-file-unreadable', message: _RULE_FILE_HEAD + ': ' + row.sentence + _RULE_FILE_TAIL, detail: cls };
+    var _unreadableUrl = _REFRESH_CLASSES[cls] ? _refreshUrlFor(journey) : null;
+    if (_unreadableUrl) { _unreadableBody.message += _ruleWording.REFRESH_SENTENCE; _unreadableBody.refreshUrl = _unreadableUrl; }
+    return { rules: rules, refusal: { status: row.status, body: _unreadableBody } };
   }
   if (rules && rules.state === 'malformed') {
     var reason = rules.reason || 'the file is not valid';
     _logRuleFileEvent({ event: 'rule_file_malformed', reason: reason, stage: stage });
-    return { rules: rules, refusal: { status: 422, body: { error: 'rule-file-malformed', message: _RULE_FILE_HEAD + ' is malformed: ' + reason + '. ' + _RULE_FILE_MALFORMED_SENTENCE + _RULE_FILE_TAIL, detail: reason } } };
+    var _malformedBody = { error: 'rule-file-malformed', message: _RULE_FILE_HEAD + ' is malformed: ' + reason + '. ' + _RULE_FILE_MALFORMED_SENTENCE + _RULE_FILE_TAIL, detail: reason };
+    var _malformedUrl = _refreshUrlFor(journey);
+    if (_malformedUrl) { _malformedBody.message += _ruleWording.REFRESH_SENTENCE; _malformedBody.refreshUrl = _malformedUrl; }
+    return { rules: rules, refusal: { status: 422, body: _malformedBody } };
   }
   return { rules: rules, refusal: null };
 }
@@ -2668,6 +2684,7 @@ async function _sendRuleFileRefusal(req, res, refusal, pool) {
     user: { login: (req.session && req.session.login) || '' },
     bodyContent: '<div class="sw-page-content"><h1>The rule file stopped this stage moving on</h1>' +
       '<p>' + escHtml(String(refusal.body.message || '')) + '</p>' +
+      (typeof refusal.body.refreshUrl === 'string' && _REFRESH_URL.test(refusal.body.refreshUrl) ? '<p><a href="' + escHtml(refusal.body.refreshUrl) + '">Open the gates view for this product</a></p>' : '') +
       '<p><a href="/journey">Back to journeys</a></p></div>'
   });
   res.writeHead(refusal.status, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });

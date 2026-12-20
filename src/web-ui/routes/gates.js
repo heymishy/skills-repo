@@ -21,6 +21,7 @@ const { refreshTenantRules } = _tenantRules;
 const _nonViewer = require('../middleware/require-non-viewer');
 const { listProductsWithRepoForTenant } = require('../modules/product-repo');
 const { renderNotices, NOTICE_CSS } = require('../modules/gates-rule-notices');
+const _viewMemo = require('../modules/tenant-rules-view-memo');
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
@@ -323,14 +324,33 @@ async function chooseProduct(req, res, pool, session) {
   return { answered: false, products, current, hasRepo: current ? hasRepo(current) : false };
 }
 
-// The one place the resolver is called, so a later time limit wraps one place. The viewer's own token, never a colleague's.
+// The view's time limit on the resolver (gac-s10b2b2): the merged resolver only hands its 1500 millisecond deadline to the reader, so a
+// reader that never answers would otherwise hold the page. A lost race is class timeout; a late answer is ignored.
+const DEFAULT_RESOLVE_TIMEOUT_MS = 1700;
+const LOST_RACE = Symbol('lost-race');
+
+// The one place the resolver is called, so the time limit wraps one place. The viewer's own token, never a colleague's.
 async function readRulesForView(req, pool, productId, deps) {
   const session = req.session || {};
   const resolveTenantRules = (deps && deps.resolveTenantRules) || _tenantRules.resolveTenantRules;
+  const limit = deps && Number.isFinite(deps.resolveTimeoutMs) && deps.resolveTimeoutMs > 0 ? deps.resolveTimeoutMs : DEFAULT_RESOLVE_TIMEOUT_MS;
+  const setTimer = (deps && typeof deps.setTimer === 'function') ? deps.setTimer : setTimeout;
+  const clearTimer = (deps && typeof deps.clearTimer === 'function') ? deps.clearTimer : clearTimeout;
+  // `read` never rejects, so an answer that arrives after the race is lost is ignored and cannot become an unhandled rejection.
+  const read = (async () => {
+    try {
+      return await resolveTenantRules({ journeyTenantId: null, sessionTenantId: session.tenantId || null, productId, pool, token: session.accessToken, login: session.login });
+    } catch (err) {
+      return { state: 'unreadable', class: 'lookup-failed' };
+    }
+  })();
+  let handle;
+  const lost = new Promise((resolve) => { handle = setTimer(() => resolve(LOST_RACE), limit); });
   try {
-    return await resolveTenantRules({ journeyTenantId: null, sessionTenantId: session.tenantId || null, productId, pool, token: session.accessToken, login: session.login });
-  } catch (err) {
-    return { state: 'unreadable', class: 'lookup-failed' };
+    const out = await Promise.race([read, lost]);
+    return out === LOST_RACE ? { state: 'unreadable', class: 'timeout' } : out;
+  } finally {
+    clearTimer(handle);
   }
 }
 
@@ -353,7 +373,15 @@ async function buildNotices(req, pool, session, deps, chosen) {
     cls: typeof classValue === 'string' && REFRESH_CLASSES.has(classValue) ? classValue : 'fetch-failed',
   };
   if (!chosen.current || !chosen.hasRepo) return renderNotices(Object.assign(base, { noRepository: true }));
-  const rules = await readRulesForView(req, pool, chosen.current.product_id, deps);
+  // gac-s10b2b2: an unreadable result is remembered for 10 seconds for this person and product (the view only; never the confirm path).
+  const remembered = _viewMemo.get(session.tenantId, chosen.current.product_id, session.login);
+  let rules;
+  if (remembered) {
+    rules = { state: 'unreadable', class: remembered, reason: null };
+  } else {
+    rules = await readRulesForView(req, pool, chosen.current.product_id, deps);
+    if (rules && rules.state === 'unreadable') _viewMemo.set(session.tenantId, chosen.current.product_id, session.login, rules.class);
+  }
   let control = null;
   if (await mayShowControl(req, deps)) {
     try { control = _csrf.csrfField(await _csrf.generateCsrfToken(req)); } catch (err) { control = null; }
@@ -426,6 +454,8 @@ async function handlePostRulesRefresh(req, res, pool) {
     out = { outcome: 'failed', class: 'fetch-failed' };
   }
   if (out.outcome === 'not-found') { notFound(); return; }
+  // gac-s10b2b2: every other outcome clears this person's remembered result for this product, before the redirect, so the view that follows reads fresh.
+  _viewMemo.clear(session.tenantId, raw, session.login);
   const base = '/gates?product=' + raw + '&refresh=';
   if (out.outcome === 'failed') {
     redirectTo(res, base + 'failed&class=' + (REFRESH_CLASSES.has(out.class) ? out.class : 'fetch-failed'));

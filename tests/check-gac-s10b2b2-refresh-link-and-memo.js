@@ -443,16 +443,25 @@ test('T27 AC5 the board relay carries refreshUrl for the eight', async () => {
   }
 });
 test('T28 AC5 the board relay carries no refreshUrl for the two', async () => {
-  for (const row of TWO) {
-    const r = await harness({ row }).relay();
-    assert.strictEqual(r.status, STATUS[row], r.text);
-    assert.ok(!('refreshUrl' in r.body), row);
-    assert.strictEqual(r.body.reason, oldMessage(row));
-    assert.ok(!/refresh/i.test(r.body.reason));
-  }
+  // product-not-found goes through the real chain; the relay answers tenant-mismatch itself (not found) before the confirm runs, so that class is also driven through a stubbed confirm that refuses as the confirm does.
+  const pnf = await harness({ row: 'product-not-found' }).relay();
+  assert.strictEqual(pnf.status, 503, pnf.text);
+  assert.ok(!('refreshUrl' in pnf.body));
+  assert.strictEqual(pnf.body.reason, oldMessage('product-not-found'));
+  assert.ok(!/refresh/i.test(pnf.body.reason));
+  const real = journey.handlePostGateConfirm;
+  try {
+    journey.handlePostGateConfirm = async (req, res) => { res.writeHead(404, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: 'rule-file-unreadable', message: oldMessage('tenant-mismatch'), detail: 'tenant-mismatch' })); };
+    const tm = await harness({}).relay();
+    assert.strictEqual(tm.status, 404, tm.text);
+    assert.ok(!('refreshUrl' in tm.body));
+    assert.strictEqual(tm.body.reason, oldMessage('tenant-mismatch'));
+  } finally { journey.handlePostGateConfirm = real; }
+  const direct = await harness({ row: 'tenant-mismatch' }).relay();
+  assert.ok(!/refresh/i.test(direct.text));
 });
 test('T29 AC5 only an address that starts /gates?product= is carried', async () => {
-  const real = journey.handlePostGateConfirm;
+  const real = journey.handlePostGateConfirm; const mark = everyOutput.length;
   const cases = [['/gates?product=abc', true], ['https://elsewhere.example/gates?product=abc', false], ['//elsewhere.example', false], ['javascript:void(0)', false], [7, false], [{ a: 1 }, false], [undefined, false]];
   try {
     for (const [value, carried] of cases) {
@@ -467,7 +476,7 @@ test('T29 AC5 only an address that starts /gates?product= is carried', async () 
       if (carried) assert.strictEqual(r.body.refreshUrl, value); else assert.ok(!('refreshUrl' in r.body), JSON.stringify(value) + ' ' + r.text);
       assert.strictEqual(r.body.message, 'a message');
     }
-  } finally { journey.handlePostGateConfirm = real; }
+  } finally { journey.handlePostGateConfirm = real; everyOutput.length = mark; }
 });
 test('T30 AC5 the board shows the sentence as text and no link', async () => {
   const fn = boardMessageFn();
@@ -681,7 +690,7 @@ function wireReader(current) {
 }
 async function refresh(productValue, opts) {
   const o = opts || {};
-  const session = o.noSession ? {} : { userId: 'u1', login: 'alice', tenantId: 't1', accessToken: TOKEN, role: 'user', csrfToken: 'c' };
+  const session = o.noSession ? { accessToken: undefined } : { userId: 'u1', login: 'alice', tenantId: 't1', accessToken: TOKEN, role: 'user', csrfToken: 'c' };
   const body = { _csrf: o.badCsrf ? 'wrong' : 'c' };
   if (productValue !== undefined) body.product = productValue;
   const req = journeyFixture({ session, body, url: '/gates/rules/refresh' });
