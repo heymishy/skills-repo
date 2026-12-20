@@ -57,7 +57,8 @@ const TOKEN = 'tok-TOKEN-CANARY';
 const FILE_CANARY = 'FILE-TEXT-CANARY';
 const PRODUCT_ID = '11111111-1111-4111-8111-111111111111';
 const PRODUCT_ID_2 = '22222222-2222-4222-8222-222222222222';
-const PRODUCT_ID_UPPER = PRODUCT_ID.toUpperCase();
+const HEX_ID = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee';
+const HEX_ID_UPPER = HEX_ID.toUpperCase();
 const AARDVARK = '33333333-3333-4333-8333-333333333333';
 const OTHER_TENANT_PRODUCT = '44444444-4444-4444-8444-444444444444';
 const REFRESH = ' Or press refresh on the gates view for this product.';
@@ -323,6 +324,7 @@ test('T8 stored keys and values hold only a class and a time, never the token or
   mine.forEach((s) => { assert.ok(s.indexOf(TOKEN) === -1 && s.indexOf(FILE_CANARY) === -1, s); });
   const first = mine.find((s) => /alice/.test(s));
   assert.ok(/timeout/.test(first), first);
+  assert.deepStrictEqual(Object.keys(JSON.parse(first.slice(first.indexOf('=>') + 2))).sort(), ['at', 'cls'], 'an entry holds only the class and the time');
   assert.ok(!/bob/.test(first));
   assert.ok(first.split('=>')[1].length < 80, 'the value is small: ' + first);
 });
@@ -367,10 +369,11 @@ test('T19 AC1a a product id that is not a UUID gets no sentence and no refreshUr
   }
 });
 test('T20 AC1 an upper-case UUID is used lower-cased', async () => {
-  const r = await confirm({ productId: PRODUCT_ID_UPPER, resolver: unreadableDouble('timeout') });
-  assert.strictEqual(r.body.refreshUrl, '/gates?product=' + PRODUCT_ID);
-  const p = await confirm({ productId: PRODUCT_ID_UPPER, resolver: unreadableDouble('timeout'), accept: 'text/html' });
-  assert.ok(p.text.indexOf('href="/gates?product=' + PRODUCT_ID + '"') !== -1);
+  const r = await confirm({ productId: HEX_ID_UPPER, resolver: unreadableDouble('timeout') });
+  assert.strictEqual(r.body.refreshUrl, '/gates?product=' + HEX_ID);
+  const p = await confirm({ productId: HEX_ID_UPPER, resolver: unreadableDouble('timeout'), accept: 'text/html' });
+  assert.ok(p.text.indexOf('href="/gates?product=' + HEX_ID + '"') !== -1);
+  assert.ok(p.text.indexOf(HEX_ID_UPPER) === -1, 'no upper-case id on the page');
 });
 test('T21 AC2 the browser page for the eight: whole message first, then one link', async () => {
   for (const row of EIGHT) {
@@ -462,7 +465,7 @@ test('T28 AC5 the board relay carries no refreshUrl for the two', async () => {
 });
 test('T29 AC5 only an address that starts /gates?product= is carried', async () => {
   const real = journey.handlePostGateConfirm; const mark = everyOutput.length;
-  const cases = [['/gates?product=abc', true], ['https://elsewhere.example/gates?product=abc', false], ['//elsewhere.example', false], ['javascript:void(0)', false], [7, false], [{ a: 1 }, false], [undefined, false]];
+  const cases = [['/gates?product=abc', true], ['/gates', false], ['/gates?other=1', false], ['/gatesX?product=a', false], ['https://elsewhere.example/gates?product=abc', false], ['//elsewhere.example', false], ['javascript:void(0)', false], [7, false], [{ a: 1 }, false], [undefined, false]];
   try {
     for (const [value, carried] of cases) {
       const h = harness({});
@@ -490,7 +493,7 @@ test('T30 AC5 the board shows the sentence as text and no link', async () => {
 });
 
 // ═════════════════════════════ Integration: the gates view (T31 to T42) ═════════════════════════════
-const ALPHA = PRODUCT_ID; const BRAVO = PRODUCT_ID_2;
+const ALPHA = HEX_ID; const BRAVO = PRODUCT_ID_2;
 const PRODUCT_LISTS = {
   t1: [
     { product_id: AARDVARK, name: 'Aardvark', repo_owner: null, repo_name: null },
@@ -718,7 +721,7 @@ vtest('T43 AC8 a refresh that reads the file clears the memory, through the wire
 vtest('T44 AC8 an upper-case form value clears the entry written for the lower-case id', async () => {
   const cur = { value: fileRead }; wireReader(cur);
   memo.set('t1', ALPHA, 'alice', 'timeout');
-  const r = await refresh(PRODUCT_ID_UPPER);
+  const r = await refresh(HEX_ID_UPPER);
   assert.strictEqual(r.status, 303);
   assert.strictEqual(memo.get('t1', ALPHA, 'alice'), null); assert.strictEqual(memo.size(), 0);
 });
@@ -786,9 +789,10 @@ vtest('T51 AC8a a product id that is not a UUID clears nothing', async () => {
 vtest('T52 AC8a a product of another organisation clears nothing', async () => {
   wireReader({ value: fileRead });
   memo.set('t1', ALPHA, 'alice', 'timeout');
+  memo.set('t1', OTHER_TENANT_PRODUCT, 'alice', 'timeout');
   const r = await refresh(OTHER_TENANT_PRODUCT);
   assert.strictEqual(r.status, 404); assert.strictEqual(r.body, 'Not found');
-  assert.strictEqual(memo.get('t1', ALPHA, 'alice'), 'timeout'); assert.strictEqual(memo.size(), 1);
+  assert.strictEqual(memo.get('t1', ALPHA, 'alice'), 'timeout'); assert.strictEqual(memo.get('t1', OTHER_TENANT_PRODUCT, 'alice'), 'timeout'); assert.strictEqual(memo.size(), 2);
 });
 vtest('T53 AC8 AC9 the clear comes before the redirect, and only for this person and product', async () => {
   wireReader({ value: fileRead });
@@ -895,6 +899,7 @@ test('N3 the refusal page link is a plain anchor with visible text, between the 
 });
 
 (async () => {
+  process.exitCode = 1; // a test that never settles must not leave a silent exit code 0
   let passed = 0; let failed = 0;
   const started = Date.now();
   for (const t of tests) {
