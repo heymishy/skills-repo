@@ -54432,6 +54432,39 @@
           "releaseReady": true
         }
       ]
+    },
+    {
+      "slug": "2026-12-21-gate-advance-stage-bug",
+      "id": "2026-12-21-gate-advance-stage-bug",
+      "name": "A definition-of-done gate advance sets the story stage",
+      "track": "short",
+      "stage": "test-plan",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-20T23:53:51.295Z",
+      "stories": [
+        {
+          "id": "gasb-s1",
+          "slug": "gasb-s1",
+          "name": "A definition-of-done gate advance moves the story to the definition-of-done stage",
+          "stage": "test-plan-complete",
+          "health": "green",
+          "acTotal": 8,
+          "updatedAt": "2026-12-20T23:55:27.726Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "reviewStatus": "passed",
+          "highFindings": 0,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 10,
+            "passing": 0,
+            "artefact": "artefacts/2026-12-21-gate-advance-stage-bug/test-plans/gasb-s1-test-plan.md"
+          },
+          "verificationScriptArtefact": "artefacts/2026-12-21-gate-advance-stage-bug/verification-scripts/gasb-s1-verification.md"
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
