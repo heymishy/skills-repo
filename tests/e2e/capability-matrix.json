@@ -341,6 +341,12 @@
       "reason": "Repaired in esh-s1 (it opens the collapsed group first and picks the group that holds feature rows). Passes in the three CI runs since (#1168, #1169, #1170), and together with ctab-s1 and the ep2 specs in 5 of 5 local runs after tiso-s1. Non-blocking; moving it to the core is the operator's call."
     },
     {
+      "file": "tests/e2e/gac-s10c4b-gates-settings-view.spec.js",
+      "capability": "diagrams",
+      "lane": "extended",
+      "reason": "gac-s10c4b: geometry checks of the gates view settings block at 320, 767, 768 and 1024 pixels; passes on Windows (8 of 8, run locally). Not yet run on Linux or in CI. Non-blocking; moving it to the core is the operator's call."
+    },
+    {
       "file": "tests/e2e/gac-s2-gates-view.spec.js",
       "capability": "diagrams",
       "lane": "extended",

@@ -28,3 +28,7 @@
 ## Browser spec
 
 Run in a real browser by the reviewer on the unmodified tree: 8 of 8 passed. The 14 layout mutations were killed except the 769 against 770 boundary, which is equivalent at the sampled widths.
+
+## Registry addition after the full suite
+
+The orchestrator's full suite found that `tests/check-lpw-s2-capability-matrix.js` T2h requires every spec under `tests/e2e/` to be listed once with a lane. One entry for `tests/e2e/gac-s10c4b-gates-settings-view.spec.js` was added to `tests/e2e/capability-matrix.json` (capability `diagrams`, lane `extended`, the same as the gates view spec of gac-s2, with a reason saying it passed locally on Windows and is not yet run on Linux or in CI). A mechanical registry addition under the owner's standing instruction; the capability matrix test passes 8 of 8 and the other tests that scan `tests/e2e/` pass.
