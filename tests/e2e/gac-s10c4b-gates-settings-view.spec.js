@@ -113,7 +113,7 @@ async function blockWidths(page) {
         if (seen.has(e) || !e.matches(sel.blocks)) return;
         // A visually hidden element (the column headings at 768 pixels and below, clipped to one pixel on purpose) is meant to be larger than its box.
         const box = e.getBoundingClientRect();
-        if (box.width <= 1) return;
+        if (box.width <= 1 && e.closest('thead')) return;
         seen.add(e);
         out.push({ tag: e.tagName.toLowerCase(), text: (e.textContent || '').trim().slice(0, 40), scrollWidth: e.scrollWidth, clientWidth: e.clientWidth });
       });
@@ -172,6 +172,12 @@ withAuth('E4 the layout switches at the 768 pixel rule: the control for E2 and E
     expect(await page.locator(SEL.platform).first().locator('span').first().textContent(), 'the text label is in the markup at ' + width).toBe('Platform:');
     if (width <= 768) expect(label.width, 'the label shows at ' + width).toBeGreaterThan(10);
     else expect(label.width, 'the label is visually hidden at ' + width).toBeLessThanOrEqual(1);
+  }
+  // The column headings are visually hidden when stacked (the row labels say the same) and shown as a table above 768.
+  for (const [width, shown] of [[768, false], [1024, true]]) {
+    await open(page, 'raised', width);
+    const head = await page.locator(SEL.settings + ' thead th').first().boundingBox();
+    expect(head.width > 10, 'the column headings ' + (shown ? 'show' : 'are hidden') + ' at ' + width).toBe(shown);
   }
   expect(first[767], 'stacked at 767').toBeGreaterThan(TOLERANCE);
   expect(first[768], 'stacked at 768').toBeGreaterThan(TOLERANCE);

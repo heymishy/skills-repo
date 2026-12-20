@@ -390,6 +390,8 @@ async function buildNotices(req, pool, session, deps, chosen) {
     rules = await readRulesForView(req, pool, chosen.current.product_id, deps);
     if (rules && rules.state === 'unreadable') _viewMemo.set(session.tenantId, chosen.current.product_id, session.login, rules.class);
   }
+  // gac-s10c4b: an answer that is not an object (a resolver that returned nothing or text) is an unreadable file, for the notice and the settings alike.
+  if (!rules || typeof rules !== 'object' || Array.isArray(rules)) rules = { state: 'unreadable', class: 'fetch-failed', reason: null };
   // gac-s10c4b: the test mode answer exists only in test mode; anywhere else it is an unreadable file (after the memo, which never holds it).
   if (rules && rules.state === 'not-read-test-mode' && process.env.NODE_ENV !== 'test') rules = { state: 'unreadable', class: 'fetch-failed', reason: null };
   let control = null;

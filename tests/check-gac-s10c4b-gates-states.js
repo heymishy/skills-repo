@@ -131,7 +131,7 @@ async function get(opts) {
   const rows = o.products || ONE_PRODUCT;
   const pool = makePool(rows, o.repoRow === undefined ? REPO_ROW : o.repoRow);
   const session = Object.assign({ userId: 'u1', login: 'alice', tenantId: 't1', accessToken: 'tok-CANARY', role: 'user', csrfToken: 'c' }, o.session || {});
-  const req = journeyFixture({ session, query: {}, url: '/gates' });
+  const req = journeyFixture({ session, query: o.query || {}, url: '/gates' });
   const res = { status: 0, body: '', writeHead(s) { this.status = s; }, end(b) { this.body = b || ''; } };
   await gates().handleGetGates(req, res, pool, deps);
   return { status: res.status, body: res.body, block: blockOf(res.body), calls };
@@ -228,6 +228,12 @@ test('T3 a tenant with no product with a repository: platform values, No reposit
   const noRepoProduct = await get({ resolver: withDecoy('file'), products: [{ product_id: ALPHA, name: 'Alpha', repo_owner: null, repo_name: null }] });
   assertPlatformOnly(noRepoProduct, LINE_PLATFORM);
   assert.strictEqual(noRepoProduct.calls.resolver.length, 0);
+  // A product chosen by its address that has no repository (a second product has one): still no resolver call.
+  const OTHER = '22222222-2222-4222-8222-222222222222';
+  const chosen = await get({ resolver: withDecoy('file'), query: { product: OTHER }, products: [ONE_PRODUCT[0], { product_id: OTHER, name: 'Zed', repo_owner: null, repo_name: null }] });
+  assertPlatformOnly(chosen, LINE_PLATFORM);
+  assert.strictEqual(chosen.calls.resolver.length, 0);
+  assert.ok(textOf(chosen.body).includes('No repository:'));
 });
 
 test('T4 unreadable: platform values, the not in force line, the notice, no note, rejection or organisation value', async () => {
@@ -261,6 +267,14 @@ test('T7 an unknown state and an unknown class', async () => {
     assertPlatformOnly(page, LINE_NOT_IN_FORCE);
     assert.ok(textOf(page.body).includes('Could not read'));
     assertNoDecoy(page);
+  }
+});
+
+test('T7b a resolver that returns nothing or text instead of an object is shown as unreadable, with the full not in force line', async () => {
+  for (const r of [undefined, null, 'garbage', []]) {
+    const page = await get({ resolver: r });
+    assertPlatformOnly(page, LINE_NOT_IN_FORCE);
+    assert.ok(textOf(page.body).includes('Could not read'));
   }
 });
 
@@ -382,6 +396,7 @@ test('T18 test mode, no reader wired, the real resolver: platform values, the pl
     const page = await get({ realResolver: true });
     assertPlatformOnly(page, LINE_PLATFORM);
     assert.strictEqual(count(textOf(page.block), LINE_TEST_MODE), 1);
+    assert.strictEqual(segments(page.block).filter((s) => s === LINE_TEST_MODE).length, 1, 'the line is a whole line of its own');
     assert.strictEqual(page.body.indexOf('Could not read'), -1);
   });
 });
@@ -450,6 +465,16 @@ test('T24 a test mode answer outside test mode is shown as unreadable, with the 
     assert.strictEqual(page.body.indexOf(LINE_TEST_MODE), -1);
     assert.ok(textOf(page.body).includes('Could not read'));
   });
+});
+
+test('T24b the builder itself refuses the test mode line outside test mode', async () => {
+  const { buildSettingsView } = require(P('src/web-ui/modules/gates-settings.js'));
+  const args = { platform: REAL, resolved: resolvedOf('not-read-test-mode') };
+  const inTest = await withEnv('test', async () => buildSettingsView(args));
+  assert.deepStrictEqual(segments(inTest).filter((s) => s === LINE_TEST_MODE), [LINE_TEST_MODE]);
+  const elsewhere = await withEnv('production', async () => buildSettingsView(args));
+  assert.strictEqual(elsewhere.indexOf(LINE_TEST_MODE), -1);
+  assert.deepStrictEqual(leadLines(elsewhere), [LINE_NOT_IN_FORCE]);
 });
 
 test('T25 a product list that cannot be read shows the platform values with the not in force line and the notice', async () => {
