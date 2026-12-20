@@ -54109,11 +54109,11 @@
               "id": "gac-s10b2b1",
               "slug": "gac-s10b2b1",
               "name": "Show the rule file read states, product selector and refresh control on the gates view",
-              "stage": "branch-complete",
+              "stage": "definition-of-done",
               "health": "green",
               "acTotal": 18,
-              "acVerified": 0,
-              "updatedAt": "2026-12-20T17:16:21.954Z",
+              "acVerified": 18,
+              "updatedAt": "2026-12-20T17:17:11.238Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": true,
@@ -54121,14 +54121,16 @@
               "highFindings": 0,
               "testPlan": {
                 "status": "written",
-                "totalTests": 50,
-                "passing": 0,
+                "totalTests": 51,
+                "passing": 51,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s10b2b1-test-plan.md"
               },
               "dorStatus": "signed-off",
               "prStatus": "merged",
               "prUrl": "https://github.com/heymishy/skills-repo/pull/1215",
-              "verifyStatus": "passed"
+              "verifyStatus": "passed",
+              "dodStatus": "complete",
+              "releaseReady": false
             },
             {
               "id": "gac-s10b2b2",
