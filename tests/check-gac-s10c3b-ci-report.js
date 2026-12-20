@@ -445,6 +445,24 @@ test('T45 the same slug in two feature folders: the report judges the file check
   eqLines(rep('gac-t-two', bytesOf(RAISED), NONE).lines, T1_LINES());
 });
 
+test('T73 a local run with only GITHUB_HEAD_REF set is still local; a base run ignores it (AC11)', () => {
+  const loc = withEnv({ GITHUB_HEAD_REF: 'feature/x' }, () => rep('gac-t-b', {}, FILE(RAISED), null));
+  eqLines(loc.lines, [LOCAL_FIRST('checked-out', R), P + H2_GWT4 + SUFFIX]);
+  assert.strictEqual(loc.reader.calls.length, 0);
+  const bas = withEnv({ GITHUB_HEAD_REF: 'feature/x' }, () => rep('gac-t-b', bytesOf(RAISED), FILE(LOWERED), 'main'));
+  assert.deepStrictEqual(bas.reader.calls, [['origin/main', RULE]]);
+});
+test('T74 line separators in a rejected value are escaped, never printed raw', () => {
+  const x = rep('gac-t-b', bytesOf(MALFORMED), FILE('{"schemaVersion":1,"modes":{"discovery":"a\\u2028b\\u2029c"}}'));
+  assert.ok(!/[\u2028\u2029]/.test(x.r.stderr), 'no raw separator');
+  assert.ok(x.lines[1].indexOf('\\u2028') !== -1 && x.lines[1].indexOf('\\u2029') !== -1, x.lines[1]);
+  assert.strictEqual(x.lines.length, 3);
+});
+test('T75 the no-definition-of-ready line is the same in a local run (no suffix)', () => {
+  const x = rep('gac-t-nodor', {}, NONE, null);
+  assert.strictEqual(x.r.stderr, P + 'no definition-of-ready file was found for gac-t-nodor; nothing was judged');
+});
+
 // ═════════════════════ Integration: the real bin/skills in the temporary git repository (T46 to T63) ═════════════════════
 const STDERR = (lines) => lines.join('\n') + '\n';
 test('T46 a signed-off story with an H2 FAIL report still exits 0 (AC9)', () => {
