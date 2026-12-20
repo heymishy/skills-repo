@@ -706,6 +706,56 @@ test('N4 audit: the recorded hash and time are shown unchanged', async () => {
   assert.strictEqual(hash.length, 64);
 });
 
+// ── Added after the independent review (surviving mutations) ────────────────
+test('R1 every value that reaches the page is escaped: hash, time, fault text, row values', () => {
+  const r = RAISED();
+  const html = build({ resolved: r, hashRow: { hash: '<b>x</b>', recordedAt: '<i>t</i>' } });
+  assert.strictEqual(html.indexOf('<b>x'), -1); assert.strictEqual(html.indexOf('<i>t'), -1);
+  assert.ok(html.indexOf('&lt;b&gt;x&lt;/b&gt;') !== -1 && html.indexOf('&lt;i&gt;t&lt;/i&gt;') !== -1);
+  const faulty = { floors: { acceptanceCriteriaMinimum: '<u>3</u>', givenWhenThenMinimum: 3 }, platformModes: REAL.platformModes, notices: [{ kind: 'x', text: '<script>f</script>' }] };
+  const mine = resolvedFor('file', { hash: HEX_A, settings: { acceptanceCriteriaMinimum: '<em>4</em>', givenWhenThenMinimum: 3, modes: Object.assign({}, REAL.platformModes, { discovery: '<s>block</s>' }) } });
+  const out = build({ resolved: mine, platform: faulty, hashRow: null });
+  ['<script>', '<u>', '<em>', '<s>'].forEach((t) => assert.strictEqual(out.indexOf(t), -1, t));
+  ['&lt;script&gt;f', '&lt;u&gt;3', '&lt;em&gt;4', '&lt;s&gt;block'].forEach((t) => assert.ok(out.indexOf(t) !== -1, t));
+});
+
+test('R2 lists, note and notices belong to the file state only', () => {
+  const loaded = { class: 'timeout', note: 'LEAK-NOTE', rejections: [{ setting: 'a', given: 'b', reason: 'c' }], notRecognised: ['LEAK-KEY'], settings: { acceptanceCriteriaMinimum: 12, givenWhenThenMinimum: 12, modes: {} } };
+  ['unreadable', 'malformed', 'no-file', 'no-repository', 'not-read-test-mode', 'surprise'].forEach((state) => {
+    const html = build({ resolved: resolvedFor(state, loaded), hashRow: null });
+    ['LEAK-NOTE', 'LEAK-KEY', 'Rejected', 'Stories need'].forEach((s) => assert.strictEqual(html.indexOf(s), -1, state + ' ' + s));
+  });
+});
+
+test('R3 odd input never throws and shows nothing wrong', () => {
+  assert.strictEqual(hashLines(build({ resolved: resolvedFor('file', { hash: null, settings: platformSettings() }), hashRow: { hash: HEX_A, recordedAt: RECORDED_AT } })).indexOf(CHANGED), -1);
+  const odd = resolvedFor('file', { hash: HEX_A, settings: platformSettings(), rejections: [null, 'x', { setting: 's', given: 1, reason: 'r' }] });
+  assert.deepStrictEqual(listUnder(build({ resolved: odd, hashRow: null }), 'Rejected').items, ['s: 1 r']);
+  const weird = resolvedFor('file', { hash: HEX_A, settings: { acceptanceCriteriaMinimum: '99', givenWhenThenMinimum: NaN, modes: {} } });
+  assert.strictEqual(build({ resolved: weird, hashRow: null }).indexOf('Stories need'), -1);
+  assert.deepStrictEqual(alertTexts(build({ resolved: null, hashRow: null, platform: { floors: REAL.floors, platformModes: REAL.platformModes, notices: [{ kind: 'x', text: '' }, null, { kind: 'y' }] } })), []);
+});
+
+test('R4 the page carries the settings styles, and the styles hold the 768 pixel rule', async () => {
+  const css = settingsMod().SETTINGS_CSS;
+  assert.ok(css.indexOf('@media (min-width:769px)') !== -1 && css.indexOf('@media (max-width:768px)') !== -1);
+  const wide = css.slice(css.indexOf('@media (min-width:769px)'), css.indexOf('@media (max-width:768px)'));
+  assert.ok(/clip:rect\(0,0,0,0\)/.test(wide) && /clip-path:inset\(50%\)/.test(wide) && /position:absolute/.test(wide), 'the labels are clipped above 768 pixels');
+  const r = await pageFor({});
+  assert.ok(r.body.indexOf(css) !== -1, 'SETTINGS_CSS is in the page');
+});
+
+test('R5 a hash seam that answers undefined for a product means no row recorded', async () => {
+  const r = await pageFor({ hash: () => undefined });
+  assert.deepStrictEqual(hashLines(settingsBlock(r.body)), ['No result recorded for this product yet']);
+});
+
+test('R6 a platform seam that throws falls back to the real platform values', async () => {
+  const r = await pageFor({ deps: { loadPlatformFloors: () => { throw new Error('x'); } } });
+  assert.strictEqual(r.status, 200);
+  assert.deepStrictEqual(rowsOf(settingsBlock(r.body)).map((x) => x.platform), PLATFORM_VALUES);
+});
+
 (async () => {
   let passed = 0; let failed = 0;
   for (const t of tests) {
