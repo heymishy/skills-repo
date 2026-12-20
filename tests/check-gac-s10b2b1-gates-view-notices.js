@@ -98,7 +98,7 @@ async function get(query, opts) {
   const res = { status: 0, headers: {}, body: '', writeHead(s, h) { this.status = s; this.headers = h || {}; }, end(b) { this.body = b || ''; } };
   await gates().handleGetGates(req, res, pool, deps);
   allPages.push(res.body);
-  return { status: res.status, body: res.body, calls, queries, req };
+  return { status: res.status, headers: res.headers, body: res.body, calls, queries, req };
 }
 
 const blocks = (html) => {
@@ -208,6 +208,15 @@ test('T7 mayConfirm and requireNonViewer cannot drift', async () => {
   }
 });
 
+test('T8a the refresh outcome maps a class to the fixed set (L-1)', () => {
+  const N = notices(); const W = wording();
+  const out = N.renderRefreshOutcome('failed', '<script>', 'file', '/p');
+  assert.ok(out.indexOf('Could not refresh (fetch-failed)') !== -1);
+  assert.strictEqual(out.indexOf('<script>'), -1);
+  assert.ok(out.indexOf('Could not refresh (timeout)') === -1 && W.UNREADABLE.timeout);
+  assert.ok(N.renderRefreshOutcome('failed', 'timeout', 'file', '/p').indexOf('Could not refresh (timeout)') !== -1);
+});
+
 test('T8 the new CSS uses design tokens only and is inside the single style block', async () => {
   const css = notices().NOTICE_CSS;
   assert.ok(typeof css === 'string' && css.length > 0);
@@ -306,7 +315,7 @@ test('T17 the refresh control is a keyboard reachable button in a form with the 
   const form = /<form[^>]*action="\/gates\/rules\/refresh"[^>]*>([\s\S]*?)<\/form>/.exec(r.body);
   assert.ok(form, 'form');
   assert.ok(/method="post"/i.test(form[0].slice(0, form[0].indexOf('>') + 1)));
-  assert.ok(/<button/.test(form[1]) && !/tabindex="-1"/.test(form[1]) && !/disabled/.test(form[1]));
+  assert.ok(/<button type="submit"/.test(form[1]) && !/<a[ >]/.test(form[1]) && !/tabindex="-1"/.test(form[1]) && !/disabled/.test(form[1]));
   assert.ok(form[1].indexOf('name="product" value="' + ALPHA + '"') !== -1 || form[1].indexOf('value="' + ALPHA + '" name="product"') !== -1);
   const token = await csrf().generateCsrfToken(r.req);
   assert.ok(form[1].indexOf(csrf().csrfField(token)) !== -1);
@@ -403,6 +412,7 @@ test('T27 a bad product is a 404 before any query', async () => {
     const r = await get(q, o);
     assert.strictEqual(r.status, 404, JSON.stringify(q) + o.url);
     assert.strictEqual(r.calls.length, 0);
+    assert.ok(/^text\/plain/.test(String(r.headers['Content-Type'])), 'the 404 is plain text');
     assert.ok(r.queries.length <= maxQueries, 'queries ' + r.queries.length);
     assert.strictEqual(r.body.indexOf('Secret Other'), -1);
   }
@@ -457,6 +467,11 @@ test('T32 the resolver is called with the viewer own token and login', async () 
   assert.strictEqual(arg.token, 'tok-ALICE'); assert.strictEqual(arg.login, 'alice');
   assert.strictEqual(b.calls[0].token, 'tok-BOB'); assert.strictEqual(b.calls[0].login, 'bob');
   assert.ok(a.body.indexOf('tok-BOB') === -1 && b.body.indexOf('tok-ALICE') === -1);
+  // A tenant or journey tenant given in the query never reaches the resolver (M-2).
+  const c = await get({ product: ALPHA, tenant: 't2', journeyTenantId: 't2' }, { url: '/gates?product=' + ALPHA + '&tenant=t2&journeyTenantId=t2' });
+  assert.strictEqual(c.calls.length, 1);
+  assert.strictEqual(c.calls[0].journeyTenantId, null);
+  assert.strictEqual(c.calls[0].sessionTenantId, 't1');
 });
 
 test('T33 escaping and no token', async () => {
@@ -500,6 +515,9 @@ test('T35 the states with no notice here, and the double-only states', async () 
   }
   const np = await get({}, { resolver: { state: 'no-product' } });
   assert.strictEqual(np.status, 200);
+  // The story says a no-product answer is shown like an unknown state: Could not read with the fetch-failed sentence (M-1).
+  const npb = alertStarting(np.body, 'Could not read');
+  assert.ok(npb && npb.text.indexOf(escapeText(W.UNREADABLE['fetch-failed'].sentence)) !== -1, 'no-product is shown as an unknown state');
   assert.ok(blocks(np.body).every((b) => b.text.indexOf('no-product') === -1));
 });
 
