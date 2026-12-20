@@ -22,6 +22,9 @@ const _nonViewer = require('../middleware/require-non-viewer');
 const { listProductsWithRepoForTenant } = require('../modules/product-repo');
 const { renderNotices, NOTICE_CSS } = require('../modules/gates-rule-notices');
 const _viewMemo = require('../modules/tenant-rules-view-memo');
+const { buildSettingsView, SETTINGS_CSS } = require('../modules/gates-settings');
+const { loadPlatformFloors } = require('../../enforcement/platform-floors');
+const _gateResults = require('../modules/gate-check-results');
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
@@ -165,12 +168,12 @@ function renderGatesBody(picture, view) {
   const across = entryList(picture.acrossChecks, null, 'check', 'checks');
   const offLoop = picture.offLoopGates.length
     ? '<h2>Gates with no place on either loop</h2><ul>' + picture.offLoopGates.map(entryItem).join('') + '</ul>' : '';
-  return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '\n' + PANEL_CSS + '\n' + NOTICE_CSS + '</style><div class="gv">' +
+  return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '\n' + PANEL_CSS + '\n' + NOTICE_CSS + '\n' + SETTINGS_CSS + '</style><div class="gv">' +
     '<h1>Two loops, and the gates recorded on them</h1>' +
     '<p><strong>This list is not complete.</strong> Continuous integration (CI) jobs that run tests, lint, the build and end-to-end ' +
     'tests are not included, and the records behind the solid lines can be written without passing the step before. ' +
     'See Limits, below the diagram.</p>' +
-    (view.notices || '') + LEGEND + linkGates(drawWide(picture), view.selectedId) + linkGates(drawNarrow(picture), view.selectedId) +
+    (view.notices || '') + (view.settings || '') + LEGEND + linkGates(drawWide(picture), view.selectedId) + linkGates(drawNarrow(picture), view.selectedId) +
     (view.notFound ? NOT_FOUND : '') + (view.panelHtml || '') +
     limits(picture) +
     '<h2>Stages in order</h2><ol class="gl-stages">' + picture.stages.map((s) => stageItem(picture, s)).join('') + '</ol>' +
@@ -250,17 +253,21 @@ const ruleFileUrl = (file) => '/gates/rule-file?path=' + encodeURIComponent(file
 async function handleGetGates(req, res, pool, deps) {
   const session = req.session || {};
   let notices = '';
+  let chosen = null;
+  let rules = null;
   if (pool) {
-    const chosen = await chooseProduct(req, res, pool, session);
+    chosen = await chooseProduct(req, res, pool, session);
     if (chosen.answered) return;
-    notices = await buildNotices(req, pool, session, deps, chosen);
+    const built = await buildNotices(req, pool, session, deps, chosen);
+    notices = built.html;
+    rules = built.rules;
   }
   const repoRoot = (deps && deps.repoRoot) || REPO_ROOT;
   const list = readList((deps && deps.listPath) || LIST_PATH);
   let body;
   if (list) {
     const picture = buildPicture(list, artefactNames());
-    const view = { notices };
+    const view = { notices, settings: await buildSettingsHtml(session, deps, chosen, rules) };
     const asked = queryValue(req, 'gate');
     if (asked !== undefined) {
       const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir });
@@ -363,7 +370,7 @@ async function mayShowControl(req, deps) {
 }
 
 async function buildNotices(req, pool, session, deps, chosen) {
-  if (chosen.failed) return renderNotices({ rules: { state: 'unreadable', class: 'lookup-failed' } });
+  if (chosen.failed) return { html: renderNotices({ rules: { state: 'unreadable', class: 'lookup-failed' } }), rules: null };
   const refreshValue = queryValue(req, 'refresh');
   const classValue = queryValue(req, 'class');
   const base = {
@@ -372,7 +379,7 @@ async function buildNotices(req, pool, session, deps, chosen) {
     refresh: typeof refreshValue === 'string' ? refreshValue : undefined,
     cls: typeof classValue === 'string' && REFRESH_CLASSES.has(classValue) ? classValue : 'fetch-failed',
   };
-  if (!chosen.current || !chosen.hasRepo) return renderNotices(Object.assign(base, { noRepository: true }));
+  if (!chosen.current || !chosen.hasRepo) return { html: renderNotices(Object.assign(base, { noRepository: true })), rules: null };
   // gac-s10b2b2: an unreadable result is remembered for 10 seconds for this person and product (the view only; never the confirm path).
   const remembered = _viewMemo.get(session.tenantId, chosen.current.product_id, session.login);
   let rules;
@@ -386,7 +393,31 @@ async function buildNotices(req, pool, session, deps, chosen) {
   if (await mayShowControl(req, deps)) {
     try { control = _csrf.csrfField(await _csrf.generateCsrfToken(req)); } catch (err) { control = null; }
   }
-  return renderNotices(Object.assign(base, { rules, control }));
+  // The same resolved object also feeds the settings block: one resolver call per page (gac-s10c4a).
+  return { html: renderNotices(Object.assign(base, { rules, control })), rules };
+}
+
+// The settings block (gac-s10c4a). The Platform column comes from loadPlatformFloors, the organisation column from the one resolved
+// object of this page, and the hash line from the last recorded row for this tenant and product. The hash seam defaults to the real
+// exported function, looked up when the request is served so a store wired later is seen. A failed query shows its fallback line.
+async function buildSettingsHtml(session, deps, chosen, rules) {
+  let platform;
+  try {
+    platform = ((deps && deps.loadPlatformFloors) || loadPlatformFloors)();
+  } catch (err) {
+    platform = loadPlatformFloors();
+  }
+  const args = { resolved: rules, platform };
+  if (chosen && chosen.current) {
+    try {
+      const row = await ((deps && deps.latestRuleFileHash) || _gateResults.latestRuleFileHash)(session.tenantId, chosen.current.product_id);
+      args.hashRow = row === undefined ? null : row;
+    } catch (err) {
+      args.hashError = true;
+      console.error('[gates] the last recorded hash could not be read: ' + ((err && err.code) || 'error'));
+    }
+  }
+  return buildSettingsView(args);
 }
 
 const RULE_FILE_MESSAGE = {

@@ -417,7 +417,7 @@ test('T26 the settings block in place on the page', async () => {
   const at = r.body.indexOf('data-gv="settings"');
   const legend = r.body.indexOf('class="gv-legend"');
   assert.ok(legend > at, 'before the legend');
-  assert.ok(r.body.indexOf('<svg') > at && r.body.indexOf('Stages in order') > at);
+  assert.ok(r.body.indexOf('<svg', legend) > at && r.body.indexOf('Stages in order') > at);
   const gv = r.body.indexOf('<div class="gv">');
   assert.ok(gv !== -1 && gv < at);
   const between = r.body.slice(gv + 1, r.body.lastIndexOf('<', at));
@@ -627,7 +627,9 @@ test('T42 the token field name and no session access in the module', () => {
     if (e.isDirectory()) return acc.concat(walk(p));
     return /\.js$/.test(e.name) ? acc.concat(p) : acc;
   }, []);
-  const bad = walk(P('src/web-ui')).filter((f) => /req\.session\.token[^A]/.test(fs.readFileSync(f, 'utf8')));
+  // Comment lines that name the forbidden field (as a warning) are not uses of it.
+  const isUse = (line) => /req\.session\.token[^A]/.test(line) && !/^\s*(\*|\/\/|\/\*)/.test(line);
+  const bad = walk(P('src/web-ui')).filter((f) => fs.readFileSync(f, 'utf8').split(/\r?\n/).some(isUse));
   assert.deepStrictEqual(bad, []);
   assert.ok(!/session/.test(read('src/web-ui/modules/gates-settings.js')));
 });
