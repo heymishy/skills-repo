@@ -18,6 +18,10 @@ const ROWS = [
 const CI_NOTE = 'Continuous integration only reports organisation rules on a pull request; it does not block the pull request.';
 const CHANGED_NOTICE = 'The rule file changed since the last confirmation.';
 const NO_RESULT = 'No result recorded for this product yet';
+// gac-s10c4b: the lines above the table when there is no organisation column, and the test mode line (that one state only, in test mode only).
+const LINE_PLATFORM = "These are the platform's own values.";
+const LINE_NOT_IN_FORCE = LINE_PLATFORM + " Your organisation's file is not in force.";
+const LINE_TEST_MODE = 'Rule files are not read in test mode';
 const HASH_UNREADABLE = 'The last recorded hash could not be read.';
 const BEFORE_RULE_FILES = 'recorded before rule files existed';
 const HIGH_MINIMUM = 10;
@@ -63,6 +67,18 @@ function platformValue(platform, row) {
 function organisationValue(settings, row) {
   if (row.kind === 'floor') return settings[row.key];
   return isObject(settings.modes) ? settings.modes[row.key] : undefined;
+}
+
+// What the table's lead says. `usable` is the one state with an organisation column (no lead). No resolver result (a tenant with no product with
+// a repository) and the states no-file and no-repository say the platform values apply; every other answer, including one this view does not know,
+// is shown as an unreadable file, so the organisation column is never shown without a usable result.
+function renderLead(resolved, usable) {
+  if (usable) return '';
+  const line = (text) => '<p class="gv-lead">' + escHtml(text) + '</p>';
+  const state = isObject(resolved) ? resolved.state : null;
+  if (resolved === null || state === 'no-file' || state === 'no-repository') return line(LINE_PLATFORM);
+  if (state === 'not-read-test-mode' && process.env.NODE_ENV === 'test') return line(LINE_PLATFORM) + line(LINE_TEST_MODE);
+  return line(LINE_NOT_IN_FORCE);
 }
 
 function renderFaults(platform) {
@@ -150,6 +166,7 @@ function buildSettingsView(args) {
   const settings = usable ? resolved.settings : null;
   return '<div class="gv-settings" data-gv="settings"><h2>Settings</h2>' +
     renderFaults(a.platform) +
+    renderLead(resolved, usable) +
     renderTable(a.platform, settings) +
     (usable ? renderHighMinimums(settings) + renderRejections(resolved) + renderNotRecognised(resolved) + renderNote(resolved) : '') +
     renderHashLine(resolved, a.hashRow, a.hashError === true) +
