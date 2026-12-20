@@ -179,6 +179,15 @@ function createFakeTestDb() {
         .filter(function(r) { return r.product_id === gacPid && r.tenant_id === gacTenant; })
         .map(function(r) { return { repo_provider: r.repo_provider || null, repo_owner: r.repo_owner || null, repo_name: r.repo_name || null }; }) });
     }
+    // gac-s10b2b1: listProductsWithRepoForTenant (modules/product-repo.js) lists a tenant's products with their repository, by
+    // name. Params: [tenant_id].
+    if (s.indexOf('SELECT PRODUCT_ID, NAME, REPO_OWNER, REPO_NAME FROM PRODUCTS AS P WHERE P.TENANT_ID') === 0) {
+      var gacListTenant = p[0];
+      return Promise.resolve({ rows: products
+        .filter(function(r) { return r.tenant_id === gacListTenant; })
+        .sort(function(a, b) { return a.name < b.name ? -1 : (a.name > b.name ? 1 : 0); })
+        .map(function(r) { return { product_id: r.product_id, name: r.name, repo_owner: r.repo_owner || null, repo_name: r.repo_name || null }; }) });
+    }
     // bri-s3.4: added alongside handleGetProductKanban / standardsPost's
     // tenant-ownership check.
     if (s.indexOf('SELECT TENANT_ID FROM PRODUCTS WHERE PRODUCT_ID') === 0) {

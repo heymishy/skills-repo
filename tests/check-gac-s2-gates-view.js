@@ -369,9 +369,9 @@ const posthog = () => require(path.join(root, 'src/web-ui/modules/posthog-server
 
 // Tenant A and tenant B each own one product; every query is scoped by the value it is given.
 function fakePool() {
-  const products = { 'tenant-a': [{ product_id: 'pa', name: 'Alpha product' }], 'tenant-b': [{ product_id: 'pb', name: 'Bravo secret' }] };
+  const products = { 'tenant-a': [{ product_id: 'pa', name: 'Alpha product', repo_owner: 'acme', repo_name: 'rules' }], 'tenant-b': [{ product_id: 'pb', name: 'Bravo secret', repo_owner: 'acme', repo_name: 'rules2' }] };
   return {
-    query: async (sql, params) => ({ rows: /FROM products WHERE tenant_id/.test(sql) ? (products[params[0]] || []) : [] }),
+    query: async (sql, params) => ({ rows: /FROM products WHERE tenant_id|FROM products AS p WHERE p\.tenant_id/.test(sql) ? (products[params[0]] || []) : [] }),
   };
 }
 

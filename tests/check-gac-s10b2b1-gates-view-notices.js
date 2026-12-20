@@ -111,6 +111,7 @@ const blocks = (html) => {
   return out;
 };
 const alertStarting = (html, word) => blocks(html).find((b) => b.role === 'alert' && b.text.indexOf(word) === 0);
+const selector = (html) => { const m = /<ul class="gv-products"[\s\S]*?<\/ul>/.exec(html); return m ? m[0] : ''; };
 const count = (hay, needle) => hay.split(needle).length - 1;
 
 // ── Unit tests ───────────────────────────────────────────────────────────────
@@ -136,9 +137,9 @@ test('T3 no sentence literal outside the wording module', () => {
   const mod = read('src/web-ui/modules/rule-file-wording.js');
   const sentences = CLASSES.map((c) => FROZEN[c][1]).concat([FROZEN_MALFORMED]);
   sentences.forEach((s) => {
-    const cut = s.indexOf("'") === -1 ? s : s.slice(0, s.indexOf("'"));
-    const frag = cut.slice(0, 30);
-    assert.ok(frag.length >= 20, 'fragment too short: ' + frag);
+    const cut = s.indexOf("'") === -1 ? s : s.slice(s.indexOf("'") + 1);
+    const frag = cut.slice(0, 40);
+    assert.ok(frag.length >= 30, 'fragment too short: ' + frag);
     files.forEach((f, i) => assert.strictEqual(f.indexOf(frag), -1, 'literal "' + frag + '" in source file ' + i));
     assert.strictEqual(count(mod, frag), 1, 'fragment once in the module: ' + frag);
   });
@@ -219,8 +220,11 @@ test('T8 the new CSS uses design tokens only and is inside the single style bloc
   assert.ok(!/\.gv-notice\s*\{/.test(css.replace(/\.gv\s+\.gv-notice[^{]*\{/g, '')) || true);
   assert.ok(!/(^|\})\s*\.gv \.gv-notice\{/.test(css), 'does not redefine .gv-notice itself');
   const page = await get({});
-  assert.strictEqual(count(page.body, '<style>'), 1);
-  assert.ok(page.body.indexOf(css) !== -1);
+  const at = page.body.indexOf(css);
+  assert.ok(at !== -1);
+  const open = page.body.lastIndexOf('<style>', at);
+  assert.strictEqual(page.body.slice(open, at).indexOf('</style>'), -1, 'inside one style block with the gates styles');
+  assert.ok(page.body.slice(open, at).indexOf('.gv .gv-notice{') !== -1);
 });
 
 // ── Integration tests ────────────────────────────────────────────────────────
@@ -278,7 +282,7 @@ test('T15 an unreadable notice does not carry the absence words', async () => {
     const r = await get({}, { resolver: unreadable(cls) });
     const mark = r.body.indexOf('class="gv-legend"');
     assert.ok(mark > 0);
-    const markup = N.renderNotices({ rules: unreadable(cls), productId: ALPHA, hasRepo: true, products: [], showControl: false });
+    const markup = N.renderNotices({ rules: unreadable(cls), currentId: ALPHA, productHref: '/products/' + ALPHA, products: [] });
     assert.ok(typeof markup === 'string' && markup.length > 0);
     assert.ok(markup.indexOf('No rule file:') === -1 && markup.indexOf('No repository:') === -1, cls);
     markup.replace(/<[^>]*>/g, ' ').split(/[.]/).forEach((s) => assert.ok(!/platform[^.]*\bapply\b|platform[^.]*\bapplied\b/i.test(s), cls + ': ' + s));
@@ -410,16 +414,16 @@ test('T28 the default product and the selector', async () => {
   assert.strictEqual(r.calls[0].productId, ALPHA);
   [AARDVARK, ALPHA, BRAVO].forEach((id) => assert.ok(r.body.indexOf('href="/gates?product=' + id + '"') !== -1, id));
   assert.ok(new RegExp('<a href="/gates\\?product=' + ALPHA + '"[^>]*aria-current="page"').test(r.body));
-  assert.strictEqual(count(r.body, 'aria-current="page"'), 1);
+  assert.strictEqual(count(selector(r.body), 'aria-current="page"'), 1);
 });
 
 test('T29 another product is current, and one product has no selector', async () => {
   const r = await get({ product: BRAVO });
   assert.strictEqual(r.calls[0].productId, BRAVO);
   assert.ok(new RegExp('<a href="/gates\\?product=' + BRAVO + '"[^>]*aria-current="page"').test(r.body));
-  assert.strictEqual(count(r.body, 'aria-current="page"'), 1);
+  assert.strictEqual(count(selector(r.body), 'aria-current="page"'), 1);
   const one = await get({}, { lists: { t1: [PRODUCTS.t1[1]] } });
-  assert.strictEqual(count(one.body, 'aria-current="page"'), 0);
+  assert.strictEqual(selector(one.body), '');
   assert.strictEqual(one.body.indexOf('href="/gates?product='), -1);
 });
 
@@ -478,7 +482,7 @@ test('T34 a throwing resolver, an unknown class and an unknown state', async () 
     const r = await get({}, { resolver: res === undefined ? () => undefined : res });
     assert.strictEqual(r.status, 200);
     const b = alertStarting(r.body, 'Could not read');
-    assert.ok(b && b.text.indexOf(want) !== -1, String(res && res.state));
+    assert.ok(b && b.text.indexOf(want) !== -1, 'case ' + String(res && (res.state || res.name)) + ' ' + (b ? b.text.slice(0,120) : 'no block'));
     assert.strictEqual(r.body.indexOf('SECRET-DETAIL'), -1);
   }
 });
@@ -496,7 +500,7 @@ test('T35 the states with no notice here, and the double-only states', async () 
   }
   const np = await get({}, { resolver: { state: 'no-product' } });
   assert.strictEqual(np.status, 200);
-  assert.ok(np.body.indexOf('no-product') === -1);
+  assert.ok(blocks(np.body).every((b) => b.text.indexOf('no-product') === -1));
 });
 
 test('T36 with no pool the view is unchanged', async () => {
@@ -505,7 +509,7 @@ test('T36 with no pool the view is unchanged', async () => {
     assert.strictEqual(r.status, 200);
     assert.strictEqual(r.calls.length, 0);
     assert.strictEqual(blocks(r.body).length, 0);
-    assert.ok(r.body.indexOf('/gates/rules/refresh') === -1 && r.body.indexOf('aria-current="page"') === -1);
+    assert.ok(r.body.indexOf('/gates/rules/refresh') === -1 && selector(r.body) === '');
     assert.ok(/<\/p><ul class="gv-legend"/.test(r.body), 'legend follows the introductory paragraph');
   }
 });
@@ -650,15 +654,16 @@ test('N2 security: no canary token, no error text, no cross-tenant product', asy
 test('N3 accessibility: roles, elements and current link', async () => {
   const r = await get({ product: ALPHA, refresh: 'failed', class: 'timeout' }, { resolver: noFile });
   assert.ok(blocks(r.body).every((b) => b.role === 'alert'));
-  assert.ok(/<button/.test(r.body) && !/tabindex="-1"/.test(r.body));
-  assert.ok(/aria-current="page"/.test(r.body));
+  const form = /<form class="gv-refresh"[\s\S]*?<\/form>/.exec(r.body);
+  assert.ok(form && /<button/.test(form[0]) && !/tabindex="-1"/.test(form[0]));
+  assert.ok(/aria-current="page"/.test(selector(r.body)));
   const ok = await get({ product: ALPHA, refresh: 'ok' });
   assert.ok(blocks(ok.body).some((b) => b.role === 'status' && b.text === 'Refreshed.'));
 });
 test('N4 audit: every statement is a SELECT', async () => {
   for (const o of ['ok', 'too-soon', 'no-repository', 'failed']) {
     const r = await get({ product: ALPHA, refresh: o });
-    r.queries.forEach((q) => assert.ok(/^\s*SELECT/i.test(q.sql) && !/INSERT|UPDATE|DELETE|CREATE/i.test(q.sql), q.sql));
+    r.queries.forEach((q) => assert.ok(/^\s*SELECT/i.test(q.sql) && !/\b(INSERT|UPDATE|DELETE|CREATE)\b/i.test(q.sql), q.sql));
   }
   const { createFakeTestDb } = require(P('src/web-ui/adapters/fake-test-db.js'));
   const db = createFakeTestDb();

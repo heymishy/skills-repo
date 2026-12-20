@@ -16,7 +16,11 @@ const { buildPicture } = require('../modules/gates-picture');
 const { drawWide, drawNarrow, DIAGRAM_CSS, KIND_LABEL } = require('../modules/gates-svg');
 const { gateId, buildPanel, renderPanel, PANEL_CSS, NOT_FOUND } = require('../modules/gates-panel');
 const { createRuleFileReader } = require('../modules/rule-file-reader');
-const { refreshTenantRules } = require('../modules/tenant-rules');
+const _tenantRules = require('../modules/tenant-rules');
+const { refreshTenantRules } = _tenantRules;
+const _nonViewer = require('../middleware/require-non-viewer');
+const { listProductsWithRepoForTenant } = require('../modules/product-repo');
+const { renderNotices, NOTICE_CSS } = require('../modules/gates-rule-notices');
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
@@ -160,12 +164,12 @@ function renderGatesBody(picture, view) {
   const across = entryList(picture.acrossChecks, null, 'check', 'checks');
   const offLoop = picture.offLoopGates.length
     ? '<h2>Gates with no place on either loop</h2><ul>' + picture.offLoopGates.map(entryItem).join('') + '</ul>' : '';
-  return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '\n' + PANEL_CSS + '</style><div class="gv">' +
+  return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '\n' + PANEL_CSS + '\n' + NOTICE_CSS + '</style><div class="gv">' +
     '<h1>Two loops, and the gates recorded on them</h1>' +
     '<p><strong>This list is not complete.</strong> Continuous integration (CI) jobs that run tests, lint, the build and end-to-end ' +
     'tests are not included, and the records behind the solid lines can be written without passing the step before. ' +
     'See Limits, below the diagram.</p>' +
-    LEGEND + linkGates(drawWide(picture), view.selectedId) + linkGates(drawNarrow(picture), view.selectedId) +
+    (view.notices || '') + LEGEND + linkGates(drawWide(picture), view.selectedId) + linkGates(drawNarrow(picture), view.selectedId) +
     (view.notFound ? NOT_FOUND : '') + (view.panelHtml || '') +
     limits(picture) +
     '<h2>Stages in order</h2><ol class="gl-stages">' + picture.stages.map((s) => stageItem(picture, s)).join('') + '</ol>' +
@@ -244,12 +248,18 @@ const ruleFileUrl = (file) => '/gates/rule-file?path=' + encodeURIComponent(file
  */
 async function handleGetGates(req, res, pool, deps) {
   const session = req.session || {};
+  let notices = '';
+  if (pool) {
+    const chosen = await chooseProduct(req, res, pool, session);
+    if (chosen.answered) return;
+    notices = await buildNotices(req, pool, session, deps, chosen);
+  }
   const repoRoot = (deps && deps.repoRoot) || REPO_ROOT;
   const list = readList((deps && deps.listPath) || LIST_PATH);
   let body;
   if (list) {
     const picture = buildPicture(list, artefactNames());
-    const view = {};
+    const view = { notices };
     const asked = queryValue(req, 'gate');
     if (asked !== undefined) {
       const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir });
@@ -270,6 +280,85 @@ async function handleGetGates(req, res, pool, deps) {
     const distinctId = String(session.login || session.userId || session.tenantId || 'anonymous');
     _posthog.capture(distinctId, 'gates_view_opened', { tenant_id: session.tenantId }, { company: session.tenantId });
   }
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// The product parameter: a string, or an array when the parameter is repeated (never a single value), or undefined.
+function productParam(req) {
+  if (req.query && Object.prototype.hasOwnProperty.call(req.query, 'product')) return req.query.product;
+  try {
+    const all = new URL(req.url || '/', 'http://localhost').searchParams.getAll('product');
+    return all.length > 1 ? all : all[0];
+  } catch (err) {
+    return undefined;
+  }
+}
+
+function notFoundText(res) {
+  res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+  res.end('Not found');
+}
+
+// Which product the view shows (gac-s10b2b1). A value that is not a UUID is a 404 before any query; a UUID that is not a product of
+// this person's own tenant is a 404 before any resolver call. With no parameter, the first product by name with a connected repository.
+async function chooseProduct(req, res, pool, session) {
+  const asked = productParam(req);
+  if (asked !== undefined && !(typeof asked === 'string' && UUID_PATTERN.test(asked))) { notFoundText(res); return { answered: true }; }
+  let products;
+  try {
+    products = await listProductsWithRepoForTenant(pool, session.tenantId);
+  } catch (err) {
+    console.error('[gates] the product list could not be read: ' + err.message);
+    return { answered: false, failed: true, products: [] };
+  }
+  const hasRepo = (p) => !!(p.repo_owner && p.repo_name);
+  let current;
+  if (asked !== undefined) {
+    current = products.find((p) => p.product_id === asked);
+    if (!current) { notFoundText(res); return { answered: true }; }
+  } else {
+    current = products.find(hasRepo);
+  }
+  return { answered: false, products, current, hasRepo: current ? hasRepo(current) : false };
+}
+
+// The one place the resolver is called, so a later time limit wraps one place. The viewer's own token, never a colleague's.
+async function readRulesForView(req, pool, productId, deps) {
+  const session = req.session || {};
+  const resolveTenantRules = (deps && deps.resolveTenantRules) || _tenantRules.resolveTenantRules;
+  try {
+    return await resolveTenantRules({ journeyTenantId: null, sessionTenantId: session.tenantId || null, productId, pool, token: session.accessToken, login: session.login });
+  } catch (err) {
+    return { state: 'unreadable', class: 'lookup-failed' };
+  }
+}
+
+async function mayShowControl(req, deps) {
+  try {
+    return (await ((deps && deps.mayConfirm) || _nonViewer.mayConfirm)(req)) === true;
+  } catch (err) {
+    return false;
+  }
+}
+
+async function buildNotices(req, pool, session, deps, chosen) {
+  if (chosen.failed) return renderNotices({ rules: { state: 'unreadable', class: 'lookup-failed' } });
+  const refreshValue = queryValue(req, 'refresh');
+  const classValue = queryValue(req, 'class');
+  const base = {
+    products: chosen.products, currentId: chosen.current && chosen.current.product_id,
+    productHref: chosen.current ? '/products/' + encodeURIComponent(chosen.current.product_id) : '/products',
+    refresh: typeof refreshValue === 'string' ? refreshValue : undefined,
+    cls: typeof classValue === 'string' && REFRESH_CLASSES.has(classValue) ? classValue : 'fetch-failed',
+  };
+  if (!chosen.current || !chosen.hasRepo) return renderNotices(Object.assign(base, { noRepository: true }));
+  const rules = await readRulesForView(req, pool, chosen.current.product_id, deps);
+  let control = null;
+  if (await mayShowControl(req, deps)) {
+    try { control = _csrf.csrfField(await _csrf.generateCsrfToken(req)); } catch (err) { control = null; }
+  }
+  return renderNotices(Object.assign(base, { rules, control }));
 }
 
 const RULE_FILE_MESSAGE = {
@@ -301,7 +390,6 @@ async function handleGetRuleFile(req, res, pool, deps) {
   await sendPage(req, res, pool, out.status, await shellOptions(req, session, pool, 'Rule file', ['Gates', 'Rule file'], body));
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // The fixed class names a failed refresh may name in the redirect; anything else is shown as fetch-failed, never echoed.
 const REFRESH_CLASSES = new Set(['repository-not-visible', 'fetch-failed', 'timeout', 'not-a-file', 'reader-not-wired', 'tenant-mismatch', 'product-not-found', 'lookup-failed', 'provider-unsupported']);
 

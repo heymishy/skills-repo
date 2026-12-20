@@ -68,4 +68,15 @@ async function requireNonViewer(req, res, next) {
   next();
 }
 
-module.exports = { requireNonViewer, setLogger };
+// gac-s10b2b1: the same role test as requireNonViewer (the same resolveRole and the same ALLOWED_ROLES), as a plain answer, so a page
+// can decide whether to show a control the guarded route would accept. Fail closed: any doubt is false.
+async function mayConfirm(req) {
+  try {
+    const { hasSession, role } = await resolveRole(req || {});
+    return !!(hasSession && ALLOWED_ROLES.includes(role));
+  } catch (_) {
+    return false;
+  }
+}
+
+module.exports = { requireNonViewer, mayConfirm, setLogger };

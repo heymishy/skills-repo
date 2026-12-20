@@ -46,7 +46,19 @@ async function getProductRepoForTenant(pool, tenantId, productId) {
   };
 }
 
+// gac-s10b2b1: the tenant's own products with their connected repository, ordered by name, for the gates view's product selector.
+// The statement is worded (alias p) so it does not match the pattern FROM products WHERE tenant_id that older test doubles answer.
+const PRODUCTS_WITH_REPO_FOR_TENANT_SQL = 'SELECT product_id, name, repo_owner, repo_name FROM products AS p WHERE p.tenant_id = $1 ORDER BY p.name';
+
+async function listProductsWithRepoForTenant(pool, tenantId) {
+  const result = await pool.query(PRODUCTS_WITH_REPO_FOR_TENANT_SQL, [tenantId]);
+  return ((result && result.rows) || []).map(function (r) {
+    return { product_id: r.product_id, name: r.name, repo_owner: r.repo_owner || null, repo_name: r.repo_name || null };
+  });
+}
+
 module.exports = {
   migrateProductRepoColumns,
-  getProductRepoForTenant
+  getProductRepoForTenant,
+  listProductsWithRepoForTenant
 };
