@@ -513,3 +513,14 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Mechanical edit outside the contract:** `tests/check-gac-s4-web-check-results.js` line 240 now allows `ALTER` in its list of non-write statements; accepted under the owner's standing delegation for mechanical additions.
 - **Release:** `releaseReady` is recorded `false` for gac-s10b2a, held until the orchestrator confirms the migration ran on staging; no other story's `releaseReady` was changed. The stored value is a real boolean.
 - **Harness defect again:** `gate-advance` to `definition-of-done` did not move the story's stage; a separate `advance` with `stage=definition-of-done` was needed, as on every earlier story.
+
+
+## 2026-12-20 — gac-s10b2a migration confirmed on staging; release flag set true
+
+**Context:** gac-s10b2a (record which rule file was in force with each check result) added four nullable columns, an index and a fifteen-column insert to the check results table. The migration could not be proved on a real PostgreSQL database before merge, so its definition of done held `releaseReady` at `false` until the first real run.
+
+**What was checked:** the merge of pull request 1214 deployed to staging (the deploy, the mocked smoke test and the real-staging end-to-end confirmation all passed; only the production promotion step is waiting, and it stays with the owner). A new feature was started on the staging smoke-test product and its discovery stage was confirmed from the real confirm form. The result page said "The result of each rule check was recorded." and did not show the "Not recorded" notice, which is what appears when the save fails. A failed migration or a failed fifteen-column insert would have produced that notice.
+
+**Limit:** this is confirmed from the page, not by reading a row back from the database; there is no database or server log access from this session. The new columns' contents (product id, hash, state, applied settings) were therefore not inspected on the real database.
+
+**Decision:** `releaseReady` for gac-s10b2a is set to `true` with `node bin/skills advance`, on the basis above. This is a record only; no promotion was approved or requested, and promotion stays with the owner.
