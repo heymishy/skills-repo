@@ -288,7 +288,9 @@ test('T14 the states with no organisation column ship the platform-only table', 
     const rows = rowsOf(html);
     assert.deepStrictEqual(rows.map((r) => r.label), LABELS, name);
     assert.deepStrictEqual(rows.map((r) => r.platform), PLATFORM_VALUES, name);
-    assert.strictEqual(html.indexOf('Your organisation'), -1, name);
+    // gac-s10c4b: the lead line of an unreadable state names "Your organisation's file", so the heading and the cell label are what must be absent.
+    assert.strictEqual(html.indexOf('>Your organisation<'), -1, name);
+    assert.strictEqual(html.indexOf('Your organisation:'), -1, name);
     assert.strictEqual(html.indexOf('data-gv-value="organisation"'), -1, name);
     assert.strictEqual(html.indexOf('In force:'), -1, name);
     ['Rejected', 'Not recognised', 'Note from your organisation'].forEach((h) => assert.strictEqual(html.indexOf(h), -1, name + ' ' + h));

@@ -370,7 +370,8 @@ async function mayShowControl(req, deps) {
 }
 
 async function buildNotices(req, pool, session, deps, chosen) {
-  if (chosen.failed) return { html: renderNotices({ rules: { state: 'unreadable', class: 'lookup-failed' } }), rules: null };
+  // The product list could not be read: the notice and the settings block both say the organisation's file is not in force.
+  if (chosen.failed) { const failed = { state: 'unreadable', class: 'lookup-failed' }; return { html: renderNotices({ rules: failed }), rules: failed }; }
   const refreshValue = queryValue(req, 'refresh');
   const classValue = queryValue(req, 'class');
   const base = {
@@ -389,6 +390,8 @@ async function buildNotices(req, pool, session, deps, chosen) {
     rules = await readRulesForView(req, pool, chosen.current.product_id, deps);
     if (rules && rules.state === 'unreadable') _viewMemo.set(session.tenantId, chosen.current.product_id, session.login, rules.class);
   }
+  // gac-s10c4b: the test mode answer exists only in test mode; anywhere else it is an unreadable file (after the memo, which never holds it).
+  if (rules && rules.state === 'not-read-test-mode' && process.env.NODE_ENV !== 'test') rules = { state: 'unreadable', class: 'fetch-failed', reason: null };
   let control = null;
   if (await mayShowControl(req, deps)) {
     try { control = _csrf.csrfField(await _csrf.generateCsrfToken(req)); } catch (err) { control = null; }
