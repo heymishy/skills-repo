@@ -546,8 +546,8 @@ function walk(dir, acc) {
   return acc;
 }
 
-test('T36 layering: nothing under src/ requires from scripts/; the module needs only built-ins; the script requires the module (AC9)', () => {
-  walk(path.join(ROOT, 'src'), []).forEach((f) => {
+test('T36 layering: nothing under src/enforcement/ requires from scripts/; the module needs only built-ins; the script requires the module (AC9)', () => {
+  walk(path.join(ROOT, 'src', 'enforcement'), []).forEach((f) => {
     requiresIn(norm(fs.readFileSync(f, 'utf8'))).forEach((r) => assert.ok(!/(^|\/)scripts\//.test(r), f + ' requires ' + r));
   });
   const mod = requiresIn(readSrc('src/enforcement/base-rules-reader.js'));

@@ -21,6 +21,7 @@ if (subcommand === 'validate') {
     }
     const { checkHGates } = require('../src/enforcement/governance-package');
     const repoRoot = path.resolve(__dirname, '..');
+    require("../src/enforcement/base-rules-reader").wireBaseRulesReader(repoRoot);
     const result = checkHGates(storySlug, repoRoot);
     if (result.stdout) process.stdout.write(result.stdout + '\n');
     if (result.stderr) process.stderr.write(result.stderr + '\n');
