@@ -2600,24 +2600,15 @@ function _readJsonBody(req) {
   });
 }
 
-// gac-s10b1c1: refuse the move on when the organisation's rule file cannot be read or is malformed. The sentences below are
-// the only source for the recovery wording (gac-s10b2b reuses them word for word). The message never mentions a refresh
-// button: that button arrives with gac-s10b2b. Never 403 for a repository that is not visible: the board relay turns a 403
+// gac-s10b1c1: refuse the move on when the organisation's rule file cannot be read or is malformed. The recovery wording (the nine class
+// sentences, their statuses and the malformed sentence) lives in modules/rule-file-wording.js, the one source the gates view shares with
+// this refusal. The message never mentions a refresh button. Never 403 for a repository that is not visible: the board relay turns a 403
 // into "the security token is missing or expired".
+var _ruleWording = require('../modules/rule-file-wording');
 var _RULE_FILE_HEAD = 'Rule file governance/tenant-rules.json';
 var _RULE_FILE_TAIL = ' The stage is already recorded as complete and its artefact committed; this refusal stops the move on to the next stage.';
-var _RULE_FILE_UNREADABLE = {
-  'repository-not-visible': { status: 502, sentence: 'Your sign-in cannot see this repository, or it is empty. Ask a repository owner to give you access, then confirm again.' },
-  'fetch-failed': { status: 502, sentence: 'GitHub refused or failed the request (for example an expired sign-in, a rate limit, or an organisation approval or single sign-on restriction that answers 403). Sign in again, or ask an organisation owner to approve the application, then confirm again.' },
-  'timeout': { status: 504, sentence: 'GitHub did not answer in time. Confirm again in a minute.' },
-  'not-a-file': { status: 422, sentence: 'governance/tenant-rules.json is a folder, a link or a submodule. Replace it with a plain file, then confirm again.' },
-  'reader-not-wired': { status: 503, sentence: 'The platform could not read rule files (a configuration fault). Tell your platform team.' },
-  'product-not-found': { status: 503, sentence: 'This journey\'s product could not be found for your organisation. Tell your platform team.' },
-  'provider-unsupported': { status: 503, sentence: 'This product\'s repository is not on GitHub, and rule files can only be read from GitHub. Tell your platform team.' },
-  'lookup-failed': { status: 503, sentence: 'The platform could not look up this product (a database fault). Tell your platform team.' },
-  'tenant-mismatch': { status: 404, sentence: 'This journey does not belong to your organisation. Check that you are signed in to the right organisation.' }
-};
-var _RULE_FILE_MALFORMED_SENTENCE = 'Fix the file at governance/tenant-rules.json and commit it; it is read again automatically within 5 minutes (another server can take that long too), then confirm again.';
+var _RULE_FILE_UNREADABLE = _ruleWording.UNREADABLE;
+var _RULE_FILE_MALFORMED_SENTENCE = _ruleWording.MALFORMED_SENTENCE;
 
 function _logRuleFileEvent(event) {
   try { console.log(JSON.stringify(event)); } catch (_) { /* a log failure never changes a refusal */ }
