@@ -50,3 +50,7 @@ All 16 acceptance criteria (AC1 to AC14, AC1b, AC10b) were checked against the c
 | M28 | Suffix added to the no-definition-of-ready line in a local run | survived, then killed by T75 | T75 |
 
 Re-run after the fixes: M12, M25 and M28 each fail the new test (T73, T74, T75 respectively); the story test file passes 78 of 78.
+
+## Follow-up after merging master (2026-12-21)
+
+PR CI failed at T66 after master moved: another story (gac-s10b2b2) re-pointed 14 citation line numbers in `governance/check-list.json`, and T66 compared them with the frozen copy. Fix, tests only: T66 now ignores `line` and `text` of citations of files this story does not change (their line numbers are guarded by `scripts/check-gate-list.js`, T64) and compares every other field of every entry in the frozen copy; a removed entry still fails. T65 no longer compares the old note text (it checks the sentence, one space before it and a non-empty note before that). T71 finds the workflow step by content, not by line number. Mutation re-run against T66, each killed: a non-note field of a non-selected entry, a note of a non-selected entry, a deleted entry, a non-note field of a selected entry, the sentence on a non-selected entry; the sentence removed from a selected entry is killed by T65; an unrelated citation line re-point is (intentionally) not killed. Entries other stories add later are not compared. The story file passes 78 of 78 in about 6 seconds alone on the merged tree.
