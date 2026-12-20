@@ -478,7 +478,7 @@ test('AC2 the heading claims no completeness, and what is missing is visible wit
 // Everything a reader sees without opening anything.
 const visibleText = (html) => /<div class="gv">[\s\S]*<\/div>/.exec(html)[0].replace(/<details>[\s\S]*?<\/details>/g, '')
   .replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<svg[\s\S]*?<\/svg>/g, '');
-const topText = (html) => visibleText(html).split('<ul class="gv-legend"')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const topText = (html) => visibleText(html).split('<div class="gv-settings"')[0].split('<ul class="gv-legend"')[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 test('the text above the diagram is short and still says the picture is not complete', async () => {
   const top = topText((await open(alice())).res.body);

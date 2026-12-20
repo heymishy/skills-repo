@@ -529,7 +529,8 @@ test('T36 with no pool the view is unchanged', async () => {
     assert.strictEqual(r.calls.length, 0);
     assert.strictEqual(blocks(r.body).length, 0);
     assert.ok(r.body.indexOf('/gates/rules/refresh') === -1 && selector(r.body) === '');
-    assert.ok(/<\/p><ul class="gv-legend"/.test(r.body), 'legend follows the introductory paragraph');
+    assert.ok(/<\/p><div class="gv-settings" data-gv="settings">/.test(r.body), 'the settings block (gac-s10c4a) follows the introductory paragraph');
+    assert.ok(r.body.indexOf('<ul class="gv-legend"') > r.body.indexOf('data-gv="settings"'), 'the legend follows the settings block');
   }
 });
 
