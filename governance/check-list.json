@@ -302,7 +302,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "gate",
       "key": "definition-of-ready",
@@ -670,7 +670,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "gated-stage",
       "key": "dor-signed-off",
@@ -1112,7 +1112,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H1",
@@ -1166,7 +1166,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H2",
@@ -1221,7 +1221,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H3",
@@ -1276,7 +1276,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H4",
@@ -1331,7 +1331,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H5",
@@ -1386,7 +1386,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H6",
@@ -1441,7 +1441,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H7",
@@ -1496,7 +1496,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H8",
@@ -1551,7 +1551,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H8-ext",
@@ -1606,7 +1606,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "type": "hard-block",
       "key": "H9",
@@ -2638,7 +2638,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "id": "other-check:definition-of-ready:entry-story",
       "type": "other-check",
@@ -2713,7 +2713,7 @@
             "text": "continue-on-error: true"
           }
         ],
-        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped. The same step also prints an advisory report of the organisation's rules judged by the base branch file; it does not fail CI."
       },
       "id": "other-check:definition-of-ready:entry-test-plan",
       "type": "other-check",

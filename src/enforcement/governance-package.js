@@ -223,6 +223,30 @@ function _writeGateConfirmTrace(entry, options) {
   return finalEntry;
 }
 
+// ── findDorArtefact ───────────────────────────────────────────────────────────
+
+/**
+ * Find the definition-of-ready file of a story: the first artefacts/<feature>/dor/<slug>-dor.md in folder order.
+ * Shared by checkHGates and reportOrganisationRules (gac-s10c3b), so both read the same file.
+ *
+ * @returns {string|null} absolute path, or null when there is none
+ */
+function findDorArtefact(storySlug, repoRoot) {
+  const artefactsDir = path.join(repoRoot, 'artefacts');
+  try {
+    const featureDirs = fs.readdirSync(artefactsDir, { withFileTypes: true })
+      .filter(d => d.isDirectory())
+      .map(d => d.name);
+    for (const featureDir of featureDirs) {
+      const candidate = path.join(artefactsDir, featureDir, 'dor', storySlug + '-dor.md');
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  } catch (_) {
+    // artefacts dir not found or not readable
+  }
+  return null;
+}
+
 // ── checkHGates ───────────────────────────────────────────────────────────────
 
 /**
@@ -263,22 +287,7 @@ function checkHGates(storySlug, repoRoot) {
   }
 
   // ── Resolve DoR artefact path from slug ───────────────────────────────────
-  let dorPath = null;
-  const artefactsDir = path.join(repoRoot, 'artefacts');
-  try {
-    const featureDirs = fs.readdirSync(artefactsDir, { withFileTypes: true })
-      .filter(d => d.isDirectory())
-      .map(d => d.name);
-    for (const featureDir of featureDirs) {
-      const candidate = path.join(artefactsDir, featureDir, 'dor', storySlug + '-dor.md');
-      if (fs.existsSync(candidate)) {
-        dorPath = candidate;
-        break;
-      }
-    }
-  } catch (_) {
-    // artefacts dir not found or not readable
-  }
+  const dorPath = findDorArtefact(storySlug, repoRoot);
 
   if (!dorPath) {
     return {
@@ -308,6 +317,90 @@ function checkHGates(storySlug, repoRoot) {
   };
 }
 
+// ── reportOrganisationRules (gac-s10c3b) ──────────────────────────────────────
+
+const REPORT_PREFIX = 'ADVISORY (organisation rules): ';
+const REPORT_RULE_FILE = 'governance/tenant-rules.json';
+const REPORT_TOO_LARGE = 'the file is over 1 MB and cannot be read';
+const REPORT_LOCAL = ' (local run)';
+
+// A value or name taken from a file is printed as one line: control characters and line separators become escapes.
+function oneLine(text) {
+  return String(text).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, (c) => '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4));
+}
+
+/**
+ * Report, for continuous integration, how a story's definition-of-ready file fares against the organisation's rule file as it
+ * is on the branch the pull request merges into. Advisory only: the caller never lets it change an exit code.
+ * ADR-013: the file is interpreted only by judgeRuleBytes / loadWorkingCopyRules (working-copy-rules.js).
+ * Built completely before anything is returned; writes nothing to the process; throws on any fault so the caller can say so.
+ *
+ * @param {string} storySlug
+ * @param {string} repoRoot - the install (and checked-out) directory
+ * @param {function} readBaseBranchFile - (ref, path) => { outcome: 'bytes'|'absent'|'ref-unavailable'|'not-a-file'|'too-large', bytes? }
+ * @returns {{ stdout: string, stderr: string }} every report line is in stderr; stdout is empty
+ */
+function reportOrganisationRules(storySlug, repoRoot, readBaseBranchFile) {
+  const { validate } = require('./cli-outer-loop');
+  const { judgeRuleBytes, loadWorkingCopyRules } = require('./working-copy-rules');
+  const done = (lines) => ({ stdout: '', stderr: lines.map((l) => REPORT_PREFIX + l).join('\n') });
+
+  const dorPath = findDorArtefact(storySlug, repoRoot);
+  if (!dorPath) return done(['no definition-of-ready file was found for ' + storySlug + '; nothing was judged']);
+
+  const baseName = process.env.GITHUB_BASE_REF;
+  const local = !baseName;
+  const ref = 'origin/' + baseName;
+  const suffix = local ? REPORT_LOCAL : '';
+  const version = (kind, where, hash) => 'judged ' + kind + ' ' + where + ' hash ' + hash + suffix;
+  const headReason = (head) => (head.state === 'malformed' ? 'is malformed: ' + head.reason
+    : head.state === 'none' ? 'is absent' : 'could not be read: ' + head.cls);
+
+  // The H2 line (hard check 2 of the definition of ready) is taken from the validator's own checks array.
+  const h2Line = (settings) => {
+    const result = validate(dorPath, 'definition-of-ready', repoRoot, undefined, settings);
+    const check = Array.isArray(result.checks) ? result.checks.find((c) => c.id === 'H2') : null;
+    if (!check) throw new Error('the validator returned no H2 check');
+    if (check.result === 'pass') return 'H2 PASS' + suffix;
+    if (check.result === 'not-run') return 'H2 not checked' + suffix;
+    return oneLine(String(check.detail || 'H2 FAIL').split('\n')[0]) + suffix;
+  };
+  const rejectedLines = (rejections) => rejections.map((r) => 'rejected in the head file: ' + oneLine(r.setting) + ', ' + oneLine(JSON.stringify(r.given)) + ', '
+    + (r.floor === null || r.floor === undefined ? 'none' : oneLine(r.floor)));
+
+  if (local) {
+    const head = loadWorkingCopyRules(repoRoot);
+    if (head.state === 'malformed') return done([version('none', REPORT_RULE_FILE, head.hash), 'FAIL checked-out file is malformed: ' + head.reason + suffix]);
+    if (head.state === 'unreadable') return done([version('none', REPORT_RULE_FILE, 'none'), 'FAIL checked-out file could not be read: ' + head.cls + suffix]);
+    return done([version('checked-out', REPORT_RULE_FILE, head.state === 'valid' ? head.hash : 'none'), h2Line(head.state === 'valid' ? head.settings : undefined)]);
+  }
+
+  const base = readBaseBranchFile(ref, REPORT_RULE_FILE);
+  const outcome = base && base.outcome;
+  if (outcome === 'ref-unavailable') return done([version('none', ref, 'none'), 'FAIL the base branch could not be read; re-run this job']);
+  if (outcome === 'not-a-file') return done([version('none', ref, 'none'), 'FAIL base file ' + REPORT_RULE_FILE + ' could not be read: not-a-file']);
+  if (outcome === 'absent') {
+    const head = loadWorkingCopyRules(repoRoot);
+    const lines = [version('base', ref, 'none')];
+    if (head.state !== 'none') lines.push('the head file ' + REPORT_RULE_FILE + ' was not applied; it takes effect once merged');
+    lines.push(h2Line(undefined));
+    return done(lines);
+  }
+  let judged;
+  if (outcome === 'bytes') judged = judgeRuleBytes(base.bytes);
+  else if (outcome === 'too-large') judged = { state: 'malformed', reason: REPORT_TOO_LARGE, hash: 'none' };
+  else throw new Error('the base branch reader returned an unknown outcome');
+  if (judged.state === 'valid') return done([version('base', ref, judged.hash), h2Line(judged.settings)]);
+
+  // The base holds no valid rules: a valid head file repairs it (judged by itself); anything else is reported failing.
+  const head = loadWorkingCopyRules(repoRoot);
+  if (head.state === 'valid') {
+    const rejections = judgeRuleBytes(fs.readFileSync(path.join(repoRoot, 'governance', 'tenant-rules.json'))).rejections || [];
+    return done([version('head', REPORT_RULE_FILE, head.hash)].concat(rejectedLines(rejections), [h2Line(head.settings)]));
+  }
+  return done([version('none', ref, judged.hash), 'FAIL base file is malformed: ' + judged.reason + '; head file ' + headReason(head)]);
+}
+
 // ── Exports ───────────────────────────────────────────────────────────────────
 
 module.exports = {
@@ -317,4 +410,6 @@ module.exports = {
   advanceState,
   writeTrace,
   checkHGates,
+  findDorArtefact,
+  reportOrganisationRules,
 };

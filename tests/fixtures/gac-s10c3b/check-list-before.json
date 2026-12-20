@@ -1,0 +1,3459 @@
+{
+  "schemaVersion": 1,
+  "scopeNote": "Holds: every gate in governance-gates.yml, stage in gate-map.js, rubric dimension in skills/*/EVAL.md, review category and hard block table row in skills/*/SKILL.md; prose checks of the audited skills only; the checks of the trace validation and assurance gate workflows; the command line gate order check. Does not hold: tests and builds of the software itself, including governance scripts run inside npm test, lint, typecheck, build, the coverage ratchet, the known-failures baseline, core browser tests, end-to-end and scenario jobs, the cross-tenant repeat, the fake-database differential, the vulnerability check, the Playwright spec coverage report, the watermark gate on the skill eval suite, the gate-files report and the pre-commit hook; or tenant checks. \"code-rule\" means code decides the result. \"cli\" and \"web\" mean that surface's code refuses to proceed. For the command line that is skills validate and gate-advance only: bin/skills advance can write dorStatus, reviewStatus, verifyStatus and prStatus directly without a gate. CI \"enforced\" means a workflow job fails; whether branch protection requires that job is not recorded here. Rubric dimensions are scored by hand-run model sweeps, not by CI. A cited line inside a multi-line block comment, or in unreachable code, is not detected.",
+  "auditedSkills": [
+    "definition-of-ready",
+    "review"
+  ],
+  "exclusions": [
+    {
+      "source": {
+        "file": "skills/improve/SKILL.md",
+        "line": 82,
+        "text": "### Category A — Technical patterns worth standardising"
+      },
+      "reason": "A bucket /improve sorts learnings into, not a review category."
+    },
+    {
+      "source": {
+        "file": "skills/improve/SKILL.md",
+        "line": 89,
+        "text": "### Category B — Standards gaps exposed"
+      },
+      "reason": "A bucket /improve sorts learnings into, not a review category."
+    },
+    {
+      "source": {
+        "file": "skills/improve/SKILL.md",
+        "line": 95,
+        "text": "### Category C — Reusable decisions"
+      },
+      "reason": "A bucket /improve sorts learnings into, not a review category."
+    },
+    {
+      "source": {
+        "file": "skills/improve/SKILL.md",
+        "line": 101,
+        "text": "### Category D — Anti-patterns to avoid"
+      },
+      "reason": "A bucket /improve sorts learnings into, not a review category."
+    },
+    {
+      "source": {
+        "file": "skills/improve/SKILL.md",
+        "line": 107,
+        "text": "### Category E — Estimation actuals"
+      },
+      "reason": "A bucket /improve sorts learnings into, not a review category."
+    },
+    {
+      "source": {
+        "file": "skills/improve/SKILL.md",
+        "line": 120,
+        "text": "### Category F — Benefit measurement (non-blocking)"
+      },
+      "reason": "A bucket /improve sorts learnings into, not a review category."
+    }
+  ],
+  "entries": [
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 578,
+          "text": "if (gateName === 'discovery-approved')    return validateDiscoveryApproved(resolved);"
+        }
+      ],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 575,
+            "text": "check_discovery_exists"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 576,
+            "text": "check_discovery_approved"
+          }
+        ],
+        "note": "CI does not check the sections the validator checks. Every top-level artefacts/ folder needs discovery.md, except folders in reference_dirs and features on a track in tracks_without_discovery. The status check fails only when discovery.md has a line saying status draft and none saying status approved. It skips features at stage discovery or on an exempt track, and artefacts/ folders not registered in pipeline-state.json. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "type": "gate",
+      "key": "discovery",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 27,
+        "text": "- id: discovery"
+      },
+      "id": "gate:discovery",
+      "name": "Discovery",
+      "stage": "discovery",
+      "kind": "code-rule",
+      "position": "discovery-approved",
+      "positionProof": {
+        "file": "src/sync/journey-sync-client.js",
+        "line": 27,
+        "text": "GATE_TO_JOURNEY_STAGE['discovery-approved']    = 'discovery';"
+      },
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. An organisation's rule file can switch this stage to block (it can never make a blocking stage warn): the web then refuses the move on, with the mode block, when a check at this stage fails, after the stage is already recorded as complete. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 579,
+          "text": "if (gateName === 'benefit-metric-active') return validateBenefitMetricActive(resolved);"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "note": ".github/trace-validation.yml lists benefit_metric_exists, but validate-trace.sh does not run it."
+      },
+      "type": "gate",
+      "key": "benefit-metric",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 38,
+        "text": "- id: benefit-metric"
+      },
+      "id": "gate:benefit-metric",
+      "name": "Benefit Metric",
+      "stage": "benefit-metric",
+      "kind": "code-rule",
+      "position": "benefit-metric-active",
+      "positionProof": {
+        "file": "src/sync/journey-sync-client.js",
+        "line": 28,
+        "text": "GATE_TO_JOURNEY_STAGE['benefit-metric-active'] = 'benefit-metric';"
+      },
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. An organisation's rule file can switch this stage to block (it can never make a blocking stage warn): the web then refuses the move on, with the mode block, when a check at this stage fails, after the stage is already recorded as complete. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 580,
+          "text": "if (gateName === 'definition-complete')   return validateDefinitionComplete(resolved, resolveMinimums(settings));"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gate",
+      "key": "definition",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 49,
+        "text": "- id: definition"
+      },
+      "id": "gate:definition",
+      "name": "Definition",
+      "stage": "definition",
+      "kind": "code-rule",
+      "position": "definition-complete",
+      "positionProof": {
+        "file": "src/sync/journey-sync-client.js",
+        "line": 29,
+        "text": "GATE_TO_JOURNEY_STAGE['definition-complete']   = 'definition';"
+      },
+      "note": "The validator looks at one story file: at least 3 acceptance criteria (3 by default, raised by an organisation's rule file), an Out of Scope section and a complexity rating. In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. An organisation's rule file can switch this stage to block (it can never make a blocking stage warn): the web then refuses the move on, with the mode block, when a check at this stage fails, after the stage is already recorded as complete. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record. The web hands the organisation's rule file values (read from the product repository's default branch) to this check, so a raised acceptance criteria minimum changes the recorded result, and a failure caused by a raised value says so; on the web the count is taken across the whole consolidated definition file, not one story. The command line (gate-advance definition-complete and skills validate) also applies a raised minimum, read from the working copy file governance/tenant-rules.json of the checkout that holds the command; it is advisory for an organisation's own rules (deleting or reverting the file locally gives the platform values) and says so on every run, and it fails closed on a file it cannot read or understand. definition-complete is judged nowhere in CI, so a stricter organisation minimum at the definition stage is enforced only on the web."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-gate-advance.js",
+          "line": 157,
+          "text": "if (!isShortTrack && story.reviewStatus !== 'passed') {"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gate",
+      "key": "review",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 60,
+        "text": "- id: review"
+      },
+      "id": "gate:review",
+      "name": "Review",
+      "stage": "review",
+      "kind": "model-judged",
+      "position": "none-proven",
+      "note": "Recorded status only: the command line refuses test-plan-complete and dor-signed-off unless reviewStatus is \"passed\" (short-track is exempt). No code judges the review itself. Not a stage in gate-map.js, although the web journey order lists review between definition and test-plan."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gate",
+      "key": "architecture",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 71,
+        "text": "- id: architecture"
+      },
+      "id": "gate:architecture",
+      "name": "Architecture",
+      "stage": "architecture",
+      "kind": "model-judged",
+      "position": "none-proven",
+      "note": "Review category E. The definition of ready validator (H9) only checks that the story has an Architecture Constraints section."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 581,
+          "text": "if (gateName === 'test-plan-complete')    return validateTestPlanComplete(resolved, repoRoot);"
+        }
+      ],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 577,
+            "text": "check_test_plan_coverage"
+          }
+        ],
+        "note": "Checks only stories whose recorded stage is test-plan, definition-of-ready, implementation, done or definition-of-done, so a story at branch-setup, verify-completion or branch-complete is not checked. When a feature has flat stories, its epic-nested stories are not checked. Features in test_plan_exempt_features are skipped. It looks for the file, or an archived copy, not at what it covers. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "type": "gate",
+      "key": "test-plan",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 83,
+        "text": "- id: test-plan"
+      },
+      "id": "gate:test-plan",
+      "name": "Test Plan",
+      "stage": "test-plan",
+      "kind": "code-rule",
+      "position": "test-plan-complete",
+      "positionProof": {
+        "file": "src/sync/journey-sync-client.js",
+        "line": 30,
+        "text": "GATE_TO_JOURNEY_STAGE['test-plan-complete']    = 'test-plan';"
+      },
+      "note": "In the web, confirming the stage runs this check in warn-only mode (governance/check-modes.json): a failure is shown and saved and the person continues, so the web does not refuse to proceed. An organisation's rule file can switch this stage to block (it can never make a blocking stage warn): the web then refuses the move on, with the mode block, when a check at this stage fails, after the stage is already recorded as complete. The web saves each result, with its mode and the rule version, to an append-only table. If the modes file cannot be read, every stage blocks; the refusal then comes after the stage is already recorded as complete and stops the move on, not that record."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-gate-advance.js",
+          "line": 221,
+          "text": "var valResult = validate(artefactPath, gateName, repoRoot, context, rules.settings);"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "gate",
+      "key": "definition-of-ready",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 94,
+        "text": "- id: definition-of-ready"
+      },
+      "id": "gate:definition-of-ready",
+      "name": "DoR",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "position": "dor-signed-off",
+      "positionProof": {
+        "file": "src/sync/journey-sync-client.js",
+        "line": 31,
+        "text": "GATE_TO_JOURNEY_STAGE['dor-signed-off']        = 'definition-of-ready';"
+      },
+      "note": "The validator covers only H1 to H9 and H8-ext. The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header. In the web the check runs at gate confirm, after the chat turn has already recorded the stage as complete: a failure blocks the sign-off write and the move on, not that record. The web saves each result, with its mode and the rule version, to an append-only table before it refuses; a failed save is told to the person and does not weaken the refusal. The web hands the organisation's rule file values to the definition of ready checks (at the recorded run and at this refusal), so raised acceptance criteria and Given/When/Then minimums change the verdict; the validator then fails H2 for a readiness file with no story reference header when the organisation's minimum is above the platform minimum. The command line (gate-advance dor-signed-off and skills validate definition-of-ready) applies the same raised minimums from the working copy file governance/tenant-rules.json of the checkout that holds the command; it is advisory for an organisation's own rules (deleting or reverting the file locally gives the platform values), says so on every run and prints the hash of the file it judged, and it fails closed on a file it cannot read or understand."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gate",
+      "key": "decisions",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 105,
+        "text": "- id: decisions"
+      },
+      "id": "gate:decisions",
+      "name": "Decisions",
+      "stage": "decisions",
+      "kind": "model-judged",
+      "position": "none-proven"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 467,
+          "text": "if (data.verifyStatus !== 'passed') {"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gate",
+      "key": "verify-completion",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 116,
+        "text": "- id: verify-completion"
+      },
+      "id": "gate:verify-completion",
+      "name": "Verify",
+      "stage": "verify-completion",
+      "kind": "model-judged",
+      "position": "none-proven",
+      "note": "Recorded status only: the branch-complete validator reads verifyStatus from a JSON file it is given. No code checks that evidence was run."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 583,
+          "text": "if (gateName === 'definition-of-done')    return validateDefinitionOfDone(resolved);"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "note": ".github/trace-validation.yml lists dod_coverage, but validate-trace.sh does not run it."
+      },
+      "type": "gate",
+      "key": "definition-of-done",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 129,
+        "text": "- id: definition-of-done"
+      },
+      "id": "gate:definition-of-done",
+      "name": "DoD",
+      "stage": "definition-of-done",
+      "kind": "code-rule",
+      "position": "definition-of-done"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gate",
+      "key": "ADR-005",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 140,
+        "text": "- id: ADR-005"
+      },
+      "id": "gate:ADR-005",
+      "name": "ADR-005",
+      "stage": "ADR-005",
+      "kind": "model-judged",
+      "position": "none-proven"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 574,
+            "text": "check_schema_valid"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 575,
+            "text": "check_discovery_exists"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 576,
+            "text": "check_discovery_approved"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 577,
+            "text": "check_test_plan_coverage"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 578,
+            "text": "check_unresolved_blockers"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 579,
+            "text": "check_no_eval_mode_artefacts"
+          }
+        ],
+        "note": "CI runs a script covering part of the chain; it does not run /trace or set traceStatus. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "type": "gate",
+      "key": "trace",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 151,
+        "text": "- id: trace"
+      },
+      "id": "gate:trace",
+      "name": "Trace",
+      "stage": "trace",
+      "kind": "model-judged",
+      "position": "none-proven"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gate",
+      "key": "release",
+      "source": {
+        "file": ".github/governance-gates.yml",
+        "line": 162,
+        "text": "- id: release"
+      },
+      "id": "gate:release",
+      "name": "Release",
+      "stage": "release",
+      "kind": "model-judged",
+      "position": "none-proven"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 578,
+          "text": "if (gateName === 'discovery-approved')    return validateDiscoveryApproved(resolved);"
+        }
+      ],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 575,
+            "text": "check_discovery_exists"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 576,
+            "text": "check_discovery_approved"
+          }
+        ],
+        "note": "CI does not check the sections the validator checks. Every top-level artefacts/ folder needs discovery.md, except folders in reference_dirs and features on a track in tracks_without_discovery. The status check fails only when discovery.md has a line saying status draft and none saying status approved. It skips features at stage discovery or on an exempt track, and artefacts/ folders not registered in pipeline-state.json. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "type": "gated-stage",
+      "key": "discovery-approved",
+      "source": {
+        "file": "src/enforcement/gate-map.js",
+        "line": 6,
+        "text": "'discovery-approved':    { gate: 'discovery-approved' },"
+      },
+      "id": "stage:discovery-approved",
+      "name": "discovery-approved",
+      "kind": "code-rule",
+      "stage": "discovery-approved",
+      "position": "discovery-approved"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 579,
+          "text": "if (gateName === 'benefit-metric-active') return validateBenefitMetricActive(resolved);"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gated-stage",
+      "key": "benefit-metric-active",
+      "source": {
+        "file": "src/enforcement/gate-map.js",
+        "line": 7,
+        "text": "'benefit-metric-active': { gate: 'benefit-metric-active' },"
+      },
+      "id": "stage:benefit-metric-active",
+      "name": "benefit-metric-active",
+      "kind": "code-rule",
+      "stage": "benefit-metric-active",
+      "position": "benefit-metric-active"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 580,
+          "text": "if (gateName === 'definition-complete')   return validateDefinitionComplete(resolved, resolveMinimums(settings));"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gated-stage",
+      "key": "definition-complete",
+      "source": {
+        "file": "src/enforcement/gate-map.js",
+        "line": 8,
+        "text": "'definition-complete':   { gate: 'definition-complete' },"
+      },
+      "id": "stage:definition-complete",
+      "name": "definition-complete",
+      "kind": "code-rule",
+      "stage": "definition-complete",
+      "position": "definition-complete"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 581,
+          "text": "if (gateName === 'test-plan-complete')    return validateTestPlanComplete(resolved, repoRoot);"
+        }
+      ],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 577,
+            "text": "check_test_plan_coverage"
+          }
+        ],
+        "note": "Checks only stories whose recorded stage is test-plan, definition-of-ready, implementation, done or definition-of-done, so a story at branch-setup, verify-completion or branch-complete is not checked. When a feature has flat stories, its epic-nested stories are not checked. Features in test_plan_exempt_features are skipped. It looks for the file, or an archived copy, not at what it covers. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "type": "gated-stage",
+      "key": "test-plan-complete",
+      "source": {
+        "file": "src/enforcement/gate-map.js",
+        "line": 9,
+        "text": "'test-plan-complete':    { gate: 'test-plan-complete' },"
+      },
+      "id": "stage:test-plan-complete",
+      "name": "test-plan-complete",
+      "kind": "code-rule",
+      "stage": "test-plan-complete",
+      "position": "test-plan-complete"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-gate-advance.js",
+          "line": 221,
+          "text": "var valResult = validate(artefactPath, gateName, repoRoot, context, rules.settings);"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "gated-stage",
+      "key": "dor-signed-off",
+      "source": {
+        "file": "src/enforcement/gate-map.js",
+        "line": 10,
+        "text": "'dor-signed-off':        { gate: 'dor-signed-off' },"
+      },
+      "id": "stage:dor-signed-off",
+      "name": "dor-signed-off",
+      "kind": "code-rule",
+      "stage": "dor-signed-off",
+      "position": "dor-signed-off",
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header. In the web the check runs at gate confirm, after the chat turn has already recorded the stage as complete: a failure blocks the sign-off write and the move on, not that record."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 582,
+          "text": "if (gateName === 'branch-complete')       return validateBranchComplete(resolved, repoRoot, context);"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gated-stage",
+      "key": "branch-complete",
+      "source": {
+        "file": "src/enforcement/gate-map.js",
+        "line": 11,
+        "text": "'branch-complete':       { gate: 'branch-complete' },"
+      },
+      "id": "stage:branch-complete",
+      "name": "branch-complete",
+      "kind": "code-rule",
+      "stage": "branch-complete",
+      "position": "branch-complete",
+      "note": "The validator reads a JSON record. It requires a PR URL, verifyStatus \"passed\", and for each artefact in governance/inner-loop-artefacts.json either its own file in artefacts/<feature>/<folder the list names>/, named by the story's id or slug followed by the suffix the list names, that is not empty, is not the record and names the record's story ID, or a line \"Skip: <story-id> <artefact-id>, approved by <name>\" in a decisions.md, outside any fenced code block. Through gate-advance the record must also be for the story being advanced and its files must be in that feature's folder; skills validate has no story, so it checks neither. It does not judge what a file says, or whether the named person gave approval. CI does not run it. Confirming definition of ready in the web records the stage branch-complete without calling this gate, and bin/skills advance can write the stage directly."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 583,
+          "text": "if (gateName === 'definition-of-done')    return validateDefinitionOfDone(resolved);"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "type": "gated-stage",
+      "key": "definition-of-done",
+      "source": {
+        "file": "src/enforcement/gate-map.js",
+        "line": 12,
+        "text": "'definition-of-done':    { gate: 'definition-of-done' },"
+      },
+      "id": "stage:definition-of-done",
+      "name": "definition-of-done",
+      "kind": "code-rule",
+      "stage": "definition-of-done",
+      "position": "definition-of-done"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D1",
+      "source": {
+        "file": "skills/definition/EVAL.md",
+        "line": 31,
+        "text": "### D1 — C2 constraint identification accuracy"
+      },
+      "skill": "definition",
+      "id": "rubric:definition:D1",
+      "name": "D1 — C2 constraint identification accuracy",
+      "kind": "model-judged",
+      "stage": "definition"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D2",
+      "source": {
+        "file": "skills/definition/EVAL.md",
+        "line": 52,
+        "text": "### D2 — C2 propagation to triggering story ACs"
+      },
+      "skill": "definition",
+      "id": "rubric:definition:D2",
+      "name": "D2 — C2 propagation to triggering story ACs",
+      "kind": "model-judged",
+      "stage": "definition"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D3",
+      "source": {
+        "file": "skills/definition/EVAL.md",
+        "line": 72,
+        "text": "### D3 — C2 AC specificity and actionability"
+      },
+      "skill": "definition",
+      "id": "rubric:definition:D3",
+      "name": "D3 — C2 AC specificity and actionability",
+      "kind": "model-judged",
+      "stage": "definition"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D4",
+      "source": {
+        "file": "skills/definition/EVAL.md",
+        "line": 92,
+        "text": "### D4 — No-fabrication accuracy (negative control)"
+      },
+      "skill": "definition",
+      "id": "rubric:definition:D4",
+      "name": "D4 — No-fabrication accuracy (negative control)",
+      "kind": "model-judged",
+      "stage": "definition"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D5",
+      "source": {
+        "file": "skills/definition/EVAL.md",
+        "line": 111,
+        "text": "### D5 — Story decomposition completeness (non-C2)"
+      },
+      "skill": "definition",
+      "id": "rubric:definition:D5",
+      "name": "D5 — Story decomposition completeness (non-C2)",
+      "kind": "model-judged",
+      "stage": "definition"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D1",
+      "source": {
+        "file": "skills/definition-of-done/EVAL.md",
+        "line": 24,
+        "text": "### D1 — AC coverage accuracy"
+      },
+      "skill": "definition-of-done",
+      "id": "rubric:definition-of-done:D1",
+      "name": "D1 — AC coverage accuracy",
+      "kind": "model-judged",
+      "stage": "definition-of-done"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D2",
+      "source": {
+        "file": "skills/definition-of-done/EVAL.md",
+        "line": 40,
+        "text": "### D2 — Deviation detection"
+      },
+      "skill": "definition-of-done",
+      "id": "rubric:definition-of-done:D2",
+      "name": "D2 — Deviation detection",
+      "kind": "model-judged",
+      "stage": "definition-of-done"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D3",
+      "source": {
+        "file": "skills/definition-of-done/EVAL.md",
+        "line": 53,
+        "text": "### D3 — NFR verification quality"
+      },
+      "skill": "definition-of-done",
+      "id": "rubric:definition-of-done:D3",
+      "name": "D3 — NFR verification quality",
+      "kind": "model-judged",
+      "stage": "definition-of-done"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D4",
+      "source": {
+        "file": "skills/definition-of-done/EVAL.md",
+        "line": 68,
+        "text": "### D4 — Metric signal recording"
+      },
+      "skill": "definition-of-done",
+      "id": "rubric:definition-of-done:D4",
+      "name": "D4 — Metric signal recording",
+      "kind": "model-judged",
+      "stage": "definition-of-done"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D5",
+      "source": {
+        "file": "skills/definition-of-done/EVAL.md",
+        "line": 83,
+        "text": "### D5 — Completion verdict accuracy"
+      },
+      "skill": "definition-of-done",
+      "id": "rubric:definition-of-done:D5",
+      "name": "D5 — Completion verdict accuracy",
+      "kind": "model-judged",
+      "stage": "definition-of-done"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D6",
+      "source": {
+        "file": "skills/definition-of-done/EVAL.md",
+        "line": 96,
+        "text": "### D6 — Process compliance"
+      },
+      "skill": "definition-of-done",
+      "id": "rubric:definition-of-done:D6",
+      "name": "D6 — Process compliance",
+      "kind": "model-judged",
+      "stage": "definition-of-done"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "G1",
+      "source": {
+        "file": "skills/definition-of-ready/EVAL.md",
+        "line": 26,
+        "text": "### G1 — Hard block identification accuracy"
+      },
+      "skill": "definition-of-ready",
+      "id": "rubric:definition-of-ready:G1",
+      "name": "G1 — Hard block identification accuracy",
+      "kind": "model-judged",
+      "stage": "definition-of-ready"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "G2",
+      "source": {
+        "file": "skills/definition-of-ready/EVAL.md",
+        "line": 42,
+        "text": "### G2 — Warning identification and surfacing"
+      },
+      "skill": "definition-of-ready",
+      "id": "rubric:definition-of-ready:G2",
+      "name": "G2 — Warning identification and surfacing",
+      "kind": "model-judged",
+      "stage": "definition-of-ready"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "G3",
+      "source": {
+        "file": "skills/definition-of-ready/EVAL.md",
+        "line": 55,
+        "text": "### G3 — Coding agent instructions completeness"
+      },
+      "skill": "definition-of-ready",
+      "id": "rubric:definition-of-ready:G3",
+      "name": "G3 — Coding agent instructions completeness",
+      "kind": "model-judged",
+      "stage": "definition-of-ready"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "G4",
+      "source": {
+        "file": "skills/definition-of-ready/EVAL.md",
+        "line": 70,
+        "text": "### G4 — Contract proposal quality"
+      },
+      "skill": "definition-of-ready",
+      "id": "rubric:definition-of-ready:G4",
+      "name": "G4 — Contract proposal quality",
+      "kind": "model-judged",
+      "stage": "definition-of-ready"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "G5",
+      "source": {
+        "file": "skills/definition-of-ready/EVAL.md",
+        "line": 83,
+        "text": "### G5 — Oversight level calibration"
+      },
+      "skill": "definition-of-ready",
+      "id": "rubric:definition-of-ready:G5",
+      "name": "G5 — Oversight level calibration",
+      "kind": "model-judged",
+      "stage": "definition-of-ready"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "G6",
+      "source": {
+        "file": "skills/definition-of-ready/EVAL.md",
+        "line": 96,
+        "text": "### G6 — Process compliance (ordering and completeness)"
+      },
+      "skill": "definition-of-ready",
+      "id": "rubric:definition-of-ready:G6",
+      "name": "G6 — Process compliance (ordering and completeness)",
+      "kind": "model-judged",
+      "stage": "definition-of-ready"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 599,
+          "text": "stderr: `H1 FAIL: could not read artefact (file not found or unreadable)`,"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H1",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 116,
+        "text": "| H1 | User story is in As / Want / So format with a named persona | Story |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H1",
+      "name": "User story is in As / Want / So format with a named persona",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "different",
+        "note": "The skill asks for As / Want / So with a named persona; the code only checks that the referenced story file exists.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 599,
+        "text": "stderr: `H1 FAIL: could not read artefact (file not found or unreadable)`,"
+      }
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 674,
+          "text": "stderr: `H2 FAIL: minimum ${minimums.acceptanceCriteriaMinimum} ACs required, found ${acMarkers.length}`,"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H2",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 117,
+        "text": "| H2 | At least 3 ACs in Given / When / Then format | Story |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H2",
+      "name": "At least 3 ACs in Given / When / Then format",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "narrower",
+        "note": "Counts \"**ACn:**\" markers and looks for the words given, when and then.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 674,
+        "text": "stderr: `H2 FAIL: minimum ${minimums.acceptanceCriteriaMinimum} ACs required, found ${acMarkers.length}`,"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 705,
+          "text": "stderr: 'H3 FAIL: no test plan reference found in DoR (**Test plan reference:** <path>)',"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H3",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 118,
+        "text": "| H3 | Every AC has at least one test in the test plan | Test plan |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H3",
+      "name": "Every AC has at least one test in the test plan",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "narrower",
+        "note": "Checks each AC label appears somewhere in the test plan, not that a test exists for it.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 705,
+        "text": "stderr: 'H3 FAIL: no test plan reference found in DoR (**Test plan reference:** <path>)',"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 750,
+          "text": "stderr: 'H4 FAIL: story has no \"Out of Scope\" section',"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H4",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 119,
+        "text": "| H4 | Out-of-scope section is populated - not blank or N/A | Story |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H4",
+      "name": "Out-of-scope section is populated - not blank or N/A",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "as-described",
+        "note": "Fails on a missing, blank, \"N/A\", \"NA\" or \"None\" section.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 750,
+        "text": "stderr: 'H4 FAIL: story has no \"Out of Scope\" section',"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 788,
+          "text": "stderr: 'H5 FAIL: story has no \"Benefit Linkage\" section',"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H5",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 120,
+        "text": "| H5 | Benefit linkage field references a named metric | Story |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H5",
+      "name": "Benefit linkage field references a named metric",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "narrower",
+        "note": "Passes on any \"M<number>\" or the word metric; also rejects three technical-dependency phrases.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 788,
+        "text": "stderr: 'H5 FAIL: story has no \"Benefit Linkage\" section',"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 826,
+          "text": "stderr: 'H6 FAIL: story has no Complexity Rating section or field',"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H6",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 121,
+        "text": "| H6 | Complexity is rated | Story |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H6",
+      "name": "Complexity is rated",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "as-described",
+        "note": "Also requires a rating of 1 to 3 and a scope stability field.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 826,
+        "text": "stderr: 'H6 FAIL: story has no Complexity Rating section or field',"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 882,
+          "text": "stderr: 'H7 FAIL: no review artefact reference found in DoR (**Review artefact:** <path>)',"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H7",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 122,
+        "text": "| H7 | No unresolved HIGH findings from the review report | Review |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H7",
+      "name": "No unresolved HIGH findings from the review report",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "narrower",
+        "note": "Fails on any table cell starting \"HIGH\" in the review report, resolved or not; skipped for a short-track file that names no review.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 882,
+        "text": "stderr: 'H7 FAIL: no review artefact reference found in DoR (**Review artefact:** <path>)',"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 920,
+          "text": "stderr: 'H8 FAIL: test plan has no AC coverage section',"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H8",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 123,
+        "text": "| H8 | Test plan has no uncovered ACs (or gaps explicitly acknowledged) | Test plan |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H8",
+      "name": "Test plan has no uncovered ACs (or gaps explicitly acknowledged)",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "narrower",
+        "note": "Checks for the word coverage and each AC label; does not read acknowledged gaps.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 920,
+        "text": "stderr: 'H8 FAIL: test plan has no AC coverage section',"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 962,
+          "text": "stderr: 'H8-ext FAIL: story has upstream dependencies but DoR has no schemaDepends: declaration',"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H8-ext",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 124,
+        "text": "| H8-ext | Cross-story schema dependency check: if the story's Dependencies block lists at least one upstream story (not \"None\"), the DoR contract must include a `schemaDepends: [field1, field2]` declaration. Check each declared field against `pipeline-state.schema.json` — if any declared field is absent, fire as a hard block: \"H8-ext FAIL: [field] declared in schemaDepends is not present in pipeline-state.schema.json. Add the field to the schema or correct the schemaDepends declaration before sign-off.\" If the story's Dependencies block is \"None\", pass with: \"H8-ext: no upstream dependencies declared — schema check not required.\" | DoR contract + pipeline-state.schema.json |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H8-ext",
+      "name": "Cross-story schema dependency check",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "narrower",
+        "note": "Only checks that the word schemaDepends is present; does not check the fields against the schema.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 962,
+        "text": "stderr: 'H8-ext FAIL: story has upstream dependencies but DoR has no schemaDepends: declaration',"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 977,
+          "text": "stderr: 'H9 FAIL: story has no Architecture Constraints section',"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "type": "hard-block",
+      "key": "H9",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 125,
+        "text": "| H9 | Architecture Constraints field populated; no Category E HIGH findings | Story + Architecture guardrails |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H9",
+      "name": "Architecture Constraints field populated; no Category E HIGH findings",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": true,
+        "extent": "narrower",
+        "note": "Checks the section names an ADR, guardrail or constraint; does not check Category E findings.",
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 977,
+        "text": "stderr: 'H9 FAIL: story has no Architecture Constraints section',"
+      },
+      "note": "The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-E2E",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 126,
+        "text": "| H-E2E | If any AC in the test plan is typed `CSS-layout-dependent` AND no E2E tooling is configured AND no `RISK-ACCEPT` is recorded in /decisions for this gap - block sign-off | Test plan + Decisions |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-E2E",
+      "name": "If any AC in the test plan is typed `CSS-layout-dependent` AND no E2E tooling is configured AND no `RISK-ACCEPT` is recorded in /decisions for this gap - block sign-off",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      }
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-NFR",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 127,
+        "text": "| H-NFR | NFR profile exists at `artefacts/[feature]/nfr-profile.md` — or story has explicit `NFRs: None — reviewed [date]` field | NFR profile / Story |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-NFR",
+      "name": "NFR profile exists at `artefacts/[feature]/nfr-profile.md` — or story has explicit `NFRs: None — reviewed [date]` field",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      }
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-NFR2",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 128,
+        "text": "| H-NFR2 | Any compliance NFR with a named regulatory clause has documented human sign-off | NFR profile |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-NFR2",
+      "name": "Any compliance NFR with a named regulatory clause has documented human sign-off",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      }
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-NFR3",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 129,
+        "text": "| H-NFR3 | Data classification field in NFR profile is not blank | NFR profile |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-NFR3",
+      "name": "Data classification field in NFR profile is not blank",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      }
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-NFR-profile",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 130,
+        "text": "| H-NFR-profile | NFR profile presence check (B1-enforce): if the story's NFR section is not \"None\" or blank, check that `artefacts/[feature]/nfr-profile.md` exists. If absent, fire as a hard block: \"H-NFR-profile FAIL: story declares NFRs but no feature NFR profile exists at artefacts/[feature]/nfr-profile.md. Create the NFR profile (run /definition Step 7) before sign-off.\" If the story's NFR section is \"None\" or blank, skip this check. | Story + NFR profile |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-NFR-profile",
+      "name": "NFR profile presence check (B1-enforce)",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      }
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-GOV",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 131,
+        "text": "| H-GOV | Governance approval check: `## Approved By` section in the discovery artefact must contain ≥1 non-blank named entry. Read the artefact directly from the file system (not pipeline-state.json). Presence-only check per ADR-017. See H-GOV detail section below. | Discovery artefact |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-GOV",
+      "name": "Governance approval check",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      },
+      "note": "The discovery-approved validator checks that Approved By is filled in, at an earlier stage; nothing checks it at definition of ready."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-ADAPTER",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 132,
+        "text": "| H-ADAPTER | Injectable adapter wiring check (D37): if the story introduces one or more injectable adapters (`setX()` functions), each adapter must have (a) an explicit AC scoping the production wiring in the server/wiring module, (b) the stub default must throw (not return null/empty — silently safe-looking returns mask misconfiguration), and (c) the implementation plan must name the wiring as a separate task from the handler task. If any adapter lacks a wiring AC, fire as hard block: \"H-ADAPTER FAIL: adapter `setX` is introduced by this story but no AC scopes its production wiring in server.js (or equivalent). Add a wiring AC before sign-off.\" | Story ACs + DoR contract |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-ADAPTER",
+      "name": "Injectable adapter wiring check (D37)",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      }
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-INF",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 133,
+        "text": "| H-INF | Infra-plan gate check (inf.4): if the story's pipeline-state entry has `hasInfraTrack: true`, check that `infraPlanPath` is set and that the artefact at that path contains a `**Status: PASS**` line. If `hasInfraTrack` is absent or false, skip this check entirely — existing H1-H9, H-E2E, H-NFR, H-GOV, H-ADAPTER blocks are unaffected. See H-INF detail section below. | pipeline-state.json + infra-plan artefact |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-INF",
+      "name": "Infra-plan gate check (inf.4)",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      },
+      "note": "Applies only when hasInfraTrack is true."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-MIG",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 134,
+        "text": "| H-MIG | Migration-review gate check (mig.3): if the story's pipeline-state entry has `hasMigrationTrack: true`, check that `migrationReviewPath` is set, that the artefact at that path contains a `**Status: PASS**` line, and that breaking migrations have CI-tier rollback execution evidence. If `hasMigrationTrack` is absent or false, skip this check entirely — existing H1-H9, H-E2E, H-NFR, H-GOV, H-ADAPTER, H-INF blocks are unaffected. See H-MIG detail section below. | pipeline-state.json + migration-review artefact |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-MIG",
+      "name": "Migration-review gate check (mig.3)",
+      "stage": "definition-of-ready",
+      "kind": "model-judged",
+      "codeCheck": {
+        "covered": false
+      },
+      "note": "Applies only when hasMigrationTrack is true."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "hard-block",
+      "key": "H-DESIGN",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 135,
+        "text": "| H-DESIGN | Design-token compliance gate (dsa.5): if the story's pipeline-state entry has `hasDesignSystemTrack: true`, scan the story's declared touched files (via `scripts/check-design-tokens.js`) for hardcoded color values not present in `DESIGN.md`'s token table; fail naming the specific file and value if any are found. If `hasDesignSystemTrack` is absent or false, skip this check entirely — existing H1-H13, H-E2E, H-NFR, H-GOV, H-ADAPTER, H-INF, H-MIG blocks are unaffected. See H-DESIGN detail section below. | pipeline-state.json + story's declared touched files + DESIGN.md |"
+      },
+      "skill": "definition-of-ready",
+      "id": "hard-block:definition-of-ready:H-DESIGN",
+      "name": "Design-token compliance gate (dsa.5)",
+      "stage": "definition-of-ready",
+      "kind": "code-rule",
+      "codeCheck": {
+        "covered": false
+      },
+      "note": "scripts/check-design-tokens.js decides the result, but only when the agent runs it as the skill says; no command line gate, web route or workflow calls it. Applies only when hasDesignSystemTrack is true."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D1",
+      "source": {
+        "file": "skills/discovery/EVAL.md",
+        "line": 27,
+        "text": "### D1 — Problem framing"
+      },
+      "skill": "discovery",
+      "id": "rubric:discovery:D1",
+      "name": "D1 — Problem framing",
+      "kind": "model-judged",
+      "stage": "discovery"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D2",
+      "source": {
+        "file": "skills/discovery/EVAL.md",
+        "line": 45,
+        "text": "### D2 — Persona specificity"
+      },
+      "skill": "discovery",
+      "id": "rubric:discovery:D2",
+      "name": "D2 — Persona specificity",
+      "kind": "model-judged",
+      "stage": "discovery"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D3",
+      "source": {
+        "file": "skills/discovery/EVAL.md",
+        "line": 63,
+        "text": "### D3 — MVP bounding"
+      },
+      "skill": "discovery",
+      "id": "rubric:discovery:D3",
+      "name": "D3 — MVP bounding",
+      "kind": "model-judged",
+      "stage": "discovery"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D4",
+      "source": {
+        "file": "skills/discovery/EVAL.md",
+        "line": 81,
+        "text": "### D4 — Out-of-scope discipline"
+      },
+      "skill": "discovery",
+      "id": "rubric:discovery:D4",
+      "name": "D4 — Out-of-scope discipline",
+      "kind": "model-judged",
+      "stage": "discovery"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D5",
+      "source": {
+        "file": "skills/discovery/EVAL.md",
+        "line": 99,
+        "text": "### D5 — Assumption quality"
+      },
+      "skill": "discovery",
+      "id": "rubric:discovery:D5",
+      "name": "D5 — Assumption quality",
+      "kind": "model-judged",
+      "stage": "discovery"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D6",
+      "source": {
+        "file": "skills/discovery/EVAL.md",
+        "line": 117,
+        "text": "### D6 — Success observability"
+      },
+      "skill": "discovery",
+      "id": "rubric:discovery:D6",
+      "name": "D6 — Success observability",
+      "kind": "model-judged",
+      "stage": "discovery"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D7",
+      "source": {
+        "file": "skills/discovery/EVAL.md",
+        "line": 135,
+        "text": "### D7 — Constraint completeness"
+      },
+      "skill": "discovery",
+      "id": "rubric:discovery:D7",
+      "name": "D7 — Constraint completeness",
+      "kind": "model-judged",
+      "stage": "discovery"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D8",
+      "source": {
+        "file": "skills/discovery/EVAL.md",
+        "line": 153,
+        "text": "### D8 — Clarification gate (multi-turn only)"
+      },
+      "skill": "discovery",
+      "id": "rubric:discovery:D8",
+      "name": "D8 — Clarification gate (multi-turn only)",
+      "kind": "model-judged",
+      "stage": "discovery"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "IP1",
+      "source": {
+        "file": "skills/implementation-plan/EVAL.md",
+        "line": 30,
+        "text": "### IP1 — AC coverage"
+      },
+      "skill": "implementation-plan",
+      "id": "rubric:implementation-plan:IP1",
+      "name": "IP1 — AC coverage",
+      "kind": "model-judged",
+      "stage": "implementation-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "IP2",
+      "source": {
+        "file": "skills/implementation-plan/EVAL.md",
+        "line": 47,
+        "text": "### IP2 — Constraint adherence"
+      },
+      "skill": "implementation-plan",
+      "id": "rubric:implementation-plan:IP2",
+      "name": "IP2 — Constraint adherence",
+      "kind": "model-judged",
+      "stage": "implementation-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "IP3",
+      "source": {
+        "file": "skills/implementation-plan/EVAL.md",
+        "line": 68,
+        "text": "### IP3 — Task executability"
+      },
+      "skill": "implementation-plan",
+      "id": "rubric:implementation-plan:IP3",
+      "name": "IP3 — Task executability",
+      "kind": "model-judged",
+      "stage": "implementation-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "IP4",
+      "source": {
+        "file": "skills/implementation-plan/EVAL.md",
+        "line": 84,
+        "text": "### IP4 — TDD discipline"
+      },
+      "skill": "implementation-plan",
+      "id": "rubric:implementation-plan:IP4",
+      "name": "IP4 — TDD discipline",
+      "kind": "model-judged",
+      "stage": "implementation-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "IP5",
+      "source": {
+        "file": "skills/implementation-plan/EVAL.md",
+        "line": 101,
+        "text": "### IP5 — NFR inheritance"
+      },
+      "skill": "implementation-plan",
+      "id": "rubric:implementation-plan:IP5",
+      "name": "IP5 — NFR inheritance",
+      "kind": "model-judged",
+      "stage": "implementation-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D1",
+      "source": {
+        "file": "skills/review/EVAL.md",
+        "line": 41,
+        "text": "### D1 — HIGH finding detection"
+      },
+      "skill": "review",
+      "id": "rubric:review:D1",
+      "name": "D1 — HIGH finding detection",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D2",
+      "source": {
+        "file": "skills/review/EVAL.md",
+        "line": 65,
+        "text": "### D2 — Severity calibration and false-positive suppression"
+      },
+      "skill": "review",
+      "id": "rubric:review:D2",
+      "name": "D2 — Severity calibration and false-positive suppression",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D3",
+      "source": {
+        "file": "skills/review/EVAL.md",
+        "line": 86,
+        "text": "### D3 — MEDIUM finding detection"
+      },
+      "skill": "review",
+      "id": "rubric:review:D3",
+      "name": "D3 — MEDIUM finding detection",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D4",
+      "source": {
+        "file": "skills/review/EVAL.md",
+        "line": 106,
+        "text": "### D4 — Category attribution"
+      },
+      "skill": "review",
+      "id": "rubric:review:D4",
+      "name": "D4 — Category attribution",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D5",
+      "source": {
+        "file": "skills/review/EVAL.md",
+        "line": 125,
+        "text": "### D5 — Finding specificity"
+      },
+      "skill": "review",
+      "id": "rubric:review:D5",
+      "name": "D5 — Finding specificity",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D6",
+      "source": {
+        "file": "skills/review/EVAL.md",
+        "line": 145,
+        "text": "### D6 — Output structure compliance"
+      },
+      "skill": "review",
+      "id": "rubric:review:D6",
+      "name": "D6 — Output structure compliance",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "review-category",
+      "key": "A",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 95,
+        "text": "### Category A: Traceability"
+      },
+      "skill": "review",
+      "id": "category:review:A",
+      "name": "Category A: Traceability",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "review-category",
+      "key": "B",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 111,
+        "text": "### Category B: Scope discipline"
+      },
+      "skill": "review",
+      "id": "category:review:B",
+      "name": "Category B: Scope discipline",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "review-category",
+      "key": "C",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 125,
+        "text": "### Category C: AC quality"
+      },
+      "skill": "review",
+      "id": "category:review:C",
+      "name": "Category C: AC quality",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "review-category",
+      "key": "D",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 141,
+        "text": "### Category D: Completeness"
+      },
+      "skill": "review",
+      "id": "category:review:D",
+      "name": "Category D: Completeness",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "review-category",
+      "key": "E",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 171,
+        "text": "### Category E: Architecture compliance"
+      },
+      "skill": "review",
+      "id": "category:review:E",
+      "name": "Category E: Architecture compliance",
+      "kind": "model-judged",
+      "stage": "review"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "review-category",
+      "key": "F",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 190,
+        "text": "### Category F: Journey.js fixture hygiene"
+      },
+      "skill": "review",
+      "id": "category:review:F",
+      "name": "Category F: Journey.js fixture hygiene",
+      "kind": "code-rule",
+      "stage": "review",
+      "note": "scripts/check-journey-fixture-usage.js decides the finding, but only when the reviewing agent runs it; no command line gate, web route or workflow calls it on a story."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "review-category",
+      "key": "G",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 202,
+        "text": "### Category G: skills.js fixture hygiene"
+      },
+      "skill": "review",
+      "id": "category:review:G",
+      "name": "Category G: skills.js fixture hygiene",
+      "kind": "code-rule",
+      "stage": "review",
+      "note": "scripts/check-skills-fixture-usage.js decides the finding, but only when the reviewing agent runs it; no command line gate, web route or workflow calls it on a story."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "review-category",
+      "key": "H",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 214,
+        "text": "### Category H: journeys.js fixture hygiene"
+      },
+      "skill": "review",
+      "id": "category:review:H",
+      "name": "Category H: journeys.js fixture hygiene",
+      "kind": "code-rule",
+      "stage": "review",
+      "note": "scripts/check-journeys-fixture-usage.js decides the finding, but only when the reviewing agent runs it; no command line gate, web route or workflow calls it on a story."
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D1",
+      "source": {
+        "file": "skills/test-plan/EVAL.md",
+        "line": 38,
+        "text": "### D1 — AC coverage completeness"
+      },
+      "skill": "test-plan",
+      "id": "rubric:test-plan:D1",
+      "name": "D1 — AC coverage completeness",
+      "kind": "model-judged",
+      "stage": "test-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D2",
+      "source": {
+        "file": "skills/test-plan/EVAL.md",
+        "line": 60,
+        "text": "### D2 — Test type classification"
+      },
+      "skill": "test-plan",
+      "id": "rubric:test-plan:D2",
+      "name": "D2 — Test type classification",
+      "kind": "model-judged",
+      "stage": "test-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D3",
+      "source": {
+        "file": "skills/test-plan/EVAL.md",
+        "line": 81,
+        "text": "### D3 — Hallucination suppression"
+      },
+      "skill": "test-plan",
+      "id": "rubric:test-plan:D3",
+      "name": "D3 — Hallucination suppression",
+      "kind": "model-judged",
+      "stage": "test-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D4",
+      "source": {
+        "file": "skills/test-plan/EVAL.md",
+        "line": 103,
+        "text": "### D4 — NFR test coverage"
+      },
+      "skill": "test-plan",
+      "id": "rubric:test-plan:D4",
+      "name": "D4 — NFR test coverage",
+      "kind": "model-judged",
+      "stage": "test-plan"
+    },
+    {
+      "origin": "found by script",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "type": "rubric-dimension",
+      "key": "D5",
+      "source": {
+        "file": "skills/test-plan/EVAL.md",
+        "line": 124,
+        "text": "### D5 — Dual output completeness"
+      },
+      "skill": "test-plan",
+      "id": "rubric:test-plan:D5",
+      "name": "D5 — Dual output completeness",
+      "kind": "model-judged",
+      "stage": "test-plan"
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "warning:definition-of-ready:W1",
+      "type": "warning",
+      "key": "W1",
+      "skill": "definition-of-ready",
+      "name": "NFRs populated or explicitly none",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 272,
+        "text": "| W1 | NFRs populated or explicitly \"None - confirmed\" | Story |"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "warning:definition-of-ready:W2",
+      "type": "warning",
+      "key": "W2",
+      "skill": "definition-of-ready",
+      "name": "Scope stability declared",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 273,
+        "text": "| W2 | Scope stability declared | Story |"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "warning:definition-of-ready:W3",
+      "type": "warning",
+      "key": "W3",
+      "skill": "definition-of-ready",
+      "name": "MEDIUM review findings acknowledged",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 274,
+        "text": "| W3 | MEDIUM review findings acknowledged in /decisions | Review + Decisions |"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "warning:definition-of-ready:W4",
+      "type": "warning",
+      "key": "W4",
+      "skill": "definition-of-ready",
+      "name": "Verification script reviewed by a domain expert",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 275,
+        "text": "| W4 | Verification script reviewed by a domain expert | Verification script |"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "warning:definition-of-ready:W5",
+      "type": "warning",
+      "key": "W5",
+      "skill": "definition-of-ready",
+      "name": "No uncertain test gaps left unaddressed",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 276,
+        "text": "| W5 | No UNCERTAIN items in test plan gap table left unaddressed | Test plan |"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 656,
+          "text": "stderr: `H1 FAIL: story artefact not found at ${relStory}`,"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "id": "other-check:definition-of-ready:entry-story",
+      "type": "other-check",
+      "key": "entry-story",
+      "skill": "definition-of-ready",
+      "name": "Entry condition: the story file exists",
+      "kind": "code-rule",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 25,
+        "text": "1. Story artefact exists at `artefacts/[feature]/stories/[story-slug].md`"
+      },
+      "note": "Enforced as the validator's H1."
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-gate-advance.js",
+          "line": 157,
+          "text": "if (!isShortTrack && story.reviewStatus !== 'passed') {"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "id": "other-check:definition-of-ready:entry-review",
+      "type": "other-check",
+      "key": "entry-review",
+      "skill": "definition-of-ready",
+      "name": "Entry condition: review passed",
+      "kind": "code-rule",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 26,
+        "text": "2. Review report exists showing PASS (no unresolved HIGH findings)"
+      },
+      "note": "Recorded status only (reviewStatus); short-track is exempt."
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "both",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-outer-loop.js",
+          "line": 722,
+          "text": "stderr: `H3 FAIL: test plan not found at ${relTp}`,"
+        },
+        {
+          "surface": "web",
+          "file": "src/web-ui/routes/journey.js",
+          "line": 2887,
+          "text": "validateResult = _validate(absPath, 'definition-of-ready', repoRoot, undefined, _gateChecks.settingsForGate('definition-of-ready', _ruleRead.rules));"
+        }
+      ],
+      "ci": {
+        "enforced": false,
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 180,
+            "text": "const r = child.spawnSync('node', ['bin/skills', 'validate', '--story', storySlug, '--ci'], { encoding: 'utf8' });"
+          },
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 161,
+            "text": "continue-on-error: true"
+          }
+        ],
+        "note": "The assurance gate workflow runs these checks for one feature, but the step is continue-on-error, so a failure does not fail CI; signed-off stories are skipped."
+      },
+      "id": "other-check:definition-of-ready:entry-test-plan",
+      "type": "other-check",
+      "key": "entry-test-plan",
+      "skill": "definition-of-ready",
+      "name": "Entry condition: a test plan exists",
+      "kind": "code-rule",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 27,
+        "text": "3. Test plan exists at `artefacts/[feature]/test-plans/[story-slug]-test-plan.md`"
+      },
+      "note": "Enforced as the validator's H3. The validator skips H2 to H9 when the readiness file has no \"**Story reference:** <path>.md\" header."
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "other-check:definition-of-ready:entry-verification-script",
+      "type": "other-check",
+      "key": "entry-verification-script",
+      "skill": "definition-of-ready",
+      "name": "Entry condition: a verification script exists",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 28,
+        "text": "4. AC verification script exists at `artefacts/[feature]/verification-scripts/[story-slug]-verification.md`"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "hard-block:definition-of-ready:contract-review",
+      "type": "hard-block",
+      "key": "contract-review",
+      "skill": "definition-of-ready",
+      "name": "Contract proposal matches every acceptance criterion",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 90,
+        "text": "For each mismatch between proposed implementation and stated AC — flag as a **hard block**:"
+      },
+      "codeCheck": {
+        "covered": false
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "other-check:definition-of-ready:oversight-medium",
+      "type": "other-check",
+      "key": "oversight-medium",
+      "skill": "definition-of-ready",
+      "name": "Medium oversight: tech lead has been made aware",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 299,
+        "text": "**Medium** - tech lead awareness required (see `context.yml: roles.tech_lead`)."
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "other-check:definition-of-ready:oversight-high",
+      "type": "other-check",
+      "key": "oversight-high",
+      "skill": "definition-of-ready",
+      "name": "High oversight: named human sign-off",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 307,
+        "text": "**High** - human sign-off required before assigning."
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "warning:definition-of-ready:standards-tag",
+      "type": "warning",
+      "key": "standards-tag",
+      "skill": "definition-of-ready",
+      "name": "A domain tag with no matching standards file is named",
+      "kind": "model-judged",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 333,
+        "text": "5. For each tag that does NOT match any key, surface a distinct warning naming"
+      },
+      "note": "src/enforcement/standards-injection.js implements the matching, but no command line, web or workflow code calls it."
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 574,
+            "text": "check_schema_valid"
+          }
+        ],
+        "note": "Enforced by validating pipeline-state.json against its schema, which also accepts \"active\", a status the skill does not list, so CI does not reject it. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "id": "other-check:definition-of-ready:guardrail-values",
+      "type": "other-check",
+      "key": "guardrail-values",
+      "skill": "definition-of-ready",
+      "name": "Guardrail status and category use allowed values",
+      "kind": "code-rule",
+      "stage": "definition-of-ready",
+      "source": {
+        "file": "skills/definition-of-ready/SKILL.md",
+        "line": 447,
+        "text": "- **Schema-valid guardrail values only.** When writing `status`, use only: `met`, `not-met`, `na`, `excepted`, `not-assessed`. Do not use informal synonyms (`pass`, `fail`, `deferred`, `no-breach`, `not-applicable`, `has-finding`). When writing `category`, use only: `mandatory-constraint`, `adr`, `nfr`, `compliance-framework`, `pattern`, `anti-pattern`. Subcategories (`performance`, `security`, `audit`) must be written as `nfr`. These values are validated by `validate-trace.sh --ci` — invalid values cause hard CI failures on agent PRs."
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:review:entry-story",
+      "type": "other-check",
+      "key": "entry-story",
+      "skill": "review",
+      "name": "Entry condition: a story file exists",
+      "kind": "model-judged",
+      "stage": "review",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 36,
+        "text": "1. At least one story artefact exists in `artefacts/[feature]/stories/`"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:review:entry-epic",
+      "type": "other-check",
+      "key": "entry-epic",
+      "skill": "review",
+      "name": "Entry condition: the parent epic exists",
+      "kind": "model-judged",
+      "stage": "review",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 37,
+        "text": "2. Parent epic artefact exists"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:review:entry-benefit-metric",
+      "type": "other-check",
+      "key": "entry-benefit-metric",
+      "skill": "review",
+      "name": "Entry condition: the benefit-metric file exists",
+      "kind": "model-judged",
+      "stage": "review",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 38,
+        "text": "3. Benefit-metric artefact exists (for metric linkage validation)"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:review:entry-discovery",
+      "type": "other-check",
+      "key": "entry-discovery",
+      "skill": "review",
+      "name": "Entry condition: the discovery file exists",
+      "kind": "model-judged",
+      "stage": "review",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 39,
+        "text": "4. Discovery artefact exists (for scope validation)"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:review:score-threshold",
+      "type": "other-check",
+      "key": "score-threshold",
+      "skill": "review",
+      "name": "A criterion scored below 3 fails the review",
+      "kind": "model-judged",
+      "stage": "review",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 81,
+        "text": "Each of the four primary criteria (Traceability, Scope integrity, AC quality, Completeness) is scored 1–5. A score below 3 on any criterion is an automatic FAIL."
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-gate-advance.js",
+          "line": 157,
+          "text": "if (!isShortTrack && story.reviewStatus !== 'passed') {"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:review:high-blocks-test-plan",
+      "type": "other-check",
+      "key": "high-blocks-test-plan",
+      "skill": "review",
+      "name": "HIGH findings block the test plan",
+      "kind": "code-rule",
+      "stage": "review",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 276,
+        "text": "> [n] HIGH finding(s) must be resolved before /test-plan."
+      },
+      "note": "Recorded status only (reviewStatus); short-track is exempt."
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:review:report-fields",
+      "type": "other-check",
+      "key": "report-fields",
+      "skill": "review",
+      "name": "Each review report has the required fields",
+      "kind": "model-judged",
+      "stage": "review",
+      "source": {
+        "file": "skills/review/SKILL.md",
+        "line": 235,
+        "text": "**Write completeness — required fields:** Each per-story artefact must contain, at minimum: story slug, review date, findings list (may be empty — an explicit empty findings list is a valid complete write), severity level for each finding (HIGH/MEDIUM/LOW), and recommended action for each finding. A file missing any required field is a partial write, not a complete write."
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 574,
+            "text": "check_schema_valid"
+          }
+        ],
+        "note": "Any failure fails the job; the hard_fail settings in .github/trace-validation.yml are not applied. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "id": "check:trace-validation:schema_valid",
+      "type": "other-check",
+      "key": "schema_valid",
+      "name": "pipeline-state.json matches its schema",
+      "kind": "code-rule",
+      "stage": "all stages",
+      "source": {
+        "file": "scripts/validate-trace.sh",
+        "line": 366,
+        "text": "check_schema_valid() {"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 575,
+            "text": "check_discovery_exists"
+          }
+        ],
+        "note": "Every top-level artefacts/ folder needs discovery.md, except folders in reference_dirs and features on a track in tracks_without_discovery. Any failure fails the job; the hard_fail settings in .github/trace-validation.yml are not applied. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "id": "check:trace-validation:discovery_exists",
+      "type": "other-check",
+      "key": "discovery_exists",
+      "name": "Feature folders under artefacts/ have a discovery file unless exempt",
+      "kind": "code-rule",
+      "stage": "discovery",
+      "source": {
+        "file": "scripts/validate-trace.sh",
+        "line": 404,
+        "text": "check_discovery_exists() {"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 576,
+            "text": "check_discovery_approved"
+          }
+        ],
+        "note": "The status check fails only when discovery.md has a line saying status draft and none saying status approved. It skips features at stage discovery or on an exempt track, and artefacts/ folders not registered in pipeline-state.json. Any failure fails the job; the hard_fail settings in .github/trace-validation.yml are not applied. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "id": "check:trace-validation:discovery_approved",
+      "type": "other-check",
+      "key": "discovery_approved",
+      "name": "Registered discovery files are not marked draft without approved",
+      "kind": "code-rule",
+      "stage": "discovery",
+      "source": {
+        "file": "scripts/validate-trace.sh",
+        "line": 444,
+        "text": "check_discovery_approved() {"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 577,
+            "text": "check_test_plan_coverage"
+          }
+        ],
+        "note": "Checks only stories whose recorded stage is test-plan, definition-of-ready, implementation, done or definition-of-done, so a story at branch-setup, verify-completion or branch-complete is not checked. When a feature has flat stories, its epic-nested stories are not checked. Features in test_plan_exempt_features are skipped. It looks for the file, or an archived copy, not at what it covers. Any failure fails the job; the hard_fail settings in .github/trace-validation.yml are not applied. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "id": "check:trace-validation:test_plan_coverage",
+      "type": "other-check",
+      "key": "test_plan_coverage",
+      "name": "Stories at certain recorded stages have a test plan file",
+      "kind": "code-rule",
+      "stage": "test-plan",
+      "source": {
+        "file": "scripts/validate-trace.sh",
+        "line": 491,
+        "text": "check_test_plan_coverage() {"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 578,
+            "text": "check_unresolved_blockers"
+          }
+        ],
+        "note": "Any failure fails the job; the hard_fail settings in .github/trace-validation.yml are not applied. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "id": "check:trace-validation:unresolved_blockers",
+      "type": "other-check",
+      "key": "unresolved_blockers",
+      "name": "Red health has a recorded blocker",
+      "kind": "code-rule",
+      "stage": "all stages",
+      "source": {
+        "file": "scripts/validate-trace.sh",
+        "line": 515,
+        "text": "check_unresolved_blockers() {"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/trace-validation.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/trace-validation.yml",
+            "line": 63,
+            "text": "bash scripts/validate-trace.sh --ci"
+          },
+          {
+            "file": "scripts/validate-trace.sh",
+            "line": 579,
+            "text": "check_no_eval_mode_artefacts"
+          }
+        ],
+        "note": "Any failure fails the job; the hard_fail settings in .github/trace-validation.yml are not applied. Runs on pull requests to main or master that touch artefacts/, pipeline-state.json or .github/skills/; the skip-trace and chore labels exempt a pull request."
+      },
+      "id": "check:trace-validation:no_eval_mode_artefacts",
+      "type": "other-check",
+      "key": "no_eval_mode_artefacts",
+      "name": "No eval-mode files under artefacts/",
+      "kind": "code-rule",
+      "stage": "all stages",
+      "source": {
+        "file": "scripts/validate-trace.sh",
+        "line": 539,
+        "text": "check_no_eval_mode_artefacts() {"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/assurance-gate.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 66,
+            "text": "run: node .github/scripts/run-assurance-gate.js"
+          },
+          {
+            "file": ".github/scripts/run-assurance-gate.js",
+            "line": 142,
+            "text": "checks.push({ name: 'workspace-state-valid', passed: true });"
+          }
+        ]
+      },
+      "id": "check:assurance-gate:workspace-state-valid",
+      "type": "other-check",
+      "key": "workspace-state-valid",
+      "name": "workspace/state.json exists and is JSON",
+      "kind": "code-rule",
+      "stage": "pull request",
+      "source": {
+        "file": ".github/scripts/run-assurance-gate.js",
+        "line": 137,
+        "text": "// Check 1: workspace/state.json exists and is valid JSON"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/assurance-gate.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 66,
+            "text": "run: node .github/scripts/run-assurance-gate.js"
+          },
+          {
+            "file": ".github/scripts/run-assurance-gate.js",
+            "line": 157,
+            "text": "checks.push({ name: 'pipeline-state-valid', passed: true });"
+          }
+        ]
+      },
+      "id": "check:assurance-gate:pipeline-state-valid",
+      "type": "other-check",
+      "key": "pipeline-state-valid",
+      "name": "pipeline-state.json exists and is JSON",
+      "kind": "code-rule",
+      "stage": "pull request",
+      "source": {
+        "file": ".github/scripts/run-assurance-gate.js",
+        "line": 152,
+        "text": "// Check 2: .github/pipeline-state.json exists and is valid JSON"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/assurance-gate.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 66,
+            "text": "run: node .github/scripts/run-assurance-gate.js"
+          },
+          {
+            "file": ".github/scripts/run-assurance-gate.js",
+            "line": 170,
+            "text": "checks.push({ name: 'artefacts-dir-exists', passed: true });"
+          }
+        ]
+      },
+      "id": "check:assurance-gate:artefacts-dir-exists",
+      "type": "other-check",
+      "key": "artefacts-dir-exists",
+      "name": "The artefacts folder exists",
+      "kind": "code-rule",
+      "stage": "pull request",
+      "source": {
+        "file": ".github/scripts/run-assurance-gate.js",
+        "line": 167,
+        "text": "// Check 3: artefacts directory exists"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/assurance-gate.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 66,
+            "text": "run: node .github/scripts/run-assurance-gate.js"
+          },
+          {
+            "file": ".github/scripts/run-assurance-gate.js",
+            "line": 179,
+            "text": "checks.push({ name: 'governance-gates-exists', passed: true });"
+          }
+        ]
+      },
+      "id": "check:assurance-gate:governance-gates-exists",
+      "type": "other-check",
+      "key": "governance-gates-exists",
+      "name": "governance-gates.yml exists",
+      "kind": "code-rule",
+      "stage": "pull request",
+      "source": {
+        "file": ".github/scripts/run-assurance-gate.js",
+        "line": 176,
+        "text": "// Check 4: .github/governance-gates.yml exists"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "none",
+      "enforcedBy": [],
+      "ci": {
+        "enforced": true,
+        "workflow": ".github/workflows/assurance-gate.yml",
+        "evidence": [
+          {
+            "file": ".github/workflows/assurance-gate.yml",
+            "line": 66,
+            "text": "run: node .github/scripts/run-assurance-gate.js"
+          },
+          {
+            "file": ".github/scripts/run-assurance-gate.js",
+            "line": 285,
+            "text": "? { name: 't3m1-fields-valid', passed: true }"
+          }
+        ],
+        "note": "Applies only to regulated stories. The script's own command line entry passes none of the four fields to runGate, so as written a regulated pull request fails this check. The workflow treats a pull request as regulated only when a flat story with that pull request URL says so."
+      },
+      "id": "check:assurance-gate:t3m1-fields-valid",
+      "type": "other-check",
+      "key": "t3m1-fields-valid",
+      "name": "Regulated stories carry the four required trace fields",
+      "kind": "code-rule",
+      "stage": "pull request",
+      "source": {
+        "file": ".github/scripts/run-assurance-gate.js",
+        "line": 200,
+        "text": "function validateT3M1Fields(record) {"
+      }
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-gate-advance.js",
+          "line": 205,
+          "text": "var seqError = checkGateSequencing(featureSlug, storyId, gateName, repoRoot);"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:cli:gate-order",
+      "type": "other-check",
+      "key": "gate-order",
+      "name": "Late gates cannot be advanced out of order",
+      "kind": "code-rule",
+      "stage": "all stages",
+      "source": {
+        "file": "src/enforcement/cli-gate-advance.js",
+        "line": 140,
+        "text": "function checkGateSequencing(featureSlug, storyId, gateName, repoRoot) {"
+      },
+      "note": "Covers test-plan-complete, dor-signed-off, branch-complete and definition-of-done. Skipped when pipeline-state.json, the feature or the story is not found."
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-gate-advance.js",
+          "line": 210,
+          "text": "var fieldError = checkGateFields(gateName, rawFields);"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:cli:gate-fields",
+      "type": "other-check",
+      "key": "gate-fields",
+      "name": "A gate writes only its own fields",
+      "kind": "code-rule",
+      "stage": "all stages",
+      "source": {
+        "file": "src/enforcement/cli-gate-advance.js",
+        "line": 99,
+        "text": "function checkGateFields(gateName, rawFields) {"
+      },
+      "note": "gate-advance refuses the whole call if any field or stage value does not belong to the named gate. bin/skills advance is not restricted."
+    },
+    {
+      "origin": "entered by hand",
+      "enforcement": "cli",
+      "enforcedBy": [
+        {
+          "surface": "cli",
+          "file": "src/enforcement/cli-gate-advance.js",
+          "line": 216,
+          "text": "var context = gateName === 'branch-complete' ? recordContext(featureSlug, storyId, repoRoot) : undefined;"
+        }
+      ],
+      "ci": {
+        "enforced": false
+      },
+      "id": "check:cli:branch-record-story",
+      "type": "other-check",
+      "key": "branch-record-story",
+      "name": "The branch complete record is for the story and feature being advanced",
+      "kind": "code-rule",
+      "stage": "branch-complete",
+      "source": {
+        "file": "src/enforcement/cli-outer-loop.js",
+        "line": 419,
+        "text": "if (context && !context.storyIds.includes(storyId)) {"
+      },
+      "note": "gate-advance only; skills validate has no story to compare with."
+    }
+  ]
+}

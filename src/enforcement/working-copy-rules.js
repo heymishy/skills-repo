@@ -42,18 +42,27 @@ function readRuleBytes(repoRoot) {
   }
 }
 
+// gac-s10c3b: the one place the bytes of a rule file are judged, whether they came from the working copy or from a base branch.
+// Returns { state: 'malformed', reason, hash } | { state: 'valid', settings, hash, rejections } where rejections is the
+// interpreter's own array (each { setting, given, floor, reason }, empty when none).
+function judgeRuleBytes(bytes) {
+  const platform = loadPlatformFloors();
+  const interpreted = interpretTenantRules(bytes, platform.floors, platform.platformModes);
+  if (interpreted.state === 'malformed' || !interpreted.settings) {
+    const notice = (interpreted.notices || [])[0];
+    return { state: 'malformed', reason: notice && notice.text ? notice.text : 'it could not be understood', hash: interpreted.hash };
+  }
+  return { state: 'valid', settings: interpreted.settings, hash: interpreted.hash, rejections: Array.isArray(interpreted.rejections) ? interpreted.rejections : [] };
+}
+
 // The working copy file's state: { state: 'none' } | { state: 'unreadable', cls } | { state: 'malformed', reason, hash } |
 // { state: 'valid', settings, hash }.
 function loadWorkingCopyRules(repoRoot) {
   const read = readRuleBytes(repoRoot);
   if (read.state !== 'bytes') return read;
-  const platform = loadPlatformFloors();
-  const interpreted = interpretTenantRules(read.bytes, platform.floors, platform.platformModes);
-  if (interpreted.state === 'malformed' || !interpreted.settings) {
-    const notice = (interpreted.notices || [])[0];
-    return { state: 'malformed', reason: notice && notice.text ? notice.text : 'it could not be understood', hash: interpreted.hash };
-  }
-  return { state: 'valid', settings: interpreted.settings, hash: interpreted.hash };
+  const judged = judgeRuleBytes(read.bytes);
+  if (judged.state !== 'valid') return judged;
+  return { state: 'valid', settings: judged.settings, hash: judged.hash };
 }
 
 // What the command line judges for this gate. Returns:
@@ -80,4 +89,4 @@ function thresholdRules(gateName, repoRoot) {
   return { settings: rules.settings, refusal: null, decorate: decorateWith([judgedLine(rules.hash), ADVISORY]) };
 }
 
-module.exports = { loadWorkingCopyRules, thresholdRules, THRESHOLD_GATES, RULE_FILE, ADVISORY, NO_FILE, judgedLine, unreadableMessage, malformedMessage };
+module.exports = { loadWorkingCopyRules, judgeRuleBytes, thresholdRules, THRESHOLD_GATES, RULE_FILE, ADVISORY, NO_FILE, judgedLine, unreadableMessage, malformedMessage };

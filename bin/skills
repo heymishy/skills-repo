@@ -21,10 +21,21 @@ if (subcommand === 'validate') {
     }
     const { checkHGates } = require('../src/enforcement/governance-package');
     const repoRoot = path.resolve(__dirname, '..');
-    require("../src/enforcement/base-rules-reader").wireBaseRulesReader(repoRoot);
+    // gac-s10c3b: the advisory report of the organisation's rules is built completely first, so a fault prints only one line;
+    // it never changes the exit code, which is always that of checkHGates.
+    let report = { stdout: '', stderr: '' };
+    try {
+      require("../src/enforcement/base-rules-reader").wireBaseRulesReader(repoRoot);
+      const { readBaseBranchFile } = require('../src/enforcement/base-rules-reader');
+      report = require('../src/enforcement/governance-package').reportOrganisationRules(storySlug, repoRoot, readBaseBranchFile);
+    } catch (_) {
+      report = { stdout: '', stderr: 'ADVISORY (organisation rules): the report could not be produced' };
+    }
     const result = checkHGates(storySlug, repoRoot);
     if (result.stdout) process.stdout.write(result.stdout + '\n');
     if (result.stderr) process.stderr.write(result.stderr + '\n');
+    if (report.stdout) process.stdout.write(report.stdout + '\n');
+    if (report.stderr) process.stderr.write(report.stderr + '\n');
     process.exit(result.exitCode);
   } else {
     // Original validate <artefact-path> <gate-name> mode
