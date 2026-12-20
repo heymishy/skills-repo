@@ -284,6 +284,16 @@ test('T15 a ref that starts with a dash is a usage error', () => {
   });
 });
 
+test('T15b a dash-leading ref is refused before any git call, in the module and in the script', () => {
+  const m = freshModule();
+  const rec = recorder();
+  assert.deepStrictEqual(m.readBaseFile('-x', RULES, '/r', rec.run), { outcome: 'ref-unavailable' });
+  assert.strictEqual(rec.calls.length, 0, 'no git call for a dash-leading ref');
+  const r = runScript(mkRepo({}), ['--ref', '-x']);
+  assert.strictEqual(r.code, 2);
+  assert.ok(/^usage:/.test(r.err), 'a usage line, not git output');
+});
+
 test('T16 an unresolvable ref (AC1)', () => {
   const repo = mkRepo({});
   assertSilentFail(runScript(repo, ['--ref', 'origin/no-such-branch']), 2);
