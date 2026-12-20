@@ -18,4 +18,7 @@ const UNREADABLE = {
 
 const MALFORMED_SENTENCE = 'Fix the file at governance/tenant-rules.json and commit it; it is read again automatically within 5 minutes (another server can take that long too), then confirm again.';
 
-module.exports = { UNREADABLE, MALFORMED_SENTENCE };
+// gac-s10b2b2: the one copy of the sentence the confirm refusal adds for the eight classes whose recovery is a refresh (the journey id's product id is a UUID).
+const REFRESH_SENTENCE = ' Or press refresh on the gates view for this product.';
+
+module.exports = { UNREADABLE, MALFORMED_SENTENCE, REFRESH_SENTENCE };

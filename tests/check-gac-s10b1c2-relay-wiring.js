@@ -37,6 +37,7 @@ const CHECK_LIST_PATH = path.join(root, 'governance/check-list.json');
 const TOKEN = 'tok-TOKEN-CANARY';
 const PRODUCT_ID = '11111111-1111-4111-8111-111111111111';
 const TAIL = ' The stage is already recorded as complete and its artefact committed; this refusal stops the move on to the next stage.';
+const REFRESH = ' Or press refresh on the gates view for this product.';
 const HEAD = 'Rule file governance/tenant-rules.json';
 const SENTENCES = {
   'repository-not-visible': 'Your sign-in cannot see this repository, or it is empty. Ask a repository owner to give you access, then confirm again.',
@@ -54,7 +55,8 @@ const ROWS = {
 };
 const MALFORMED_TEXT = '{"schemaVersion": 1, "FILE-TEXT-CANARY"';
 const VALID_TEXT = '{"schemaVersion":1,"thresholds":{"acceptanceCriteriaMinimum":4,"givenWhenThenMinimum":4}}';
-const expectedMessage = (row) => (row === 'malformed' ? HEAD + ' is malformed: not valid JSON. ' + SENTENCES.malformed + TAIL : HEAD + ': ' + SENTENCES[row] + TAIL);
+// gac-s10b2b2: all five rows of this harness are among the eight classes whose refusal ends with the refresh sentence.
+const expectedMessage = (row) => (row === 'malformed' ? HEAD + ' is malformed: not valid JSON. ' + SENTENCES.malformed + TAIL + REFRESH : HEAD + ': ' + SENTENCES[row] + TAIL + REFRESH);
 const DISCOVERY_PASS = ['# Discovery', '## Problem Statement', 'People cannot see what ran.', '## Who It Affects', 'Leads.', '## Why Now', 'The audit.',
   '## MVP Scope', 'A view.', '## Out of Scope', 'Switching checks to blocking.', '## Approved By', 'Hamish King, Platform Owner', ''].join('\n');
 
@@ -389,6 +391,7 @@ function runTests() {
       assert.strictEqual(r.body.error, ROWS[row].error);
       assert.strictEqual(r.body.reason, expectedMessage(row));
       assert.strictEqual(r.body.message, expectedMessage(row));
+      assert.strictEqual(r.body.refreshUrl, '/gates?product=' + PRODUCT_ID, 'the relay carries refreshUrl');
       assert.strictEqual(M.runCalls.length, 0, 'nothing was run or recorded');
       assert.strictEqual(boardMessageFn()(r.body), expectedMessage(row), 'the board would show the whole sentence');
     });
