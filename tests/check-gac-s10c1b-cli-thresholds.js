@@ -37,7 +37,7 @@ outerLoop.validate = function (p, g, r, c, s) {
   return result;
 };
 delete require.cache[require.resolve(path.join(ROOT, 'src/enforcement/cli-gate-advance.js'))];
-const { gateAdvance } = require(path.join(ROOT, 'src/enforcement/cli-gate-advance.js'));
+const { gateAdvance, stageDefaultFields } = require(path.join(ROOT, 'src/enforcement/cli-gate-advance.js'));
 const { advance } = require(path.join(ROOT, 'src/enforcement/cli-advance.js'));
 const { hashRuleText, interpretTenantRules } = require(path.join(ROOT, 'src/enforcement/tenant-rules.js'));
 const platformFloors = require(path.join(ROOT, 'src/enforcement/platform-floors.js'));
@@ -498,12 +498,13 @@ test('T59 site 3 replay, no file, every passing entry reaches advance and writes
   const before = fs.readFileSync(stateFile);
   let n = 0;
   await withReducedState(async () => {
-    const direct = advance(REPLAY_SLUG, 's', [], ROOT);
     for (const e of m) {
       const rows = [['dor-signed-off', e.dorPath, e.dorVerdict], ['definition-complete', e.storyPath, e.definitionCompleteVerdict]];
       for (const row of rows) {
         if (row[2].exitCode !== 0) continue;
         n += 1;
+        // gasb-s1: a passing gate with no fields now hands advance() the gate's own stage field
+        const direct = advance(REPLAY_SLUG, 's', stageDefaultFields(row[0], []), ROOT);
         const r = await gateAdvance(REPLAY_SLUG, 's', row[0], row[1], [], ROOT);
         assert.strictEqual(r.exitCode, direct.exitCode, row[1]);
         assert.strictEqual(stripLines(r.stderr), direct.stderr, row[1]);

@@ -1,3 +1,5 @@
+**Superseded 2026-12-22 by gac-s11a (check a proposed change to the rule file before opening a pull request) and gac-s11b (show proposed changes and who approved them, read from GitHub). Reason: the owner decided on 2026-12-21 that approval is a pull request on the organisation's own repository, with no approval system on the platform's side (decisions.md). Acceptance criteria 1, 3, 4 and 7 of this text described a platform approval flow and no longer apply; criteria 2, 5 and 6 are carried by gac-s11a; the audit need is carried by GitHub's own record plus the hash recorded with every result. The text below is kept for history only and is not to be built.**
+
 ## Story: Edit a code-rule threshold with a named approver
 
 **Story ID:** gac-s11

@@ -53941,7 +53941,8 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:09:19.816Z"
+              "updatedAt": "2026-12-21T18:15:56.780Z",
+              "blocker": "Superseded 2026-12-22 by gac-s11a and gac-s11b (redefined on approval by pull request on the organisation's own repository; see the stories and decisions.md)."
             },
             {
               "id": "gac-s12",
@@ -53956,12 +53957,22 @@
             {
               "id": "gac-s13",
               "slug": "gac-s13",
-              "name": "Declare an organisation's CI checks and show them on the diagram",
-              "stage": "review",
+              "name": "Declare an organisation's CI checks and show them in the gates view",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-21T18:42:11.622Z",
+              "acTotal": 10,
+              "hasDesignSystemTrack": "true",
+              "testPlan": {
+                "status": "written",
+                "totalTests": 40,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s13-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s13-verification.md",
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s14",
@@ -53981,9 +53992,10 @@
               "health": "green",
               "acTotal": 6,
               "acVerified": 0,
-              "updatedAt": "2026-12-17T20:41:15.081Z",
+              "updatedAt": "2026-12-21T18:15:56.473Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "blocker": "Superseded 2026-12-22 by gac-s18a to gac-s18e (split on the accepted version 2 rule file format; see the stories, the spike and decisions.md)."
             },
             {
               "id": "gac-s19",
@@ -54474,6 +54486,124 @@
               },
               "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s20-verification.md",
               "dorStatus": "signed-off"
+            },
+            {
+              "id": "gac-s18a",
+              "slug": "gac-s18a",
+              "name": "Read version 2 of an organisation's rule file: added checks and declared continuous integration checks",
+              "stage": "definition-of-ready",
+              "health": "green",
+              "acTotal": 11,
+              "updatedAt": "2026-12-21T18:42:10.591Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 69,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18a-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18a-verification.md",
+              "dorStatus": "signed-off"
+            },
+            {
+              "id": "gac-s18b",
+              "slug": "gac-s18b",
+              "name": "Judge an added check with one of four fixed check types, and reserve the identifier prefix so no platform check can be shadowed",
+              "stage": "definition-of-ready",
+              "health": "green",
+              "acTotal": 11,
+              "updatedAt": "2026-12-21T18:42:10.940Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 62,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18b-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18b-verification.md",
+              "dorStatus": "signed-off"
+            },
+            {
+              "id": "gac-s18c",
+              "slug": "gac-s18c",
+              "name": "Run an organisation's added checks when a stage is confirmed on the web, record each result, and refuse the move on when a blocking one fails",
+              "stage": "definition-of-ready",
+              "health": "green",
+              "acTotal": 11,
+              "updatedAt": "2026-12-21T18:42:11.255Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 57,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18c-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18c-verification.md",
+              "dorStatus": "signed-off"
+            },
+            {
+              "id": "gac-s18d",
+              "slug": "gac-s18d",
+              "name": "Show the checks an organisation has added in the gates view, labelled as the organisation's and apart from the platform's",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 8,
+              "updatedAt": "2026-12-21T18:15:46.472Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true
+            },
+            {
+              "id": "gac-s18e",
+              "slug": "gac-s18e",
+              "name": "Print an organisation's added checks as advisory lines on the command line and in continuous integration",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 6,
+              "updatedAt": "2026-12-21T18:15:46.482Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false
+            },
+            {
+              "id": "gac-s11a",
+              "slug": "gac-s11a",
+              "name": "Check a proposed change to the organisation's rule file before opening a pull request",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 9,
+              "updatedAt": "2026-12-21T18:15:46.497Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0
+            },
+            {
+              "id": "gac-s11b",
+              "slug": "gac-s11b",
+              "name": "Show proposed changes to the rule file and who approved them, read from GitHub",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 10,
+              "updatedAt": "2026-12-21T18:15:46.499Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0
             }
           ]
         },

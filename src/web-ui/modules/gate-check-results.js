@@ -164,6 +164,21 @@ function pgStore(pool) {
       if (!row) return null;
       return { hash: row.rule_file_hash, recordedAt: row.recorded_at instanceof Date ? row.recorded_at.toISOString() : new Date(row.recorded_at).toISOString() };
     },
+    // gac-s20: one page of the organisation's features (one SELECT, tenant first, bound LIMIT and OFFSET), and one page of one feature's rows.
+    // The driver returns recorded times as date values and COUNT(*) as text; the page that shows them handles both.
+    featureSummaries: async (tenantId, limit, offset) => {
+      const res = await pool.query(
+        'SELECT tenant_id, feature_slug, COUNT(*) AS result_count, MAX(recorded_at) AS last_recorded_at FROM gate_check_results WHERE tenant_id = $1 ' +
+        'GROUP BY tenant_id, feature_slug ORDER BY last_recorded_at DESC, feature_slug LIMIT $2 OFFSET $3',
+        [tenantId, limit, offset]);
+      return res.rows;
+    },
+    selectPage: async (tenantId, featureSlug, limit, offset) => {
+      const res = await pool.query(
+        'SELECT ' + COLUMNS.join(', ') + ' FROM gate_check_results WHERE tenant_id = $1 AND feature_slug = $2 ORDER BY recorded_at DESC, check_id, id LIMIT $3 OFFSET $4',
+        [tenantId, featureSlug, limit, offset]);
+      return res.rows;
+    },
   };
 }
 
@@ -253,6 +268,24 @@ async function readResults(query) {
 async function latestRuleFileHash(tenantId, productId) {
   if (!_store || typeof _store.latestRuleFileHash !== 'function') _unwired();
   return _store.latestRuleFileHash(tenantId, productId);
+}
+
+// gac-s20: one page of the tenant's features, most recent result first: [{ tenant_id, feature_slug, result_count, last_recorded_at }].
+// `limit` and `offset` are the caller's (the page reads one more row than it shows). A row of another tenant is dropped. A store without
+// the method is a wiring fault and throws, never a silent empty list.
+async function listFeatureSummaries(tenantId, page) {
+  if (!_store || typeof _store.featureSummaries !== 'function') _unwired();
+  if (!tenantId) throw new Error('A tenant is required to read results.');
+  const rows = await _store.featureSummaries(tenantId, page.limit, page.offset);
+  return rows.filter((r) => r.tenant_id === tenantId);
+}
+
+// gac-s20: one page of one feature's rows, newest first, for this tenant only.
+async function readResultsPage(tenantId, featureSlug, page) {
+  if (!_store || typeof _store.selectPage !== 'function') _unwired();
+  if (!tenantId) throw new Error('A tenant is required to read results.');
+  const rows = await _store.selectPage(tenantId, featureSlug, page.limit, page.offset);
+  return rows.filter((r) => r.tenant_id === tenantId);
 }
 
 // ── Running a stage's checks and recording them ──────────────────────────────
@@ -399,6 +432,6 @@ function noticeFor(session, journeyId) {
 module.exports = {
   STAGE_GATES, THRESHOLD_GATES, settingsForGate, thresholdSentence, readCheckModes, setModesPath, ruleVersion, ruleVersionOf,
   setStore, isWired, migrateGateCheckResultsSchema, wireGateCheckResults,
-  buildRows, saveResults, readResults, latestRuleFileHash, runAndRecord,
+  buildRows, saveResults, readResults, latestRuleFileHash, listFeatureSummaries, readResultsPage, runAndRecord,
   needsNotice, renderGateNotice, holdRedirectForNotice, noticeData, noticeFor, noticePath, safeNext,
 };
