@@ -6,7 +6,7 @@
 // resolvedRules object every later story uses. Every way the read can fail is named; nothing fails open for a repository
 // that is configured but unreadable, or a file that is malformed. Nothing sensitive (token, path, file text) is logged.
 
-const { interpretTenantRules } = require('../../enforcement/tenant-rules');
+const { interpretTenantRules, normaliseRuleText, MAX_RULE_TEXT_BYTES } = require('../../enforcement/tenant-rules');
 const { loadPlatformFloors } = require('../../enforcement/platform-floors');
 const { getProductRepoForTenant } = require('./product-repo');
 const { getDbPool } = require('../adapters/export-data-source');
@@ -21,7 +21,7 @@ function defaultLog(event) {
   try { console.log(JSON.stringify(event)); } catch (_) { /* a log failure never changes a resolution */ }
 }
 
-// The thirteen fields, always. `kind` fills the state-specific ones; the rest are the stated empty values.
+// The fourteen fields, always. `kind` fills the state-specific ones; the rest are the stated empty values.
 function build(platform, state, fields) {
   const f = fields || {};
   return {
@@ -37,7 +37,9 @@ function build(platform, state, fields) {
     notices: (platform.notices || []).concat(f.notices || []),
     note: f.note === undefined ? null : f.note,
     readAt: f.readAt === undefined ? null : f.readAt,
-    appliedToVerdict: false
+    appliedToVerdict: false,
+    // gac-s19: the file's text as the hash was taken of it; a string only for `file` and for `malformed` within the size limit.
+    text: f.text === undefined ? null : f.text
   };
 }
 
@@ -118,12 +120,14 @@ async function run(input, meta) {
     } catch (_) {
       return refuse('fetch-failed');
     }
+    const shown = normaliseRuleText(result.text);
+    const text = shown.bytes <= MAX_RULE_TEXT_BYTES ? shown.text : null;
     if (out.state === 'malformed') {
-      return build(platform, 'malformed', { reason: out.notices[0] && out.notices[0].text, hash: out.hash, readAt });
+      return build(platform, 'malformed', { reason: out.notices[0] && out.notices[0].text, hash: out.hash, readAt, text });
     }
     return build(platform, 'file', {
       settings: out.settings, rejections: out.rejections, notRecognised: out.notRecognised, notices: out.notices,
-      hash: out.hash, schemaVersion: out.schemaVersion, note: out.note, readAt
+      hash: out.hash, schemaVersion: out.schemaVersion, note: out.note, readAt, text
     });
   }
   return refuse('fetch-failed');

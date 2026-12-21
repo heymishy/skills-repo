@@ -8,6 +8,7 @@
 // file, a hash or a recorded time is escaped. It reads no request data of any kind.
 
 const { escHtml } = require('../utils/html-shell');
+const { renderRuleText, RULE_TEXT_CSS } = require('./gates-rule-text');
 
 const STAGES = ['discovery', 'benefit-metric', 'definition', 'test-plan', 'definition-of-ready'];
 const ROWS = [
@@ -51,6 +52,7 @@ const SETTINGS_CSS = [
   '.gv .gv-settings th,.gv .gv-settings td{border:0;padding:2px 0}',
   '.gv .gv-settings td>span:first-child{font-weight:600;color:var(--ink-2)}',
   '}',
+  RULE_TEXT_CSS,
 ].join('\n');
 
 const str = (v) => (v === undefined || v === null ? '' : String(v));
@@ -169,6 +171,7 @@ function buildSettingsView(args) {
     renderLead(resolved, usable) +
     renderTable(a.platform, settings) +
     (usable ? renderHighMinimums(settings) + renderRejections(resolved) + renderNotRecognised(resolved) + renderNote(resolved) : '') +
+    renderRuleText(resolved) +
     renderHashLine(resolved, a.hashRow, a.hashError === true) +
     '<p class="gv-ci-note">' + escHtml(CI_NOTE) + '</p></div>';
 }

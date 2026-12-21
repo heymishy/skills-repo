@@ -22,4 +22,10 @@ Run before any source change, with NODE_PATH set to the main node_modules:
 - `tests/check-gac-s10b1a-resolve-tenant-rules.js` (amended field list): 49 passed, 7 failed, 56 tests (every failure is the fourteenth field).
 - `tests/e2e/gac-s19-rule-text-view.spec.js`: not run red (it fails by construction until the module exists; its first real run is after the build).
 
-## Results (filled in at the end)
+## Results
+
+- `tests/check-gac-s19-rule-text.js`: 40 passed, 0 failed (about 0.5 seconds).
+- `tests/e2e/gac-s19-rule-text-view.spec.js`: 5 passed (6.3 seconds), real Chromium via Playwright from the worktree with the main node_modules and NODE_ENV=test, on Windows only (not run on Linux or in CI).
+- Neighbours all passed: gac-s10a1, s10b1a (56), s10b1b (80), s10b1c1, s10b1c2, s10b2a, s10b2b1 (about 55 seconds, as before), s10b2b2, s10c1a, s10c1b, s10c2, s10c3a, s10c3b, s10c4a, s10c4b, gac-s2, gac-s3, gac-s1, gac-s21, lpw-s2 capability matrix, scripts/check-gate-list.js.
+- `scripts/check-design-tokens.js --base origin/master` on gates-rule-text.js and gates-settings.js: PASS.
+- Deviations: the exported normaliser is `normaliseRuleText(text)` returning `{ text, bytes }`, and `MAX_RULE_TEXT_BYTES` is also exported from `src/enforcement/tenant-rules.js` (named in no artefact). The schema, hash and read time lines sit inside the details element above the pre.

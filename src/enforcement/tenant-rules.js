@@ -265,4 +265,12 @@ function interpretTenantRules(text, floors, platformModes) {
   return applyFile(parsed, floors, modes, hash);
 }
 
-module.exports = { interpretTenantRules, hashRuleText };
+// gac-s19: the text the hash was taken of, for display. The same normaliser (byte order mark removed, CRLF turned into LF), then decoded
+// as UTF-8 without throwing (an invalid byte becomes the replacement character). `bytes` is the normalised byte length, so a caller can
+// apply the size limit the format sets. No rule is interpreted here.
+function normaliseRuleText(text) {
+  const bytes = normalise(toBytes(text));
+  return { text: new TextDecoder('utf-8', { fatal: false, ignoreBOM: true }).decode(bytes), bytes: bytes.length };
+}
+
+module.exports = { interpretTenantRules, hashRuleText, normaliseRuleText, MAX_RULE_TEXT_BYTES: MAX_BYTES };
