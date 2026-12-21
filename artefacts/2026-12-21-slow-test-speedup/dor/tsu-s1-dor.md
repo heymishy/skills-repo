@@ -33,7 +33,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: The command line threshold test file runs well inside the suite time limit — artefacts/2026-12-21-slow-test-speedup/stories/tsu-s1.md
 Test plan: artefacts/2026-12-21-slow-test-speedup/test-plans/tsu-s1-test-plan.md
 
@@ -58,6 +58,6 @@ Oversight level: Low
 
 **Oversight level:** Low (it changes one test file and no behaviour of the product)
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** not signed off. Proceed: awaiting sign-off.
+**Signed off by:** Hamish King, as engineering lead, 2026-12-21. Given in conversation as "Yes" to "should C1 stay as proposed (definition-of-done only), or be widened to all seven gates with the spellings pinned from the state file, and do you sign off all three stories to be built?" (the three stories were gasb-s1, tsu-s1 and gac-s21), asked after the sign-off question for tsu-s1 had been put with a recommended answer to each of its items C1 to C5. The "Yes" is recorded as the sign-off of tsu-s1 on those recommended answers (C1 nested suites off by default behind GAC_NESTED_CHECKS=1; C2 replays read a reduced state through a temporary read intercept, guarded; C3 keep the 30 second target; C4 time the next slow files on Windows first; C5 one draft pull request); the owner did not answer C1 to C5 separately.
 
 Question for the owner: As engineering lead, do you sign off tsu-s1 to be built?

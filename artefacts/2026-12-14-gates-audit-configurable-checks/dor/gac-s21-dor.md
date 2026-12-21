@@ -43,7 +43,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Make runAndRecord refuse to run when a checked stage is given no rules - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s21.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s21-test-plan.md
 Merge first: nothing outstanding (gac-s10b2a, gac-s10b1c1 and gac-s10c2 are merged; remote master d8eb0b51a, checked 2026-12-21). Pull master before creating the worktree.
@@ -69,8 +69,8 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not signed off. Proceed: awaiting sign-off.
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-21. Given in conversation as "Yes" to "should C1 stay as proposed (definition-of-done only), or be widened to all seven gates with the spellings pinned from the state file, and do you sign off all three stories to be built?" (the three stories were gasb-s1, tsu-s1 and gac-s21). The "Yes" is recorded as the sign-off of gac-s21. Items E1 to E5 of reference/gac-s21-owner-confirmations.md were presented with a recommendation each and the owner did not answer them separately: the contract's default scope, which follows those recommendations, applies.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s21 to be built?
 
