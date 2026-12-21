@@ -649,6 +649,87 @@ test('T53 AC11 ten added checks over a 1 MB artefact add little time (hang guard
   assert.ok(withMs - withoutMs < 1000, 'added ' + (withMs - withoutMs) + ' ms');
 });
 
+// -- Independent review additions (mutation survivors) -----------------------
+// A fresh copy of the results module whose judge is replaced, so the calls to it can be counted and ordered. The original cache entry is put back.
+function withSpiedJudge(replacement, fn) {
+  const addedPath = require.resolve(path.join(root, 'src/enforcement/added-checks.js'));
+  const addedMod = require(addedPath);
+  const origJudge = addedMod.evaluateAddedChecks;
+  const key = require.resolve(RESULTS_PATH);
+  const origEntry = require.cache[key];
+  const calls = [];
+  addedMod.evaluateAddedChecks = function () { calls.push(Array.prototype.slice.call(arguments)); return replacement.apply(null, arguments); };
+  delete require.cache[key];
+  let fresh;
+  try { fresh = require(RESULTS_PATH); } finally { addedMod.evaluateAddedChecks = origJudge; }
+  return Promise.resolve(fn(fresh, calls)).finally(() => { require.cache[key] = origEntry; });
+}
+test('T58 review: the judge is called once per stage with all the stage entries, after the platform validator', async () => {
+  const rules = rulesFromText(v2([PASSING('discovery', 'aa-one'), PASSING('discovery', 'bb-two'), FAILING('discovery', 'cc-three', 'warn')]));
+  const order = [];
+  await withSpiedJudge((text, stage, entries) => { order.push('judge'); return realJudge(text, stage, entries); }, async (fresh, calls) => {
+    const store = recordingStore();
+    fresh.setStore(store);
+    const abs = path.join(tmpRoot, writeFile('spy-' + (++seq) + '.md', PASS.discovery));
+    await fresh.runAndRecord({ stage: 'discovery', absPath: abs, repoRoot: tmpRoot, validate: () => { order.push('validate'); return { exitCode: 0, checks: [{ name: 'p1', result: 'pass', detail: '' }] }; }, rules, tenantId: 't1', featureSlug: 'f', storyId: 's1', actor: 'alice' });
+    assert.strictEqual(calls.length, 1, 'one call for three entries');
+    assert.deepStrictEqual(calls[0][2].map((e) => e.name), ['aa-one', 'bb-two', 'cc-three']);
+    assert.deepStrictEqual(order, ['validate', 'judge']);
+    assert.strictEqual(store.inserts.length, 1);
+  });
+});
+const realJudge = require(path.join(root, 'src/enforcement/added-checks.js')).evaluateAddedChecks;
+test('T59 review: a judge that throws gives not-run rows, never a failure and never a refusal, even for a block check', async () => {
+  const rules = rulesFromText(v2([FAILING('discovery', 'aa-one', 'block'), PASSING('discovery', 'bb-two', 'block')]));
+  await withSpiedJudge(() => { throw new Error('judge fault'); }, async (fresh) => {
+    const store = recordingStore();
+    fresh.setStore(store);
+    const abs = path.join(tmpRoot, writeFile('throw-' + (++seq) + '.md', PASS.discovery));
+    const outcome = await fresh.runAndRecord({ stage: 'discovery', absPath: abs, repoRoot: tmpRoot, validate: stubValidate(), rules, tenantId: 't1', featureSlug: 'f', storyId: 's1', actor: 'alice' });
+    const rows = [].concat.apply([], store.inserts).filter((r) => /^org-check:/.test(r.check_id));
+    assert.deepStrictEqual(rows.map((r) => [r.check_id, r.result, r.mode]), [['org-check:aa-one', 'not-run', 'block'], ['org-check:bb-two', 'not-run', 'block']]);
+    assert.deepStrictEqual(outcome.orgFailed, []);
+    assert.strictEqual(fresh.orgRefuses(outcome, 'discovery'), false);
+    assert.ok(/not judged/.test(fresh.renderGateNotice(outcome, '/x')), 'the notice says not judged');
+  });
+});
+test('T60 review: an unreadable artefact gives not-run rows only for the entries of this stage, each with its own mode', async () => {
+  const rules = rulesFromText(v2([FAILING('discovery', 'aa-one', 'block'), FAILING('definition', 'bb-other', 'block')]));
+  const d = await direct({ rules, absPath: path.join(tmpRoot, 'no-such-dir', 'gone.md') });
+  assert.deepStrictEqual(orgRows(d.rows).map((r) => [r.check_id, r.result, r.mode]), [['org-check:aa-one', 'not-run', 'block']]);
+  assert.strictEqual(d.outcome.orgBlocking.length, 0);
+});
+test('T61 review: rules in any state but file never run an added check, whatever lists they hold', async () => {
+  const rules = rulesFromText(v2([FAILING('discovery', 'aa-one', 'block')]));
+  rules.state = 'malformed';
+  const d = await direct({ rules });
+  assert.deepStrictEqual(orgRows(d.rows), []);
+  assert.deepStrictEqual(d.outcome.orgBlocking, []);
+});
+test('T62 review: an entry with no mode is a warning, and a very long message is cut in the notice and in the refusal', async () => {
+  const rules = rulesFromText(v2([FAILING('discovery', 'aa-one')]));
+  delete rules.addedChecks[0].mode;
+  rules.addedChecks.push({ name: 'bb-long', stage: 'discovery', type: 'text-present', text: 'ZZ-ABSENT', mode: 'block', message: 'x'.repeat(2000) });
+  const d = await direct({ rules });
+  const one = d.outcome.orgFailed.find((c) => c.name === 'aa-one');
+  assert.strictEqual(one.mode, 'warn');
+  assert.deepStrictEqual(d.outcome.orgBlocking.map((c) => c.name), ['bb-long']);
+  const notice = results.renderGateNotice(d.outcome, '/x');
+  assert.ok(notice.indexOf('x'.repeat(501)) === -1 && notice.indexOf('x'.repeat(500)) !== -1, 'notice cut to 500');
+  const res = makeRes();
+  await results.sendOrgRefusal({ headers: { accept: 'application/json' } }, res, d.outcome, async () => '');
+  const body = JSON.parse(res._text);
+  assert.ok(body.checks[0].message.length === 500);
+  assert.ok(body.detail.indexOf('x'.repeat(501)) === -1);
+});
+test('T63 review: at the definition of ready, platform and block added checks both failing sends the platform refusal and still saves the added failure', async () => {
+  const r = await confirmWeb({ stage: 'definition-of-ready', validate: () => ({ exitCode: 1, stderr: 'H2 FAIL: stub platform failure', checks: [{ name: 'H2', result: 'fail', detail: 'stub platform failure' }] }), read: fileOut(v2([FAILING('definition-of-ready', 'must-have', 'block', 'Add it')])), accept: 'application/json' });
+  assert.strictEqual(r.status, 422, r.text);
+  assert.ok(r.body.source === undefined && r.body.exitCode !== undefined, 'the platform refusal shape: ' + r.text);
+  assert.ok(r.body.detail.indexOf('must-have') === -1);
+  assert.ok(orgRows(r.rows).some((x) => x.result === 'fail' && x.mode === 'block'), 'the added failure is saved');
+});
+
 // -- Hygiene -------------------------------------------------------------------
 test('T54 the check list stays true after the journey.js edit', () => {
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/check-gate-list.js')], { cwd: root, encoding: 'utf8' });
