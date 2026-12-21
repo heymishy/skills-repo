@@ -359,6 +359,12 @@
       "reason": "gac-s3: passes on Windows against the real check list, 11 of 11. Not yet run on Linux or in CI. Non-blocking; moving it to the core is the operator's call."
     },
     {
+      "file": "tests/e2e/gac-s5a-work-status.spec.js",
+      "capability": "diagrams",
+      "lane": "extended",
+      "reason": "gac-s5a: geometry and text checks of the work status page at 390, 767, 768, 769 and 1100 pixels, rendered from the real render function with made-up states. Not yet run on Linux or in CI. Non-blocking; moving it to the core is the operator's call."
+    },
+    {
       "file": "tests/e2e/ic-s2-canvas-drag-position.spec.js",
       "capability": "journey-canvas",
       "lane": "core"
