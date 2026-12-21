@@ -26,8 +26,8 @@
 
 ## Red record
 
-(filled in after the first failing run)
+First run of tests/check-gac-s8a-eval-refresh.js before any source file existed (committed as the red commit): 24 tests in the file (T1 to T22, N3, and one combined N1 and N2 check), 1 passed (the network and timing check, which holds vacuously) and 23 failed because the modules and script did not exist.
 
 ## Green record
 
-(filled in after implementation)
+tests/check-gac-s8a-eval-refresh.js: 24 passed, 0 failed, about 5 seconds alone. Neighbours run: check-gac-s1-check-list (56 passed), check-gate-list (OK), check-eval-coverage (OK), check-gac-s7-eval-coverage (37 passed), check-ils-s1-inner-loop-record (114 passed), check-p4-enf-second-line, check-gac-s2-gates-view (50 passed). On the real mapping the plan has 23 runnable checks and 55 named not run (78 model-judged); the estimate is 102 runs and about $9.55 at the configured prices, labelled an estimate.
