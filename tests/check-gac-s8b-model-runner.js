@@ -537,6 +537,35 @@ test('V7 resume uses the refresh id it is given, and an error from outside the r
   assert.strictEqual(t.calls.length, 0);
 });
 
+test('S1 the real transport caps the response size: an oversize body fails, is bounded and redacted, stops reading; a body under the cap works', async () => {
+  const transport = need(runnerMod, 'httpsTransport');
+  const cap = runnerMod.MAX_RESPONSE_BYTES;
+  assert.ok(Number.isInteger(cap) && cap > 0 && cap <= 8 * 1024 * 1024, 'a named cap of a few megabytes');
+  const original = https.request;
+  const chunk = 256 * 1024; let emitted = 0; let destroyed = 0;
+  const fake = (bodyFn) => {
+    https.request = (options, cb) => {
+      const req = new EventEmitter();
+      req.setTimeout = () => req; req.write = () => {}; req.destroy = () => { destroyed += 1; };
+      req.end = () => { const res = new EventEmitter(); res.statusCode = 200; res.setEncoding = () => {}; res.destroy = () => { destroyed += 1; }; cb(res); bodyFn(res, () => destroyed > 0); };
+      return req;
+    };
+  };
+  const reqObj = { method: 'POST', url: 'https://api.anthropic.com/v1/messages', headers: { 'x-api-key': KEY }, body: {} };
+  try {
+    fake((res, stopped) => { for (let i = 0; i < 400 && !stopped(); i += 1) { emitted += 1; res.emit('data', (i === 0 ? KEY : '') + 'x'.repeat(chunk)); } res.emit('end'); });
+    await assert.rejects(() => transport(reqObj), (e) => /too large/.test(e.message) && !e.message.includes(KEY) && e.message.length < 300);
+    assert.ok(destroyed >= 1, 'the request was destroyed');
+    assert.ok(emitted * chunk <= cap + 2 * chunk, 'reading stopped soon after the cap: ' + emitted + ' chunks');
+    destroyed = 0;
+    const small = JSON.stringify({ content: [{ type: 'text', text: 'y'.repeat(chunk) }], usage: { input_tokens: 1, output_tokens: 1 } });
+    fake((res) => { res.emit('data', small.slice(0, 1000)); res.emit('data', small.slice(1000)); res.emit('end'); });
+    const got = await transport(reqObj);
+    assert.strictEqual(got.content[0].text.length, chunk);
+    assert.strictEqual(destroyed, 0);
+  } finally { https.request = original; }
+});
+
 test('T14 zero requests, and N1 the file finishes well inside the runner limit', () => {
   assert.strictEqual(networkAttempts, 0, 'a network call was attempted');
   assert.strictEqual(https.request, refuse);
