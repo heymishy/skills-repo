@@ -53795,13 +53795,22 @@
               "id": "gac-s19",
               "slug": "gac-s19",
               "name": "Show the organisation rule file text in the view",
-              "stage": "definition",
+              "stage": "test-plan",
               "health": "green",
-              "acTotal": 6,
+              "acTotal": 9,
               "acVerified": 0,
-              "updatedAt": "2026-12-17T20:41:15.081Z",
+              "updatedAt": "2026-12-21T09:39:50.067Z",
               "hasLayoutDependentGaps": false,
-              "e2eToolingRequired": false
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": "true",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "totalTests": 45,
+                "status": "written",
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s19-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s19-verification.md"
             },
             {
               "id": "gac-s10c2",
