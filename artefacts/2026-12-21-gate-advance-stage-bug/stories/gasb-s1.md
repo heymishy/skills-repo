@@ -11,7 +11,7 @@ So that **closing a gate needs one command and a story is never left at the prev
 
 ## Benefit Linkage
 
-**Metric moved:** Metric: separate `node bin/skills advance <feature> <story> stage=...` corrections needed after a gate advance. Today it is one per gate crossed that the caller forgot to name the stage on (nine of nine definition-of-done advances between 2026-12-17 and 2026-12-21, and the test-plan and definition-of-ready gate advances in the same period; the records are in the gates audit feature's `dod/` folder and in this feature's `reference/root-cause.md`); the target is none.
+**Metric moved:** Metric: separate `node bin/skills advance <feature> <story> stage=...` corrections needed after a gate advance. Today it is one per gate crossed that the caller forgot to name the stage on (every definition-of-done advance on the gates audit feature between 2026-12-17 and 2026-12-21, and the test-plan and definition-of-ready gate advances in the same period; the pointer is the gates audit feature's `dod/` folder, where the records show the stage being set by a separate call, and this feature's `reference/root-cause.md`; the count is an operator observation and is re-measured after the change by searching later `dod/` records for a separate stage call); the target is none.
 **How:** After validation, sequencing and the field allow-list have passed, a gate that was given no `stage` adds its own pinned stage to the fields, so the validated fields and the stage are written together in the one atomic write that `advance()` already makes.
 
 ## Owner decision recorded
@@ -35,7 +35,8 @@ The stage each gate defaults to is the spelling the harness itself reads (the pi
 ## Architecture Constraints
 
 - Plain Node.js with no new dependency; no change to the validators in `src/enforcement/cli-outer-loop.js`, to `src/enforcement/gate-map.js`, to the per-gate allow-list or to `advance()`.
-- The pipeline-state write stays the single atomic write in `advance()`; the gate adds fields to the call, it does not write the file a second time. The change is one small pure helper exported from `cli-gate-advance.js` (it returns the extra fields for a gate and the caller's fields) and one call to it, so the rule is testable for all seven gates without seven sets of artefact fixtures (ADR-011, architecture decision record 11, artefact-first: a change to enforcement code has this story; `gateAdvance` is called only from `bin/skills`, so no second caller can diverge).
+- The pipeline-state write stays the single atomic write in `advance()`; the gate adds a field to that one call and makes no extra write of its own (the journey sync's existing separate marker write is unchanged). The change is one small pure helper exported from `cli-gate-advance.js` (it returns the extra fields for a gate and the caller's fields) and one call to it, so the rule is testable for all seven gates without seven sets of artefact fixtures (ADR-011, architecture decision record 11, artefact-first: a change to enforcement code has this story; `gateAdvance` is called only from `bin/skills`, so no second caller can diverge).
+- Line numbers matter: `governance/check-list.json` cites `src/enforcement/cli-gate-advance.js` at lines 99, 140, 157, 205, 210, 216 and 221 with the quoted text, and tests read those citations. No line may be inserted above line 221: the table and the helper go after the end of `gateAdvance()`, the one call replaces the argument of the existing `advance(...)` line without adding a line above 221, and the usage text edit stays on its own single line.
 - A caller that names `stage` (in either spelling, or more than once, as the existing documented calls do) or `feature.stage` is never overridden and never given a second stage field; the existing allow-list keeps judging what was named.
 - The journey sync after the advance is keyed on the gate name and is unchanged.
 - Platform change policy: `src/enforcement/`, `skills/` and `bin/` change by pull request only.
@@ -53,7 +54,9 @@ The stage each gate defaults to is the spelling the harness itself reads (the pi
 
 **AC2:** Given each of the seven gates and a valid artefact, When the gate advance is run with no `field=value` arguments at all, Then it exits 0 and writes the pinned stage, where today it exits 8 with the usage text of `advance` and writes nothing; a call missing a positional argument (feature slug, story, gate name or artefact path) still exits 8 with the usage text of `gate-advance`.
 
-**AC3:** Given each of the seven gates, When the caller names a stage, in the short spelling, the long gate-name spelling, or both, or names `feature.stage`, Then the stage is written exactly as named, no pinned default is added and no field is written twice.
+**AC3:** Given each of the seven gates (eight accepted names, counting the `definition-of-ready` alias), When the caller names `stage` in the short spelling, the long gate-name spelling, or both, Then the stage is written exactly as named, no pinned default is added and no field is written twice; and at the three feature-level gates, naming `feature.stage` is written as named with no default added.
+
+**AC3a:** Given a story-level gate (`test-plan-complete`, `dor-signed-off`, `definition-of-ready`, `branch-complete`, `definition-of-done`), When the caller names `feature.stage`, Then it is refused with exit 8 and the existing "does not write" message exactly as today, nothing is written, and the default does not turn that call into an accepted one.
 
 **AC4:** Given each of the seven gates, When the caller names a stage the gate's allow-list does not accept, Then it exits 8 with the existing "does not write" message and nothing is written.
 
@@ -61,13 +64,15 @@ The stage each gate defaults to is the spelling the harness itself reads (the pi
 
 **AC6:** Given a call that names a field outside the gate's allow-list, When the gate advance is run, Then it is refused exactly as today with nothing written; the default adds only the one stage field and widens no allow-list.
 
-**AC7:** Given a feature-level gate (`discovery-approved`, `benefit-metric-active`, `definition-complete`) and an existing story id, When the default is applied, Then only the feature's `stage` and the feature's `updatedAt` change from the default, no story record is created or edited by it, and the resulting state passes `node scripts/check-pipeline-state-integrity.js`.
+**AC7:** Given a feature-level gate (`discovery-approved`, `benefit-metric-active`, `definition-complete`) and an existing story id, When the default is applied with no other field, Then only the feature's `stage` and the feature's `updatedAt` change, no story record is created or edited, and the new stage value is one the state integrity script accepts for a feature (checked by AC8 and by the verification script).
 
 **AC8:** Given the pinned values in the table, When they are compared with the pipeline visualiser's stage list and the integrity script's list of valid feature stages read from the repository at test time, Then every pinned value is in both lists.
 
-**AC9:** Given the documented callers that already name the stage (the CLAUDE.md mandate, `skills/branch-complete/SKILL.md`, `check-cdg7-gate-advance.js`, `check-gav-s1-gate-advance-validation.js`, `check-css-s1-gate-advance-integration.js`, `check-css-s3-last-synced-bookkeeping.js`, `check-css-s4-gate-vocabulary.js`, `check-ils-s1-inner-loop-record.js`, `check-gac-s10c1b-cli-thresholds.js`, and the delivery patterns note), When they run after the change, Then they all pass unchanged except one named assertion: test T59 of `check-gac-s10c1b-cli-thresholds.js` calls `gateAdvance` with no fields and compares the result to a no-field `advance` call (usage text); after the change the call carries the default stage, so that assertion is updated to compare with what `advance` returns for the defaulted fields and to keep asserting that nothing is written; and the new test file exists, is run by `npm test`, and passes.
+**AC9:** Given every existing test file that calls `gateAdvance` or the `gate-advance` command (found by searching `tests/` at build time; at least `check-cdg7-gate-advance.js`, `check-gav-s1-gate-advance-validation.js`, `check-css-s1-gate-advance-integration.js`, `check-css-s3-last-synced-bookkeeping.js`, `check-css-s4-gate-vocabulary.js`, `check-ils-s1-inner-loop-record.js`, `check-pcr-s1-pipeline-state-scope.js`, `check-gac-s2-gates-view.js`, `check-gac-s10c2-web-modes.js`, `check-gac-s10a2-platform-floors-and-validator-settings.js` and `check-gac-s10c1b-cli-thresholds.js`) and every test that reads `governance/check-list.json` line citations (`check-gac-s1-check-list.js`, test T64 of `check-gac-s10c1b-cli-thresholds.js` and the others the search finds, with `scripts/check-gate-list.js`), When they run after the change, Then they all pass unchanged except one named assertion: test T59 of `check-gac-s10c1b-cli-thresholds.js` calls `gateAdvance` with no fields and compares the result to a no-field `advance` call (usage text); after the change the call carries the default stage, so that assertion is updated to compare with what `advance` returns for the defaulted fields and to keep asserting that nothing is written.
 
 **AC10:** Given the definition of done skill and the command's usage text, When they are read, Then the skill's state update section shows the `gate-advance` call with the dated feature slug, says the gate sets the stage, and still lists `prStatus`, `releaseReady` and the other fields it writes; and the usage text of `bin/skills` and of `cli-gate-advance.js` says the gate's stage is written when none is named.
+
+**AC11:** Given the new test file `tests/check-gasb-s1-gate-advance-stage.js`, When `npm test` runs, Then the file is picked up by `scripts/run-all-tests.js`, passes, and finishes in under 30 seconds on its own.
 
 ## Out of Scope
 
@@ -77,6 +82,7 @@ The stage each gate defaults to is the spelling the harness itself reads (the pi
 - Accepting an undated feature slug or improving that error message (C5).
 - Rewording CLAUDE.md (C6).
 - Stopping a re-run of an earlier gate from moving a feature's stage back (C8): the default behaves like the explicit call it replaces.
+- Making a no-field call refuse to create a story record for a mistyped story id; a story-level gate given a story id that does not exist already creates a record when fields are given (with a warning), and the default makes a no-field call do the same (see the revised C2).
 - Any change to the story's `prStatus`, `health`, `releaseReady` or `blocker`, and any change to the allow-lists, validators or journey sync.
 
 ## NFRs
