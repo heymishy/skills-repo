@@ -53646,7 +53646,8 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:08:43.274Z"
+              "updatedAt": "2026-12-21T18:12:19.023Z",
+              "blocker": "Superseded 2026-12-21 by gac-s5a and gac-s5b (refreshed against the built gates view and split at readiness; see the stories and decisions.md)."
             },
             {
               "id": "gac-s6",
@@ -53667,7 +53668,92 @@
               "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:08:43.274Z"
+              "updatedAt": "2026-12-21T18:12:19.194Z",
+              "blocker": "Superseded 2026-12-21 by gac-s17a and gac-s17b (refreshed against the built gates view and split at readiness; see the stories and decisions.md)."
+            },
+            {
+              "id": "gac-s5a",
+              "slug": "gac-s5a",
+              "name": "Open the status page of one piece of work and read what was checked at each stage",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 11,
+              "updatedAt": "2026-12-21T18:12:17.774Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 48,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s5a-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s5a-verification.md"
+            },
+            {
+              "id": "gac-s5b",
+              "slug": "gac-s5b",
+              "name": "Mark a piece of work's status on the diagram, select a gate on it, and link it from every stage screen",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 9,
+              "updatedAt": "2026-12-21T18:12:18.109Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 38,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s5b-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s5b-verification.md"
+            },
+            {
+              "id": "gac-s17a",
+              "slug": "gac-s17a",
+              "name": "Record each check's result in the repository when the command line passes a stage",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 10,
+              "updatedAt": "2026-12-21T18:12:18.403Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 35,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s17a-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s17a-verification.md"
+            },
+            {
+              "id": "gac-s17b",
+              "slug": "gac-s17b",
+              "name": "List the work in a connected repository's state file and open it on the status page",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 10,
+              "updatedAt": "2026-12-21T18:12:18.809Z",
+              "hasLayoutDependentGaps": true,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 39,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s17b-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s17b-verification.md"
             }
           ]
         },
