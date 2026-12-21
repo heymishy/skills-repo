@@ -42,7 +42,7 @@ All are in `artefacts/2026-12-14-gates-audit-configurable-checks/reference/gac-s
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off (not signed off; do not build)
+Proceed: Yes
 Story: Open the status page of one piece of work and read what was checked at each stage - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s5a.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s5a-test-plan.md
 Merge first: nothing outstanding: gac-s2, gac-s3, gac-s4, gac-s10b2a and gac-s10c4a are merged (checked 2026-12-21 against origin master e36b672b9). Pull master before creating the worktree.
@@ -67,7 +67,7 @@ Oversight level: High
 
 **Oversight level:** High (the epic touches how work is blocked, evidence shown to sceptics and tenant isolation)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not signed off
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-22. Given in conversation as "Sign off all four as recommended" to "As engineering lead, do you sign off these four to be built on those answers?" (gac-s5a, gac-s5b, gac-s17a and gac-s17b, on the recommended answers C1 to C10 of reference/gac-s5-s17-owner-confirmations.md as put to the owner: C1 record only when the command line passes a gate; C2 one gateChecks object per gate on the story entry, newest run only; C3 the command-line actor is the operating system user name; C4 the evidence table for state-file work as written, the owner having been asked to check that complete counts for discovery and draft for branch complete; C5 no cache of the state file yet, to be timed on staging first; C6 the gac-s17b layout criterion as a recorded risk plus a manual script; C7 the gac-s5a and gac-s5b layout criteria as automated specs plus the owner's manual 768 pixel review; C8 any signed-in person of the organisation, viewers included, may open a status page; C9 the wording Passed, checks not recorded stays; C10 the page lives at /gates/work/<id>). The reviews of these four stories were written by the same AI session that wrote them and are not independent; the owner was told this before answering. The owner did not separately answer the request to check the C4 table cell by cell, so that check remains an open item for the owner.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s5a to be built?

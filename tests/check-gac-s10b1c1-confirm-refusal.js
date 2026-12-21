@@ -336,7 +336,7 @@ test('T26 AC6 with _stageDone unset the stage really is recorded complete before
   ['T27', '{"schemaVersion": 1, "x"', 'not valid JSON'],
   ['T28', '', 'the file is empty'],
   ['T29', '[]', 'the file is not a JSON object'],
-  ['T30', '{"a":1}', 'schemaVersion is missing or not 1'],
+  ['T30', '{"a":1}', 'schemaVersion is missing or not 1 or 2'],
   ['T31', '{"schemaVersion":1,"__proto__":{"a":1}}', 'the file holds a forbidden key'],
   ['T32', '{"schemaVersion":1,"schemaVersion":1}', 'the file holds a duplicate key'],
   ['T33', '{"schemaVersion":1,"pad":"' + 'a'.repeat(11000) + '"}', 'the file is over 10240 bytes'],

@@ -608,6 +608,31 @@ function createFakeTestDb() {
         .sort(function(a, b) { return a.recorded_at < b.recorded_at ? 1 : (a.recorded_at > b.recorded_at ? -1 : 0); })[0];
       return Promise.resolve({ rows: gcrLatest ? [{ rule_file_hash: gcrLatest.rule_file_hash, recorded_at: gcrLatest.recorded_at }] : [] });
     }
+    // gac-s20: the two paged reads of the results page. They sit before the older by-feature prefix below, which would also match the row
+    // query and answer it unpaged. Order, LIMIT and OFFSET are honoured as PostgreSQL does; recorded_at is returned as the text stored.
+    if (s.indexOf('SELECT TENANT_ID, FEATURE_SLUG, COUNT(*) AS RESULT_COUNT, MAX(RECORDED_AT) AS LAST_RECORDED_AT FROM GATE_CHECK_RESULTS WHERE TENANT_ID = $1 GROUP BY TENANT_ID, FEATURE_SLUG ORDER BY LAST_RECORDED_AT DESC, FEATURE_SLUG LIMIT $2 OFFSET $3') === 0) {
+      var gcrGroups = {};
+      gateCheckResults.filter(function(r) { return r.tenant_id === p[0]; }).forEach(function(r) {
+        var g = gcrGroups[r.feature_slug] || (gcrGroups[r.feature_slug] = { tenant_id: r.tenant_id, feature_slug: r.feature_slug, result_count: 0, last_recorded_at: '' });
+        g.result_count += 1;
+        if (r.recorded_at > g.last_recorded_at) g.last_recorded_at = r.recorded_at;
+      });
+      var gcrList = Object.keys(gcrGroups).map(function(k) { return gcrGroups[k]; }).sort(function(a, b) {
+        if (a.last_recorded_at !== b.last_recorded_at) return a.last_recorded_at < b.last_recorded_at ? 1 : -1;
+        return a.feature_slug < b.feature_slug ? -1 : (a.feature_slug > b.feature_slug ? 1 : 0);
+      });
+      return Promise.resolve({ rows: gcrList.slice(p[2], p[2] + p[1]) });
+    }
+    if (s.indexOf('SELECT ID, TENANT_ID, FEATURE_SLUG, STORY_ID, STAGE, CHECK_ID, RESULT, MODE, RULE_VERSION, ACTOR, RECORDED_AT, PRODUCT_ID, RULE_FILE_HASH, RULE_FILE_STATE, APPLIED_SETTINGS FROM GATE_CHECK_RESULTS WHERE TENANT_ID = $1 AND FEATURE_SLUG = $2 ORDER BY RECORDED_AT DESC, CHECK_ID, ID LIMIT $3 OFFSET $4') === 0) {
+      var gcrPaged = gateCheckResults
+        .filter(function(r) { return r.tenant_id === p[0] && r.feature_slug === p[1]; })
+        .sort(function(a, b) {
+          if (a.recorded_at !== b.recorded_at) return a.recorded_at < b.recorded_at ? 1 : -1;
+          if (a.check_id !== b.check_id) return a.check_id < b.check_id ? -1 : 1;
+          return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+        });
+      return Promise.resolve({ rows: gcrPaged.slice(p[3], p[3] + p[2]).map(function(r) { return Object.assign({}, r); }) });
+    }
     if (s.indexOf('SELECT ID, TENANT_ID, FEATURE_SLUG, STORY_ID, STAGE, CHECK_ID, RESULT, MODE, RULE_VERSION, ACTOR, RECORDED_AT, PRODUCT_ID, RULE_FILE_HASH, RULE_FILE_STATE, APPLIED_SETTINGS FROM GATE_CHECK_RESULTS WHERE TENANT_ID = $1 AND FEATURE_SLUG = $2') === 0) {
       return Promise.resolve({ rows: gateCheckResults
         .filter(function(r) { return r.tenant_id === p[0] && r.feature_slug === p[1]; })
