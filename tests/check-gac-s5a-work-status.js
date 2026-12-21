@@ -525,6 +525,77 @@ test('T42 the new module and the edited route use no colour except from tokens',
   assert.ok(/var\(--/.test(css));
 });
 
+// ── R1 to R8: added by the independent review (mutations that survived the first 42 tests) ──────────────────────────
+test('R1 AC7 an id that is not a plain id (markup, a slash, a dot, over 100 characters, empty) never reaches the journey lookup and answers the same 404', async () => {
+  const looked = [];
+  const deps = { getJourney: (id) => { looked.push(id); return null; }, readResults: async () => [] };
+  const bad = ['<script>x</script>', 'a/b', '..', 'a.b', 'a b', 'x'.repeat(101), ''];
+  for (const id of bad) assert.deepStrictEqual(await get(id, { tenantId: 't1' }, deps), { statusCode: 404, body: 'Not found' }, JSON.stringify(id));
+  assert.deepStrictEqual(looked, [], 'the lookup is never made for a malformed id');
+  await get('x'.repeat(100), { tenantId: 't1' }, deps);
+  assert.strictEqual(looked.length, 1, 'a plain id of exactly 100 characters is looked up');
+});
+
+test('R2 AC8 a complete Review stage also reads Results could not be read when the read failed (the story: every complete stage)', () => {
+  const j = mkJourney('t1', { complete: ['discovery', 'review'] });
+  const html = render(j, [], { readFailed: true });
+  assert.strictEqual(stateOf(html, 'review'), 'Results could not be read');
+  assert.strictEqual(stateOf(html, 'discovery'), 'Results could not be read');
+});
+
+test('R3 AC2 the hash is cut at exactly 12 characters (not 13)', () => {
+  const j = mkJourney('t1', { complete: ['discovery'] });
+  const rules = { state: 'file', hash: '0123456789abcdef'.repeat(4), settings: null, notices: [] };
+  const item = attrTexts(stageHtml(render(j, rowsFor(j, 'discovery', [['a', 'pass']], { rules })), 'discovery'), 'data-ws-check')[0];
+  assert.ok(item.includes('hash 0123456789ab.'), item);
+  assert.ok(!item.includes('0123456789abc'), item);
+});
+
+test('R4 AC2 the rule file state is shown with the hash, and a row with state but no hash shows the state alone, never none', () => {
+  const j = mkJourney('t1', { complete: ['discovery'] });
+  const withHash = attrTexts(stageHtml(render(j, rowsFor(j, 'discovery', [['a', 'pass']], { rules: { state: 'file', hash: 'cd'.repeat(32), settings: null, notices: [] } })), 'discovery'), 'data-ws-check')[0];
+  assert.ok(/Rule file: file, hash cdcdcdcdcdcd\./.test(withHash), withHash);
+  const noRepo = attrTexts(stageHtml(render(j, rowsFor(j, 'discovery', [['a', 'pass']], { rules: RULES_NONE })), 'discovery'), 'data-ws-check')[0];
+  assert.ok(/Rule file: no-repository\./.test(noRepo), noRepo);
+  assert.ok(!/none/.test(noRepo), noRepo);
+});
+
+test('R5 AC2 two rows of one check with the same time: the later row in the list is the newest', () => {
+  const j = mkJourney('t1', { complete: ['discovery'] });
+  const first = rowsFor(j, 'discovery', [['a', 'fail']]);
+  const second = rowsFor(j, 'discovery', [['a', 'pass']]);
+  second[0].recorded_at = first[0].recorded_at;
+  assert.strictEqual(stateOf(render(j, first.concat(second)), 'discovery'), 'Passed');
+  assert.strictEqual(stateOf(render(j, second.concat(first)), 'discovery'), 'Passed with failed checks (warns only)');
+});
+
+test('R6 AC2 checks are listed oldest first whatever the order the rows were read in', () => {
+  const j = mkJourney('t1', { complete: ['discovery'] });
+  const early = rowsFor(j, 'discovery', [['early-check', 'pass']], { at: 0 });
+  const late = rowsFor(j, 'discovery', [['late-check', 'pass']], { at: 120000 });
+  const names = (rows) => attrTexts(stageHtml(render(j, rows), 'discovery'), 'data-ws-check-name');
+  assert.deepStrictEqual(names(late.concat(early)), ['early-check', 'late-check']);
+  assert.deepStrictEqual(names(early.concat(late)), ['early-check', 'late-check']);
+});
+
+test('R7 AC1 a complete piece of work says it is complete and an unfinished one says it is in progress', () => {
+  const done = textOf(render(mkJourney('t1', { complete: ['discovery'], done: true }), []));
+  const open = textOf(render(mkJourney('t1', { complete: ['discovery'], active: 'benefit-metric' }), []));
+  assert.ok(done.includes('This piece of work is complete.') && !done.includes('in progress'), done.slice(0, 200));
+  assert.ok(open.includes('This piece of work is in progress.') && !open.includes('is complete.'), open.slice(0, 200));
+});
+
+test('R8 AC10 the event carries tenant_id and the company group, and the distinct id falls back from login to user id to tenant', async () => {
+  wire();
+  const j = mkJourney('t1');
+  await captureEvents(async (events) => {
+    await get(j.journeyId, { tenantId: 't1', login: null, userId: 'u-7' });
+    await get(j.journeyId, { tenantId: 't1', login: null, userId: null });
+    assert.deepStrictEqual(events.map((e) => e.distinctId), ['u-7', 't1']);
+    events.forEach((e) => { assert.deepStrictEqual(e.properties, { tenant_id: 't1' }); assert.deepStrictEqual(e.groups, { company: 't1' }); });
+  });
+});
+
 // ── Runner ───────────────────────────────────────────────────────────────────
 (async () => {
   let failed = 0;
