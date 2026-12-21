@@ -40,7 +40,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Connect the refresh to a real model through a command, tested without any model or key - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s8b.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s8b-test-plan.md
 
@@ -61,7 +61,7 @@ Oversight level: High
 
 **Oversight level:** High (the epic touches the evidence shown to sceptics, credentials and spend)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not signed off
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-22. Given in conversation as "Sign off all four as recommended" to "As engineering lead, do you sign off gac-s8a, gac-s8b, gac-s9a and gac-s9b to be built on those recommended answers?" (the recommended answers O1 to O8 as put to the owner: O1 labels are recorded by a command and not a web screen; O2 results in an append-only file in governance/; O3 the first real run covers only the discovery, definition and implementation-plan cases; O4 pass mark 0.7 with 3 trials; O5 haiku assumed for implementation-plan and definition-of-done, which changes the cost estimate; O6 gate headline words Measured, Uncovered and Not measured; O7 geometry-only layout test with only the panel container checked at 320 pixels; O8 the owner's own real run happens after gac-s8b merges). The reviews of these four stories were written by the same AI session that wrote them and are not independent; the owner was told this before answering.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s8b to be built?
