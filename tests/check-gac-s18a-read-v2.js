@@ -246,7 +246,7 @@ oneBadCi('T39: workflowFile not under .github/workflows/', declared({ name: 'bad
 oneBadCi('T40: workflowFile ending .txt', declared({ name: 'bad-path', workflowFile: '.github/workflows/ci.txt' }), 'ciChecks[1].workflowFile', 'must be a .yml or .yaml file under .github/workflows/, at most 100 characters');
 oneBadCi('T41: workflowFile holding ..', declared({ name: 'bad-path', workflowFile: '.github/workflows/../x.yml' }), 'ciChecks[1].workflowFile', 'must be a .yml or .yaml file under .github/workflows/, at most 100 characters');
 oneBadCi('T42: workflowFile holding a backslash', declared({ name: 'bad-path', workflowFile: '.github/workflows/a\\b.yml' }), 'ciChecks[1].workflowFile', 'must be a .yml or .yaml file under .github/workflows/, at most 100 characters');
-oneBadCi('T43: workflowFile of 101 characters', declared({ name: 'bad-path', workflowFile: '.github/workflows/' + 'a'.repeat(101 - 19 - 4) + '.yml' }), 'ciChecks[1].workflowFile', 'must be a .yml or .yaml file under .github/workflows/, at most 100 characters');
+oneBadCi('T43: workflowFile of 101 characters', declared({ name: 'bad-path', workflowFile: '.github/workflows/' + 'a'.repeat(101 - 18 - 4) + '.yml' }), 'ciChecks[1].workflowFile', 'must be a .yml or .yaml file under .github/workflows/, at most 100 characters');
 test('T44: .yaml is accepted and 100 characters is accepted', () => {
   const long = '.github/workflows/' + 'a'.repeat(100 - 18 - 5) + '.yaml';
   assert.strictEqual(long.length, 100);
