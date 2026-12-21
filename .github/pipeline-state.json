@@ -54220,6 +54220,26 @@
               "verifyStatus": "passed",
               "dodStatus": "complete",
               "releaseReady": true
+            },
+            {
+              "id": "gac-s21",
+              "slug": "gac-s21",
+              "name": "runAndRecord refuses a checked stage given no rules",
+              "stage": "test-plan-complete",
+              "health": "green",
+              "acTotal": 20,
+              "updatedAt": "2026-12-21T00:19:56.567Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 48,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s21-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s21-verification.md"
             }
           ]
         },
