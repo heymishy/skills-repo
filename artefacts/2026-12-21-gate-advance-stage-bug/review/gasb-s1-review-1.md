@@ -151,3 +151,79 @@ New in run 2: 2-H1, 2-H2, 2-M1 to 2-M4, 2-L1 to 2-L3.
 ## VERDICT
 
 **FAIL (Run 2):** two HIGH findings (2-H1 AC3 is false for the story-level gates; 2-H2 the edit shifts line numbers cited by the governance check list and its tests) and AC quality scores 2; both HIGH findings are small wording and placement fixes, after which a run 3 should pass, with the four MEDIUM findings acknowledged or fixed before the definition of ready is signed.
+
+---
+
+# Run 3
+
+**Reviewer:** independent review, 2026-12-21, after the author reworked the story, `reference/owner-confirmations.md`, the test plan, the verification script and the `dor/` files against the run 2 findings. All categories A to E, no questions asked. Checked against the live code (`src/enforcement/cli-gate-advance.js`, `src/enforcement/cli-advance.js`, `governance/check-list.json`, `scripts/run-all-tests.js`, `bin/skills`) and the existing tests; two read-only calls were run on a feature id that does not exist (no file written, working tree unchanged).
+
+## Review diff against run 2
+
+| Run 2 finding | Status in run 3 |
+|---------------|-----------------|
+| 2-H1 (AC3 false for story-level gates with `feature.stage`) | Resolved. AC3 now says `feature.stage` is accepted only at the three feature-level gates; AC3a states the refusal at the five story-level gate names (exit 8, "does not write", nothing written); T3f runs it end to end for four of the five names on states that meet each sequencing rule. Confirmed against `checkGateFields`: the `feature.` prefix is stripped only when `featureLevel` is set, and sequencing runs before the field check. The alias `definition-of-ready` shares the `DOR_WRITES` object with `dor-signed-off`, so leaving it out of T3f is harmless (3-L1) |
+| 2-H2 (line citations up to 221) | Resolved. The story, contract, DoR instructions, test plan and verification script all say no line above 221, with the table and helper after `gateAdvance()`. I re-read the file: the seven cited lines (99, 140, 157, 205, 210, 216, 221) match the check list exactly, the `advance(...)` call is at line 227 (below the last cited line, so replacing its argument is safe), and the usage constant is at line 26 (above 99, so it may only change in place on its one line). AC9 now names T64, `check-gac-s1-check-list.js` and `scripts/check-gate-list.js`; T65 of `check-gac-s10c1b-cli-thresholds.js` is the existing negative control. The constraint is feasible: function declarations hoist, and a table assigned after `gateAdvance()` is set at load before any call |
+| 2-M1 (AC7 integrity script on a temp root) | Resolved. AC7 no longer requires the script to run on the temporary root; the vocabulary is covered by T8 (list membership read live) and by scenario 8 on a scratch clone |
+| 2-M2 (T4 and T5v design) | Resolved in substance. T4 now states the sequencing precondition; T5v uses a file name that does not exist. I ran `gateAdvance` with a non-existent artefact at three gates: each fails non-zero at validation (exits 9, 12 and 14), so "non-zero" is the right assertion. A remaining gap on T5v is 3-L2 |
+| 2-M3 (consequences of no-field calls) | Resolved. Both consequences (stage written with `dorStatus` unset; a mistyped story id creating a record with a warning) are in the revised C2 and in W-BEHAVIOUR |
+| 2-M4 (AC9 compound, incomplete list) | Resolved. AC9 is now the regression guard and AC11 the registration and timing of the new file; the four missing callers are named. `scripts/run-all-tests.js` globs `tests/check-*.js`, so AC11 holds. A remaining search-scope gap is 3-L3 |
+| 2-L1 (alias not tested as its own key) | Partly resolved: counts are now eight per loop and the total of 65 adds up (8+3+8+3+1+8+3+4+8+8+5+6 = 65), but two descriptions still say seven (3-L1) |
+| 2-L2 (headline count) | Carried, now minimal: the story no longer quotes a number, but `root-cause.md` still says "nine times" with no list of story identifiers (3-L4) |
+| 2-L3 (guardrail wording) | Resolved: the story says `gateAdvance` has only the `bin/skills` caller and that the default adds no write of its own |
+
+New in run 3: 3-M1, 3-L1 to 3-L4. No HIGH finding.
+
+## FINDINGS
+
+### HIGH
+
+None.
+
+### MEDIUM
+
+**3-M1 (Category C, AC quality): AC3, T3e and scenario 4 do not say where a named short `stage` lands at the three feature-level gates, and C8's equivalence claim is only true for `feature.stage`.** At `discovery-approved`, `benefit-metric-active` and `definition-complete` the allow-list accepts `stage=<value>` (it is a story-scoped field), and `advance()` writes it to the story record (creating one if the id is unknown, with the warning), never to the feature; only `feature.stage=<value>` reaches the feature. The default writes the feature's stage. So (a) AC3's "the stage is written exactly as named" holds, but "no default is added" means the feature's stage is then not moved by that call, which is the very gap the story closes for callers who do not name a stage; (b) T3e ("keep exactly that stage") and scenario 4 can pass or fail depending on whether the test inspects the story or the feature, and nothing says which; (c) C8 says "a caller can already do the same by naming the stage", which is true only for `feature.stage`. This is existing behaviour and the "never override a caller's stage" rule is deliberate, so no code change is needed. Recommended action: add one sentence to AC3 (a short or long `stage` at a feature-level gate is written to the story as today and leaves the feature's stage alone; `feature.stage` is written to the feature), say in T3e which record each of the three end-to-end gates is asserted on, and correct the C8 wording to name `feature.stage`.
+
+### LOW
+
+**3-L1 (Category C, test plan): the table row text still says seven for T1 and T2.** The AC coverage rows read "T1 (pure, 7 gates, one test per gate; the alias counts with `dor-signed-off`)" and "T2 (pure, 7)", while the count line (T1 8, T2 8) and the 65 total assume the alias is its own case. The 65 only adds up with eight, so the intent is clear, but a builder reading the row could write seven and leave the alias untested, which is 2-L1 again. T3f likewise covers four of the five story-level names. Recommended action: change both rows to eight names, and add `definition-of-ready` to T3f or say it shares the rule set.
+
+**3-L2 (Category C, test plan): T5v has no sequencing precondition, and the guard cannot fail in the way described.** T5v runs eight names with a non-existent artefact and no stage. For the four sequenced gates the fixture story must already meet the rule, otherwise the call fails on "SEQUENCING FAIL" and the test passes without ever reaching validation (T4 and T5s state this precondition; T5v does not). Separately, "guard that the default is added after validation" is satisfied by construction (the default only changes the argument of the one `advance()` call, which runs after validation), so the test cannot catch a misplaced default unless the helper's result is also asserted not to be computed earlier; it is harmless but weaker than its label. Recommended action: add the precondition for the sequenced gates, and reword the label to "a failed validation writes nothing".
+
+**3-L3 (Category E and completeness): the AC9 search does not reach tests that read the two edited text files.** AC9 and scenario 9 are found by searching `tests/` for `gateAdvance`, `gate-advance` and `check-list.json`. The contract also edits `skills/definition-of-done/SKILL.md` and the usage line in `bin/skills`; existing tests read the skill file (`check-sri2-dod-entry-condition.js`, `check-sri3-dod-step6-gate.js`, `check-dvlg-s1-verification-strength-and-ui-gate.js`, `check-icf-s1-fix-pr-closes-issue.js`, `check-ilce-s1-pipeline-timings.js`). I traced the timing one: it needs `## State update` to precede `pipeline-timings.jsonl` and `appendTimingRecord ... startedAt` within 200 characters, so the new paragraph must not be put between the `appendTimingRecord` text and its `startedAt`, and must not reorder the heading. The normal `npm test` run covers these, so this is a verification-script gap, not a defect. Recommended action: name the five skill-reading tests in scenario 9 and tell the build where the paragraph may go (after the timing instrumentation line, inside the section).
+
+**3-L4 (Category A and C, wording and records): small leftovers.** (a) `gasb-s1-dor.md` H7 says "no HIGH finding open" while this run was still pending; it should cite the run 3 verdict. (b) `root-cause.md` still says "observed nine times" without listing the story identifiers (carried 2-L2; run 2 found seven matching files). (c) T10u reads "the usage text exported or printed by `cli-gate-advance.js`", but the usage constant is not exported and is printed only on the missing-argument path; either export it (after line 221) or have the test read the stderr of the T2m call, and make T2m assert the stable prefix `Usage: skills gate-advance` rather than the whole string (no existing test asserts the full string; I searched `tests/`). (d) AC10 sits after AC11 in the test plan table; cosmetic.
+
+## Claims verified against the code and tests
+
+- Sequence in `gateAdvance`: argument presence, `checkGateSequencing` (line 205), `checkGateFields` (line 210), `validate` (line 221), then `advance` (line 227). The story's "default added only after all three" is correct and feasible with one edit at line 227.
+- `applyAdvance`: a call with only `feature.<field>` keys updates the feature and its `updatedAt` and creates no story record; a call with only story-scoped keys leaves `feature.updatedAt` alone (the pcr-s1 rule). AC7 is therefore correct for the three feature-level gates, and the default at the four story-level gates stays story-scoped.
+- No-field call today: `advance(..., [])` returns its usage text, exit 8; with a defaulted stage and an unknown feature it returns "Feature not found", exit 8 and no write (I ran both on a non-existent feature). T59's replay loops over `dor-signed-off` (story-scoped default) and `definition-complete` (feature-scoped default); both give the same "Feature not found" text, so the named assertion needs only the update AC9 describes, and the state-file byte comparison is unaffected.
+- Callers in `tests/`: the eleven files in AC9 are exactly the test files that mention `gateAdvance` or `gate-advance`, plus `check-gac-s1-check-list.js`; no `src/` module calls `gateAdvance` other than through `bin/skills` (the other `src` hits are comments or text). `scripts/run-all-tests.js` runs `tests/check-*.js` by glob.
+- Check list: only `cli-gate-advance.js` (seven lines), `gate-map.js`, and skill or evaluation files that the contract does not edit are cited by line; `skills/definition-of-done/SKILL.md` is not cited, so its edit does not move any citation.
+- Counts: the 65 in the test plan, the 11 acceptance criteria (AC3a counted with AC3) and the state entry (`totalTests` 65, `acTotal` 11) agree.
+- Owner items: C1 is recorded as a reading of "Wide ended for completeness", not as a verified statement; C2 (revised), C3 to C8 and the unsigned sign-off are listed as open warnings in the DoR, so scope stability "Stable for the widened scope" is honestly qualified.
+
+## SCORE
+
+| Criterion | Score | Pass/Fail |
+|-----------|-------|-----------|
+| Traceability | 4 | PASS |
+| Scope integrity | 4 | PASS |
+| AC quality | 4 | PASS |
+| Completeness | 4 | PASS |
+
+- **Traceability 4:** chain intact; the pinned table is evidenced; the carried count in `root-cause.md` is minor (3-L4).
+- **Scope integrity 4:** out-of-scope items map to owner confirmations and the consequences of the widened scope are now stated for the owner.
+- **AC quality 4:** the two run 2 defects are fixed against the code; the remaining imprecision is where a named `stage` lands at feature-level gates (3-M1).
+- **Completeness 4:** contract, check-list constraint and callers are accounted for; verification scope for the edited text files is a small gap (3-L3).
+- **Category E (architecture compliance):** 4. No guardrail violated; no line-number or adapter hazard remains.
+- **Categories F, G, H:** N/A.
+
+## VERDICT
+
+**PASS (Run 3):** no HIGH findings; both run 2 HIGH findings and all four MEDIUM findings are genuinely fixed against the code. One new MEDIUM (3-M1, a clarification of what a named `stage` does at the three feature-level gates, wording only) and four LOW findings (3-L1 to 3-L4) should be fixed or acknowledged before the definition of ready is signed; none needs a code or scope change. The open owner confirmations (C2 revised, C3 to C8) and the unsigned sign-off remain the DoR's warnings, not review findings.
+
+## Resolution after run 3 (author, 2026-12-21)
+
+Run 3 passed with no HIGH finding. The MEDIUM finding 3-M1 and the low findings 3-L1 to 3-L3 were addressed the same day: AC3 now says which record a named `stage` and a named `feature.stage` is written to and that naming either suppresses the default; C8 now says a caller can reach the same result with `feature.stage`; the alias is tested as its own key in the helper tests; T5v states its sequencing precondition; AC9 now includes the tests that read the definition of done skill file and the placement the timings test needs; T10u runs the real usage output; T2m asserts the prefix only; the definition of ready H7 line now cites run 3. The remaining low finding 3-L4 (the original "nine times" observation has no story list) is accepted: it is an operator observation, recorded as such in the story.

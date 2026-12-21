@@ -13,7 +13,7 @@
 | # | Check | Status | Notes |
 |---|-------|--------|-------|
 | H1 to H6 | Story format, ACs, tests, out of scope, benefit linkage, complexity | ✅ | |
-| H7 | Review findings | ✅ | A review was run anyway: see review/gasb-s1-review-1.md and the run 2 section after the widening; no HIGH finding open |
+| H7 | Review findings | ✅ | A review was run anyway: see review/gasb-s1-review-1.md: run 3 (after the widening and the run 2 fixes) passed with no HIGH finding |
 | H8, H8-ext | Test coverage, schema dependencies | ✅ | No upstream story |
 | H9 | Architecture constraints | ✅ | |
 | H-E2E, H-ADAPTER, H-INF, H-MIG, H-DESIGN | Browser, adapter, infrastructure, migration, design | — | Not applicable |

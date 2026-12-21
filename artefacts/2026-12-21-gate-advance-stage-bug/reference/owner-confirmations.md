@@ -55,7 +55,7 @@ The default is documented in the definition-of-done skill and in the usage text.
 
 ## C8 (new). A re-run of an earlier gate
 
-Re-running an earlier gate (for example `discovery-approved` after the feature has reached `definition`) would now write `feature.stage=discovery` and move the feature stage back, where today it writes nothing. A caller can already do the same by naming the stage.
+Re-running an earlier gate (for example `discovery-approved` after the feature has reached `definition`) would now write `feature.stage=discovery` and move the feature stage back, where today it writes nothing. A caller can already do the same by naming `feature.stage`.
 
 - **Option A (recommended):** accept; the default behaves exactly like the explicit call it replaces, and re-running an earlier gate is deliberate.
 - **Option B:** only write the default when it is later than the current stage. Not recommended: it needs a stage order table that would be a second copy of the one in the visualiser.
