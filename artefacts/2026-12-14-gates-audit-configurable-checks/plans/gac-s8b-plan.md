@@ -34,4 +34,4 @@ First run of tests/check-gac-s8b-model-runner.js before any source file existed 
 
 ## Green record
 
-(to be filled in after the build)
+tests/check-gac-s8b-model-runner.js: 20 passed, 0 failed, about 1 second alone (file timer 1019 ms). Neighbours run alone: check-gac-s8a-eval-refresh (34 passed, 4.8 s), check-gac-s7-eval-coverage (37 passed), check-gac-s1-check-list (56 passed), check-gate-list (OK, 124 entries), check-eval-results (OK), check-eval-coverage (OK), check-p4-enf-second-line (21 passed, 1 skipped), check-vdp-s2-delete-product-session-turns (12 passed). The command with no flag, run on the real repository with no key set, prints an estimate of 30 runs and about 3.39 dollars for 10 checks (68 not run): the narrower first run the owner accepted as O3. The command was never run with --run, no key was set and no network connection was made. What no test can show: that the real endpoint accepts the request (gac-s8c).
