@@ -25,6 +25,7 @@ const _viewMemo = require('../modules/tenant-rules-view-memo');
 const { buildSettingsView, SETTINGS_CSS } = require('../modules/gates-settings');
 const { loadPlatformFloors } = require('../../enforcement/platform-floors');
 const _gateResults = require('../modules/gate-check-results');
+const _results = require('../modules/gates-results');
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
@@ -173,6 +174,7 @@ function renderGatesBody(picture, view) {
     '<p><strong>This list is not complete.</strong> Continuous integration (CI) jobs that run tests, lint, the build and end-to-end ' +
     'tests are not included, and the records behind the solid lines can be written without passing the step before. ' +
     'See Limits, below the diagram.</p>' +
+    '<p><a href="/gates/results">Recorded check results</a></p>' +
     (view.notices || '') + (view.settings || '') + LEGEND + linkGates(drawWide(picture), view.selectedId) + linkGates(drawNarrow(picture), view.selectedId) +
     (view.notFound ? NOT_FOUND : '') + (view.panelHtml || '') +
     limits(picture) +
@@ -288,6 +290,54 @@ async function handleGetGates(req, res, pool, deps) {
     const distinctId = String(session.login || session.userId || session.tenantId || 'anonymous');
     _posthog.capture(distinctId, 'gates_view_opened', { tenant_id: session.tenantId }, { company: session.tenantId });
   }
+}
+
+// Every value of one query parameter, as a list (a repeated parameter has several), from req.query or else the address.
+function paramValues(req, name) {
+  if (req.query && Object.prototype.hasOwnProperty.call(req.query, name)) return [].concat(req.query[name]);
+  try {
+    return new URL(req.url || '/', 'http://localhost').searchParams.getAll(name);
+  } catch (err) {
+    return [];
+  }
+}
+
+/**
+ * GET /gates/results (gac-s20, behind authGuard). Read only. Without a parameter it lists the organisation's features, 25 a page; with
+ * ?feature=<name> it lists that feature's recorded rows, 50 a page, newest first. The organisation is only ever the session's own.
+ * Each request issues one SELECT that reads one row more than it shows, which says whether a next page exists.
+ */
+async function handleGetGateResults(req, res, pool) {
+  const session = req.session || {};
+  const asked = paramValues(req, 'feature');
+  if (asked.length > 1 || (asked.length === 1 && (typeof asked[0] !== 'string' || asked[0] === '' || asked[0].length > 200))) {
+    notFoundText(res);
+    return;
+  }
+  const feature = asked.length ? asked[0] : null;
+  const pages = paramValues(req, 'page');
+  const page = pages.length === 1 ? _results.parsePage(pages[0]) : 1;
+  const size = feature === null ? _results.FEATURE_PAGE_SIZE : _results.ROW_PAGE_SIZE;
+  const kind = feature === null ? 'list' : 'feature';
+  let body;
+  try {
+    let rows = [];
+    if (session.tenantId) {
+      const window = { limit: size + 1, offset: (page - 1) * size };
+      rows = feature === null
+        ? await _gateResults.listFeatureSummaries(session.tenantId, window)
+        : await _gateResults.readResultsPage(session.tenantId, feature, window);
+    }
+    const shown = rows.slice(0, size);
+    if (!shown.length) body = _results.renderEmpty(kind, page, feature);
+    else if (feature === null) body = _results.renderFeatureList({ features: shown, page, hasNext: rows.length > size });
+    else body = _results.renderFeatureRows({ feature, rows: shown, page, hasNext: rows.length > size });
+  } catch (err) {
+    // No row data, statement or message is logged or shown.
+    console.error('[gates] recorded results could not be read: ' + ((err && err.code) || 'error'));
+    body = _results.renderUnreadable();
+  }
+  await sendPage(req, res, pool, 200, await shellOptions(req, session, pool, 'Recorded check results', ['Gates', 'Recorded check results'], body));
 }
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -500,4 +550,4 @@ async function handlePostRulesRefresh(req, res, pool) {
   redirectTo(res, base + (out.outcome === 'ok' || out.outcome === 'too-soon' || out.outcome === 'no-repository' ? out.outcome : 'failed&class=fetch-failed'));
 }
 
-module.exports = { handleGetGates, handleGetRuleFile, handlePostRulesRefresh, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
+module.exports = { handleGetGates, handleGetGateResults, handleGetRuleFile, handlePostRulesRefresh, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
