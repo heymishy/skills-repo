@@ -235,6 +235,12 @@ function checkList(root, list) {
     const entry = m && list.entries[m[1]];
     return entry && entry.id ? entry.id + ': ' + message : message;
   });
+  // gac-s18b: the prefix of an organisation's added checks is reserved, so a platform check can never be shadowed.
+  (Array.isArray(list && list.entries) ? list.entries : []).forEach((entry) => {
+    if (entry && typeof entry.id === 'string' && entry.id.startsWith('org-check:')) {
+      errors.push(entry.id + ': the identifier prefix org-check: is reserved for an organisation\'s added checks');
+    }
+  });
   if (errors.length) return { errors };
 
   const listed = new Set(list.entries.map((e) => e.type + ' ' + at(e.source)));
