@@ -1,0 +1,9 @@
+{
+  "storyId": "tsu-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1223",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-21-slow-test-speedup/plans/tsu-s1-plan.md",
+    "review-record": "artefacts/2026-12-21-slow-test-speedup/review/tsu-s1-implementation-review.md"
+  }
+}
