@@ -60,7 +60,7 @@ An organisation keeps its own rule files in its repository, edits them through a
 - [ ] gac-s13: Declare an organisation's CI checks and show them on the diagram (`stories/gac-s13.md`)
 - [ ] gac-s14: Read CI checks from GitHub and flag differences from what was declared (`stories/gac-s14.md`)
 - [ ] gac-s18 (placeholder, not ready, needs the version 2 format decision gac-s18-spike): Run a check an organisation has added, alongside the platform checks, labelled as the organisation's (`stories/gac-s18.md`)
-- [ ] gac-s19 (placeholder, not ready, needs the access-grant decision shared with gac-s15): Show an organisation's own rule file text inside the gates view (`stories/gac-s19.md`)
+- [ ] gac-s19 (defined 2026-12-21, definition of ready written and awaiting the owner's sign-off; people of the organisation only, outsider access is parked with gac-s15): Show an organisation's own rule file text inside the gates view (`stories/gac-s19.md`)
 
 ## Human Oversight Level
 
@@ -88,4 +88,4 @@ The owner approved splitting gac-s10 (decisions.md, 2026-12-18; format in `refer
 | AC5 | Two tenants each see only their own settings | gac-s10b1a (AC2), gac-s10b1b (AC6, AC7), gac-s10b1c2 (AC6), gac-s10c4a (AC11) |
 | AC6 | A tenant rule file that adds a check runs with the platform checks, labelled as the tenant's | gac-s18 |
 | AC7 | No connected repository: defaults and a link to the connection page | gac-s10b1a (AC4), gac-s10b2b (AC2) |
-| AC8 | A tenant's own rule file text shown in the view with its version, only to that tenant and those granted access | gac-s19 |
+| AC8 | A tenant's own rule file text shown in the view with its version, only to people of that tenant (outsider access parked, gac-s15 and gac-s16) | gac-s19 |
