@@ -190,7 +190,7 @@ test('T10 AC2 results of two stories and of no story give three blocks, the last
   const blocks = attrTexts(html, 'data-ws-block');
   assert.strictEqual(blocks.length, 3);
   assert.ok(blocks[0].includes('s1') && blocks[1].includes('s2'));
-  assert.ok(/whole piece of work/.test(blocks[2]), blocks[2]);
+  assert.ok(/whole piece of work/i.test(blocks[2]), blocks[2]);
 });
 
 test('T11 AC2 two runs of one stage: only the newest result of each check shows and the stage reads Passed', async () => {
@@ -246,7 +246,7 @@ test('T16 AC4 a real failed definition of ready run, saved through runAndRecord 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'gac-s5a-'));
   fs.mkdirSync(path.join(dir, 'artefacts', 'f'), { recursive: true });
   const abs = path.join(dir, 'artefacts', 'f', 'dor.md');
-  fs.writeFileSync(abs, '# DoR\n**schemaDepends:** []\n');
+  fs.writeFileSync(abs, ['# DoR', '**schemaDepends:** []', '**Story reference:** artefacts/f/stories/s1.md', '**Test plan reference:** artefacts/f/test-plans/s1-test-plan.md', '**Review artefact:** artefacts/f/review/s1-review-1.md', ''].join('\n'));
   const out = await results.runAndRecord({ stage: 'definition-of-ready', absPath: abs, repoRoot: dir, validate: require(P('src/enforcement/cli-outer-loop.js')).validate,
     tenantId: 't1', featureSlug: j.featureSlug, storyId: 's1', actor: 'alice', rules: RULES_NONE });
   assert.strictEqual(out.recorded, true);
@@ -483,7 +483,7 @@ test('T38 NFR the handler is read only: the store insert is never called', async
 
 function tokens(file) {
   const { spawnSync } = require('child_process');
-  const r = spawnSync(process.execPath, [P('scripts/check-design-tokens.js'), '--base', 'origin/master', file], { cwd: root, encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [P('scripts/check-design-tokens.js'), file, '--base', 'origin/master'], { cwd: root, encoding: 'utf8' });
   return r;
 }
 test('T39 NFR check-design-tokens passes for work-status.js and routes/gates.js', () => {

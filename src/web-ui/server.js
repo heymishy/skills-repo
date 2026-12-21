@@ -122,7 +122,7 @@ const { migratePodAssignmentsSchema }                                = require('
 const { migrateFeatureCollaboratorsSchema, migrateFeatureCollaboratorRemovalsSchema } = require('./modules/feature-collaborator-store'); // ep1-s3, ep4-s1
 const { createImpersonationHandlers }                                = require('./routes/impersonation');         // d1
 const { handleGetSignals }                                           = require('./routes/signals');                // ep1-s2 (2026-09-28-weeb-ui-learnings-and-improvements -- distinct from the unrelated ep1-s2/pod-assignment-store above, which reuses the same generic slug)
-const { handleGetGates, handleGetRuleFile, handlePostRulesRefresh }   = require('./routes/gates');                  // gac-s2, gac-s3, gac-s10b1b
+const { handleGetGates, handleGetWorkStatus, handleGetRuleFile, handlePostRulesRefresh } = require('./routes/gates');       // gac-s2, gac-s3, gac-s5a, gac-s10b1b
 const { handleGetSignalsPanelHtml, handlePostDismissSignal, handlePostUndismissSignal } = require('./routes/signals-panel');      // ep2-s1, sptu-s4
 // cj-ep1-s1/cj-ep1-s2: customer journey entity creation + stage add
 // (2026-10-05-customer-journey-as-first-class) -- NOT the same "ep1-s1"/"ep1-s2"
@@ -3590,6 +3590,10 @@ async function router(req, res) {
   } else if (pathname === '/gates' && req.method === 'GET') {
     // gac-s2 -- the outer and inner loop diagram, drawn from governance/check-list.json
     authGuard(req, res, async () => { await handleGetGates(req, res, _pshPool); });
+
+  } else if (pathname.startsWith('/gates/work/') && req.method === 'GET') {
+    // gac-s5a -- the status page of one piece of work (the tenant check is in the handler)
+    authGuard(req, res, async () => { req.params = { journeyId: pathname.slice('/gates/work/'.length) }; await handleGetWorkStatus(req, res, _pshPool); });
 
   } else if (pathname === '/gates/rule-file' && req.method === 'GET') {
     // gac-s3 -- the text of a rule file the check list cites (any other path is refused)

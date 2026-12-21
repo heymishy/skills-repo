@@ -20,3 +20,7 @@
 ## Red counts
 
 Red run before any source was touched: `node tests/check-gac-s5a-work-status.js` 1 passed, 41 failed, 42 total (the one pass is T41, which only needs the spec file and the capability matrix entry, both written in the same red commit; the other 41 fail because `work-status.js` and `handleGetWorkStatus` do not exist). `tests/e2e/gac-s5a-work-status.spec.js`: 0 of 6 run (the spec cannot load, `work-status.js` is missing; Playwright reports no tests found).
+
+## Green counts
+
+`tests/check-gac-s5a-work-status.js` 42 passed, 0 failed (about 1.3 s). `tests/e2e/gac-s5a-work-status.spec.js` 6 of 6 passed in real Chromium (7.2 s). Two test corrections made after the red run, both in the new file: T10 matched the label case sensitively, and T16 needed the readiness header with story references for the real validator to fail it (the first version passed it); T39 now passes the file before the flags.

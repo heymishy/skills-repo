@@ -25,6 +25,8 @@ const _viewMemo = require('../modules/tenant-rules-view-memo');
 const { buildSettingsView, SETTINGS_CSS } = require('../modules/gates-settings');
 const { loadPlatformFloors } = require('../../enforcement/platform-floors');
 const _gateResults = require('../modules/gate-check-results');
+const _journeyStore = require('../modules/journey-store');
+const { buildWorkStatus, renderWorkStatus } = require('../modules/work-status');
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
@@ -425,6 +427,46 @@ async function buildSettingsHtml(session, deps, chosen, rules) {
   return buildSettingsView(args);
 }
 
+// gac-s5a: the id in the address, from the route parameters or, failing that, the path. Anything that is not a plain id is no journey.
+function workJourneyId(req) {
+  let raw = req.params && typeof req.params.journeyId === 'string' ? req.params.journeyId : null;
+  if (raw === null) {
+    try { raw = decodeURIComponent(new URL(req.url || '/', 'http://localhost').pathname.slice('/gates/work/'.length)); } catch (err) { raw = ''; }
+  }
+  return raw.length > 0 && raw.length <= 100 && /^[A-Za-z0-9_-]+$/.test(raw) ? raw : null;
+}
+
+/**
+ * GET /gates/work/<journey id> (behind authGuard). The status page of one piece of work: each stage's state from its recorded results,
+ * the checks of the newest run and the rule file in force (gac-s5a). Read only. The organisation is the journey's own: a journey is shown
+ * only to a signed-in person whose session names the same organisation, and every other case is the same plain 404 before any result is
+ * read (requireJourneyAccess alone would let any signed-in person open a journey that has no owner).
+ * @param {object} req
+ * @param {object} res
+ * @param {object|null} pool  - database pool for the sidebar's product list
+ * @param {{getJourney?: Function, readResults?: Function}} [deps]
+ */
+async function handleGetWorkStatus(req, res, pool, deps) {
+  const session = req.session || {};
+  const id = workJourneyId(req);
+  const journey = id ? ((deps && deps.getJourney) || _journeyStore.getJourney)(id) : null;
+  if (!journey || !session.tenantId || !journey.tenantId || journey.tenantId !== session.tenantId) { notFoundText(res); return; }
+  let rows = [];
+  let readFailed = false;
+  try {
+    rows = await ((deps && deps.readResults) || _gateResults.readResults)({ tenantId: journey.tenantId, featureSlug: journey.featureSlug });
+  } catch (err) {
+    readFailed = true;
+    console.error('[gates] the recorded results could not be read: ' + ((err && /^[A-Za-z0-9_-]{1,40}$/.test(String(err.code))) ? err.code : 'error'));
+  }
+  const picture = buildPicture(readList((deps && deps.listPath) || LIST_PATH) || { entries: [] }, []);
+  const body = renderWorkStatus(buildWorkStatus({ picture, journey, rows: Array.isArray(rows) ? rows : [], readFailed }));
+  const title = 'Work status';
+  await sendPage(req, res, pool, 200, await shellOptions(req, session, pool, title, ['Gates', 'Work status'], body));
+  const distinctId = String(session.login || session.userId || session.tenantId || 'anonymous');
+  _posthog.capture(distinctId, 'gates_work_status_opened', { tenant_id: session.tenantId }, { company: session.tenantId });
+}
+
 const RULE_FILE_MESSAGE = {
   400: 'That is not a rule file the check list cites, so it cannot be opened.',
   404: 'The check list cites this file, but it is not included in this deployment.',
@@ -500,4 +542,4 @@ async function handlePostRulesRefresh(req, res, pool) {
   redirectTo(res, base + (out.outcome === 'ok' || out.outcome === 'too-soon' || out.outcome === 'no-repository' ? out.outcome : 'failed&class=fetch-failed'));
 }
 
-module.exports = { handleGetGates, handleGetRuleFile, handlePostRulesRefresh, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
+module.exports = { handleGetGates, handleGetWorkStatus, handleGetRuleFile, handlePostRulesRefresh, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
