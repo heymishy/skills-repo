@@ -99,7 +99,7 @@ function wireReal(rd) {
 function setup(routeTable) { routes = routeTable || {}; requests = []; }
 const acmePool = () => makePool([prod('p1', 't-a', 'acme', 'rules-repo')]);
 const resolveAcme = (tr, extra) => tr.resolveTenantRules(Object.assign({ pool: acmePool(), journeyTenantId: 't-a', sessionTenantId: 't-a', productId: 'p1', token: TOKEN, login: 'ann' }, extra || {}));
-const FIELDS = ['appliedToVerdict', 'class', 'floors', 'hash', 'note', 'notices', 'notRecognised', 'reason', 'readAt', 'rejections', 'schemaVersion', 'settings', 'state', 'text'];
+const FIELDS = ['addedChecks', 'appliedToVerdict', 'ciChecks', 'class', 'floors', 'hash', 'note', 'notices', 'notRecognised', 'reason', 'readAt', 'rejections', 'schemaVersion', 'settings', 'state', 'text'];
 const isHex64 = (h) => typeof h === 'string' && /^[0-9a-f]{64}$/.test(h);
 const unset = (v) => v === null || v === undefined;
 
