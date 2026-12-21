@@ -93,7 +93,7 @@ if (subcommand === 'validate') {
     `  skills validate <artefact-path> <gate-name>\n` +
     `  skills validate --story <slug> --ci              Run H1-H9 gates for story by slug\n` +
     `  skills advance <feature-slug> <story-id> <field>=<value>...\n` +
-    `  skills gate-advance <feature-slug> <story-id> <gate-name> <artefact-path> [field=value...]\n` +
+    `  skills gate-advance <feature-slug> <story-id> <gate-name> <artefact-path> [field=value...] (the gate's stage is written when none is named)\n` +
     `  skills init <slug> [--description "..."] [--track short|standard|programme-workstream|library]    Create a new discovery-stage feature stub\n`
   );
   process.exit(8);
