@@ -215,7 +215,7 @@ async function direct(over) {
 const resolve = (tenant, extra) => tenantRules.resolveTenantRules(Object.assign({
   productId: tenant.productId, journeyTenantId: tenant.tenantId, sessionTenantId: tenant.tenantId, token: TOKEN, login: 'alice', pool: makePool(tenant),
 }, extra || {}));
-const ciEntry = { name: 'ci-lint', workflowFile: '.github/workflows/ci.yml', job: 'lint', guards: 'Runs lint' };
+const ciEntry = { name: 'ci-lint', workflowFile: '.github/workflows/ci.yml', job: 'lint', guards: 'definition-of-ready' };
 function setReader(r) {
   cache.resetRulesCache();
   reader.setReadTenantRulesFile(typeof r === 'function' ? r : async () => r);
@@ -395,7 +395,7 @@ test('T26 AC4 the notice line holds the name and message, escaped', async () => 
   assert.strictEqual(r.status, 303);
   assert.ok(r.page, 'the notice page was shown');
   assert.ok(r.page.indexOf("Your organisation's check security-section did not pass:") !== -1, r.page);
-  assert.ok(r.page.indexOf('<script>') === -1 && r.page.indexOf('&lt;script&gt;') !== -1, 'message escaped');
+  assert.ok(r.page.indexOf('<script>alert(1)') === -1 && r.page.indexOf('&lt;script&gt;alert(1)') !== -1, 'message escaped');
 });
 test('T27 AC4 the added failure is its own line, apart from a platform failure', async () => {
   const r = await confirmWeb({ read: fileOut(v2([FAILING('discovery', 'security-section', 'warn', 'Add it')])), platformFail: true, accept: 'text/html' });
@@ -436,7 +436,7 @@ test('T35 AC5 a page request gets the refusal page, escaped', async () => {
   assert.strictEqual(r.status, 422);
   assert.ok(/text\/html/.test(r.headers['Content-Type'] || ''));
   assert.ok(r.text.indexOf('must-have') !== -1);
-  assert.ok(r.text.indexOf('<script>x') === -1 && r.text.indexOf('&lt;script&gt;') !== -1);
+  assert.ok(r.text.indexOf('<script>x') === -1 && r.text.indexOf('&lt;script&gt;x') !== -1);
 });
 test('T36 AC5 a block check that passes does not refuse', async () => {
   const r = await confirmWeb({ read: fileOut(v2([PASSING('discovery', 'strict-pass', 'block')])) });
@@ -459,8 +459,9 @@ test('T38 AC6 a platform failure in warn plus a passing added check gives the sa
   const before = await confirmWeb({ read: { outcome: 'no-file' }, platformFail: true, accept: 'text/html' });
   assert.strictEqual(withAdded.status, 303);
   assert.ok(/did not succeed/.test(withAdded.page));
-  const strip = (p) => p.replace(/<p>The result of each rule check was recorded\.<\/p>/, '');
-  assert.strictEqual(strip(withAdded.page).replace(/<h1>.*?<\/h1>/, ''), strip(before.page).replace(/<h1>.*?<\/h1>/, ''));
+  const body = (p) => p.slice(p.indexOf('<div class="sw-page-content">'), p.indexOf('Continue</a></p></div>')).replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, 'ID');
+  assert.ok(body(withAdded.page).length > 50);
+  assert.strictEqual(body(withAdded.page), body(before.page));
 });
 test('T39 AC6 a warn added failure on a stage whose platform checks pass: not refused, platform rows all pass', async () => {
   const r = await confirmWeb({ read: fileOut(v2([FAILING('discovery', 'just-warn', 'warn')])) });

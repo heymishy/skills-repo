@@ -21,7 +21,7 @@ function defaultLog(event) {
   try { console.log(JSON.stringify(event)); } catch (_) { /* a log failure never changes a resolution */ }
 }
 
-// The fourteen fields, always. `kind` fills the state-specific ones; the rest are the stated empty values.
+// The sixteen fields, always. `kind` fills the state-specific ones; the rest are the stated empty values.
 function build(platform, state, fields) {
   const f = fields || {};
   return {
@@ -39,7 +39,10 @@ function build(platform, state, fields) {
     readAt: f.readAt === undefined ? null : f.readAt,
     appliedToVerdict: false,
     // gac-s19: the file's text as the hash was taken of it; a string only for `file` and for `malformed` within the size limit.
-    text: f.text === undefined ? null : f.text
+    text: f.text === undefined ? null : f.text,
+    // gac-s18c: the interpreted added and declared checks: arrays in state `file`, empty arrays in every other state.
+    addedChecks: Array.isArray(f.addedChecks) ? f.addedChecks : [],
+    ciChecks: Array.isArray(f.ciChecks) ? f.ciChecks : []
   };
 }
 
@@ -127,7 +130,8 @@ async function run(input, meta) {
     }
     return build(platform, 'file', {
       settings: out.settings, rejections: out.rejections, notRecognised: out.notRecognised, notices: out.notices,
-      hash: out.hash, schemaVersion: out.schemaVersion, note: out.note, readAt, text
+      hash: out.hash, schemaVersion: out.schemaVersion, note: out.note, readAt, text,
+      addedChecks: out.addedChecks, ciChecks: out.ciChecks
     });
   }
   return refuse('fetch-failed');
