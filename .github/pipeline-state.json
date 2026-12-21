@@ -54465,6 +54465,39 @@
           "verificationScriptArtefact": "artefacts/2026-12-21-gate-advance-stage-bug/verification-scripts/gasb-s1-verification.md"
         }
       ]
+    },
+    {
+      "slug": "2026-12-21-slow-test-speedup",
+      "id": "2026-12-21-slow-test-speedup",
+      "name": "The command line threshold test file runs inside the suite time limit",
+      "track": "short",
+      "stage": "test-plan",
+      "health": "green",
+      "metrics": [],
+      "guardrails": [],
+      "updatedAt": "2026-12-21T00:05:11.324Z",
+      "stories": [
+        {
+          "id": "tsu-s1",
+          "slug": "tsu-s1",
+          "name": "The command line threshold test file runs well inside the suite time limit",
+          "stage": "test-plan-complete",
+          "health": "green",
+          "acTotal": 8,
+          "updatedAt": "2026-12-21T00:05:16.097Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "testPlan": {
+            "status": "written",
+            "totalTests": 9,
+            "passing": 0,
+            "artefact": "artefacts/2026-12-21-slow-test-speedup/test-plans/tsu-s1-test-plan.md"
+          },
+          "verificationScriptArtefact": "artefacts/2026-12-21-slow-test-speedup/verification-scripts/tsu-s1-verification.md",
+          "reviewStatus": "passed",
+          "highFindings": 0
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
