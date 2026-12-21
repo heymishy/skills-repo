@@ -16,6 +16,8 @@ const KEY_NAME = 'ANTHROPIC_API_KEY';
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const API_VERSION = '2023-06-01';
 const MAX_TOKENS = 4096;
+// One model reply is far smaller than this; a longer body is refused and the request destroyed.
+const MAX_RESPONSE_BYTES = 2 * 1024 * 1024;
 const NOT_WIRED = 'Adapter not wired: evalTransport. Call setTransport() with a real implementation before use.';
 const notWired = () => { throw new Error(NOT_WIRED); };
 let _transport = notWired;
@@ -38,16 +40,30 @@ function httpsTransport(req) {
       hostname: url.hostname, path: url.pathname + url.search, method: req.method || 'POST',
       headers: Object.assign({}, req.headers, { 'content-length': Buffer.byteLength(payload) })
     };
+    let settled = false;
+    const fail = (message) => { if (!settled) { settled = true; reject(new Error(redact(message, key))); } };
     const call = https.request(options, (res) => {
       let data = '';
+      let size = 0;
       if (typeof res.setEncoding === 'function') res.setEncoding('utf8');
-      res.on('data', (chunk) => { data += chunk; });
+      res.on('data', (chunk) => {
+        if (settled) return;
+        size += Buffer.byteLength(chunk);
+        if (size > MAX_RESPONSE_BYTES) {
+          fail('API reply too large: more than ' + MAX_RESPONSE_BYTES + ' bytes, reading stopped');
+          if (typeof res.destroy === 'function') res.destroy();
+          call.destroy();
+          return;
+        }
+        data += chunk;
+      });
       res.on('end', () => {
-        if (res.statusCode !== 200) return reject(new Error(redact('API error ' + res.statusCode + ': ' + data.slice(0, 200), key)));
-        try { resolve(JSON.parse(data)); } catch (err) { reject(new Error(redact('reply is not JSON: ' + err.message, key))); }
+        if (settled) return;
+        if (res.statusCode !== 200) return fail('API error ' + res.statusCode + ': ' + data.slice(0, 200));
+        try { const parsed = JSON.parse(data); settled = true; resolve(parsed); } catch (err) { fail('reply is not JSON: ' + err.message); }
       });
     });
-    call.on('error', (err) => reject(new Error(redact(err && err.message, key))));
+    call.on('error', (err) => fail(err && err.message));
     if (typeof call.setTimeout === 'function') call.setTimeout(300000, () => call.destroy(new Error('request timed out')));
     call.write(payload);
     call.end();
@@ -153,4 +169,4 @@ function createModelRunner(opts) {
   return { preflight, classify, run };
 }
 
-module.exports = { createModelRunner, setTransport, httpsTransport, redact, KEY_NAME, NOT_WIRED };
+module.exports = { createModelRunner, setTransport, httpsTransport, redact, KEY_NAME, NOT_WIRED, MAX_RESPONSE_BYTES };

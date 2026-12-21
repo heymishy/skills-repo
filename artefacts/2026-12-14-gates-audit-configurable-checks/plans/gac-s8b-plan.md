@@ -39,3 +39,5 @@ tests/check-gac-s8b-model-runner.js: 20 passed, 0 failed, about 1 second alone (
 ## Response size cap (reviewer MEDIUM point)
 
 Red: after adding test S1 (an oversize response streamed through the https-layer fake must fail with a bounded, redacted error and stop reading; a body under the cap must still work), tests/check-gac-s8b-model-runner.js gave 27 passed, 1 failed of 28 (S1 failed because no cap existed). Green record is below once built. The timeout stays an idle timeout only; a total deadline would need timer control in the test and was left out.
+
+Green: after the cap (MAX_RESPONSE_BYTES, 2 MB, request and response destroyed when exceeded, error bounded and redacted) tests/check-gac-s8b-model-runner.js gave 28 passed, 0 failed in about 1.5 s; check-gac-s8a-eval-refresh 34 passed in 5.3 s; check-gac-s1-check-list 56 passed; check-gate-list OK.
