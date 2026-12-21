@@ -53709,7 +53709,8 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-21T18:05:08.095Z",
+              "blocker": "Superseded 2026-12-21 by gac-s8a, gac-s8b and gac-s8c (split at readiness; see the stories and decisions.md)."
             },
             {
               "id": "gac-s9",
@@ -53719,7 +53720,106 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T20:06:04.757Z"
+              "updatedAt": "2026-12-21T18:05:08.390Z",
+              "blocker": "Superseded 2026-12-21 by gac-s9a and gac-s9b (split at readiness; see the stories and decisions.md)."
+            },
+            {
+              "id": "gac-s8a",
+              "slug": "gac-s8a",
+              "name": "Re-run the evaluations with a stand-in model and keep every result (the refresh engine and its results store)",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 10,
+              "updatedAt": "2026-12-21T18:05:06.643Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 25,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s8a-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s8a-verification.md"
+            },
+            {
+              "id": "gac-s8b",
+              "slug": "gac-s8b",
+              "name": "Connect the refresh to a real model through a command, tested without any model or key",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 10,
+              "updatedAt": "2026-12-21T18:05:07.018Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 18,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s8b-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s8b-verification.md"
+            },
+            {
+              "id": "gac-s8c",
+              "slug": "gac-s8c",
+              "name": "Run the first real refresh, once, with the platform owner's approval of the cost",
+              "stage": "definition",
+              "health": "green",
+              "acTotal": 3,
+              "updatedAt": "2026-12-21T18:05:06.332Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0
+            },
+            {
+              "id": "gac-s9a",
+              "slug": "gac-s9a",
+              "name": "Show each AI check's reliability on the gate panel, and whether people have checked the judge",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 10,
+              "updatedAt": "2026-12-21T18:05:07.413Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": true,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 26,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s9a-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s9a-verification.md"
+            },
+            {
+              "id": "gac-s9b",
+              "slug": "gac-s9b",
+              "name": "Let a person label a sample of judged outputs, and keep how often the judge agrees",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 8,
+              "updatedAt": "2026-12-21T18:05:07.806Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "testPlan": {
+                "status": "written",
+                "totalTests": 17,
+                "passing": 0,
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s9b-test-plan.md"
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s9b-verification.md"
             }
           ]
         },
