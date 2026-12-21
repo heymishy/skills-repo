@@ -27,8 +27,8 @@ Each model-judged check is mapped to a test, the tests are re-run on the models 
 ## Stories in This Epic
 
 - [ ] gac-s7: Map every AI-judged check to a test case set or mark it uncovered (`stories/gac-s7.md`)
-- [ ] gac-s8: Re-run the evaluations and keep every result (`stories/gac-s8.md`)
-- [ ] gac-s9: Show each AI check's reliability and whether people have checked the judge (`stories/gac-s9.md`)
+- [ ] gac-s8 (superseded 2026-12-21): replaced by gac-s8a (`stories/gac-s8a.md`, the refresh engine and results store), gac-s8b (`stories/gac-s8b.md`, the real model call and command) and gac-s8c (`stories/gac-s8c.md`, the first real run, owner approved)
+- [ ] gac-s9 (superseded 2026-12-21): replaced by gac-s9a (`stories/gac-s9a.md`, reliability on the gate panel) and gac-s9b (`stories/gac-s9b.md`, labelling a sample and the agreement record)
 
 ## Human Oversight Level
 

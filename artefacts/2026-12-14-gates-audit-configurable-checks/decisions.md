@@ -628,3 +628,12 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **What follows:** gac-s18 (to be split into a pure reader and evaluator, the web run and recording, and the view), gac-s13, the added-checks criterion of gac-s11 and the comparison wording of gac-s14 are to be defined on this format. Nothing is built from the spike directly.
 - **Also recorded:** the owner signed off gac-s19 on its five recommended answers (see its definition of ready). gac-s20 was taken to an unsigned definition of ready (23 acceptance criteria, 48 planned tests) and awaits the owner's sign-off.
 
+
+---
+
+## 2026-12-22: gac-s8 and gac-s9 re-read, split and taken to an unsigned definition of ready
+
+- **Context:** the owner's decision of 2026-12-21 ("Make them ready, decide the real run later") applied to the two oldest unbuilt stories of epic 3.
+- **Decision (readiness work, not an owner sign-off):** gac-s8 is replaced by gac-s8a (refresh engine and append-only results store, stand-in runner), gac-s8b (the real model call and the command, tested with a stand-in transport, no key) and gac-s8c (the first real run, owner approved with the estimate shown first, nothing built). gac-s9 is replaced by gac-s9a (reliability on the gate panel) and gac-s9b (a command to label a 30 output sample and keep the agreement). Old criterion AC5 of gac-s8 is now gac-s8c.
+- **Findings that moved the scope:** the existing sweep script cannot be required and skips cases without an operator input section; only discovery, definition and implementation plan pass the placeholder test, so the first real run will cover fewer than the 23 covered rubric checks (question O3); 7 of the 30 covered checks are not rubric dimensions and get no result; results are kept in an append-only file in governance/ (question O2).
+- **Status:** definitions of ready are written and unsigned; open owner questions are in reference/gac-s8-s9-owner-confirmations.md.
