@@ -6,10 +6,10 @@
       "owner": "heymishy",
       "issue": "https://github.com/heymishy/skills-repo/issues/1181",
       "firstSeen": "2026-11-21",
-      "reviewBy": "2026-12-20",
+      "reviewBy": "2027-01-04",
       "note": "GET /admin/credits (spec lines 159 to 160) failed in the staging smoke step on 2026-11-19 as \"apiRequestContext.get: aborted\" after the server had answered 200 OK (run 44583265861) and on 2026-11-20 as an expect(...).toBe failure at line 160 (run 44800060471); earlier noted as a benign gateway blip on the staging host. Two attributed failures in the 2026-11-19 to 2026-11-21 window (a third smoke failure on 2026-11-19, run 44583170710, could not be attributed to a test). Cause not established. Tracking issue #1181. Third attributed occurrence: on 2026-11-21 the staging smoke run 44880044029 failed this test's first attempt at line 160 (alice's GET /admin/credits was not 200) and passed on the retry, so the retry setting (sfr-s1) cleared it. From sfx-s1 the spec prints the status, elapsed time and tenant row count of each /admin/credits call.",
-      "lastReviewed": "2026-12-06",
-      "reviewReason": "Still open. It passed only on retry on 2026-11-21 (run 44880044029), and run 44992728956 (2026-11-22) logged the admin call at 6549 ms with 7477 tenant rows. The cause is the page: one plan query per tenant and a form set per row. flr-s1 paginates the page (50 per page) and reads plan states in one query. Remove this entry after clean staging runs show the call well under that time. The a1 entry was removed in the same change because its fix (sfx-s1, #1184) merged and it has not failed since 2026-11-19."
+      "lastReviewed": "2026-12-21",
+      "reviewReason": "Reviewed 2026-12-21. The page is now paginated (flr-s1, 50 rows per page): staging logs from 2026-12-20 show the admin call at 3718 to 4295 ms with 50 tenant rows, under the 5 second steady-state budget but not far under it, and no failure of this test since. Only two clean data points, so it is not yet shown to be well under the budget. Keep the entry two more weeks and remove it after more clean staging runs, or fix it further if a run fails again."
     }
   ]
 }
