@@ -454,11 +454,15 @@ const endsWithRecorded = (got, recorded) => stripLines(got).endsWith(recorded);
 // empty features list, after the test has asserted that the real file holds no feature with the replay id. Every other read passes through.
 const REPLAY_SLUG = 'gac-s10c1b-replay-none';
 const REAL_STATE_PATH = path.join(ROOT, '.github', 'pipeline-state.json');
+const REAL_READ = fs.readFileSync;
+// The replay calls name their story 's': a story with that id or slug anywhere in the real state would also change the answer.
+const hasStoryNamed = (node, name) => !!node && typeof node === 'object' && (Array.isArray(node) ? node.some((x) => hasStoryNamed(x, name)) : ((node.id === name || node.slug === name) && !('features' in node)) || Object.keys(node).some((k) => k !== 'features' && hasStoryNamed(node[k], name)));
 async function withReducedState(fn) {
   const real = fs.readFileSync;
   const realState = JSON.parse(real.call(fs, REAL_STATE_PATH, 'utf8'));
   const clash = (realState.features || []).filter((f) => f && (f.slug === REPLAY_SLUG || f.id === REPLAY_SLUG));
   assert.strictEqual(clash.length, 0, 'the real pipeline state holds a feature named ' + REPLAY_SLUG + ': the replay would judge it');
+  assert.ok(!(realState.features || []).some((f) => hasStoryNamed(f.stories || f.epics || [], 's')), 'the real pipeline state holds a story with id or slug s: the replay would judge it');
   const reduced = JSON.stringify(Object.assign({}, realState, { features: [] }));
   fs.readFileSync = function (p, opts) {
     if (typeof p === 'string' && path.resolve(p) === REAL_STATE_PATH) {
@@ -469,6 +473,7 @@ async function withReducedState(fn) {
   };
   try { return await fn(); } finally { fs.readFileSync = real; }
 }
+const assertReadRestored = () => assert.strictEqual(fs.readFileSync, REAL_READ, 'the read intercept was not removed');
 
 test('T58 site 3 replay, no file, every failing entry equals the fixture', async () => {
   const m = matchingEntries();
@@ -485,6 +490,7 @@ test('T58 site 3 replay, no file, every failing entry equals the fixture', async
       assert.ok(endsWithRecorded(r.stderr, f.v.stderr), f.p + ' ' + f.gate + ': ' + r.stderr);
     }
   });
+  assertReadRestored();
 });
 test('T59 site 3 replay, no file, every passing entry reaches advance and writes nothing', async () => {
   const m = matchingEntries();
@@ -505,6 +511,7 @@ test('T59 site 3 replay, no file, every passing entry reaches advance and writes
     }
   });
   assert.ok(n > 0);
+  assertReadRestored();
   assert.strictEqual(Buffer.compare(before, fs.readFileSync(stateFile)), 0);
 });
 test('T60 site 4 replay in process, no file, every entry equals the fixture', () => {
