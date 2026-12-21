@@ -586,6 +586,66 @@ test('N3 a real table with column headers, a named nav pager, and a words-and-ro
   assert.ok(/role="alert"[^>]*>[\s\S]*Recorded results could not be read/.test(bad.body));
 });
 
+// ── Reviewer additions (independent review of gac-s20): each kills a mutation that survived the builder's tests ──────────────────────
+
+test('R1 AC7 a stored state named like an inherited object property is not recognised, never shown', async () => {
+  const names = ['constructor', 'toString', '__proto__', 'hasOwnProperty'];
+  const { html, text } = await page(names.map((n, i) => row({ rule_file_state: n, rule_file_hash: 'x', check_id: 'c' + i })), 'feature=feat');
+  assert.strictEqual((text.match(/Rule file state not recognised\./g) || []).length, 4);
+  names.forEach((n) => assert.ok(html.indexOf('>' + n) === -1 && text.indexOf(n) === -1, n + ' is not shown'));
+  assert.ok(mainOf(html).indexOf('function') === -1 && mainOf(html).indexOf('[object') === -1);
+});
+
+test('R2 AC9 AC10 exactly one full page has no Next link; one more row or feature gives it', async () => {
+  const exact25 = await page(many(25, (i) => row({ feature_slug: 'f' + String(i).padStart(2, '0'), recorded_at: at(i) })), '');
+  assert.strictEqual(cellsOf(exact25.html).length, 25);
+  assert.ok(exact25.html.indexOf('>Next<') === -1, 'no Next after exactly 25 features');
+  const over = await page(many(26, (i) => row({ feature_slug: 'f' + String(i).padStart(2, '0'), recorded_at: at(i) })), '');
+  assert.ok(over.html.indexOf('>Next<') !== -1);
+  const exact50 = await page(many(50, (i) => row({ check_id: 'c' + String(i).padStart(2, '0'), recorded_at: at(i) })), 'feature=feat');
+  assert.strictEqual(cellsOf(exact50.html).length, 50);
+  assert.ok(exact50.html.indexOf('>Next<') === -1, 'no Next after exactly 50 rows');
+  const last = await page(many(51, (i) => row({ check_id: 'c' + String(i).padStart(2, '0'), recorded_at: at(i) })), 'feature=feat&page=2');
+  assert.strictEqual(cellsOf(last.html).length, 1);
+  assert.ok(last.html.indexOf('>Next<') === -1 && last.html.indexOf('>Previous<') !== -1);
+});
+
+test('R3 AC1 AC10 the fake database breaks ties as the SQL does: rows by check name then id, features by name', async () => {
+  const db = createFakeTestDb();
+  results().wireGateCheckResults(db);
+  await new Promise((r) => setImmediate(r));
+  const id = (n) => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
+  await results().saveResults([
+    row({ id: id(3), actor: 'zed', check_id: 'same', recorded_at: at(5) }), row({ id: id(1), actor: 'amy', check_id: 'same', recorded_at: at(5) }),
+    row({ id: id(2), actor: 'bob', check_id: 'same', recorded_at: at(5) }), row({ id: id(9), actor: 'first', check_id: 'a-earlier-name', recorded_at: at(5) }),
+    row({ feature_slug: 'zeta', recorded_at: at(7) }), row({ feature_slug: 'alpha', recorded_at: at(7) }),
+  ]);
+  const detail = await open('feature=feat');
+  const actors = cellsOf(detail.body).map((r) => /data-gr-cell="actor"[^>]*>[\s\S]*?<span class="gr-v">([^<]*)</.exec(r)[1]);
+  assert.deepStrictEqual(actors, ['first', 'amy', 'bob', 'zed']);
+  const list = await open('');
+  const names = (list.body.match(/<a [^>]*data-gr-feature[^>]*>([^<]*)<\/a>/g) || []).map((a) => a.replace(/<[^>]*>/g, ''));
+  assert.deepStrictEqual(names, ['alpha', 'zeta', 'feat']);
+  results().setStore({ insert: async () => {}, select: async () => [], latestRuleFileHash: async () => null });
+});
+
+test('R4 AC17 a count that is not a number shows 0, and a numeric text count shows as a number', async () => {
+  const pool = recordingPool((text) => (/COUNT\(\*\)/.test(text)
+    ? { rows: [{ tenant_id: 't1', feature_slug: 'good', result_count: '12', last_recorded_at: at(2) }, { tenant_id: 't1', feature_slug: 'bad', result_count: 'abc', last_recorded_at: at(1) }] }
+    : { rows: [] }));
+  await realStore(pool);
+  const list = await open('');
+  const rows = cellsOf(list.body);
+  assert.ok(/data-gr-cell="count"[^>]*>[\s\S]*?<span class="gr-v">12</.test(rows[0]));
+  assert.ok(/data-gr-cell="count"[^>]*>[\s\S]*?<span class="gr-v">0</.test(rows[1]));
+  results().setStore({ insert: async () => {}, select: async () => [], latestRuleFileHash: async () => null });
+});
+
+test('R5 AC16 the breadcrumb is Gates then Recorded check results, the last one marked', async () => {
+  const { html } = await page([row()], '');
+  assert.ok(/<span class="sw-crumb">Gates<\/span><span class="sw-crumb-sep">[^<]*<\/span><span class="sw-crumb sw-crumb--last">Recorded check results<\/span>/.test(html));
+});
+
 // ── Runner ───────────────────────────────────────────────────────────────────
 (async () => {
   const started = Date.now();
