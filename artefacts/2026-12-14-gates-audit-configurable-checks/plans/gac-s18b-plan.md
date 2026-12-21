@@ -29,4 +29,8 @@ Model class for every task: balanced.
 
 ## Red record
 
-Recorded before any source edit: `node tests/check-gac-s18b-added-checks.js` gave 7 passed, 55 failed (the 7 that pass need no new module: T56, T57, T58, T61 and the three that only read the existing list). The module did not exist yet.
+Recorded before any source edit: `node tests/check-gac-s18b-added-checks.js` gave 7 passed, 55 failed (the 7 that pass without the module are T50, T51, T52 because a missing module also throws, and T56, T57, T58, T61 which only read the existing list). The module did not exist yet.
+
+## Green record
+
+After the module and the one refusal in checkList: `node tests/check-gac-s18b-added-checks.js` 62 passed, 0 failed (about 1.0 s alone; T60 best of five 9.3 ms). `tests/check-gac-s1-check-list.js` 56 passed (7 s). `scripts/check-gate-list.js` exit 0. Neighbours that list or read files under src/enforcement/: check-gac-s10c3a (45 passed, 33 s), check-gac-s10c4a (53 passed), check-gac-s7-eval-coverage (37 passed), check-t3m1-fields (18 passed), watermark-gate (13 passed). No line of a file cited by governance/check-list.json changed.
