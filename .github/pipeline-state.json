@@ -54587,53 +54587,85 @@
               "id": "gac-s18d",
               "slug": "gac-s18d",
               "name": "Show the checks an organisation has added in the gates view, labelled as the organisation's and apart from the platform's",
-              "stage": "definition",
+              "stage": "test-plan",
               "health": "green",
               "acTotal": 8,
-              "updatedAt": "2026-12-21T18:15:46.472Z",
+              "updatedAt": "2026-12-21T23:59:42.206Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
-              "hasDesignSystemTrack": true
+              "hasDesignSystemTrack": "true",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18d-verification.md",
+              "testPlan": {
+                "status": "written",
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18d-test-plan.md",
+                "totalTests": 46,
+                "passing": 0
+              }
             },
             {
               "id": "gac-s18e",
               "slug": "gac-s18e",
               "name": "Print an organisation's added checks as advisory lines on the command line and in continuous integration",
-              "stage": "definition",
+              "stage": "test-plan",
               "health": "green",
-              "acTotal": 6,
-              "updatedAt": "2026-12-21T18:15:46.482Z",
+              "acTotal": 7,
+              "updatedAt": "2026-12-21T23:59:42.372Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
-              "hasDesignSystemTrack": false
+              "hasDesignSystemTrack": "false",
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18e-verification.md",
+              "testPlan": {
+                "status": "written",
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18e-test-plan.md",
+                "totalTests": 63,
+                "passing": 0
+              }
             },
             {
               "id": "gac-s11a",
               "slug": "gac-s11a",
               "name": "Check a proposed change to the organisation's rule file before opening a pull request",
-              "stage": "definition",
+              "stage": "test-plan",
               "health": "green",
-              "acTotal": 9,
-              "updatedAt": "2026-12-21T18:15:46.497Z",
+              "acTotal": 10,
+              "updatedAt": "2026-12-21T23:59:41.856Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
-              "hasDesignSystemTrack": true,
+              "hasDesignSystemTrack": "true",
               "reviewStatus": "passed",
-              "highFindings": 0
+              "highFindings": 0,
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s11a-verification.md",
+              "testPlan": {
+                "status": "written",
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s11a-test-plan.md",
+                "totalTests": 65,
+                "passing": 0
+              }
             },
             {
               "id": "gac-s11b",
               "slug": "gac-s11b",
               "name": "Show proposed changes to the rule file and who approved them, read from GitHub",
-              "stage": "definition",
+              "stage": "test-plan",
               "health": "green",
-              "acTotal": 10,
-              "updatedAt": "2026-12-21T18:15:46.499Z",
+              "acTotal": 11,
+              "updatedAt": "2026-12-21T23:59:42.032Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
-              "hasDesignSystemTrack": true,
+              "hasDesignSystemTrack": "true",
               "reviewStatus": "passed",
-              "highFindings": 0
+              "highFindings": 0,
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s11b-verification.md",
+              "testPlan": {
+                "status": "written",
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s11b-test-plan.md",
+                "totalTests": 82,
+                "passing": 0
+              }
             }
           ]
         },
