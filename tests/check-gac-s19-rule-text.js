@@ -41,7 +41,7 @@ const RAISED = read('tests/fixtures/gac-s10c-tenant-rules-raised.json');
 const HOSTILE = '</pre><script>alert(1)</script><img src=x onerror=1>"a" & <b>';
 const SUMMARY = 'Rule file text (governance/tenant-rules.json)';
 const OVER = 'The file text is not shown: the file is over the 10 KB limit.';
-const FIELDS = ['appliedToVerdict', 'class', 'floors', 'hash', 'note', 'notices', 'notRecognised', 'reason', 'readAt', 'rejections', 'schemaVersion', 'settings', 'state', 'text'];
+const FIELDS = ['addedChecks', 'appliedToVerdict', 'ciChecks', 'class', 'floors', 'hash', 'note', 'notices', 'notRecognised', 'reason', 'readAt', 'rejections', 'schemaVersion', 'settings', 'state', 'text'];
 const sha = (s) => crypto.createHash('sha256').update(Buffer.from(s, 'utf8')).digest('hex');
 const count = (hay, needle) => String(hay).split(needle).length - 1;
 const decode = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -421,7 +421,7 @@ async function everyState() {
   try { readerMod.setReadTenantRulesFile(null); cache.resetRulesCache(); out['not-read-test-mode'] = await resolveReal('t-a', ALPHA, 'ann'); } finally { process.env.NODE_ENV = saved; }
   return out;
 }
-test('T28 the resolver result has exactly fourteen keys in every state', async () => {
+test('T28 the resolver result has exactly sixteen keys in every state', async () => {
   const all = await everyState();
   Object.keys(all).forEach((k) => assert.deepStrictEqual(Object.keys(all[k]).sort(), FIELDS.slice().sort(), k));
   assert.strictEqual(all.file.state, 'file');
