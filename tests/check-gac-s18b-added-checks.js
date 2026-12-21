@@ -323,5 +323,81 @@ test('T62 the module exports exactly the four names and the four types', () => {
   assert.deepStrictEqual(m.ADDED_CHECK_TYPES.slice().sort(), ['field-filled', 'heading-present', 'text-absent', 'text-present']);
 });
 
+// Reviewer additions (R1 to R12): each closes a mutation that survived the first 62 tests.
+test('R1 text-absent passes on an empty artefact and text-present fails on it', () => {
+  assert.strictEqual(result('', absent('TODO')), 'pass');
+  assert.strictEqual(result('', present('TODO')), 'fail');
+});
+test('R2 a field line with leading space is not the field form', () => {
+  assert.strictEqual(result(' **Service owner:** Dana', field('Service owner')), 'fail');
+  assert.strictEqual(result('\t**Service owner:** Dana', field('Service owner')), 'fail');
+});
+test('R3 the limit counts three-byte characters (exact boundary in bytes)', () => {
+  const euro = '€';
+  assert.strictEqual(Buffer.byteLength(euro.repeat(349525), 'utf8'), LIMIT - 1);
+  assert.strictEqual(result(euro.repeat(349525), present('x')), 'fail');
+  assert.strictEqual(Buffer.byteLength(euro.repeat(349526), 'utf8'), LIMIT + 2);
+  assert.strictEqual(result(euro.repeat(349526), present('x')), 'not-run');
+});
+test('R4 the limit counts four-byte characters', () => {
+  const face = '\u{1F600}';
+  assert.strictEqual(result(face.repeat(262144), present('x')), 'fail');
+  assert.strictEqual(result(face.repeat(262145), present('x')), 'not-run');
+});
+test('R5 an empty message falls back to the fixed sentence', () => {
+  assert.strictEqual(run('x', one('text-present', 'TODO', { message: '' })).detail, 'Text not found: TODO');
+  assert.strictEqual(run('x', one('text-present', 'TODO', { message: 5 })).detail, 'Text not found: TODO');
+});
+test('R6 an unknown check type gives not-run with a fixed detail, never a pass or a fail', () => {
+  ['banana', 'constructor', '__proto__', 'toString', undefined, null, 'TEXT-PRESENT'].forEach((type) => {
+    const r = run('anything', one(type, 'anything'));
+    assert.strictEqual(r.result, 'not-run', String(type));
+    assert.strictEqual(r.detail, 'Not judged: unknown check type.');
+    assert.strictEqual(r.id, 'org-check:sample');
+  });
+});
+test('R7 the list of types is frozen', () => {
+  assert.ok(Object.isFrozen(lib().ADDED_CHECK_TYPES));
+});
+test('R8 the label ends at the first closing marker, so a value may contain one', () => {
+  assert.strictEqual(result('**Owner:** a :** b', field('Owner')), 'pass');
+  assert.strictEqual(result('**Owner:** a :** b', field('Owner:** a')), 'fail');
+});
+test('R9 prototype property names as text or label are only ever literal text', () => {
+  const entries = [one('text-present', '__proto__', { name: 'aa' }), one('heading-present', 'constructor', { name: 'bb' }), one('field-filled', 'toString', { name: 'cc' })];
+  assert.deepStrictEqual(lib().evaluateAddedChecks('plain', 'definition', entries).map((r) => r.result), ['fail', 'fail', 'fail']);
+  assert.deepStrictEqual(lib().evaluateAddedChecks('__proto__\n# constructor\n**toString:** x', 'definition', entries).map((r) => r.result), ['pass', 'pass', 'pass']);
+  assert.strictEqual(Object.prototype.hasOwnProperty.call({}, 'polluted'), false);
+});
+test('R10 expression symbols, newlines, unicode and very long text never throw and stay literal', () => {
+  const metas = ['(?:', '[', '\\', '*', '+?', '^$', '(a+)+$', 'a\nb', 'é€', 'y'.repeat(200000)];
+  metas.forEach((m) => {
+    ['heading-present', 'text-present', 'text-absent', 'field-filled'].forEach((type) => {
+      assert.ok(['pass', 'fail'].includes(result('a+b\n# x', one(type, m))), type + ' ' + m.slice(0, 5));
+    });
+  });
+  assert.strictEqual(result('a\nb', present('a\nb')), 'pass');
+});
+test('R11 a name that is a prototype property is refused by the id builder', () => {
+  ['__proto__', 'constructor'].forEach((n) => {
+    if (/^[a-z][a-z0-9-]{1,39}$/.test(n)) assert.strictEqual(lib().buildOrgCheckId(n), 'org-check:' + n);
+    else assert.throws(() => lib().buildOrgCheckId(n), TypeError);
+  });
+});
+test('R12 the check list refuses every identifier that begins org-check: and nothing that merely resembles it', () => {
+  const { checkList } = require('../src/enforcement/check-list');
+  const refused = (id) => {
+    const list = realList();
+    const extra = JSON.parse(JSON.stringify(list.entries[0]));
+    extra.id = id;
+    list.entries.push(extra);
+    return checkList(repoRoot, list).errors.some((e) => e.includes('reserved'));
+  };
+  assert.strictEqual(refused('org-check:'), true);
+  assert.strictEqual(refused('org-check:security-section'), true);
+  assert.strictEqual(refused('org-check'), false);
+  assert.strictEqual(refused('org-checks'), false);
+});
+
 console.log('\n' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
