@@ -461,6 +461,114 @@ test('T22 the committed store passes', () => {
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
 });
 
+// ---- added by the independent review (R1 to R10): each kills a mutation the builder's tests let survive ----
+test('R1 the currency rule needs both fingerprints to match', () => {
+  const cur = need(store, 'isResultCurrent');
+  const a = { casesHash: 'c1', ruleHash: 'r1' };
+  assert.strictEqual(cur(a, { casesHash: 'c1', ruleHash: 'r1' }), true);
+  assert.strictEqual(cur(a, { casesHash: 'c1', ruleHash: 'r2' }), false);
+  assert.strictEqual(cur(a, { casesHash: 'c2', ruleHash: 'r1' }), false);
+  assert.strictEqual(cur(null, a), false);
+  assert.strictEqual(cur(a, null), false);
+});
+
+test('R2 casesHash ignores the order given, and depends on each file path', () => {
+  const root = makeRoot();
+  const casesHash = need(store, 'casesHash');
+  const x = 'skills/alpha/corpus/m1.md'; const y = 'skills/alpha/corpus/m2.md';
+  assert.strictEqual(casesHash(root, [x, y]), casesHash(root, [y, x]));
+  write(root, 'skills/alpha/corpus/s1.md', 'same'); write(root, 'skills/alpha/corpus/s2.md', 'same');
+  assert.notStrictEqual(casesHash(root, ['skills/alpha/corpus/s1.md']), casesHash(root, ['skills/alpha/corpus/s2.md']));
+});
+
+test('R3 append-only: the last earlier line and a removed last line are caught', () => {
+  const ao = need(store, 'isAppendOnly');
+  assert.strictEqual(ao('a\nb\n', 'a\nX\n').ok, false);
+  assert.strictEqual(ao('a\nb\n', 'a\nX\n').line, 2);
+  assert.strictEqual(ao('a\nb\n', 'a\n').ok, false);
+  assert.strictEqual(ao('a\nb\n', 'a\nb\nc\n').ok, true);
+});
+
+test('R4 the check script compares with the committed copy and refuses CRLF', () => {
+  const root = makeRoot();
+  const g = (args) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false'].concat(args), { cwd: root, encoding: 'utf8' });
+  const runCheck = () => spawnSync(process.execPath, [path.join(REPO, 'scripts/check-eval-results.js'), '--root', root, '--base', 'HEAD'], { encoding: 'utf8' });
+  const lineOf = (n) => JSON.stringify({ kind: 'refresh', refreshId: REFRESH_ID, startedAt: 'a', finishedAt: 'b', elapsedMs: n, totalCostUsd: 0, notRun: [] }) + '\n';
+  write(root, STORE, lineOf(1) + lineOf(2));
+  assert.strictEqual(g(['init', '-q']).status, 0);
+  assert.strictEqual(g(['add', STORE]).status, 0);
+  assert.strictEqual(g(['commit', '-q', '-m', 'base']).status, 0);
+  assert.strictEqual(runCheck().status, 0, 'unchanged store passes');
+  write(root, STORE, lineOf(1) + lineOf(2) + lineOf(3));
+  assert.strictEqual(runCheck().status, 0, 'an appended line passes');
+  write(root, STORE, lineOf(1) + lineOf(9));
+  const edited = runCheck();
+  assert.strictEqual(edited.status, 1); assert.ok(/line 2/.test(edited.stderr), edited.stderr);
+  write(root, STORE, lineOf(1) + lineOf(2) + lineOf(3).replace('\n', '\r\n'));
+  const crlf = runCheck();
+  assert.strictEqual(crlf.status, 1); assert.ok(/LF line endings/.test(crlf.stderr), crlf.stderr);
+});
+
+test('R5 rates with nothing behind them are null, and exactly the pass mark is not a false alarm', async () => {
+  const onlyMust = makeRoot({ mapping: [entry('rubric:alpha:D1', 'covered', [mc('alpha', 'm1', 'must-fail')])] });
+  write(onlyMust, 'governance/check-list.json', JSON.stringify({ entries: [{ id: 'rubric:alpha:D1', kind: 'model-judged' }] }));
+  await doRefresh(onlyMust, makeRunner());
+  const a = ofKind(onlyMust, 'result')[0];
+  assert.strictEqual(a.passRuns, 0); assert.strictEqual(a.falseAlarmRate, null); assert.strictEqual(a.falseAlarms, 0);
+  const noScores = makeRoot({ mapping: [entry('rubric:alpha:D1', 'covered', [mc('alpha', 'm1', 'must-fail'), mc('alpha', 'p1', 'pass')])] });
+  write(noScores, 'governance/check-list.json', JSON.stringify({ entries: [{ id: 'rubric:alpha:D1', kind: 'model-judged' }] }));
+  await doRefresh(noScores, makeRunner({ scores: (x) => (x.caseId === 'm1' ? {} : { D1: [0.7, 0.69, 0.9][x.trial - 1] }) }));
+  const b = ofKind(noScores, 'result')[0];
+  assert.strictEqual(b.mustFailRuns, 0); assert.strictEqual(b.notScored, 3); assert.strictEqual(b.detectionRate, null);
+  assert.strictEqual(b.passRuns, 3); assert.strictEqual(b.falseAlarms, 1); assert.ok(near(b.falseAlarmRate, 1 / 3));
+});
+
+test('R6 covered without a failing input, and uncovered with cases, are named and not run', async () => {
+  const root = makeRoot({ mapping: [
+    entry('rubric:alpha:D1', 'covered', [mc('alpha', 'p1', 'pass')]),
+    entry('rubric:alpha:D2', 'uncovered', [mc('alpha', 'm1', 'must-fail')], 'declared uncovered')
+  ] });
+  write(root, 'governance/check-list.json', JSON.stringify({ entries: [{ id: 'rubric:alpha:D1', kind: 'model-judged' }, { id: 'rubric:alpha:D2', kind: 'model-judged' }] }));
+  const runner = makeRunner();
+  const out = await doRefresh(root, runner);
+  assert.strictEqual(runner.calls.length, 0); assert.strictEqual(ofKind(root, 'result').length, 0);
+  const reasons = Object.fromEntries(out.notRun.map((n) => [n.check, n.reason]));
+  assert.ok(/no case plants a failing input/.test(reasons['rubric:alpha:D1']), reasons['rubric:alpha:D1']);
+  assert.ok(/^uncovered: declared uncovered/.test(reasons['rubric:alpha:D2']), reasons['rubric:alpha:D2']);
+});
+
+test('R7 a failing preflight stops before the plan asks the runner anything', async () => {
+  const root = makeRoot();
+  const runner = makeRunner({ preflightError: 'SETTING_X is not set' });
+  let classified = 0; const inner = runner.classify; runner.classify = (a) => { classified += 1; return inner(a); };
+  await assert.rejects(() => doRefresh(root, runner), /SETTING_X/);
+  assert.strictEqual(classified, 0);
+});
+
+test('R8 the default refresh id comes from the start time', async () => {
+  const root = makeRoot();
+  const clock = makeClock();
+  need(engine, 'setEvalRunner')(makeRunner({ onRun: clock.onRun }));
+  const out = await need(engine, 'refresh')({ root, now: clock.now });
+  assert.strictEqual(out.refreshId, 'refresh-20261222T100000Z');
+});
+
+test('R9 a blank line is a problem and the latest result of a check is the last one', async () => {
+  const root = makeRoot();
+  await doRefresh(root, makeRunner());
+  const lines = storeText(root).split('\n').filter(Boolean);
+  const parsed = need(store, 'parseStore')(lines[0] + '\n\n' + lines[1] + '\n');
+  assert.strictEqual(parsed.problems.length, 1); assert.strictEqual(parsed.problems[0].line, 2);
+  const a = { kind: 'result', check: 'c', n: 1 }; const b = { kind: 'result', check: 'c', n: 2 };
+  assert.strictEqual(need(store, 'latestResultPerCheck')([a, b]).get('c').n, 2);
+});
+
+test('R10 the estimate refuses a model with no price before any figure', async () => {
+  const root = makeRoot({ config: (c) => { c.judgeModel = 'unpriced-judge'; } });
+  need(engine, 'setEvalRunner')(makeRunner());
+  await assert.rejects(() => need(engine, 'estimateRefresh')({ root }), /unpriced-judge/);
+});
+
 test('N3 the engine is not in the web process', () => {
   const files = walk(path.join(REPO, 'src/web-ui'), []).filter((f) => f.endsWith('.js'));
   files.forEach((f) => {
