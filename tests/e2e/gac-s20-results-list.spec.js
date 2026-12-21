@@ -81,6 +81,9 @@ withAuth('E1 at 1024 each result is one table row under a header row, with its c
     expect(await headerWidth(page), where(1024, name) + ': the header row shows').toBeGreaterThan(10);
     const rows = await cellBoxes(page);
     expect(rows.length, where(1024, name)).toBeGreaterThan(0);
+    // reviewer addition: above 768 the in-cell labels are visually hidden (header row carries the labels), so no label is drawn twice
+    const labelWidths = await page.locator(SEL.row + " td > span:first-child").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+    expect(Math.max.apply(null, labelWidths), where(1024, name) + ": in-cell labels are hidden").toBeLessThanOrEqual(2);
     rows.forEach((cells, i) => {
       expect(cells.length, where(1024, name) + ' row ' + i).toBeGreaterThan(1);
       cells.forEach((c) => expect(Math.abs(c.top - cells[0].top), where(1024, name) + ' row ' + i + ': ' + JSON.stringify(cells)).toBeLessThanOrEqual(TOLERANCE));
