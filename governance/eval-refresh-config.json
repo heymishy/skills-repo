@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "note": "Hand-entered (gac-s8a). Never a secret: no key lives here. passMark is the 0.7 floor the rubrics' own anchor lines use; a dimension score below it counts as the check failing the input. Prices copy PRICING in scripts/run-model-sweep.js (verified 2026-05-12 there); a person re-verifies them before the first real run (gac-s8c). The models follow MODEL_ROUTING in the sweep script for five skills; implementation-plan and definition-of-done are assumed to use haiku until the owner says otherwise.",
+  "passMark": 0.7,
+  "trials": 3,
+  "judgeModel": "claude-sonnet-4-6",
+  "models": {
+    "discovery": "claude-sonnet-4-6",
+    "definition": "claude-haiku-4-5",
+    "review": "claude-haiku-4-5",
+    "test-plan": "claude-haiku-4-5",
+    "definition-of-ready": "claude-haiku-4-5",
+    "implementation-plan": "claude-haiku-4-5",
+    "definition-of-done": "claude-haiku-4-5"
+  },
+  "prices": {
+    "claude-sonnet-4-6": { "inputPerM": 3.0, "outputPerM": 15.0, "verified": "2026-05-12" },
+    "claude-haiku-4-5": { "inputPerM": 1.0, "outputPerM": 5.0, "verified": "2026-05-12" }
+  },
+  "assumedOutputTokens": 4000,
+  "assumedJudgeOutputTokens": 800
+}
