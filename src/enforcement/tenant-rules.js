@@ -69,7 +69,7 @@ const MAX_BYTES = 10240;
 // A malformed file never yields settings and the platform values are not substituted: every caller refuses. The reason is
 // fixed text; nothing from the file (key or value) is ever put in it.
 function malformed(reason, hash) {
-  return { settings: null, rejections: [], notRecognised: [], notices: [{ kind: 'malformed', text: reason }], state: 'malformed', hash, schemaVersion: null, note: null };
+  return { settings: null, rejections: [], notRecognised: [], notices: [{ kind: 'malformed', text: reason }], state: 'malformed', hash, schemaVersion: null, note: null, addedChecks: [], ciChecks: [] };
 }
 
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -139,6 +139,13 @@ function readableFault(bytes) {
 }
 
 const MAX_THRESHOLD = 20;
+const MAX_ADDED_CHECKS = 10;
+const MAX_CI_CHECKS = 20;
+const NAME_RE = /^[a-z][a-z0-9-]{1,39}$/;
+const ADDED_KEYS = ['name', 'stage', 'type', 'text', 'mode', 'message'];
+const CI_KEYS = ['name', 'workflowFile', 'job', 'guards', 'description'];
+const CHECK_TYPES = ['heading-present', 'text-present', 'text-absent', 'field-filled'];
+const WORKFLOW_DIR = '.github/workflows/';
 const MAX_NOTE_POINTS = 500;
 const GIVEN_POINTS = 100;
 const CONTROL_RE = /[\u0000-\u001f\u007f]/;
@@ -178,15 +185,127 @@ function resolveThreshold(setting, value, floor, ceiling) {
   return { value };
 }
 
+const length = (str) => Array.from(str).length;
+
+// A name for an added or declared check: text matching the pattern, not repeating an earlier accepted entry's name.
+// Returns a fixed reason, or null when the name is fine.
+function nameFault(value, seen) {
+  if (typeof value !== 'string') return 'must be text';
+  if (!NAME_RE.test(value)) return 'must be 2 to 40 lower case letters, digits or hyphens, starting with a letter';
+  if (seen.names.has(value)) return 'repeats the name of an earlier ' + seen.kind + ' check';
+  return null;
+}
+
+// Text of a stated length range with no control character. Returns a fixed reason, or null.
+function textFault(value, min, max) {
+  if (typeof value !== 'string') return 'must be text';
+  const n = length(value);
+  if (n < min || n > max) return min === 0 ? 'must be at most ' + max + ' characters' : 'must be ' + min + ' to ' + max + ' characters';
+  if (CONTROL_RE.test(value)) return 'must not contain a control character';
+  return null;
+}
+
+// Reads one list of entries. fields is an ordered list of [key, optional, check(value, entry, seen) -> reason or null]. The
+// first fault of an entry rejects that entry alone; nothing from the file is evaluated, and each accepted entry is a fresh
+// plain object built field by field.
+function readEntries(setting, list, max, keys, fields, label, build) {
+  const entries = [];
+  const rejections = [];
+  const seen = { kind: label, names: new Set() };
+  const pairs = new Set();
+  list.forEach((entry, i) => {
+    const at = setting + '[' + i + ']';
+    if (i >= max) {
+      rejections.push(reject(at, entry, null, 'more than ' + max + ' entries'));
+      return;
+    }
+    if (!isPlainObject(entry)) {
+      rejections.push(reject(at, entry, null, 'must be an object'));
+      return;
+    }
+    const unknown = Object.keys(entry).find((k) => !keys.includes(k));
+    if (unknown !== undefined) {
+      rejections.push(reject(at + '.' + cut(unknown), entry[unknown], null, 'is not a key of ' + (label === 'added' ? 'an added' : 'a declared') + ' check'));
+      return;
+    }
+    for (let f = 0; f < fields.length; f += 1) {
+      const [key, optional, check] = fields[f];
+      if (optional && !has(entry, key)) continue;
+      const fault = check(entry[key], entry, seen);
+      if (fault) {
+        rejections.push(reject(at + '.' + key, entry[key], null, fault));
+        return;
+      }
+    }
+    const made = build(entry);
+    if (label === 'declared') {
+      const pair = JSON.stringify([made.workflowFile, made.job]);
+      if (pairs.has(pair)) {
+        rejections.push(reject(at + '.job', entry.job, null, 'repeats the workflow file and job of an earlier declared check'));
+        return;
+      }
+      pairs.add(pair);
+    }
+    seen.names.add(made.name);
+    entries.push(made);
+  });
+  return { entries, rejections };
+}
+
+const stageFault = (v) => (STAGES.includes(v) ? null : 'must be one of the five stages');
+
+function resolveAddedChecks(list) {
+  return readEntries('addedChecks', list, MAX_ADDED_CHECKS, ADDED_KEYS, [
+    ['name', false, (v, e, seen) => nameFault(v, seen)],
+    ['stage', false, stageFault],
+    ['type', false, (v) => (CHECK_TYPES.includes(v) ? null : 'must be one of the four check types')],
+    ['text', false, (v) => (typeof v === 'string' && v !== '' && length(v) <= 120 && v.trim() === '' ? 'must not be only spaces or line breaks' : textFault(v, 1, 120))],
+    ['mode', true, (v) => (v === 'warn' || v === 'block' ? null : 'must be warn or block')],
+    ['message', true, (v) => textFault(v, 0, 200)],
+  ], 'added', (e) => ({
+    name: e.name,
+    stage: e.stage,
+    type: e.type,
+    text: e.text,
+    mode: has(e, 'mode') ? e.mode : 'warn',
+    message: has(e, 'message') ? e.message : null,
+  }));
+}
+
+function workflowFileFault(v) {
+  if (typeof v !== 'string') return 'must be text';
+  if (length(v) > 100 || !v.startsWith(WORKFLOW_DIR) || !(v.endsWith('.yml') || v.endsWith('.yaml')) || v.includes('..') || v.includes('\\') || CONTROL_RE.test(v)) {
+    return 'must be a .yml or .yaml file under ' + WORKFLOW_DIR + ', at most 100 characters';
+  }
+  return null;
+}
+
+function resolveCiChecks(list) {
+  return readEntries('ciChecks', list, MAX_CI_CHECKS, CI_KEYS, [
+    ['name', false, (v, e, seen) => nameFault(v, seen)],
+    ['workflowFile', false, workflowFileFault],
+    ['job', false, (v) => textFault(v, 1, 100)],
+    ['guards', true, stageFault],
+    ['description', true, (v) => textFault(v, 0, 200)],
+  ], 'declared', (e) => ({
+    name: e.name,
+    workflowFile: e.workflowFile,
+    job: e.job,
+    guards: has(e, 'guards') ? e.guards : null,
+    description: has(e, 'description') ? e.description : null,
+  }));
+}
+
 // Applies a parsed, structurally sound file to the platform values. Order: acceptance criteria minimum, Given/When/Then
 // minimum (against the effective criteria minimum), modes in stage order, then the note.
-function applyFile(file, floors, platformModes, hash) {
+function applyFile(file, floors, platformModes, hash, version) {
   const settings = platformSettings(floors, platformModes);
   const rejections = [];
   const notRecognised = [];
   let note = null;
   Object.keys(file).forEach((k) => {
-    if (k !== 'schemaVersion' && k !== 'thresholds' && k !== 'modes' && k !== 'note') notRecognised.push(k);
+    const v2Key = version === 2 && (k === 'addedChecks' || k === 'ciChecks');
+    if (k !== 'schemaVersion' && k !== 'thresholds' && k !== 'modes' && k !== 'note' && !v2Key) notRecognised.push(k);
   });
 
   if (has(file, 'thresholds')) {
@@ -238,7 +357,28 @@ function applyFile(file, floors, platformModes, hash) {
     else note = given;
   }
 
-  return { settings, rejections, notRecognised, notices: [], state: 'file', hash, schemaVersion: 1, note };
+  let addedChecks = [];
+  let ciChecks = [];
+  if (version === 2) {
+    if (has(file, 'addedChecks')) {
+      if (!Array.isArray(file.addedChecks)) rejections.push(reject('addedChecks', file.addedChecks, null, 'addedChecks must be an array'));
+      else {
+        const r = resolveAddedChecks(file.addedChecks);
+        addedChecks = r.entries;
+        r.rejections.forEach((x) => rejections.push(x));
+      }
+    }
+    if (has(file, 'ciChecks')) {
+      if (!Array.isArray(file.ciChecks)) rejections.push(reject('ciChecks', file.ciChecks, null, 'ciChecks must be an array'));
+      else {
+        const r = resolveCiChecks(file.ciChecks);
+        ciChecks = r.entries;
+        r.rejections.forEach((x) => rejections.push(x));
+      }
+    }
+  }
+
+  return { settings, rejections, notRecognised, notices: [], state: 'file', hash, schemaVersion: version, note, addedChecks, ciChecks };
 }
 
 function interpretTenantRules(text, floors, platformModes) {
@@ -254,6 +394,8 @@ function interpretTenantRules(text, floors, platformModes) {
       hash: 'none',
       schemaVersion: null,
       note: null,
+      addedChecks: [],
+      ciChecks: [],
     };
   }
   const bytes = normalise(toBytes(text));
@@ -261,8 +403,8 @@ function interpretTenantRules(text, floors, platformModes) {
   const reason = readableFault(bytes);
   if (reason) return malformed(reason, hash);
   const parsed = JSON.parse(bytes.toString('utf8'));
-  if (parsed.schemaVersion !== 1) return malformed('schemaVersion is missing or not 1', hash);
-  return applyFile(parsed, floors, modes, hash);
+  if (parsed.schemaVersion !== 1 && parsed.schemaVersion !== 2) return malformed('schemaVersion is missing or not 1 or 2', hash);
+  return applyFile(parsed, floors, modes, hash, parsed.schemaVersion);
 }
 
 // gac-s19: the text the hash was taken of, for display. The same normaliser (byte order mark removed, CRLF turned into LF), then decoded
