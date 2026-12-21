@@ -130,6 +130,11 @@ STAGES.forEach((stage, i) => {
   });
 });
 
+test('T49 AC2 (review finding) rules set to a function is not an object and rejects with the same error', async () => {
+  await wireFresh();
+  await assertRefused(realRun(argsFor('discovery', { rules: () => ({}) })));
+});
+
 test('T13 AC3 the validator is never called when rules are missing (all five stages)', async () => {
   await wireFresh();
   const v = makeValidate();
