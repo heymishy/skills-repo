@@ -33,7 +33,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Every gate advance moves the story or feature to the gate's own pipeline stage — artefacts/2026-12-21-gate-advance-stage-bug/stories/gasb-s1.md
 Test plan: artefacts/2026-12-21-gate-advance-stage-bug/test-plans/gasb-s1-test-plan.md
 
@@ -59,6 +59,6 @@ Oversight level: Medium
 
 **Oversight level:** Medium (it changes what an enforcement command writes at every gate)
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** not signed off. Proceed: awaiting sign-off.
+**Signed off by:** Hamish King, as engineering lead, 2026-12-21. Given in conversation as "1 happy to sign off", in reply to a message that listed "gasb-s1 (your sign-off)" as step 1 of the suggested order and asked whether to record the gasb-s1 sign-off. The sign-off terms had been put in the earlier question "do you sign off gasb-s1 to be built, with C2 as revised and my recommended answers to C3 to C8?" (C2: a call with no fields now succeeds and writes the stage at every gate; C3: no default for dorStatus; C4 and C5: the boolean-as-text and undated-slug messages become separate stories; C6: no CLAUDE.md rewording; C7: no note in the other six gate skills for now; C8: re-running an earlier gate moves the stage back, as naming the stage does today). The reply did not restate those terms, so this is recorded as the sign-off of gasb-s1 on those terms as put to the owner, not on anything wider.
 
 Question for the owner: As engineering lead, do you sign off gasb-s1 to be built?

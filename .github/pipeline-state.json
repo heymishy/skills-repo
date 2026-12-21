@@ -53735,7 +53735,8 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-21T09:24:14.349Z",
+              "blocker": "Superseded 2026-12-18 by the gac-s10a1 to gac-s10c4b stories (owner-approved split; see decisions.md and reference/tenant-rules-format.md). Not built as one story."
             },
             {
               "id": "gac-s11",
@@ -54474,10 +54475,10 @@
           "id": "gasb-s1",
           "slug": "gasb-s1",
           "name": "Every gate advance moves the story or feature to the gate's own pipeline stage",
-          "stage": "test-plan",
+          "stage": "definition-of-ready",
           "health": "green",
           "acTotal": 11,
-          "updatedAt": "2026-12-21T04:17:44.322Z",
+          "updatedAt": "2026-12-21T09:23:59.088Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "reviewStatus": "passed",
@@ -54488,7 +54489,8 @@
             "passing": 0,
             "artefact": "artefacts/2026-12-21-gate-advance-stage-bug/test-plans/gasb-s1-test-plan.md"
           },
-          "verificationScriptArtefact": "artefacts/2026-12-21-gate-advance-stage-bug/verification-scripts/gasb-s1-verification.md"
+          "verificationScriptArtefact": "artefacts/2026-12-21-gate-advance-stage-bug/verification-scripts/gasb-s1-verification.md",
+          "dorStatus": "signed-off"
         }
       ]
     },
