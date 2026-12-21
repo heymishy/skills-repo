@@ -449,6 +449,32 @@ function matchingEntries() {
 const stripLines = (s) => String(s).split('\n').filter((l) => l !== ADVISORY && l !== NO_FILE).join('\n');
 const endsWithRecorded = (got, recorded) => stripLines(got).endsWith(recorded);
 
+// Speed: each replay call used to parse the 2.3 MB real pipeline state file again (about 65 times). The replay story id exists nowhere in that
+// file, so the calls need only the answer "feature not found". While they run, a read of the real state file returns the same state with an
+// empty features list, after the test has asserted that the real file holds no feature with the replay id. Every other read passes through.
+const REPLAY_SLUG = 'gac-s10c1b-replay-none';
+const REAL_STATE_PATH = path.join(ROOT, '.github', 'pipeline-state.json');
+const REAL_READ = fs.readFileSync;
+// The replay calls name their story 's': a story with that id or slug anywhere in the real state would also change the answer.
+const hasStoryNamed = (node, name) => !!node && typeof node === 'object' && (Array.isArray(node) ? node.some((x) => hasStoryNamed(x, name)) : ((node.id === name || node.slug === name) && !('features' in node)) || Object.keys(node).some((k) => k !== 'features' && hasStoryNamed(node[k], name)));
+async function withReducedState(fn) {
+  const real = fs.readFileSync;
+  const realState = JSON.parse(real.call(fs, REAL_STATE_PATH, 'utf8'));
+  const clash = (realState.features || []).filter((f) => f && (f.slug === REPLAY_SLUG || f.id === REPLAY_SLUG));
+  assert.strictEqual(clash.length, 0, 'the real pipeline state holds a feature named ' + REPLAY_SLUG + ': the replay would judge it');
+  assert.ok(!(realState.features || []).some((f) => hasStoryNamed(f.stories || f.epics || [], 's')), 'the real pipeline state holds a story with id or slug s: the replay would judge it');
+  const reduced = JSON.stringify(Object.assign({}, realState, { features: [] }));
+  fs.readFileSync = function (p, opts) {
+    if (typeof p === 'string' && path.resolve(p) === REAL_STATE_PATH) {
+      const enc = typeof opts === 'string' ? opts : (opts && opts.encoding);
+      return enc ? reduced : Buffer.from(reduced, 'utf8');
+    }
+    return real.apply(fs, arguments);
+  };
+  try { return await fn(); } finally { fs.readFileSync = real; }
+}
+const assertReadRestored = () => assert.strictEqual(fs.readFileSync, REAL_READ, 'the read intercept was not removed');
+
 test('T58 site 3 replay, no file, every failing entry equals the fixture', async () => {
   const m = matchingEntries();
   const failing = [];
@@ -457,29 +483,35 @@ test('T58 site 3 replay, no file, every failing entry equals the fixture', async
     if (e.definitionCompleteVerdict.exitCode !== 0) failing.push({ gate: 'definition-complete', p: e.storyPath, v: e.definitionCompleteVerdict });
   });
   assert.ok(m.length >= 40 && failing.filter((f) => /^H2 FAIL/.test(f.v.stderr)).length >= 5, 'matching ' + m.length);
-  for (const f of failing) {
-    const r = await gateAdvance('gac-s10c1b-replay-none', 's', f.gate, f.p, [], ROOT);
-    assert.strictEqual(r.exitCode, f.v.exitCode, f.p + ' ' + f.gate);
-    assert.ok(endsWithRecorded(r.stderr, f.v.stderr), f.p + ' ' + f.gate + ': ' + r.stderr);
-  }
+  await withReducedState(async () => {
+    for (const f of failing) {
+      const r = await gateAdvance(REPLAY_SLUG, 's', f.gate, f.p, [], ROOT);
+      assert.strictEqual(r.exitCode, f.v.exitCode, f.p + ' ' + f.gate);
+      assert.ok(endsWithRecorded(r.stderr, f.v.stderr), f.p + ' ' + f.gate + ': ' + r.stderr);
+    }
+  });
+  assertReadRestored();
 });
 test('T59 site 3 replay, no file, every passing entry reaches advance and writes nothing', async () => {
   const m = matchingEntries();
   const stateFile = path.join(ROOT, '.github', 'pipeline-state.json');
   const before = fs.readFileSync(stateFile);
-  const direct = advance('gac-s10c1b-replay-none', 's', [], ROOT);
   let n = 0;
-  for (const e of m) {
-    const rows = [['dor-signed-off', e.dorPath, e.dorVerdict], ['definition-complete', e.storyPath, e.definitionCompleteVerdict]];
-    for (const row of rows) {
-      if (row[2].exitCode !== 0) continue;
-      n += 1;
-      const r = await gateAdvance('gac-s10c1b-replay-none', 's', row[0], row[1], [], ROOT);
-      assert.strictEqual(r.exitCode, direct.exitCode, row[1]);
-      assert.strictEqual(stripLines(r.stderr), direct.stderr, row[1]);
+  await withReducedState(async () => {
+    const direct = advance(REPLAY_SLUG, 's', [], ROOT);
+    for (const e of m) {
+      const rows = [['dor-signed-off', e.dorPath, e.dorVerdict], ['definition-complete', e.storyPath, e.definitionCompleteVerdict]];
+      for (const row of rows) {
+        if (row[2].exitCode !== 0) continue;
+        n += 1;
+        const r = await gateAdvance(REPLAY_SLUG, 's', row[0], row[1], [], ROOT);
+        assert.strictEqual(r.exitCode, direct.exitCode, row[1]);
+        assert.strictEqual(stripLines(r.stderr), direct.stderr, row[1]);
+      }
     }
-  }
+  });
   assert.ok(n > 0);
+  assertReadRestored();
   assert.strictEqual(Buffer.compare(before, fs.readFileSync(stateFile)), 0);
 });
 test('T60 site 4 replay in process, no file, every entry equals the fixture', () => {
@@ -567,8 +599,11 @@ test('T65 negative control: a blank line added at the top of cli-gate-advance.js
   const entries = checkListEntriesCiting('src/enforcement/cli-gate-advance.js');
   assert.ok(cited('\n' + read('src/enforcement/cli-gate-advance.js'), entries).length > 0);
 });
+// The suite runs these three files itself, so nesting them here was a duplicate that cost about 5 seconds. By default this test checks they
+// exist; set GAC_NESTED_CHECKS=1 (the switch tests/check-gac-s10c3a-base-rules-reader.js uses) to run them nested.
 test('T66 the three sibling suites that run the check list still pass', () => {
   ['tests/check-gac-s1-check-list.js', 'tests/check-gav-s1-gate-advance-validation.js', 'tests/check-cli-outer-loop.js'].forEach((f) => {
+    if (process.env.GAC_NESTED_CHECKS !== '1') { assert.ok(fs.existsSync(path.join(ROOT, f)), f + ' is missing'); return; }
     const r = childOk([f]);
     assert.strictEqual(r.status, 0, f + '\n' + r.stdout.slice(-600) + r.stderr.slice(-300));
   });
