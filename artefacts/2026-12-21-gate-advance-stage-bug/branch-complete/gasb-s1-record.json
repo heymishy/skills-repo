@@ -1,0 +1,9 @@
+{
+  "storyId": "gasb-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1224",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-21-gate-advance-stage-bug/plans/gasb-s1-plan.md",
+    "review-record": "artefacts/2026-12-21-gate-advance-stage-bug/review/gasb-s1-implementation-review.md"
+  }
+}
