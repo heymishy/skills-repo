@@ -1,3 +1,5 @@
+**Superseded 2026-12-21 by gac-s17a and gac-s17b** (owner decision of 2026-12-21: refresh against what is built; the story was re-read against master and split because it was too large to build in one sitting; see `reference/gac-s5-s17-owner-confirmations.md`). The text below is the 2026-12-16 version, kept for the record.
+
 ## Story: Show the status of command-line work and record its check results
 
 **Story ID:** gac-s17

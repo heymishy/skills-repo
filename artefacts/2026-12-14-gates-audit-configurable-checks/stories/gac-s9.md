@@ -1,3 +1,5 @@
+**Superseded 2026-12-21 by gac-s9a and gac-s9b (re-read against what is built, split, and the real model run moved to its own owner-approved step; owner decision of 2026-12-21).**
+
 ## Story: Show each AI check's reliability and whether people have checked the judge
 
 **Story ID:** gac-s9

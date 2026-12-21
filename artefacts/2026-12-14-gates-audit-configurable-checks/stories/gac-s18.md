@@ -1,3 +1,5 @@
+**Superseded 2026-12-22 by gac-s18a (read version 2 of the rule file), gac-s18b (judge the four check types and reserve the identifier prefix), gac-s18c (run, record and refuse on the web), gac-s18d (show the organisation's added checks in the gates view) and gac-s18e (advisory lines on the command line and in continuous integration). The split follows open question 11 of `spikes/gac-s18-spike.md`, accepted by the owner on 2026-12-21 (decisions.md). The text below is kept for history only and is not to be built.**
+
 ## Story: Run a check an organisation has added, alongside the platform checks, labelled as the organisation's
 
 **Placeholder, not ready for a test plan (decision 2026-12-18).**
