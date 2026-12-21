@@ -23,7 +23,7 @@ if (process.env.NODE_ENV !== 'test') {
   console.log('[css-s1] journey-sync client wired');
 }
 
-var USAGE = 'Usage: skills gate-advance <feature-slug> <story-id> <gate-name> <artefact-path> [field=value...]';
+var USAGE = 'Usage: skills gate-advance <feature-slug> <story-id> <gate-name> <artefact-path> [field=value...] (the gate\'s stage is written when none is named)';
 
 // The feature and story in pipeline-state.json; either is undefined when the
 // file cannot be read or holds no match.
@@ -224,7 +224,7 @@ async function gateAdvance(featureSlug, storyId, gateName, artefactPath, rawFiel
   }
 
   // AC2: validation passed — advance pipeline-state fields
-  var advanceResult = advance(featureSlug, storyId, rawFields || [], repoRoot);
+  var advanceResult = advance(featureSlug, storyId, stageDefaultFields(gateName, rawFields || []), repoRoot);
 
   // css-s1 AC1/AC2/AC3/AC4/AC6: synchronous CLI -> web-UI journey sync,
   // scoped to the discovery-approved gate only. A sync failure (network
@@ -283,4 +283,25 @@ async function gateAdvance(featureSlug, storyId, gateName, artefactPath, rawFiel
   return rules.decorate(advanceResult);
 }
 
-module.exports = { gateAdvance };
+// gasb-s1: the pipeline stage each gate writes when the caller names none. The spellings are the ones the integrity script and the
+// pipeline visualiser use. The three feature-level gates write the feature's stage; the other four write the story's.
+var GATE_STAGE = Object.freeze({
+  'discovery-approved': 'feature.stage=discovery',
+  'benefit-metric-active': 'feature.stage=benefit-metric',
+  'definition-complete': 'feature.stage=definition',
+  'test-plan-complete': 'stage=test-plan',
+  'dor-signed-off': 'stage=definition-of-ready',
+  'definition-of-ready': 'stage=definition-of-ready',
+  'branch-complete': 'stage=branch-complete',
+  'definition-of-done': 'stage=definition-of-done',
+});
+
+// The fields to hand to advance(): the caller's own, plus the gate's stage unless the caller named `stage` or `feature.stage`.
+function stageDefaultFields(gateName, rawFields) {
+  var fields = (rawFields || []).slice();
+  if (!Object.prototype.hasOwnProperty.call(GATE_STAGE, gateName)) { return fields; }
+  var named = fields.some(function(raw) { return raw.indexOf('stage=') === 0 || raw.indexOf('feature.stage=') === 0; });
+  return named ? fields : fields.concat(GATE_STAGE[gateName]);
+}
+
+module.exports = { gateAdvance, stageDefaultFields };
