@@ -374,7 +374,7 @@ test('T25 AC12 opening and paging the list and a feature issues only SELECT stat
   results().setStore({ insert: async () => {}, select: async () => [], latestRuleFileHash: async () => null });
 });
 
-const serverSource = () => read('src/web-ui/server.js').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+const serverSource = () => read('src/web-ui/server.js').replace(/^\s*(\/\/|\*|\/\*).*$/gm, '');
 
 test('T26 AC12 server.js registers /gates/results once, for GET, behind authGuard', () => {
   const src = serverSource();
