@@ -646,6 +646,35 @@ test('R5 AC16 the breadcrumb is Gates then Recorded check results, the last one 
   assert.ok(/<span class="sw-crumb">Gates<\/span><span class="sw-crumb-sep">[^<]*<\/span><span class="sw-crumb sw-crumb--last">Recorded check results<\/span>/.test(html));
 });
 
+test('R6 AC8 AC9 the fake database lists only the tenant\'s features and honours the offset (30 features, a second organisation with newer ones)', async () => {
+  const db = createFakeTestDb();
+  results().wireGateCheckResults(db);
+  await new Promise((r) => setImmediate(r));
+  const mine = many(30, (i) => row({ feature_slug: 'mine' + String(i).padStart(2, '0'), recorded_at: at(i) }));
+  const theirs = many(5, (i) => row({ tenant_id: 't2', feature_slug: 'theirs' + i, recorded_at: at(100 + i) }));
+  await results().saveResults(mine.concat(theirs));
+  const p1 = await open('');
+  const names1 = (p1.body.match(/<a [^>]*data-gr-feature[^>]*>([^<]*)<\/a>/g) || []).map((a) => a.replace(/<[^>]*>/g, ''));
+  assert.strictEqual(names1.length, 25);
+  assert.ok(names1.every((n) => /^mine/.test(n)), 'no feature of the other organisation');
+  assert.strictEqual(names1[0], 'mine29');
+  const p2 = await open('page=2');
+  const names2 = (p2.body.match(/<a [^>]*data-gr-feature[^>]*>([^<]*)<\/a>/g) || []).map((a) => a.replace(/<[^>]*>/g, ''));
+  assert.deepStrictEqual(names2, ['mine04', 'mine03', 'mine02', 'mine01', 'mine00']);
+  results().setStore({ insert: async () => {}, select: async () => [], latestRuleFileHash: async () => null });
+});
+
+test('R7 AC13 the failure log line carries neither the error message nor row data', async () => {
+  const store = makeStore([]);
+  store.selectPage = async () => { throw new Error('SECRET statement text'); };
+  const lines = [];
+  const saved = console.error;
+  console.error = (...a) => lines.push(a.join(' '));
+  try { await withStore(store, () => open('feature=feat')); } finally { console.error = saved; }
+  assert.ok(lines.length >= 1);
+  lines.forEach((l) => { assert.ok(l.indexOf('SECRET') === -1 && l.indexOf('statement') === -1 && l.indexOf('feat') === -1); });
+});
+
 // ── Runner ───────────────────────────────────────────────────────────────────
 (async () => {
   const started = Date.now();
