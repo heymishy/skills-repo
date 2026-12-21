@@ -50,7 +50,7 @@ Q4. Build order: gac-s18a, then gac-s18c (the resolver field), then this story. 
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Declare an organisation's CI checks and show them in the gates view - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s13.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s13-test-plan.md
 Merge first: gac-s18a and gac-s18c must be merged first (the reader, then the resolver carrying `ciChecks`).
@@ -76,5 +76,5 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** Awaiting sign-off
-**Signed off by:** not signed off
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-22. Given in conversation as "Sign off all four as recommended" to "As engineering lead, do you sign off gac-s18a, gac-s18b, gac-s18c and gac-s13 to be built on those answers?" (the recommended answers to the author's questions as put to the owner: (1) in gac-s18b, field-filled compares the label ignoring case and spaces and judges the first occurrence, a heading inside a fenced code block counts, and an artefact over 1 MB gives not-run and never a failure; (2) added checks run in runAndRecord after the platform validator and not inside validate(); (3) a block-mode added check refuses at all five stages, warn never refuses, and the text of a rejected entry is stored as null; (4) the diagram shows a block and a Declared guard text line with no new line drawn, lines to be drawn later only if asked; build order gac-s18a with gac-s18b, then gac-s18c, then gac-s13). The reviews of these stories were written by the same AI session that wrote them and are not independent; the owner was told this before answering.

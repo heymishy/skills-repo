@@ -53958,11 +53958,11 @@
               "id": "gac-s13",
               "slug": "gac-s13",
               "name": "Declare an organisation's CI checks and show them in the gates view",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-21T18:15:56.272Z",
+              "updatedAt": "2026-12-21T18:42:11.622Z",
               "acTotal": 10,
               "hasDesignSystemTrack": "true",
               "testPlan": {
@@ -53971,7 +53971,8 @@
                 "passing": 0,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s13-test-plan.md"
               },
-              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s13-verification.md"
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s13-verification.md",
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s14",
@@ -54490,10 +54491,10 @@
               "id": "gac-s18a",
               "slug": "gac-s18a",
               "name": "Read version 2 of an organisation's rule file: added checks and declared continuous integration checks",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 11,
-              "updatedAt": "2026-12-21T18:15:48.737Z",
+              "updatedAt": "2026-12-21T18:42:10.591Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": false,
@@ -54505,16 +54506,17 @@
                 "passing": 0,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18a-test-plan.md"
               },
-              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18a-verification.md"
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18a-verification.md",
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s18b",
               "slug": "gac-s18b",
               "name": "Judge an added check with one of four fixed check types, and reserve the identifier prefix so no platform check can be shadowed",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 11,
-              "updatedAt": "2026-12-21T18:15:49.244Z",
+              "updatedAt": "2026-12-21T18:42:10.940Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": false,
@@ -54526,16 +54528,17 @@
                 "passing": 0,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18b-test-plan.md"
               },
-              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18b-verification.md"
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18b-verification.md",
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s18c",
               "slug": "gac-s18c",
               "name": "Run an organisation's added checks when a stage is confirmed on the web, record each result, and refuse the move on when a blocking one fails",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 11,
-              "updatedAt": "2026-12-21T18:15:49.848Z",
+              "updatedAt": "2026-12-21T18:42:11.255Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": false,
@@ -54547,7 +54550,8 @@
                 "passing": 0,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18c-test-plan.md"
               },
-              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18c-verification.md"
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s18c-verification.md",
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s18d",
