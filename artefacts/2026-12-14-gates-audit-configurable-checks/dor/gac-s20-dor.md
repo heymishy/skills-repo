@@ -58,7 +58,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off (NOT signed off: do not start the build until the owner has signed off below)
+Proceed: Yes
 Story: List recorded check results by feature, with the rule file labels for older rows - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s20.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s20-test-plan.md
 Verification script: artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s20-verification.md
@@ -91,7 +91,7 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not signed off
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead. Given in conversation as "Sign off on all nine as recommended" to "As engineering lead, do you sign off gac-s20 to be built on those nine recommended answers?" (the nine owner items of this definition of ready, each taken as the recommended answer stated against it). The answer was given in the session before it paused at a usage limit, around the change of date between 2026-12-21 and 2026-12-22; it was written into this record on 2026-12-22, so the exact calendar day of the answer is not recorded here.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s20 to be built, and do you accept the open owner items 1 to 9 as recommended?
