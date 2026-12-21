@@ -191,7 +191,7 @@ const MALFORMED = [
   ['not valid JSON', '{ not json'],
   ['the file is empty', ''],
   ['the file is not a JSON object', '[]'],
-  ['schemaVersion is missing or not 1', '{"CANARY-KEY":1}'],
+  ['schemaVersion is missing or not 1 or 2', '{"CANARY-KEY":1}'],
   ['the file holds a forbidden key', '{"schemaVersion":1,"__proto__":{"x":1}}'],
   ['the file holds a duplicate key', '{"schemaVersion":1,"a":1,"a":2}'],
   ['the file is over 10240 bytes', '{"schemaVersion":1,"note":"' + 'x'.repeat(10300) + '"}'],
