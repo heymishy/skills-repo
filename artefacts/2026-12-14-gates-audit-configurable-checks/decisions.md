@@ -609,3 +609,13 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Old rows without a time (AC8 of gac-s10c4a):** given as "Leave as is (Recommended)". The line `recorded before rule files existed` stays without a time; the time is on the results list of gac-s20. The question is closed.
 - **Also recorded this day:** the owner signed off gasb-s1 (given as "1 happy to sign off"; see its definition of ready) and said to move everything else forward. gac-s10 is recorded as superseded in the pipeline state. Still open for the owner: the story wording of AC10 of gac-s10c3b, the manual 768 pixel structural review, deleting the staging smoke product and the throwaway repository, and the production promotion queue.
 
+
+
+---
+
+## 2026-12-22: gac-s8 and gac-s9 re-read, split and taken to an unsigned definition of ready
+
+- **Context:** the owner's decision of 2026-12-21 ("Make them ready, decide the real run later") applied to the two oldest unbuilt stories of epic 3.
+- **Decision (readiness work, not an owner sign-off):** gac-s8 is replaced by gac-s8a (refresh engine and append-only results store, stand-in runner), gac-s8b (the real model call and the command, tested with a stand-in transport, no key) and gac-s8c (the first real run, owner approved with the estimate shown first, nothing built). gac-s9 is replaced by gac-s9a (reliability on the gate panel) and gac-s9b (a command to label a 30 output sample and keep the agreement). Old criterion AC5 of gac-s8 is now gac-s8c.
+- **Findings that moved the scope:** the existing sweep script cannot be required and skips cases without an operator input section; only discovery, definition and implementation plan pass the placeholder test, so the first real run will cover fewer than the 23 covered rubric checks (question O3); 7 of the 30 covered checks are not rubric dimensions and get no result; results are kept in an append-only file in governance/ (question O2).
+- **Status:** definitions of ready are written and unsigned; open owner questions are in reference/gac-s8-s9-owner-confirmations.md.

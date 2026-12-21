@@ -1,3 +1,5 @@
+**Superseded 2026-12-21 by gac-s8a, gac-s8b and gac-s8c (re-read against what is built, split, and the real model run moved to its own owner-approved step; owner decision of 2026-12-21).**
+
 ## Story: Re-run the evaluations and keep every result
 
 **Story ID:** gac-s8
