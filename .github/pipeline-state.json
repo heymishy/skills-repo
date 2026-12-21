@@ -53656,7 +53656,8 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-21T09:31:41.914Z",
+              "blocker": "Dropped for now by the owner on 2026-12-21: modes change by a reviewed pull request to governance/check-modes.json and the gates view already shows each mode. See decisions.md."
             },
             {
               "id": "gac-s17",
@@ -54263,7 +54264,8 @@
               "health": "amber",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-21T09:31:42.058Z",
+              "blocker": "Parked by the owner on 2026-12-21 until a real outside auditor needs access. See decisions.md."
             },
             {
               "id": "gac-s16",
@@ -54273,7 +54275,8 @@
               "health": "green",
               "reviewStatus": "passed",
               "highFindings": 0,
-              "updatedAt": "2026-12-16T19:57:50.047Z"
+              "updatedAt": "2026-12-21T09:31:42.205Z",
+              "blocker": "Parked by the owner on 2026-12-21 together with gac-s15. See decisions.md."
             }
           ]
         }
