@@ -26,9 +26,13 @@ Rule checks run and are recorded in the web interface as well as the command lin
 ## Stories in This Epic
 
 - [ ] gac-s4: Run the rule checks in the web interface and record every result (`stories/gac-s4.md`)
-- [ ] gac-s5: Show the status of a piece of work on the same diagram, linked from every stage (`stories/gac-s5.md`)
+- [ ] gac-s5: Show the status of a piece of work on the same diagram, linked from every stage (`stories/gac-s5.md`) (superseded 2026-12-21)
+- [ ] gac-s5a: Open the status page of one piece of work and read what was checked at each stage (`stories/gac-s5a.md`)
+- [ ] gac-s5b: Mark a piece of work's status on the diagram, select a gate on it, and link it from every stage screen (`stories/gac-s5b.md`)
 - [ ] gac-s6: Switch a web check from warning to blocking (`stories/gac-s6.md`)
-- [ ] gac-s17: Show the status of command-line work and record its check results (`stories/gac-s17.md`)
+- [ ] gac-s17: Show the status of command-line work and record its check results (`stories/gac-s17.md`) (superseded 2026-12-21)
+- [ ] gac-s17a: Record each check's result in the repository when the command line passes a stage (`stories/gac-s17a.md`)
+- [ ] gac-s17b: List the work in a connected repository's state file and open it on the status page (`stories/gac-s17b.md`)
 
 ## Human Oversight Level
 
