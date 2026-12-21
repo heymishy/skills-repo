@@ -257,12 +257,17 @@ async function latestRuleFileHash(tenantId, productId) {
 
 // ── Running a stage's checks and recording them ──────────────────────────────
 
+const RULES_REQUIRED_MESSAGE = 'runAndRecord needs rules for a checked stage: pass the resolved rules object from resolveTenantRules.';
+
 // Runs the stage's checks with the given validator, reads the stage's mode, and saves each result. Returns
 // { ran: false } when there is nothing to run or record: not a checked stage, no store wired, or a validator that
-// reports no per-check results. Never throws for a failed save: that is reported in the result.
+// reports no per-check results. Never throws for a failed save: that is reported in the result. It does reject (before anything else
+// is done) when a checked stage is given no rules object: a caller fault, never a state of the world (gac-s21).
 async function runAndRecord(args) {
   const gate = STAGE_GATES[args.stage];
   if (!gate) return { ran: false };
+  // gac-s21: a checked stage must be given the resolved rules object (any object; the resolver owns its shape), so a row can never carry empty rule file columns. Placed before the test-mode skip so the one environment that tolerates an unwired store cannot hide a missing argument. Fixed text: nothing from the call is put in it.
+  if (!args.rules || typeof args.rules !== 'object' || Array.isArray(args.rules)) throw new Error(RULES_REQUIRED_MESSAGE);
   // Only the test server (NODE_ENV=test) may run without the store. Anywhere else an unwired store is a fault: the
   // checks still run and the person is told the result was not recorded (the save below throws "Adapter not wired").
   if (!isWired() && process.env.NODE_ENV === 'test') return { ran: false };

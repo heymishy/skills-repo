@@ -512,7 +512,7 @@ test('H1 outside test mode an unwired store is never skipped: the person is told
     assert.ok(page && /role="alert"/.test(page._body) && /not recorded/i.test(page._body));
     assert.ok(!/passed?\b/i.test(page._body.replace(/<a [^>]*>/g, '')));
     assert.ok(logged.some((l) => /Adapter not wired: gateCheckResultsStore/.test(l)), logged.join('|'));
-    const direct = await results().runAndRecord({ stage: 'discovery', absPath: path.join(tmpRoot, artefactFor('discovery', 'pass')), repoRoot: tmpRoot, validate: validate(), tenantId: 't1', featureSlug: 'feat', actor: 'alice' });
+    const direct = await results().runAndRecord({ stage: 'discovery', absPath: path.join(tmpRoot, artefactFor('discovery', 'pass')), repoRoot: tmpRoot, validate: validate(), tenantId: 't1', featureSlug: 'feat', actor: 'alice', rules: { state: 'no-product', hash: 'none', settings: null, notices: [] } });
     assert.strictEqual(direct.recorded, false);
     assert.ok(/Adapter not wired: gateCheckResultsStore/.test(direct.saveError));
   } finally { console.error = realError; if (was === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = was; }
