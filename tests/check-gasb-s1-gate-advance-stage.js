@@ -92,6 +92,25 @@ const spec = (g) => GATES.find((x) => x.gate === g);
     assert(hasHelper && same(helper('not-a-gate', ['health=green']), ['health=green']), 'T6 an unknown gate name adds nothing');
   }
 
+  // Review additions (independent reviewer): names inherited from Object.prototype are not gates; only a field that STARTS with
+  // stage= or feature.stage= counts as naming the stage; the table is frozen; the caller's list is never changed in place.
+  ['constructor', 'toString', '__proto__', 'hasOwnProperty', ''].forEach((g) => {
+    assert(hasHelper && same(helper(g, ['health=green']), ['health=green']) && same(helper(g, []), []), 'R1 "' + g + '" is not a gate: nothing added');
+  });
+  assert(hasHelper && same(helper('definition-of-done', ['blocker=see stage=x']), ['blocker=see stage=x', 'stage=definition-of-done']),
+    'R2 a value that merely contains "stage=" does not count as naming the stage');
+  assert(hasHelper && same(helper('definition-of-done', ['stagefoo=1']), ['stagefoo=1', 'stage=definition-of-done']) &&
+    same(helper('discovery-approved', ['xfeature.stage=a']), ['xfeature.stage=a', 'feature.stage=discovery']),
+  'R3 only the exact field names stage and feature.stage count as naming the stage');
+  assert(/var GATE_STAGE = Object\.freeze\(\{/.test(read('src/enforcement/cli-gate-advance.js')), 'R4 the gate stage table is frozen');
+  {
+    const input = ['health=green'];
+    const out = call('definition-of-done', input);
+    assert(out !== input && same(input, ['health=green']) && out.length === 2, 'R5 the helper returns a new list and leaves the caller list alone');
+    const named = ['stage=x'];
+    assert(call('definition-of-done', named) !== null && same(named, ['stage=x']), 'R5 a named-stage list is not changed either');
+  }
+
   // ── End to end layer ───────────────────────────────────────────────────────
   console.log('\n[gasb-s1] end to end: gateAdvance');
   const extra = { 'discovery-approved': ['feature.discoveryStatus=approved'], 'test-plan-complete': ['acVerified=3'], 'definition-of-done': ['releaseReady=true', 'acVerified=3'] };
