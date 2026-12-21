@@ -448,5 +448,97 @@ test('T69: a 10240 byte file full of entries is read in under 20 ms on average',
   assert.ok(mean < 20, 'mean ' + mean);
 });
 
+console.log('Independent review additions (R1 to R21)');
+const NAME_FAULT = 'must be 2 to 40 lower case letters, digits or hyphens, starting with a letter';
+const noKey = (obj, key) => { const c = Object.assign({}, obj); delete c[key]; return c; };
+oneBad('R1: name missing', noKey(added(), 'name'), 'addedChecks[1].name', 'must be text');
+oneBad('R2: text missing', noKey(added(), 'text'), 'addedChecks[1].text', 'must be text');
+oneBad('R3: text a number', added({ text: 5 }), 'addedChecks[1].text', 'must be text');
+oneBad('R4: text null', added({ text: null }), 'addedChecks[1].text', 'must be text');
+oneBad('R5: type missing', noKey(added(), 'type'), 'addedChecks[1].type', 'must be one of the four check types');
+oneBad('R6: stage missing', noKey(added(), 'stage'), 'addedChecks[1].stage', 'must be one of the five stages');
+oneBad('R7: name with a leading digit', added({ name: '1abc' }), 'addedChecks[1].name', NAME_FAULT);
+oneBad('R8: name with an upper case letter in the middle', added({ name: 'abC' }), 'addedChecks[1].name', NAME_FAULT);
+oneBad('R9: name with an underscore', added({ name: 'ab_c' }), 'addedChecks[1].name', NAME_FAULT);
+oneBad('R10: mode null', added({ mode: null }), 'addedChecks[1].mode', 'must be warn or block');
+oneBad('R11: message null', added({ message: null }), 'addedChecks[1].message', 'must be text');
+oneBad('R12: an added check with a guards key', added({ guards: 'definition' }), 'addedChecks[1].guards', 'is not a key of an added check');
+oneBad('R13: unknown key longer than 100 characters is cut in the setting', added({ ['k'.repeat(150)]: 1 }), 'addedChecks[1].' + 'k'.repeat(100), 'is not a key of an added check');
+test('R14: a name of exactly 40 characters is accepted', () => {
+  const r = addedRun([added({ name: 'a'.repeat(40) })]);
+  assert.strictEqual(r.addedChecks.length, 1);
+  assert.deepStrictEqual(r.rejections, []);
+});
+test('R15: ciChecks null optional fields are rejected, a text key is not a declared key', () => {
+  const r = ciRun([declared({ name: 'one-ok', guards: null }), declared({ name: 'two-ok', description: null }), declared({ name: 'three-ok', text: 'x' })]);
+  assert.deepStrictEqual(r.ciChecks, []);
+  assert.deepStrictEqual(r.rejections.map((x) => x.setting), ['ciChecks[0].guards', 'ciChecks[1].description', 'ciChecks[2].text']);
+});
+test('R16: two different pairs whose texts joined are the same are both accepted', () => {
+  const r = ciRun([declared({ name: 'one-ok', workflowFile: '.github/workflows/a.yml', job: '.ymlx' }), declared({ name: 'two-ok', workflowFile: '.github/workflows/a.yml.yml', job: 'x' })]);
+  assert.strictEqual(r.ciChecks.length, 2);
+  assert.deepStrictEqual(r.rejections, []);
+});
+test('R17: text of 120 characters outside the basic plane is accepted (length is counted in characters)', () => {
+  const r = addedRun([added({ text: '\u{1F600}'.repeat(120) })]);
+  assert.strictEqual(r.addedChecks.length, 1);
+  const r2 = addedRun([added({ text: '\u{1F600}'.repeat(121) })]);
+  assert.strictEqual(r2.addedChecks.length, 0);
+});
+test('R18: a delete character (U+007F) in text is rejected', () => {
+  const r = addedRun([added({ text: 'a\u007fb' })]);
+  assert.strictEqual(r.addedChecks.length, 0);
+  assert.strictEqual(r.rejections[0].reason, 'must not contain a control character');
+});
+test('R19: a version 2 file with an unknown top level key lists it as not recognised', () => {
+  const r = run(v2({ addedChecks: [added()], mystery: 1 }));
+  assert.deepStrictEqual(r.notRecognised, ['mystery']);
+  assert.strictEqual(r.addedChecks.length, 1);
+});
+test('R20: the file size limit is 10240 bytes for a version 2 file', () => {
+  const base = v2({ note: '' });
+  const ok = v2({ note: 'n'.repeat(10240 - Buffer.byteLength(base)) });
+  assert.strictEqual(Buffer.byteLength(ok), 10240);
+  assert.strictEqual(run(ok).state, 'file');
+  const over = run(v2({ note: 'n'.repeat(10241 - Buffer.byteLength(base)) }));
+  assert.strictEqual(over.state, 'malformed');
+  assert.strictEqual(over.notices[0].text, 'the file is over 10240 bytes');
+});
+test('R21: the result arrays are fresh on every call', () => {
+  const a = run(v1({}));
+  a.addedChecks.push('x');
+  a.ciChecks.push('y');
+  const b = run(v1({}));
+  assert.deepStrictEqual(b.addedChecks, []);
+  assert.deepStrictEqual(b.ciChecks, []);
+  const c = run(null);
+  c.addedChecks.push('z');
+  assert.deepStrictEqual(run(null).addedChecks, []);
+});
+
+oneBad('R22: name with a leading upper case letter', added({ name: 'Abc' }), 'addedChecks[1].name', NAME_FAULT);
+test('R23: a workflowFile that is not text, or holds a control character, is rejected', () => {
+  const r = ciRun([declared({ name: 'one-ok', workflowFile: 5 }), declared({ name: 'two-ok', workflowFile: '.github/workflows/a\nb.yml' }), declared({ name: 'three-ok', workflowFile: null })]);
+  assert.deepStrictEqual(r.ciChecks, []);
+  assert.deepStrictEqual(r.rejections.map((x) => x.setting), ['ciChecks[0].workflowFile', 'ciChecks[1].workflowFile', 'ciChecks[2].workflowFile']);
+  assert.strictEqual(r.rejections[0].reason, 'must be text');
+});
+test('R24: an added check with several faults is rejected once, for the first fault in field order', () => {
+  const r1 = addedRun([added({ name: 'BAD', stage: 'build', type: 'regex', text: '' })]);
+  assert.deepStrictEqual(r1.rejections.map((x) => x.setting), ['addedChecks[0].name']);
+  const r2 = addedRun([added({ stage: 'build', type: 'regex', text: '' })]);
+  assert.deepStrictEqual(r2.rejections.map((x) => x.setting), ['addedChecks[0].stage']);
+  const r3 = addedRun([added({ type: 'regex', text: '' })]);
+  assert.deepStrictEqual(r3.rejections.map((x) => x.setting), ['addedChecks[0].type']);
+  const r4 = addedRun([added({ text: '', mode: 'stop', message: 5 })]);
+  assert.deepStrictEqual(r4.rejections.map((x) => x.setting), ['addedChecks[0].text']);
+});
+test('R25: a declared check with several faults is rejected once, for the first fault in field order', () => {
+  const r1 = ciRun([declared({ workflowFile: 'x.txt', job: '' })]);
+  assert.deepStrictEqual(r1.rejections.map((x) => x.setting), ['ciChecks[0].workflowFile']);
+  const r2 = ciRun([declared({ job: '', guards: 'build' })]);
+  assert.deepStrictEqual(r2.rejections.map((x) => x.setting), ['ciChecks[0].job']);
+});
+
 console.log('[gac-s18a] Results: ' + passed + ' passed, ' + failed + ' failed');
 process.exit(failed ? 1 : 0);
