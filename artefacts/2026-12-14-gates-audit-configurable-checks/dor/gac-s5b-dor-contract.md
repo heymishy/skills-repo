@@ -1,0 +1,17 @@
+# Contract Proposal: Mark a piece of work's status on the diagram, select a gate on it, and link it from every stage screen
+
+**What will be built:** `src/web-ui/modules/gates-svg.js`: `drawWide(picture, status)` and `drawNarrow(picture, status)` with an optional status (absent gives the existing output), shapes and a key; `src/web-ui/modules/work-status.js`: `statusLink(journeyId)` and the marks mapping; `src/web-ui/routes/gates.js`: the work page accepts `?gate=`, shows the panel and the stage's results block, and the page script takes a return address (the `/gates` value stays the default); `src/web-ui/routes/journey.js` (the stage review and stage view navigator bars) and `src/web-ui/routes/skills.js` (the live session navigator bar): one call each to `statusLink`; `src/web-ui/modules/gate-check-results.js`: `renderGateNotice` takes the journey id and adds the link, and `src/web-ui/routes/journey.js` `handleGetGateNotice` passes it; new `tests/check-gac-s5b-work-picture.js`; new `tests/e2e/gac-s5b-work-picture.spec.js`; one entry in `tests/e2e/capability-matrix.json`.
+
+**What will NOT be built:** Any change to what the picture shows when no status is given, to `governance/check-list.json`, to the state vocabulary or the list (gac-s5a), to `routes/products.js`, the board or the dashboard, to `modules/gates-panel.js` or `modules/gates-settings.js`, to the results table, any write to any store, any screenshot baseline, any new server seed route.
+
+**How each AC will be verified:** as `artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s5b-test-plan.md` (9 criteria; 31 Node tests (T1 to T31; T15 is run by script) and 7 browser tests (E1 to E7); each criterion's tests are in that plan's AC Coverage table). The criterion that depends on a browser's layout is classified below.
+
+**Assumptions:** Three navigator bars exist and no helper (checked: routes/journey.js lines 818 and 1112, routes/skills.js line 4960); `renderGateNotice(outcome, next)` has no journey id today, so its signature gains one; `drawWide` and `drawNarrow` take only the picture (checked); `PANEL_SCRIPT` returns to `/gates` on Escape (checked).
+
+**schemaDepends:** []
+
+**Estimated touch points:** Files: src/web-ui/modules/gates-svg.js, src/web-ui/modules/work-status.js, src/web-ui/routes/gates.js, src/web-ui/routes/journey.js, src/web-ui/routes/skills.js, src/web-ui/modules/gate-check-results.js (the notice page only), tests/check-gac-s5b-work-picture.js (new), tests/e2e/gac-s5b-work-picture.spec.js (new), tests/e2e/capability-matrix.json. Read and run unchanged: the existing tests listed in the test plan (about 20 files that drive the three pages and the notice page).
+
+**Contract check against the test plan (B1 rule):** every file in the exclusion list above was checked against the plan's tests; none has a test assertion that requires editing it (files read through their exports, or run unchanged, are not edited). Every file a test asserts against that the story edits is in the edit list.
+
+**Layout classification (B2 rule):** AC9 depends on a browser's layout. Classified as an **automated visual test**: `tests/e2e/gac-s5b-work-picture.spec.js` (E1 to E7, geometry and text checks at 390, 768, 769, 1099 and 1100 pixels, no screenshot baselines) and the owner's own manual 768 pixel review (verification scenario 5). Listed in the capability matrix. Owner confirmation C7.
