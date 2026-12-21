@@ -43,7 +43,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Show an organisation's own rule file text inside the gates view - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s19.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s19-test-plan.md
 Contract: artefacts/2026-12-14-gates-audit-configurable-checks/dor/gac-s19-dor-contract.md
@@ -71,8 +71,8 @@ Oversight level: High
 
 **Oversight level:** High (the story shows an organisation's own file, so the exposure test and the sign-off matter)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not signed off
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-21. Given in conversation as "Sign off on all five as recommended" to "As engineering lead, do you sign off gac-s19 to be built on those five recommended answers?" (the five owner questions of this definition of ready, each taken as the recommended answer stated against it: (1) the text in a closed disclosure at the bottom of the settings block with no link from a gate; (2) any signed-in person of the organisation whose own sign-in can read the repository may see it, viewers included; (3) the layout test is geometry checks at 320, 767, 768 and 1024 pixels with only the container checked at 320; (4) the wording as written in this definition of ready; (5) the resolver gains a fourteenth field, text).
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s19 to be built?
 
