@@ -609,3 +609,9 @@ Eight assumptions are recorded in `discovery.md` and are unconfirmed:
 - **Old rows without a time (AC8 of gac-s10c4a):** given as "Leave as is (Recommended)". The line `recorded before rule files existed` stays without a time; the time is on the results list of gac-s20. The question is closed.
 - **Also recorded this day:** the owner signed off gasb-s1 (given as "1 happy to sign off"; see its definition of ready) and said to move everything else forward. gac-s10 is recorded as superseded in the pipeline state. Still open for the owner: the story wording of AC10 of gac-s10c3b, the manual 768 pixel structural review, deleting the staging smoke product and the throwaway repository, and the production promotion queue.
 
+
+## 2026-12-21: gac-s19 defined (the organisation's own rule file text in the gates view)
+
+- **Context:** the owner parked gac-s15 and gac-s16 (read-only outsider access), which closed the access question that held gac-s19 as a placeholder.
+- **Decision (proposed, awaiting the owner's sign-off):** gac-s19 shows the file text only to signed-in people of the organisation whose own sign-in can read the repository, as a closed disclosure at the bottom of the settings block of the gates view (no new route, no link from a gate); the resolver result gains a fourteenth field `text` (normalised as the hash is, at most 10240 bytes, only for states `file` and `malformed`); the "people it has granted access" wording is removed. Layout criterion AC9 is classified as an automated visual test (geometry assertions).
+- **Rationale:** the cache already holds the text and the per person reachability check already withholds it from a person who cannot read the repository, so no new access mechanism, fetch or route is needed. Questions for the owner are in `dor/gac-s19-dor.md`.
