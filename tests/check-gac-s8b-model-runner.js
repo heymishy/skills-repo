@@ -401,6 +401,142 @@ test('N2 the sweep still fills the judge prompt with the three lines the copied 
   ['function extractOperatorInput', 'function extractJudgeContext', 'function extractJudgePrompt', 'function extractJudgeRubric', 'function extractFirstJson'].forEach((s) => assert.ok(sweep.includes(s), 'the sweep lost ' + s));
 });
 
+// ---- reviewer additions (independent review of gac-s8b): each kills a mutation that survived the builder's tests ----
+function fakeHttps(status, body) {
+  const f = { options: null, sent: '', timeout: null, timeoutCb: null, destroyed: null };
+  https.request = (options, cb) => {
+    f.options = options;
+    const req = new EventEmitter();
+    req.setTimeout = (ms, fn) => { f.timeout = ms; f.timeoutCb = fn; return req; };
+    req.write = (b) => { f.sent += b; };
+    req.destroy = (e) => { f.destroyed = e || true; };
+    req.end = () => { const res = new EventEmitter(); res.statusCode = status; res.setEncoding = () => {}; cb(res); res.emit('data', body); res.emit('end'); };
+    return req;
+  };
+  return f;
+}
+const HTTPS_REQ = { method: 'POST', url: 'https://api.anthropic.com/v1/messages', headers: { 'x-api-key': KEY, 'content-type': 'application/json' }, body: { model: 'm', max_tokens: 5, messages: [{ role: 'user', content: 'hi' }] } };
+
+test('V1 redaction covers every occurrence and every position of the key', () => {
+  const redact = need(runnerMod, 'redact');
+  assert.strictEqual(redact(KEY + ' a ' + KEY + ' b ' + KEY, KEY), '[redacted] a [redacted] b [redacted]');
+  assert.strictEqual(redact('x' + KEY + 'y', KEY), 'x[redacted]y');
+  assert.strictEqual(redact('nothing here', KEY), 'nothing here');
+  assert.strictEqual(redact('no key set', ''), 'no key set');
+  assert.strictEqual(redact('no key set', undefined), 'no key set');
+});
+
+test('V2 a failing run is redacted by the runner itself, carries no cause and no key-bearing property, and is not retried', async () => {
+  const root = makeRoot();
+  const t = { calls: [], fn: async (req) => { t.calls.push(req); const e = new Error('first ' + KEY + ' then ' + KEY); e.cause = new Error('nested ' + KEY); e.headers = req.headers; throw e; } };
+  const runner = newRunner(root, t);
+  let caught = null;
+  try { await runner.run(runArgs('A1')); } catch (e) { caught = e; }
+  assert.ok(caught, 'the run should fail');
+  assert.ok(!caught.message.includes(KEY) && caught.message.includes('[redacted]'), caught.message);
+  assert.ok(/^run failed \(skill alpha, case A1, trial 1\)/.test(caught.message), caught.message);
+  assert.strictEqual(caught.cause, undefined, 'a cause would carry the original error');
+  assert.deepStrictEqual(Object.getOwnPropertyNames(caught).sort(), ['message', 'stack']);
+  assert.ok(!require('util').inspect(caught, { depth: 6 }).includes(KEY), 'the key shows when the error is printed whole');
+  assert.ok(!JSON.stringify(caught, Object.getOwnPropertyNames(caught)).includes(KEY));
+  assert.strictEqual(t.calls.length, 1, 'a failed call is never repeated');
+});
+
+test('V3 the runner stops before any call when it has no key, even if run is called directly', async () => {
+  const root = makeRoot(); const t = makeTransport();
+  need(runnerMod, 'setTransport')(t.fn);
+  const runner = need(runnerMod, 'createModelRunner')({ root, env: {} });
+  assert.throws(() => runner.preflight(), /ANTHROPIC_API_KEY is not set: put the model key in that environment variable from your secrets store/);
+  await assert.rejects(() => runner.run(runArgs('A1')), /ANTHROPIC_API_KEY is not set/);
+  assert.strictEqual(t.calls.length, 0);
+  assert.ok(!/process\.env/.test(fs.readFileSync(path.join(REPO, 'src/enforcement/eval-model-runner.js'), 'utf8')), 'the runner must take the key only from the environment object it is handed');
+});
+
+test('V4 the request goes to the one fixed address, and the content blocks of a reply are joined', async () => {
+  const root = makeRoot();
+  const t = makeTransport();
+  const base = t.fn;
+  t.fn = async (req) => { const r = await base(req); if (t.calls.length === 1) r.content = [{ type: 'text', text: 'part one ' }, { type: 'text', text: 'part two' }]; return r; };
+  const runner = newRunner(root, t);
+  const out = await runner.run(runArgs('A1'));
+  assert.strictEqual(t.calls[0].url, 'https://api.anthropic.com/v1/messages');
+  assert.strictEqual(t.calls[1].url, 'https://api.anthropic.com/v1/messages');
+  assert.strictEqual(out.output, 'part one part two');
+});
+
+test('V5 the real transport: a timeout is set and destroys the request, bad statuses and bad JSON are errors, errors are redacted', async () => {
+  const transport = need(runnerMod, 'httpsTransport');
+  const original = https.request;
+  try {
+    let f = fakeHttps(200, JSON.stringify({ content: [], usage: {} }));
+    await transport(HTTPS_REQ);
+    assert.ok(Number.isInteger(f.timeout) && f.timeout >= 1000 && f.timeout <= 900000, 'timeout ' + f.timeout);
+    assert.strictEqual(typeof f.timeoutCb, 'function');
+    f.timeoutCb();
+    assert.ok(f.destroyed, 'the timeout callback must destroy the request');
+    assert.strictEqual(f.options.hostname, 'api.anthropic.com');
+    assert.ok(!('rejectUnauthorized' in f.options) && !('agent' in f.options), 'TLS defaults only');
+    assert.strictEqual(f.options.headers['content-length'], Buffer.byteLength(f.sent));
+    for (const code of [201, 204, 301, 302, 400, 401, 429, 500, 529]) {
+      fakeHttps(code, '{"content":[],"usage":{}}');
+      await assert.rejects(() => transport(HTTPS_REQ), /API error/, 'status ' + code + ' must be an error');
+    }
+    fakeHttps(200, 'this is not json ' + KEY);
+    await assert.rejects(() => transport(HTTPS_REQ), (e) => /not JSON/.test(e.message) && !e.message.includes(KEY));
+    fakeHttps(200, '');
+    await assert.rejects(() => transport(HTTPS_REQ), /not JSON/);
+    fakeHttps(500, KEY + ' and ' + KEY);
+    await assert.rejects(() => transport(HTTPS_REQ), (e) => !e.message.includes(KEY) && (e.message.match(/\[redacted\]/g) || []).length === 2);
+    // a connection error is redacted too
+    https.request = (options, cb) => { const req = new EventEmitter(); req.setTimeout = () => req; req.write = () => {}; req.destroy = () => {}; req.end = () => { req.emit('error', new Error('socket hang up ' + KEY)); }; return req; };
+    await assert.rejects(() => transport(HTTPS_REQ), (e) => /socket hang up/.test(e.message) && !e.message.includes(KEY) && e.cause === undefined);
+  } finally { https.request = original; }
+  assert.strictEqual(https.request, refuse);
+});
+
+test('V6 a judge pass that is not true or false is null, and a case or skill outside the repository is refused', async () => {
+  const root = makeRoot();
+  const t = makeTransport({ judgeText: () => '{"scores": {"d1_thing": 0.5}, "pass": "yes"}' });
+  const runner = newRunner(root, t);
+  assert.strictEqual((await runner.run(runArgs('A1'))).judgePass, null);
+  // a readable case file just outside the root is not runnable, and a skill name that climbs out is refused with no call
+  const outside = root + '-outside';
+  write(outside, 'c.md', opCase('Q', 'outside input'));
+  const rel = '../' + path.basename(outside) + '/c.md';
+  const c = await runner.classify({ skill: 'alpha', caseFile: rel });
+  assert.strictEqual(c.runnable, false); assert.ok(c.reason.length > 0);
+  const t2 = makeTransport(); const r2 = newRunner(root, t2);
+  await assert.rejects(() => r2.run(runArgs('A1', { caseFile: rel })), /cannot be read/);
+  write(root, 'SKILL.md', 'ROOT SKILL'); write(root, 'EVAL.md', evalMd(ALPHA_PROMPT));
+  await assert.rejects(() => r2.run(runArgs('A1', { skill: '..' })), /not a safe name/);
+  assert.strictEqual(t2.calls.length, 0);
+});
+
+test('V7 resume uses the refresh id it is given, and an error from outside the runner is redacted by the command', async () => {
+  const root = makeRoot();
+  const first = await runMain(root, ['--run'], { ANTHROPIC_API_KEY: KEY }, makeTransport({ failOn: 3 }), { now: () => new Date('2031-01-01T00:00:00Z') });
+  const id = /refresh-\d{8}T\d{6}Z/.exec(first.all)[0];
+  assert.strictEqual(id, 'refresh-20310101T000000Z');
+  const r = await runMain(root, ['--run', '--resume', id], { ANTHROPIC_API_KEY: KEY }, makeTransport(), { now: () => new Date('2032-02-02T00:00:00Z') });
+  assert.strictEqual(r.code, 0, r.all);
+  const refreshed = storeLines(root).filter((l) => l.kind === 'refresh');
+  assert.strictEqual(refreshed.length, 1);
+  assert.strictEqual(refreshed[0].refreshId, id, 'the resumed refresh keeps its own id');
+  // an engine error that names the key (a skill called like the key has no configured model) is redacted by the command
+  const bad = makeRoot();
+  const ids = ['rubric:alpha:D1', 'rubric:' + KEY + ':D1'];
+  write(bad, 'governance/check-list.json', JSON.stringify({ schemaVersion: 1, entries: ids.map((x) => ({ id: x, kind: 'model-judged' })) }));
+  const cov = JSON.parse(fs.readFileSync(path.join(bad, 'governance/eval-coverage.json'), 'utf8'));
+  cov.entries = [entry(ids[0], 'covered', [mc('alpha', 'A1', 'must-fail')]), entry(ids[1], 'covered', [mc(KEY, 'K1', 'must-fail')])];
+  write(bad, 'governance/eval-coverage.json', JSON.stringify(cov));
+  const t = makeTransport();
+  const e = await runMain(bad, ['--run'], { ANTHROPIC_API_KEY: KEY }, t);
+  assert.strictEqual(e.code, 1);
+  assert.ok(!e.all.includes(KEY), e.all);
+  assert.ok(e.all.includes('[redacted]'), e.all);
+  assert.strictEqual(t.calls.length, 0);
+});
+
 test('T14 zero requests, and N1 the file finishes well inside the runner limit', () => {
   assert.strictEqual(networkAttempts, 0, 'a network call was attempted');
   assert.strictEqual(https.request, refuse);
