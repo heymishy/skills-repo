@@ -44,6 +44,32 @@ For five of the seven gates the stage the skill sets differs from the gate name 
 2. **`hasDesignSystemTrack` stored as the text `true`.** `BOOLEAN_FIELDS` in `cli-advance.js` lists `releaseReady`, `layoutGapsAtMerge`, `layoutGapsRiskAccepted`, `gateChecksumVerified`, `regulated`, `stalenessFlag`, `hasInfraTrack` and `hasMigrationTrack`; any flag not in the list is stored as a string (digit strings become numbers). Fixing it means touching a shared list that existing state files and checks may read as text.
 3. **A dated feature slug is required.** `findInState` and `applyAdvance` match `feature.slug` or `feature.id` exactly; an undated slug gives "Feature not found" with no hint. It is an error-message and discoverability matter, not a data defect.
 
+## Wider evidence (added 2026-12-21)
+
+The same gap was seen at the test-plan and definition-of-ready gates: after `gate-advance ... test-plan-complete` the story stayed at `review`, and after `dor-signed-off` the stage stayed at its earlier value until the operator passed the stage by hand. The cause is the same single line of flow in `gateAdvance()`, so the defect is in all seven gates, not only definition-of-done. The owner answered confirmation C1 with "Wide ended for completeness", read by the orchestrating session as "widen it to all seven gates".
+
+## Pinned stage for each gate and the evidence
+
+The allow-list accepts two spellings for five gates. The pinned spelling is the one the harness's own readers use. Counts are from `.github/pipeline-state.json` on 2026-12-21 (stories, then features, at that stage value).
+
+| Gate | Pinned stage | Where | Evidence |
+|------|--------------|-------|----------|
+| `discovery-approved` | `discovery` | `feature.stage` | The visualiser's stage list (`STAGES` in `dashboards/pipeline-viz.html`) has `discovery`, not `discovery-approved`; the integrity script's `VALID_FEATURE_STAGES` has `discovery` and rejects any other feature stage; 22 features sit at `discovery`, none at `discovery-approved`; the discovery skill says "set `stage: discovery`"; the journey sync maps this gate to `discovery`; the ils-s1 test calls it with `feature.stage=discovery` |
+| `benefit-metric-active` | `benefit-metric` | `feature.stage` | Same lists; 4 features at `benefit-metric`; the benefit-metric skill says "set `stage: benefit-metric`"; ils-s1 uses `feature.stage=benefit-metric` |
+| `definition-complete` | `definition` | `feature.stage` | Same lists; 48 features and 16 stories at `definition`; the definition skill says "set feature `stage: definition`" |
+| `test-plan-complete` | `test-plan` | story `stage` | Same lists; 34 features at `test-plan`; the test-plan skill says "set `stage: test-plan`"; the only story anywhere at `test-plan-complete` is gasb-s1 itself, set by hand during this work and corrected back to `test-plan` |
+| `dor-signed-off` (and alias `definition-of-ready`) | `definition-of-ready` | story `stage` | Same lists; 44 stories and 43 features at `definition-of-ready`; the definition-of-ready skill says "set `stage: definition-of-ready`"; no story is at `dor-signed-off`; the visualiser's board and its stage list use `definition-of-ready` |
+| `branch-complete` | `branch-complete` | story `stage` | Gate name and stage are one word; 51 stories and 81 features; the branch-complete skill passes it |
+| `definition-of-done` | `definition-of-done` | story `stage` | Gate name and stage are one word; 738 stories and 164 features; the visualiser's stage list and the delivery patterns note use it |
+
+The longer spellings (`discovery-approved`, `benefit-metric-active`, `definition-complete`, `test-plan-complete`, `dor-signed-off`) are gate names. None is in the integrity script's valid feature stage list, none is in the visualiser's stage list, and no feature in the state file sits at one; a story written at one would be shown with no label and no rank. They stay accepted when the caller names them, because the existing tests and documented calls do.
+
+Why the three outer gates write the feature stage: they are feature-level gates (the allow-list lets them write `feature.<field>`), their skills set the feature stage, and the integrity script validates only the feature stage list. Writing it as `feature.stage` bumps the feature's `updatedAt`, which `advance()` already treats as the mark of a feature-level milestone, and creates no story record.
+
+## What a call with no fields does after the change
+
+Before: with no `field=value` at all, `advance()` returned its own usage text and exit 8 after validation had passed, and wrote nothing, at every gate. After: every gate has a stage to write, so a call that passes the earlier checks with no fields succeeds and writes the pinned stage. A call missing a positional argument still gets the usage text of `gate-advance` (the argument check runs first). This is an explicit acceptance criterion (AC2) and is listed as the revised C2 for the owner.
+
 ## Proposed fix (size)
 
-In `gateAdvance()`, after validation has passed and before the call to `advance()`, when `gateName === 'definition-of-done'` and none of the caller's fields is `stage=...`, add `stage=definition-of-done` to the fields. Roughly five lines in one source file, one new test file, and one paragraph in `skills/definition-of-done/SKILL.md`. A caller that passes `stage` explicitly takes the existing path unchanged; a stage outside the allow-list is still refused before anything is written.
+In `cli-gate-advance.js`, one small pure helper (exported, for testing) takes the gate name and the caller's fields and returns the fields to hand to `advance()`: the caller's own fields, plus the gate's pinned stage field when none of the caller's fields is `stage` or `feature.stage`. A frozen table holds the seven entries. `gateAdvance()` calls it after validation passes and before `advance()`. About 25 lines in one source file, one new test file, one paragraph in `skills/definition-of-done/SKILL.md` and one usage line in `bin/skills` and in `cli-gate-advance.js`. A caller that names a stage takes the existing path unchanged, and a disallowed stage is still refused before anything is written.
