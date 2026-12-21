@@ -532,6 +532,48 @@ test('N3 performance: at most 10 KB plus fixed markup for a 10240 byte file, und
   assert.ok(html.length - base <= 10240 + 1500, 'added ' + (html.length - base));
 });
 
+// ── Reviewer additions (implementation review) ──────────────────────────────
+const RV = require(P('src/enforcement/tenant-rules.js'));
+test('R1 normaliseRuleText of a Buffer with an invalid byte does not throw and shows the replacement character', () => {
+  const n = RV.normaliseRuleText(Buffer.from([0x7b, 0xff, 0x7d]));
+  assert.strictEqual(n.text, '{�}');
+  assert.strictEqual(n.bytes, 3);
+});
+test('R2 only one byte order mark is removed: a second one stays, so the shown text is the hashed text', () => {
+  const n = RV.normaliseRuleText('﻿﻿abc');
+  assert.strictEqual(n.text, '﻿abc');
+  assert.strictEqual(n.bytes, 6);
+  assert.strictEqual(sha(n.text), RV.hashRuleText('﻿﻿abc'));
+});
+test('R3 REAL: the 10240 byte limit counts bytes, not characters', async () => {
+  const wide = (n) => '"' + '€'.repeat(n) + '"';
+  const fit = wide(3412).padEnd(3412 + 2 + 1, ' ');
+  assert.ok(Buffer.byteLength(fit) <= 10240 && fit.length < 3500);
+  const over = wide(3500);
+  assert.ok(Buffer.byteLength(over) > 10240 && over.length < 10240);
+  await withReader(asText(fit), null, async () => { assert.strictEqual(typeof (await resolveReal('t-a', ALPHA, 'ann')).text, 'string'); });
+  await withReader(asText(over), null, async () => {
+    const r = await resolveReal('t-a', ALPHA, 'ann');
+    assert.strictEqual(r.text, null);
+    assert.strictEqual(count((await get({ real: true })).block, OVER), 1);
+  });
+});
+test('R4 a malformed object never gets a Schema version line even if the resolver carried one', () => {
+  const block = blockOf(settingsHtml(resolvedFor(MALFORMED, { schemaVersion: 1 })));
+  assert.ok(block);
+  assert.strictEqual(count(block, 'Schema version:'), 0);
+});
+test('R5 the block sits inside the settings block, above the last recorded hash line and the note', () => {
+  const r = resolvedFor(RAISED);
+  const html = buildSettingsView({ resolved: r, platform: REAL, hashRow: { hash: r.hash, recordedAt: '2026-12-19T10:00:00.000Z' } });
+  const at = html.indexOf('data-gv="rule-text"');
+  assert.ok(at > html.indexOf('data-gv="settings"'));
+  assert.ok(at < html.indexOf('Last recorded hash:'));
+  assert.ok(at < html.indexOf('gv-ci-note'));
+  assert.ok(html.indexOf('</details>') < html.lastIndexOf('</div>'));
+  assert.ok(html.endsWith('</p></div>'), 'nothing follows the settings block');
+});
+
 // ── Runner ───────────────────────────────────────────────────────────────────
 (async () => {
   const started = Date.now();
