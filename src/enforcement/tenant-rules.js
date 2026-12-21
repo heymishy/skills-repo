@@ -259,7 +259,7 @@ function resolveAddedChecks(list) {
     ['name', false, (v, e, seen) => nameFault(v, seen)],
     ['stage', false, stageFault],
     ['type', false, (v) => (CHECK_TYPES.includes(v) ? null : 'must be one of the four check types')],
-    ['text', false, (v) => textFault(v, 1, 120)],
+    ['text', false, (v) => (typeof v === 'string' && v !== '' && length(v) <= 120 && v.trim() === '' ? 'must not be only spaces or line breaks' : textFault(v, 1, 120))],
     ['mode', true, (v) => (v === 'warn' || v === 'block' ? null : 'must be warn or block')],
     ['message', true, (v) => textFault(v, 0, 200)],
   ], 'added', (e) => ({

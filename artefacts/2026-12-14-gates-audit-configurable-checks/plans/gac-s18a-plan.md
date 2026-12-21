@@ -21,3 +21,7 @@
 ## Green counts (after implementation)
 
 See the final report: new file 80 passed, 0 failed; gac-s10a1 159; gac-s10b1c1 69; gac-s10c1b 76; every other test file that reads the interpreter passes, identical to a clean checkout of the base commit.
+
+## Change after the independent review (owner decision 2026-12-22, review finding L2)
+
+An added check whose text is empty or only spaces, tabs or line breaks is rejected alone with the fixed reason `must not be only spaces or line breaks` (an empty string keeps the earlier reason `must be 1 to 120 characters`). Text with real content is returned exactly as written, never trimmed. Red run before the change: tests/check-gac-s18a-read-v2.js 107 passed, 6 failed (T70, six whitespace cases). After: 113 passed, 0 failed. The story text is unchanged; the orchestrator records the decision.

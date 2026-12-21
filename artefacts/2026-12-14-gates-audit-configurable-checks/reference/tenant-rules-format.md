@@ -92,7 +92,7 @@ An invalid entry is dropped alone with a fixed reason that never echoes a value;
 | `addedChecks[].name` | text matching `^[a-z][a-z0-9-]{1,39}$`, unique among added checks (a name with a colon fails the pattern) |
 | `addedChecks[].stage` | one of `discovery`, `benefit-metric`, `definition`, `test-plan`, `definition-of-ready` |
 | `addedChecks[].type` | one of `heading-present`, `text-present`, `text-absent`, `field-filled` |
-| `addedChecks[].text` | text of 1 to 120 characters with no control character; never a pattern |
+| `addedChecks[].text` | text of 1 to 120 characters with no control character, and not only spaces or line breaks (owner decision 2026-12-22: such an entry is rejected alone with the reason `must not be only spaces or line breaks`); never a pattern; returned exactly as written, never trimmed |
 | `addedChecks[].mode` | optional, `warn` or `block`; returned as `warn` when absent |
 | `addedChecks[].message` | optional text of at most 200 characters with no control character; returned as `null` when absent |
 | `ciChecks` | array of at most 20 entries, each with exactly the keys below |

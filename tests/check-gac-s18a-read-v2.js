@@ -416,7 +416,7 @@ test('T67: every reason is one of a fixed list and never echoes a value', () => 
     'must be 1 to 120 characters', 'must not contain a control character', 'must be warn or block', 'must be at most 200 characters',
     'must be a .yml or .yaml file under .github/workflows/, at most 100 characters', 'must be 1 to 100 characters',
     'repeats the workflow file and job of an earlier declared check', 'more than 10 entries', 'more than 20 entries',
-    'addedChecks must be an array', 'ciChecks must be an array',
+    'addedChecks must be an array', 'ciChecks must be an array', 'must not be only spaces or line breaks',
   ]);
   assert.ok(allReasons.size > 10, 'reasons were collected: ' + allReasons.size);
   allReasons.forEach((r) => assert.ok(FIXED.has(r), 'reason not in the fixed list: ' + r));
@@ -425,6 +425,29 @@ test('T68: returned entries hold only the stated fields', () => {
   const r = run(v2({ addedChecks: [added()], ciChecks: [declared()] }));
   assert.deepStrictEqual(Object.keys(r.addedChecks[0]), ADDED_KEYS);
   assert.deepStrictEqual(Object.keys(r.ciChecks[0]), CI_KEYS);
+});
+
+console.log('Owner decision 2026-12-22 (review finding L2): blank added check text');
+const BLANK = 'must not be only spaces or line breaks';
+[['spaces', '   '], ['one space', ' '], ['tabs', '\t\t'], ['newlines', '\n\n'], ['carriage returns', '\r\r'], ['a mix', ' \t\n \r ']].forEach(([label, text]) => {
+  test('T70 ' + label + ': whitespace-only text rejects that entry alone with a fixed reason', () => {
+    const r = addedRun([added({ name: 'first-ok' }), added({ name: 'blank-one', text }), added({ name: 'third-ok' })]);
+    const rej = r.rejections.filter((x) => x.setting === 'addedChecks[1].text');
+    assert.strictEqual(rej.length, 1);
+    assert.strictEqual(rej[0].reason, BLANK);
+    assert.deepStrictEqual(r.addedChecks.map((e) => e.name), ['first-ok', 'third-ok']);
+    assert.deepStrictEqual(r.settings, PLATFORM_SETTINGS);
+  });
+});
+test('T71: text with surrounding spaces and real content is accepted and returned untrimmed', () => {
+  const r = addedRun([added({ text: '  Owner  ' }), added({ name: 'inner-sp', text: 'two  words' })]);
+  assert.deepStrictEqual(r.rejections, []);
+  assert.strictEqual(r.addedChecks[0].text, '  Owner  ');
+  assert.strictEqual(r.addedChecks[1].text, 'two  words');
+});
+test('T72: the blank rule applies to the added check text only (a declared job keeps its own rules)', () => {
+  const r = ciRun([declared({ job: 'a b' })]);
+  assert.deepStrictEqual(r.rejections, []);
 });
 
 console.log('AC11: time');
