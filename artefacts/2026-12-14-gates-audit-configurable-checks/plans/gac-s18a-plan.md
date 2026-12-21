@@ -17,3 +17,7 @@
 - tests/check-gac-s10a1-tenant-rules-function.js: 154 passed, 5 failed (T29, T30, T31, T31b, T31c: the source still gives the old reason)
 - tests/check-gac-s10b1c1-confirm-refusal.js: 68 passed, 1 failed (T30)
 - tests/check-gac-s10c1b-cli-thresholds.js: 75 passed, 1 failed
+
+## Green counts (after implementation)
+
+See the final report: new file 80 passed, 0 failed; gac-s10a1 159; gac-s10b1c1 69; gac-s10c1b 76; every other test file that reads the interpreter passes, identical to a clean checkout of the base commit.

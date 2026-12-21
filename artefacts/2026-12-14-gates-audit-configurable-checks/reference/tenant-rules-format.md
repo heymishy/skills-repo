@@ -80,6 +80,30 @@ In a new platform file `governance/platform-floors.json` (numbers and minimum mo
 
 Left for later stories: tenant-added checks (the story's AC6) and showing the file's own text in the view (AC8).
 
+## Version 2 (read by gac-s18a)
+
+A file with `"schemaVersion": 2` is read as version 2. The whole number 2 is required; `2.0` is the same number and is accepted. Any other value (0, 3, text, true, null, 2.5, or no key) makes the file malformed with the reason `schemaVersion is missing or not 1 or 2`, and every caller refuses, as for any malformed file. Everything in version 1 is unchanged, and the result of reading any file (a file, no file, or a malformed file) now also holds `addedChecks` and `ciChecks`, both empty unless the file is version 2. In a version 1 file the two new keys are listed as not recognised and never act. Nothing from the file is ever run, turned into a pattern or used as a path; the authority for the format is `spikes/gac-s18-spike.md` (sections 4.3, 4.5 and 4.8).
+
+An invalid entry is dropped alone with a fixed reason that never echoes a value; the rejection names the setting by position and field (for example `addedChecks[2].type`) and carries the value given cut to 100 characters. A key that is not an array is rejected as a whole (`addedChecks must be an array`). More than 10 `addedChecks` entries or more than 20 `ciChecks` entries: the first 10 or 20 are read and each later one is rejected with the reason `more than 10 entries` or `more than 20 entries`. The file limit of 10240 bytes is unchanged. Rejections are listed in one list in this order: thresholds, modes, note, `addedChecks` entries, `ciChecks` entries. A file whose entries are all rejected still applies the platform values and every valid setting.
+
+| Key | Read as |
+|-----|---------|
+| `addedChecks` | array of at most 10 entries, each with exactly the keys below (any other key rejects the entry) |
+| `addedChecks[].name` | text matching `^[a-z][a-z0-9-]{1,39}$`, unique among added checks (a name with a colon fails the pattern) |
+| `addedChecks[].stage` | one of `discovery`, `benefit-metric`, `definition`, `test-plan`, `definition-of-ready` |
+| `addedChecks[].type` | one of `heading-present`, `text-present`, `text-absent`, `field-filled` |
+| `addedChecks[].text` | text of 1 to 120 characters with no control character; never a pattern |
+| `addedChecks[].mode` | optional, `warn` or `block`; returned as `warn` when absent |
+| `addedChecks[].message` | optional text of at most 200 characters with no control character; returned as `null` when absent |
+| `ciChecks` | array of at most 20 entries, each with exactly the keys below |
+| `ciChecks[].name` | the same pattern as an added check name, unique among declared checks (the same name may appear in both lists) |
+| `ciChecks[].workflowFile` | begins `.github/workflows/`, ends `.yml` or `.yaml`, at most 100 characters, no `..`, no backslash |
+| `ciChecks[].job` | text of 1 to 100 characters with no control character |
+| `ciChecks[].guards` | optional, one of the five stages; returned as `null` when absent |
+| `ciChecks[].description` | optional text of at most 200 characters with no control character; returned as `null` when absent |
+
+The pair (`workflowFile`, `job`) must be unique among declared checks, compared exactly (case sensitive); a repeat is rejected. Each accepted entry is returned as a fresh plain object with exactly the fields above, in file order. Judging an added check (gac-s18b), running and recording it (gac-s18c) and showing it (gac-s13) are other stories.
+
 ## Questions for the owner
 
 1. Is one file per product repository right for version 1, with an organisation-wide default left for later?
