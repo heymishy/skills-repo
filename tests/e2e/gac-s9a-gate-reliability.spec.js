@@ -138,3 +138,30 @@ withAuth('E6 the table has a caption and header cells, and the panel adds no foc
   expect(await page.locator(SEL.table + ' a, ' + SEL.table + ' button, ' + SEL.table + ' input, ' + SEL.table + ' [tabindex]').count(), 'nothing in the table takes focus').toBe(0);
   await expect(page.locator(SEL.row).first()).toContainText(/Current result|Old result, not current|Not run|Uncovered/);
 });
+
+withAuth('E7 (reviewer) at 1280 the panel has its three columns and the table sits in its own full-width block below them without sideways scroll', async ({ page }) => {
+  await open(page, 1280);
+  const g = await page.locator(SEL.panel).evaluate((p) => {
+    const box = (e) => { const b = e.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, width: b.width }; };
+    const cols = Array.from(p.children).filter((c) => c.tagName === 'DIV' && !c.classList.contains('gp-ev')).map(box);
+    const ev = p.querySelector('.gp-ev');
+    return { panel: box(p), cols, table: box(p.querySelector('table')), ev: box(ev), d: document.documentElement.scrollWidth <= document.documentElement.clientWidth };
+  });
+  expect(g.cols.length, 'three columns').toBe(3);
+  const tops = g.cols.map((c) => c.top);
+  expect(Math.max.apply(null, tops) - Math.min.apply(null, tops), 'the three columns are side by side').toBeLessThanOrEqual(TOLERANCE);
+  expect(g.ev.top, 'the table block starts below every column').toBeGreaterThanOrEqual(Math.max.apply(null, g.cols.map((c) => c.bottom)) - TOLERANCE);
+  expect(g.table.width, 'the table is as wide as the panel content').toBeGreaterThanOrEqual(g.cols[2].right - g.cols[0].left - TOLERANCE * 2);
+  expect(g.d, 'no sideways scroll').toBe(true);
+});
+
+withAuth('E8 (reviewer) the per cell label is hidden above 768 (the column heading says it) and visible at 768 and below', async ({ page }) => {
+  const labelWidths = () => page.locator(SEL.row + ' td > span:first-child').evaluateAll((spans) => spans.map((e) => e.getBoundingClientRect().width));
+  await open(page, 1024);
+  let w = await labelWidths();
+  expect(w.length).toBeGreaterThan(8);
+  w.forEach((x) => expect(x, 'label hidden at 1024').toBeLessThanOrEqual(1));
+  await open(page, 768);
+  w = await labelWidths();
+  w.forEach((x) => expect(x, 'label shown at 768').toBeGreaterThan(5));
+});

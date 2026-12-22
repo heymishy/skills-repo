@@ -506,6 +506,27 @@ test('R13 AC5 the row name, id and status text are escaped even though they come
   assert.ok(out.indexOf('&lt;b&gt;name') !== -1 && out.indexOf('&lt;u&gt;status') !== -1);
 });
 
+test('R14 AC5 an agreement line missing a field the panel shows is skipped and counted', () => {
+  ['skills', 'date', 'refreshId', 'sampleId'].forEach((field) => {
+    const dir = makeRoot({});
+    putResults(dir, [result(dir, 'D1')]);
+    const a = agreement();
+    delete a[field];
+    putLabels(dir, [a]);
+    const out = panelHtml(dir);
+    assert.ok(textOf(row(out, 'D1')).includes('not checked against people') && !textOf(out).includes('NaN'), field);
+    assert.ok(textOf(out).includes('1 line of the evaluation store could not be read'), field);
+  });
+});
+
+test('R15 AC5 a criterion name is cut at 200 characters', () => {
+  const dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1')]);
+  reset();
+  const g = evidenceModule().gateEvidence(evidenceModule().loadEvidence({ root: dir, now: clock }), [{ id: 'rubric:review:D1', name: 'n'.repeat(300) }]);
+  assert.ok(g.rows[0].name.length <= 203 && g.rows[0].name.endsWith('...'), g.rows[0].name.length);
+});
+
 (async () => {
   let failed = 0;
   for (const t of tests) {
