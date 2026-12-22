@@ -508,6 +508,69 @@ test('T56 no advisory line goes to standard output', () => {
 });
 
 // ── Non-functional and hygiene ───────────────────────────────────────────────
+// ── Reviewer additions (R1 to R9): survivors of the independent mutation run ─────────────────────
+test('R1 a fault that escapes the advice module is caught by bin/skills: one fixed line, same exit code', () => {
+  setRule(RULES([E_SEC]));
+  const without = (() => { const f = path.join(install(), 'src', 'enforcement', 'added-check-advice.js'); const keep = fs.readFileSync(f); fs.writeFileSync(f, 'throw new Error("gone");\n'); const r = skills(V_DEF()); fs.writeFileSync(f, keep); return r; })();
+  const normal = skills(V_DEF());
+  setRule(null);
+  assert.strictEqual(without.code, normal.code);
+  assert.deepStrictEqual(advLines(without.stderr), [FAULT]);
+  assert.strictEqual(nonAdv(without.stderr), nonAdv(normal.stderr));
+});
+test('R2 delete and C1 control characters are escaped', () => {
+  const lines = one({ message: 'a\u007fb\u0085c\u009fd' });
+  assert.strictEqual(lines[0], 'ADVISORY org-check:chk: fail: a\\u007fb\\u0085c\\u009fd');
+});
+test('R3 an entry for another stage prints nothing even when the artefact could not be read', () => {
+  assert.deepStrictEqual(advice().adviceLines({ entries: [E_OWNER], stage: 'definition', artefactProblem: 'the artefact could not be read' }), []);
+});
+test('R4 names inherited from Object.prototype have no stage', () => {
+  ['constructor', 'toString', '__proto__', 'hasOwnProperty'].forEach((g) => assert.strictEqual(advice().stageForGate(g), null, g));
+});
+test('R5 a path into a sibling directory whose name starts with the root name is outside the repository', () => {
+  setRule(RULES([E_TODO]));
+  const sibling = install() + '-sibling';
+  fs.mkdirSync(sibling, { recursive: true });
+  tmpDirs.push(sibling);
+  fs.writeFileSync(path.join(sibling, 'x.md'), 'TODO\n');
+  const lines = advice().adviceForCommand({ gateName: 'definition-of-ready', artefactPath: '../' + path.basename(sibling) + '/x.md', repoRoot: install() });
+  setRule(null);
+  assert.deepStrictEqual(lines, ['ADVISORY org-check:no-todo: not judged: the path is outside the repository']);
+});
+test('R6 a fault while reading the entries gives the one fixed line', () => {
+  const real = wc.loadWorkingCopyAddedChecks;
+  wc.loadWorkingCopyAddedChecks = () => { throw new Error('boom'); };
+  let lines;
+  try { lines = advice().adviceForCommand({ gateName: 'definition-of-ready', artefactPath: 'artefacts/f1/dor/story-b-dor.md', repoRoot: install() }); } finally { wc.loadWorkingCopyAddedChecks = real; }
+  assert.deepStrictEqual(lines, [FAULT]);
+});
+test('R7 the fixed fault line keeps the prefix and suffix it is given', () => {
+  const lines = advice().adviceLines({ entries: [{ name: 'BAD', stage: 'definition', type: 'text-present', text: 'a', mode: 'warn' }], stage: 'definition', artefactText: 'a', prefix: P, suffix: ' (local run)' });
+  assert.deepStrictEqual(lines, [P + 'org-check: the advisory lines could not be produced (local run)']);
+});
+test('R8 a fault while the report reads the entries gives one fixed line with the report prefix and local suffix', () => {
+  setRule(RULES([E_TODO]));
+  const real = wc.loadWorkingCopyAddedChecks;
+  wc.loadWorkingCopyAddedChecks = () => { throw new Error('boom'); };
+  let r;
+  try { r = report('story-b', null, {}); } finally { wc.loadWorkingCopyAddedChecks = real; setRule(null); }
+  const faults = r.stderr.split('\n').filter((l) => l.indexOf('the advisory lines could not be produced') !== -1);
+  assert.deepStrictEqual(faults, [P + 'org-check: the advisory lines could not be produced (local run)']);
+});
+test('R9 the report reads the artefact once for the lines and reports an unreadable one as not judged', () => {
+  setRule(RULES([E_TODO]));
+  const realRead = fs.readFileSync;
+  let seen = 0;
+  fs.readFileSync = function (p) {
+    if (/story-b-dor\.md$/.test(String(p)) && /withAdded/.test(new Error().stack)) { seen += 1; throw new Error('EACCES'); }
+    return realRead.apply(this, arguments);
+  };
+  let r;
+  try { r = report('story-b', null, {}); } finally { fs.readFileSync = realRead; setRule(null); }
+  assert.strictEqual(seen, 1);
+  assert.deepStrictEqual(orgLines(r), [P + 'org-check:no-todo: not judged: the artefact could not be read (local run)']);
+});
 test('N1 a 1 MB artefact with ten entries adds under a second', () => {
   const entries = [];
   for (let i = 0; i < 10; i += 1) entries.push({ name: 'chk-' + i, stage: 'definition-of-ready', type: 'text-absent', text: 'needle' + i, mode: 'warn' });
