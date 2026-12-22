@@ -49,7 +49,7 @@ Q4. The layout classification: an automated visual test with geometry assertions
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Check a proposed change to the organisation's rule file before opening a pull request - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s11a.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s11a-test-plan.md
 Contract: artefacts/2026-12-14-gates-audit-configurable-checks/dor/gac-s11a-dor-contract.md
@@ -78,5 +78,5 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not signed off
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-22. Given in conversation as "Sign off all four as recommended" to "As engineering lead, do you sign off all four to be built on those recommended answers?" (gac-s11a, gac-s11b, gac-s18d and gac-s18e, on the recommended answers to the owner questions of each definition of ready as put to the owner: gac-s11a any signed-in person who can open the gates view may use the read-only check, viewers included, a request body limit of 65536 bytes, a form page and a result page linked from the settings block, and an automated geometry layout test; gac-s11b a cache per signed-in person and product, the newest 30 open pull requests read and at most 10 shown plus the newest merged change, the new two-request GraphQL adapter, a geometry layout test and the proposed fixed sentences, with the owner's own wording merged by the person who proposed it, with no approval recorded used as written; gac-s18d a rejected entry shown once in the new block, the id shown as org-check:<name>, a geometry layout test and the proposed wording; gac-s18e the advisory lines added in bin/skills, the web's gate-to-stage mapping, only definition of ready reported in CI, control characters escaped and lines cut at 300 characters, and the wording (blocks on the web only) on a failing block check). The reviews of these four stories were written by the same AI session that wrote them and are not independent; the owner was told this before answering.

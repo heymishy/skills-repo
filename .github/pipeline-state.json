@@ -54587,10 +54587,10 @@
               "id": "gac-s18d",
               "slug": "gac-s18d",
               "name": "Show the checks an organisation has added in the gates view, labelled as the organisation's and apart from the platform's",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 8,
-              "updatedAt": "2026-12-21T23:59:42.206Z",
+              "updatedAt": "2026-12-22T00:11:35.516Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": "true",
@@ -54602,16 +54602,17 @@
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18d-test-plan.md",
                 "totalTests": 46,
                 "passing": 0
-              }
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s18e",
               "slug": "gac-s18e",
               "name": "Print an organisation's added checks as advisory lines on the command line and in continuous integration",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 7,
-              "updatedAt": "2026-12-21T23:59:42.372Z",
+              "updatedAt": "2026-12-22T00:11:35.801Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": "false",
@@ -54623,16 +54624,17 @@
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s18e-test-plan.md",
                 "totalTests": 63,
                 "passing": 0
-              }
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s11a",
               "slug": "gac-s11a",
               "name": "Check a proposed change to the organisation's rule file before opening a pull request",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 10,
-              "updatedAt": "2026-12-21T23:59:41.856Z",
+              "updatedAt": "2026-12-22T00:11:34.933Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": "true",
@@ -54644,16 +54646,17 @@
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s11a-test-plan.md",
                 "totalTests": 65,
                 "passing": 0
-              }
+              },
+              "dorStatus": "signed-off"
             },
             {
               "id": "gac-s11b",
               "slug": "gac-s11b",
               "name": "Show proposed changes to the rule file and who approved them, read from GitHub",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 11,
-              "updatedAt": "2026-12-21T23:59:42.032Z",
+              "updatedAt": "2026-12-22T00:11:35.231Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": "true",
@@ -54665,7 +54668,8 @@
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s11b-test-plan.md",
                 "totalTests": 82,
                 "passing": 0
-              }
+              },
+              "dorStatus": "signed-off"
             }
           ]
         },
