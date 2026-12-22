@@ -318,10 +318,8 @@ test('T13 the new modules are not in the web process', () => {
   ['src/enforcement/eval-prompts.js', 'src/enforcement/eval-model-runner.js', 'scripts/refresh-evaluations.js'].forEach((f) => {
     assert.ok(!/require\([^)]*web-ui[^)]*\)/.test(fs.readFileSync(path.join(REPO, f), 'utf8')), f + ' requires web-ui');
   });
-  const git = spawnSync('git', ['diff', '--name-only', 'origin/master...HEAD', '--', 'src/web-ui/server.js'], { cwd: REPO, encoding: 'utf8' });
-  const dirty = spawnSync('git', ['diff', '--name-only', 'HEAD', '--', 'src/web-ui/server.js'], { cwd: REPO, encoding: 'utf8' });
-  if (git.error || git.status !== 0 || dirty.status !== 0) console.log('note: git not available or no origin/master, server.js diff check skipped');
-  else assert.strictEqual((git.stdout + dirty.stdout).trim(), '', 'server.js is edited');
+  // The earlier check here (src/web-ui/server.js unchanged against origin/master) was a build-time scope check. It failed for any later branch that edits server.js for its own reasons, so it is gone; the scan of every file under src/web-ui above already covers server.js for a require of a refresh module.
+
 });
 
 test('T15 the default transport throws', async () => {
