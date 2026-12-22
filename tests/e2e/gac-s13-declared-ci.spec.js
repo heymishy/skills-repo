@@ -35,8 +35,8 @@ function pageHtml() {
   const platform = loadPlatformFloors();
   const stages = ['discovery', 'benefit-metric', 'definition', 'test-plan', 'definition-of-ready'];
   const entries = Array.from({ length: 20 }, (_, i) => ({
-    name: 'check-' + i + '-' + 'n'.repeat(60), workflowFile: '.github/workflows/' + 'f'.repeat(60) + i + '.yml', job: 'job-' + i + '-' + 'j'.repeat(80),
-    guards: stages[i % 5], description: i === 0 ? LONG + LONG : 'description ' + i + ' ' + 'd'.repeat(120),
+    name: 'check-' + i + '-' + 'n'.repeat(25), workflowFile: '.github/workflows/' + 'f'.repeat(60) + i + '.yml', job: 'job-' + i + '-' + 'j'.repeat(80),
+    guards: stages[i % 5], description: i === 0 ? LONG : 'description ' + i + ' ' + 'd'.repeat(120),
   }));
   const text = JSON.stringify({ schemaVersion: 2, note: 'Our note', thresholds: { acceptanceCriteriaMinimum: 4 }, ciChecks: entries }, null, 2) + '\n';
   const out = interpretTenantRules(text, platform.floors, platform.platformModes);

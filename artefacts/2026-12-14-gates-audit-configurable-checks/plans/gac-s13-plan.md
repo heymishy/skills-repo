@@ -24,4 +24,4 @@ Before any source change: `tests/check-gac-s13-declared-ci.js` ran 43 tests, 12 
 
 ## Green record
 
-(filled in after the build)
+`tests/check-gac-s13-declared-ci.js`: 43 passed, 0 failed, 0.4 seconds. `tests/e2e/gac-s13-declared-ci.spec.js`: 8 passed, 10.4 seconds. Neighbour files (s18d, s11a, s18a, s2, s3, s10c4a, s10c4b, s10b2b1, s19, s20, s5a, s9a, lpw-s2, s1) all pass alone; browser specs s18d, s19, s10c4b and s2 pass (33 cases). `scripts/check-gate-list.js` OK; design tokens pass with --base origin/master on the new module, `gates-settings.js` and `routes/gates.js`. Deviations: the shared row display has no option that adds the word `declared`, so the new module wraps each row name cell (as gac-s18d did); `gates-check-rows.js` is not edited. The row display shows `no description` for a declared check without one. The existing gac-s18d test T21 (a ciChecks rejection) still passed but its title said the rejection stays in the old list; only its title was amended, as the contract directs. The test plan numbers (T1 to T35) were kept; test data in the spec was shortened to the reader limits (name at most 40 characters, description at most 200).

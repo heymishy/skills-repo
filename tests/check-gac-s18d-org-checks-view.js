@@ -262,7 +262,7 @@ test('T20 setting exactly addedChecks is ours; addedChecksX is not', () => {
   assert.ok(typeof orgChecks().isAddedChecksRejection === 'function');
   assert.ok(orgChecks().isAddedChecksRejection({ setting: 'addedChecks[3].name' }) && !orgChecks().isAddedChecksRejection({ setting: 'ciChecks[0].job' }));
 });
-test('T21 a ciChecks rejection stays in the old list and is not in the block', () => {
+test('T21 a ciChecks rejection is not in the added checks block and appears once (in the declared block, gac-s13)', () => {
   const r = plain('file', { settings: resolvedFor(V2()).settings, rejections: [{ setting: 'ciChecks[0].job', given: 'x', floor: null, reason: 'ci reason' }] });
   const html = view(r); const block = blockOf(html);
   assert.ok(!block.includes('ci reason') && !block.includes('Rejected entries'));

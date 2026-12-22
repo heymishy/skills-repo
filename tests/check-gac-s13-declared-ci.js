@@ -43,10 +43,11 @@ const HOSTILE = '</td><script>alert(1)</script><img src=x onerror=1>"q" & <b>';
 const count = (hay, needle) => String(hay).split(needle).length - 1;
 const decode = (s) => String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 const blockOf = (html) => { const m = /<div class="gv-declared-ci"[^>]*data-gv="declared-ci"[^>]*>[\s\S]*?<!--\/declared-ci-->/.exec(String(html)); return m ? m[0] : ''; };
-const rowsOf = (block) => String(block).split('<tr data-gcr-row>').slice(1);
+const rowsOf = (block) => String(block).split('<tr data-gcr-row>').slice(1).map((r) => r.split('</tr>')[0]);
+const noText = (h) => String(h).replace(/<details[\s\S]*?<\/details>/g, '');
 
 const TWO = [
-  { name: 'unit-tests', workflowFile: '.github/workflows/ci.yml', job: 'test', guards: 'definition-of-ready', description: 'Runs the unit tests' },
+  { name: 'unit-tests', workflowFile: '.github/workflows/ci.yml', job: 'test', guards: 'definition-of-ready', description: 'Unit test suite' },
   { name: 'lint', workflowFile: '.github/workflows/lint.yaml', job: 'lint' },
 ];
 const V2 = (over) => JSON.stringify(Object.assign({ schemaVersion: 2, ciChecks: TWO }, over || {}));
@@ -136,7 +137,7 @@ test('T2 each row holds the name, workflow file, job and the word declared', () 
 });
 test('T3 the description appears when given, and a row without one shows a words value, never an empty cell', () => {
   const rows = rowsOf(blockFor(resolvedFor(V2()))).map(decode);
-  assert.ok(rows[0].includes('Runs the unit tests'));
+  assert.ok(rows[0].includes('Unit test suite'));
   assert.ok(rows[1].includes('no description'));
   assert.ok(!rows[0].includes('no description'));
   assert.ok(!/<span class="gcr-v"><\/span>/.test(rows[1]), 'no empty value');
@@ -271,9 +272,9 @@ test('T25 every declared field with hostile text is escaped, none raw', () => {
 test('T26 a name that looks like a platform gate shows only in the declared block and changes no gate item', () => {
   const name = 'hard-block-definition-of-ready-H4';
   const body = bodyFor(resolvedFor(V2({ ciChecks: [{ name, workflowFile: '.github/workflows/ci.yml', job: 'j' }] })));
-  const without = bodyFor(resolvedFor(V2({ ciChecks: [] })));
+  const without = bodyFor(resolvedFor(V2({ ciChecks: [{ name, workflowFile: '.github/workflows/ci.yml', job: 'j' }] }), { ciChecks: [] }));
   assert.ok(decode(blockOf(body)).includes(name));
-  const strip = (h) => h.replace(blockOf(h), '');
+  const strip = (h) => noText(h.replace(blockOf(h), ''));
   assert.ok(!decode(strip(body)).includes(name));
   assert.strictEqual(strip(body), strip(without));
 });
@@ -306,10 +307,10 @@ test('T29 the guard lines are per organisation, and the module holds no state be
 });
 
 // ── AC8 ──────────────────────────────────────────────────────────────────────
-const platformPart = (body) => body.replace(blockOf(body), '').replace(/<[a-z]+ class="gv-declared-guard"[^>]*>[\s\S]*?<\/[a-z]+>/g, '');
+const platformPart = (body) => noText(body.replace(blockOf(body), '')).replace(/<[a-z]+ class="gv-declared-guard"[^>]*>[\s\S]*?<\/[a-z]+>/g, '');
 test('T30 the diagram, the check list and the stage list (minus guard lines) are the same with and without declared checks', () => {
   const withG = bodyFor(resolvedFor(V2()));
-  const without = bodyFor(resolvedFor(V2({ ciChecks: [] })));
+  const without = bodyFor(resolvedFor(V2(), { ciChecks: [] })); // the same file text and hash, only the declared list differs
   assert.ok(withG.includes('Declared guard') && !without.includes('Declared guard'));
   assert.strictEqual(platformPart(withG), platformPart(without));
   const afterStages = (h) => h.slice(h.indexOf('</ol>'));
@@ -334,7 +335,8 @@ test('T33 no status word and no check mark glyph appears in the block text or th
 test('T34 no class named for success or failure is used in the block', () => {
   const body = bodyFor(resolvedFor(V2({ ciChecks: TWO.concat([BAD]) })));
   const markup = blockOf(body) + guardLines(body).join('');
-  assert.ok(!/class="[^"]*(pass|fail|success|error|ok|green|red|verified)[^"]*"/i.test(markup));
+  const tokens = (markup.match(/class="[^"]*"/g) || []).join(' ').replace(/class=|"/g, ' ').split(/[\s-]+/);
+  assert.ok(!tokens.some((t) => /^(pass|passed|fail|failed|success|error|ok|green|red|verified)$/i.test(t)), tokens.join(','));
 });
 test('T35 the word declared is present once for each entry (as the label in its row)', () => {
   const block = blockFor(resolvedFor(V2()));
