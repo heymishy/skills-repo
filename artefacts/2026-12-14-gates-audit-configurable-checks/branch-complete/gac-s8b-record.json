@@ -1,0 +1,9 @@
+{
+  "storyId": "gac-s8b",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1231",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-14-gates-audit-configurable-checks/plans/gac-s8b-plan.md",
+    "review-record": "artefacts/2026-12-14-gates-audit-configurable-checks/review/gac-s8b-implementation-review.md"
+  }
+}

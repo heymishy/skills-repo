@@ -89,4 +89,23 @@ function thresholdRules(gateName, repoRoot) {
   return { settings: rules.settings, refusal: null, decorate: decorateWith([judgedLine(rules.hash), ADVISORY]) };
 }
 
-module.exports = { loadWorkingCopyRules, judgeRuleBytes, thresholdRules, THRESHOLD_GATES, RULE_FILE, ADVISORY, NO_FILE, judgedLine, unreadableMessage, malformedMessage };
+// gac-s18e: the entries an organisation has added, as the shared interpreter (gac-s18a) returns them. Empty for a missing,
+// unreadable, malformed or version 1 file; the command line never refuses because of them. New functions only: the functions
+// above return exactly what they returned before.
+function judgeAddedCheckBytes(bytes) {
+  try {
+    const platform = loadPlatformFloors();
+    const interpreted = interpretTenantRules(bytes, platform.floors, platform.platformModes);
+    if (interpreted.state === 'malformed' || !interpreted.settings) return [];
+    return Array.isArray(interpreted.addedChecks) ? interpreted.addedChecks : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function loadWorkingCopyAddedChecks(repoRoot) {
+  const read = readRuleBytes(repoRoot);
+  return read.state === 'bytes' ? judgeAddedCheckBytes(read.bytes) : [];
+}
+
+module.exports = { loadWorkingCopyAddedChecks, judgeAddedCheckBytes, loadWorkingCopyRules, judgeRuleBytes, thresholdRules, THRESHOLD_GATES, RULE_FILE, ADVISORY, NO_FILE, judgedLine, unreadableMessage, malformedMessage };

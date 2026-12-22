@@ -9,6 +9,18 @@ const { validate } = require('../src/enforcement/cli-outer-loop');
 
 const [, , subcommand, ...args] = process.argv;
 
+// gac-s18e: advisory lines for the checks an organisation has added, written to standard error after the platform's own output.
+// They never change the exit code or any platform line; any fault prints one fixed line.
+function writeAdvice(gateName, artefactPath, repoRoot) {
+  let lines;
+  try {
+    lines = require('../src/enforcement/added-check-advice').adviceForCommand({ gateName, artefactPath, repoRoot });
+  } catch (_) {
+    lines = ['ADVISORY org-check: the advisory lines could not be produced'];
+  }
+  if (lines.length) process.stderr.write(lines.join('\n') + '\n');
+}
+
 if (subcommand === 'validate') {
   const hasCI = args.includes('--ci');
   const storyIdx = args.indexOf('--story');
@@ -51,6 +63,7 @@ if (subcommand === 'validate') {
     const result = rules.refusal || rules.decorate(validate(artefactPath, gateName, repoRoot, undefined, rules.settings));
     if (result.stdout) process.stdout.write(result.stdout + '\n');
     if (result.stderr) process.stderr.write(result.stderr + '\n');
+    writeAdvice(gateName, artefactPath, repoRoot);
     process.exit(result.exitCode);
   }
 } else if (subcommand === 'advance') {
@@ -68,6 +81,7 @@ if (subcommand === 'validate') {
   gateAdvance(featureSlug, storyId, gateName, artefactPath, rawFields, repoRoot).then((result) => {
     if (result.stdout) process.stdout.write(result.stdout + '\n');
     if (result.stderr) process.stderr.write(result.stderr + '\n');
+    writeAdvice(gateName, artefactPath, repoRoot);
     process.exit(result.exitCode);
   }).catch((err) => {
     process.stderr.write('Unexpected error in gate-advance: ' + ((err && err.message) || err) + '\n');

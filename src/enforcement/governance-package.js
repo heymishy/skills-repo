@@ -342,7 +342,7 @@ function oneLine(text) {
  */
 function reportOrganisationRules(storySlug, repoRoot, readBaseBranchFile) {
   const { validate } = require('./cli-outer-loop');
-  const { judgeRuleBytes, loadWorkingCopyRules } = require('./working-copy-rules');
+  const { judgeRuleBytes, loadWorkingCopyRules, loadWorkingCopyAddedChecks, judgeAddedCheckBytes } = require('./working-copy-rules');
   const done = (lines) => ({ stdout: '', stderr: lines.map((l) => REPORT_PREFIX + l).join('\n') });
 
   const dorPath = findDorArtefact(storySlug, repoRoot);
@@ -365,6 +365,24 @@ function reportOrganisationRules(storySlug, repoRoot, readBaseBranchFile) {
     if (check.result === 'not-run') return 'H2 not checked' + suffix;
     return oneLine(String(check.detail || 'H2 FAIL').split('\n')[0]) + suffix;
   };
+  // gac-s18e: the organisation's added checks for the definition-of-ready stage are judged against this one file and listed after
+  // the report's own lines. Advisory only; any fault gives one fixed line and changes nothing else.
+  const withAdded = (result, getEntries) => {
+    let lines;
+    try {
+      const { adviceLines } = require('./added-check-advice');
+      const entries = getEntries();
+      let artefactText;
+      let artefactProblem;
+      if (entries.length > 0) {
+        try { artefactText = fs.readFileSync(dorPath, 'utf8'); } catch (_) { artefactProblem = 'the artefact could not be read'; }
+      }
+      lines = adviceLines({ entries, stage: 'definition-of-ready', artefactText, artefactProblem, prefix: REPORT_PREFIX, suffix });
+    } catch (_) {
+      lines = [REPORT_PREFIX + 'org-check: the advisory lines could not be produced' + suffix];
+    }
+    return lines.length ? { stdout: result.stdout, stderr: result.stderr + '\n' + lines.join('\n') } : result;
+  };
   const rejectedLines = (rejections) => rejections.map((r) => 'rejected in the head file: ' + oneLine(r.setting) + ', ' + oneLine(JSON.stringify(r.given)) + ', '
     + (r.floor === null || r.floor === undefined ? 'none' : oneLine(r.floor)));
 
@@ -372,7 +390,8 @@ function reportOrganisationRules(storySlug, repoRoot, readBaseBranchFile) {
     const head = loadWorkingCopyRules(repoRoot);
     if (head.state === 'malformed') return done([version('none', REPORT_RULE_FILE, head.hash), 'FAIL checked-out file is malformed: ' + head.reason + suffix]);
     if (head.state === 'unreadable') return done([version('none', REPORT_RULE_FILE, 'none'), 'FAIL checked-out file could not be read: ' + head.cls + suffix]);
-    return done([version('checked-out', REPORT_RULE_FILE, head.state === 'valid' ? head.hash : 'none'), h2Line(head.state === 'valid' ? head.settings : undefined)]);
+    return withAdded(done([version('checked-out', REPORT_RULE_FILE, head.state === 'valid' ? head.hash : 'none'), h2Line(head.state === 'valid' ? head.settings : undefined)]),
+      () => (head.state === 'valid' ? loadWorkingCopyAddedChecks(repoRoot) : []));
   }
 
   const base = readBaseBranchFile(ref, REPORT_RULE_FILE);
@@ -390,13 +409,13 @@ function reportOrganisationRules(storySlug, repoRoot, readBaseBranchFile) {
   if (outcome === 'bytes') judged = judgeRuleBytes(base.bytes);
   else if (outcome === 'too-large') judged = { state: 'malformed', reason: REPORT_TOO_LARGE, hash: 'none' };
   else throw new Error('the base branch reader returned an unknown outcome');
-  if (judged.state === 'valid') return done([version('base', ref, judged.hash), h2Line(judged.settings)]);
+  if (judged.state === 'valid') return withAdded(done([version('base', ref, judged.hash), h2Line(judged.settings)]), () => judgeAddedCheckBytes(base.bytes));
 
   // The base holds no valid rules: a valid head file repairs it (judged by itself); anything else is reported failing.
   const head = loadWorkingCopyRules(repoRoot);
   if (head.state === 'valid') {
     const rejections = judgeRuleBytes(fs.readFileSync(path.join(repoRoot, 'governance', 'tenant-rules.json'))).rejections || [];
-    return done([version('head', REPORT_RULE_FILE, head.hash)].concat(rejectedLines(rejections), [h2Line(head.settings)]));
+    return withAdded(done([version('head', REPORT_RULE_FILE, head.hash)].concat(rejectedLines(rejections), [h2Line(head.settings)])), () => loadWorkingCopyAddedChecks(repoRoot));
   }
   return done([version('none', ref, judged.hash), 'FAIL base file is malformed: ' + judged.reason + '; head file ' + headReason(head)]);
 }
