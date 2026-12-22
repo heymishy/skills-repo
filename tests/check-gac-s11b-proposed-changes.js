@@ -185,7 +185,7 @@ async function page(o) {
   const opts = o || {};
   viewMemo().reset();
   const session = Object.assign({ userId: 'u1', login: 'alice', tenantId: 't1', accessToken: 'tok-alice-own', role: 'user', csrfToken: 'c' }, opts.session || {});
-  if (opts.noToken) delete session.accessToken;
+  if (opts.noToken) session.accessToken = undefined;
   const deps = Object.assign({ mayConfirm: async () => false, latestRuleFileHash: async () => null }, opts.deps || {});
   if (opts.resolver !== undefined) deps.resolveTenantRules = typeof opts.resolver === 'function' ? opts.resolver : async () => opts.resolver;
   else {
@@ -413,8 +413,8 @@ test('T30 with no file or an unreadable file in force the comparison says the ha
   }
 });
 test('T31 CRLF and a byte order mark give the same hash as the normalised text', async () => {
-  const plain = rulesText({ note: 'n' });
-  const odd = '﻿' + plain.replace(/,/g, ',\r\n');
+  const plain = JSON.stringify({ schemaVersion: 1, note: 'n' }, null, 2);
+  const odd = '﻿' + plain.replace(/\n/g, '\r\n');
   const s = await show({ history: [hist({ oid: sha(500), prs: [{ number: 7 }] })], texts: { [sha(500)]: odd } }, { inForce: Object.assign({}, IN_FORCE, { hash: hashRuleText(plain) }) });
   assert.ok(s.text.indexOf('this is the file in force') !== -1, s.text);
 });
@@ -825,7 +825,7 @@ test('N3 tables have scoped headers, headings do not skip, and states are words'
   const s = await show({ open: [pr({ number: 1, draft: true, reviews: [['amy', 'APPROVED'], ['bo', 'CHANGES_REQUESTED']] })], history: [hist({ prs: [{ number: 2 }] })] });
   const tables = s.html.match(/<table[\s\S]*?<\/table>/g) || [];
   assert.ok(tables.length >= 2);
-  tables.forEach((t) => { assert.ok(/<th scope="col">/.test(t)); assert.ok(!/<th(?![^>]*scope=)/.test(t), 'every header cell has a scope'); });
+  tables.forEach((t) => { assert.ok(/<th scope="col">/.test(t)); assert.ok(!/<th(?=[\s>])(?![^>]*scope=)/.test(t), 'every header cell has a scope'); });
   const levels = (s.html.match(/<h([1-6])[ >]/g) || []).map((h) => Number(h.charAt(2)));
   assert.ok(levels.length >= 3);
   let prev = 1;
@@ -850,8 +850,8 @@ test('H2 a commit id that is not 40 hexadecimal characters is never placed in a 
   s.tr.calls.forEach((c) => assert.ok(c.query.indexOf('evil') === -1));
   assert.ok(/1 pull request could not be read/.test(s.text), s.text);
   assert.strictEqual(adapter().isCommitId('abc; evil'), false);
-  assert.strictEqual(adapter().isCommitId(sha(1)), true);
-  assert.strictEqual(adapter().isCommitId(sha(1).toUpperCase()), false);
+  assert.strictEqual(adapter().isCommitId(sha(255)), true);
+  assert.strictEqual(adapter().isCommitId(sha(255).toUpperCase()), false);
 });
 test('H3 the design token check passes for the new view code and gates.js', () => {
   ['src/web-ui/modules/gates-proposals.js', 'src/web-ui/modules/rule-file-proposals.js', 'src/web-ui/routes/gates.js'].forEach((f) => {

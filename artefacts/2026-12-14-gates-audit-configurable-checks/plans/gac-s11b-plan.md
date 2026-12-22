@@ -22,9 +22,12 @@ The platform writes nothing to an organisation's repository in this story. Every
 
 Run on the unchanged source (before any source file was touched), 2026-12-22:
 
-- `tests/check-gac-s11b-proposed-changes.js`: 0 passed, 78 failed (78 tests: T1 to T67, T39b, N1 to N3, H1 to H7). Every test fails because the adapter, the shaping module and the view module do not exist. Two tests of the plan are not written as such: H7 (re-running the unchanged neighbour test files is done by hand, not from inside the file) and the half of N1 that needs injected timers (the start order is asserted instead).
+- `tests/check-gac-s11b-proposed-changes.js`: 0 passed, 78 failed (78 tests: T1 to T67, T39b, N1 to N3, H1 to H7). Every test fails because the adapter, the shaping module and the view module do not exist. Differences from the test plan: the plan's H7 (re-running the unchanged neighbour test files) is done by hand, not from inside the file, and the file's own H7 is a check that the new modules never log; the half of N1 that needs injected timers is replaced by an assertion of the start order; T39b (a transport that never answers is cut at the limit) was added; the plan's hygiene test that compares files with origin/master is deliberately not written.
 - `tests/e2e/gac-s11b-proposed-changes.spec.js`: 0 tests run (9 written: E1 to E5 geometry, R1 to R4 real routes). The spec fails at load with "Cannot find module gates-proposals", so Playwright reports "No tests found".
 
 ## Result after implementation
 
-(recorded at the end)
+- `tests/check-gac-s11b-proposed-changes.js`: 78 passed, 0 failed, about 2 seconds alone.
+- `tests/e2e/gac-s11b-proposed-changes.spec.js`: 9 passed, 0 failed, about 13 seconds (Playwright, run locally on Windows; not run on Linux or in CI). E1 to E5 are the geometry cases at 320, 767, 768 and 1024 pixels; R1 to R4 drive the real gates page of the test server with a seeded product (the test database's product ids are not UUIDs, so the view's own product choice is used). In the test server the adapter is not wired, so the real page shows the block's message that proposed changes could not be read.
+- Neighbouring test files, run one at a time and unchanged, all pass: gac-s11a (72), gac-s2 (50), gac-s3 (36), gac-s10c4a (53), gac-s10c4b (37), gac-s10b1a (56), gac-s10b1b (80), gac-s10b1c2 (33), gac-s10b2b1 (51, about 50 seconds), gac-s10b2b2 (67), gac-s19 (45), gac-s20 (50), gac-s5a (50), lpw-s2 capability matrix (8), gac-s1 check list (56). `scripts/check-gate-list.js` and `scripts/check-design-tokens.js --base origin/master` pass on the four new or edited source files.
+- Note: running this spec and the gac-s11a spec together in parallel workers once failed four gac-s11a cases (the same session's CSRF token is rotated by any page that makes one); both pass with one worker (21 of 21).

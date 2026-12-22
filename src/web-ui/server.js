@@ -75,7 +75,7 @@ const _invalidIdError                                                 = require(
 const { setRepoAdapter, realCheckRepoAccess }                        = require('./adapters/repo-adapter'); // prc-s1.2 (D37 separate task)
 const { setPipelineStateFetchAdapter, realFetchPipelineState, setPipelineStateBlobFetchAdapter, realFetchBlobBySha } = require('./adapters/pipeline-state-fetch-adapter'); // pr-s2, psbf-s1
 const { setFetchRepoPath, realFetchRepoPath }                        = require('./adapters/artefact-fetcher'); // wugs-s1
-const { wireTenantRulesReader }                                      = require('./modules/tenant-rules-wiring'); // gac-s10b1c2
+const { wireTenantRulesReader, wireRuleFilePullRequests }            = require('./modules/tenant-rules-wiring'); // gac-s10b1c2, gac-s11b
 const { createGuardrailPr, setGuardrailPrAdapter, realCreateGuardrailPr } = require('./adapters/guardrail-pr-adapter'); // wugs-s6
 const { handlePostConnectRepo }                                      = require('./routes/product-repo');   // prc-s1.2
 const { handlePostCheckout, handleGetBillingSuccess, handlePostStripeWebhook, setWebhookDbAdapter, handleGetBillingPortal, handleGetBillingPlanState } = require('./routes/billing'); // lab-s3.2 / lab-s3.4 / lab-s3.5 / bri-s3.5
@@ -290,6 +290,9 @@ if (process.env.NODE_ENV !== 'test') {
   // gac-s10b1c2: the organisation's rule file reader and its repository reachability check, on the same repo-path adapter.
   wireTenantRulesReader();
   console.log('[gac-s10b1c2] rule file reader wired');
+  // gac-s11b: the pull requests that change the rule file (a read only GraphQL transport, the person's own token).
+  wireRuleFilePullRequests();
+  console.log('[gac-s11b] rule file pull request reader wired');
   setGuardrailPrAdapter(realCreateGuardrailPr);
   console.log('[wugs-s6] guardrail PR adapter wired');
 }

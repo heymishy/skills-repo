@@ -149,8 +149,9 @@ async function seedProduct(page) {
 }
 
 withAuth('R1 the real gates page of a product with a connected repository shows the block, and says proposed changes could not be read when the adapter is not wired', async ({ page }) => {
-  const productId = await seedProduct(page);
-  const response = await page.goto('/gates?product=' + productId);
+  await seedProduct(page);
+  // The test database's product ids are not UUIDs, so the view's own product choice (the first product with a connected repository) is used.
+  const response = await page.goto('/gates');
   expect(response.status()).toBe(200);
   await expect(page.locator('h2', { hasText: 'Proposed changes (not in force)' })).toBeVisible();
   await expect(page.locator(SEL.block)).toContainText('could not be read');
@@ -158,8 +159,8 @@ withAuth('R1 the real gates page of a product with a connected repository shows 
 });
 
 withAuth('R2 the block says GitHub records the approval and the platform enforces nothing', async ({ page }) => {
-  const productId = await seedProduct(page);
-  await page.goto('/gates?product=' + productId);
+  await seedProduct(page);
+  await page.goto('/gates');
   await expect(page.locator(SEL.block)).toContainText('enforces nothing');
 });
 
@@ -173,7 +174,7 @@ withAuth('R4 the gates page with no product chosen still opens, and the block is
   const response = await page.goto('/gates');
   expect(response.status()).toBe(200);
   await expect(page.locator('body')).toContainText('Two loops, and the gates recorded on them');
-  const first = await seedProduct(page);
-  await page.goto('/gates?product=' + first);
+  await seedProduct(page);
+  await page.goto('/gates');
   expect(await page.locator(SEL.block).count()).toBe(1);
 });
