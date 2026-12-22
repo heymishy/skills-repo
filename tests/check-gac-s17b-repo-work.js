@@ -742,6 +742,151 @@ test('T48 the gateChecks rules of the page agree with rule C30 of the integrity 
   }
 });
 
+// ── R1 to R14: added by the independent review (survivors of the first mutation run) ────────────────────────────────────────────────────
+// Bounds on an untrusted state file, reading by own property, a null gateChecks entry, escaping of the recorded run line, exact id matching.
+
+const nestedFeatureText = (levels) => '{"version":"1","features":[{"slug":"f","x":' + '['.repeat(levels) + ']'.repeat(levels) + '}]}';
+
+test('R1 a state file nested deeper than 40 levels is refused, one of exactly 40 levels is read (the depth bound)', () => {
+  // Levels: the file 1, features 2, the feature 3, then the nested lists.
+  assert.strictEqual(rw().parseStateText(nestedFeatureText(37)).ok, true, 'depth 40 is read');
+  const over = rw().parseStateText(nestedFeatureText(38));
+  assert.strictEqual(over.ok, false);
+  assert.strictEqual(over.class, 'not-a-state-file');
+  assert.strictEqual(rw().parseStateText(nestedFeatureText(100000)).class, 'not-a-state-file');
+});
+
+test('R2 a file with more than 5 million values is refused by the node bound, and the count is made without holding one entry per value', () => {
+  const list = (n) => '{"version":"1","features":[{"slug":"f","x":[' + '0,'.repeat(n - 1) + '0]}]}';
+  assert.strictEqual(rw().parseStateText(list(4000000)).ok, true);
+  assert.strictEqual(rw().parseStateText(list(5000000)).class, 'not-a-state-file');
+  // A 19.8 MB file of zeros must be refused inside a small heap: the earlier form of the walk held a pair for every value and needed about 1 GB.
+  const code = "const rw=require(" + JSON.stringify(P('src/web-ui/modules/repo-work.js')) + ");" +
+    "const t='{\"version\":\"1\",\"features\":[{\"slug\":\"a\",\"x\":['+'0,'.repeat(9899999)+'0]}]}';" +
+    "const r=rw.parseStateText(t);console.log(r.class||'ok');";
+  const out = spawnSync(process.execPath, ['--max-old-space-size=300', '-e', code], { encoding: 'utf8', timeout: 60000, env: Object.assign({}, process.env, { NODE_ENV: 'test' }) });
+  assert.strictEqual(out.status, 0, 'refused inside a 300 MB heap: ' + String(out.stderr).slice(0, 200));
+  assert.strictEqual(out.stdout.trim(), 'not-a-state-file');
+});
+
+test('R3 5000 features are read and 5001 are refused as too large (the feature count bound)', () => {
+  const text = (n) => '{"version":"1","features":[' + Array(n).fill('{"slug":"a"}').join(',') + ']}';
+  assert.strictEqual(rw().parseStateText(text(5000)).ok, true);
+  assert.strictEqual(rw().parseStateText(text(5001)).class, 'too-large');
+});
+
+test('R4 only own properties are read: values on Object.prototype are never taken as story or feature fields', () => {
+  const planted = { discoveryStatus: 'approved', benefitMetricStatus: 'active', storyCount: 5, reviewStatus: 'passed', dorStatus: 'signed-off', prStatus: 'merged', dodStatus: 'complete', verifyStatus: 'passed', track: 'short', gateChecks: { x: 1 }, name: 'INHERITED', id: 'inherited', slug: 'inherited', stage: 'definition', testPlan: { status: 'written' } };
+  try {
+    Object.keys(planted).forEach((k) => { Object.prototype[k] = planted[k]; });
+    const f = JSON.parse('{"slug":"own-f"}');
+    const s = JSON.parse('{"id":"own-s"}');
+    const stages = rw().storyStages(f, s, stageDefs());
+    const withEvidence = ['discovery', 'benefit-metric', 'definition', 'review', 'test-plan', 'definition-of-ready', 'branch-complete', 'definition-of-done'];
+    withEvidence.forEach((k) => assert.strictEqual(phrase(stages, k), k === 'review' ? 'Not recorded as passed' : 'Not recorded as passed', k));
+    assert.deepStrictEqual(stages.filter((x) => x.current).map((x) => x.key), []);
+    const m = rw().listWork({ features: [JSON.parse('{"slug":"own-f","stories":[{"id":"own-s"}]}')] });
+    assert.deepStrictEqual([m.features[0].name, m.features[0].track, m.features[0].stage, m.features[0].stories[0].name, m.features[0].stories[0].stage], ['', '', '', '', '']);
+  } finally {
+    Object.keys(planted).forEach((k) => { delete Object.prototype[k]; });
+  }
+});
+
+test('R5 a null, a number or a text where a gateChecks entry is expected makes the record unreadable and never throws', () => {
+  [null, 7, 'text', [], true].forEach((bad) => {
+    let ok;
+    assert.doesNotThrow(() => { ok = rw().validGateChecks({ 'definition-complete': bad }); }, JSON.stringify(bad));
+    assert.strictEqual(ok, false, JSON.stringify(bad));
+    const stages = stagesFor(feature('f', passedFeature), story('s', { gateChecks: { 'definition-complete': bad } }));
+    assert.strictEqual(phrase(stages, 'definition'), 'Results could not be read');
+    assert.strictEqual(phrase(stages, 'discovery'), 'Results could not be read', 'every stage with evidence reads the same: the record is not partly trusted');
+  });
+});
+
+test('R6 check names, actor, rule version and rule file hash with markup are escaped on the status page', () => {
+  const entry = goodEntry({ actor: '<i>actor</i>', ruleVersion: '<u>v</u>', ruleFile: { source: 'working-copy', hash: '<s>hash</s>' }, checks: [{ name: '<b>name</b>', result: 'fail' }] });
+  const stages = stagesFor(feature('f', passedFeature), story('s', { gateChecks: { 'definition-complete': entry } }));
+  assert.strictEqual(phrase(stages, 'definition'), 'Passed with failed checks (warns only)');
+  const html = rw().renderStatus({ productId: P1, productName: 'p', feature: feature('f'), story: story('s'), stages });
+  ['<b>name', '<i>actor', '<u>v', '<s>hash'].forEach((raw) => assert.ok(!html.includes(raw), raw + ' raw in the page'));
+  ['&lt;b&gt;name', '&lt;i&gt;actor', '&lt;u&gt;v', '&lt;s&gt;hash'].forEach((esc) => assert.ok(html.includes(esc), esc + ' escaped in the page'));
+});
+
+test('R7 the addresses built for the list and the status page encode every value', () => {
+  assert.strictEqual(rw().listAddress('a b&c=d'), '/gates/repo-work?product=a%20b%26c%3Dd');
+  assert.strictEqual(rw().statusAddress('p', 'f/1&x', 's 1'), '/gates/repo-work/status?product=p&feature=f%2F1%26x&story=s%201');
+});
+
+test('R8 a blob answer that is not JSON gives a class and logs none of its text (the start of the file is not repeated)', async () => {
+  const MARK = 'BLOBSTART-SECRET-5512';
+  const lines = await captureLogs(async () => {
+    adapterModule.setPipelineStateFetchAdapter(async () => ({ content: Buffer.from('{"version"').toString('base64'), encoding: 'base64', size: 99999, sha: sha40 }));
+    adapterModule.setPipelineStateBlobFetchAdapter(async () => blobOf(MARK + ' is not json {'));
+    assertUnreadable(await getList('product=' + P1), 'not a pipeline state file');
+  });
+  lines.forEach((l) => assert.ok(l.indexOf(MARK) === -1, 'file text in log: ' + l));
+});
+
+test('R9 a feature with no slug lists its stories without links, and a story is found only by its whole id', async () => {
+  const m = rw().listWork(stateOfFeatures([{ name: 'No slug', stories: [story('s1')] }, feature('f1', { stories: [story('s1'), story('s10')] })]));
+  const html = rw().renderList({ productId: P1, productName: 'p', model: m });
+  const first = html.slice(html.indexOf('data-rw-feature'), html.indexOf('data-rw-feature', html.indexOf('data-rw-feature') + 5));
+  assert.ok(!/<a href="\/gates\/repo-work\/status/.test(first), 'no link under a feature with no slug');
+  wireState(stateOfFeatures([feature('f1', { stories: [story('s10')] })]));
+  for (const [f, s] of [['f1', 's1'], ['f', 's10'], ['F1', 's10'], ['f1', 'S10']]) {
+    const r = await getStatus(statusQuery(f, s));
+    assert.strictEqual(r.statusCode, 404, f + ' ' + s);
+    assert.strictEqual(r.body, 'Not found');
+  }
+  assert.strictEqual((await getStatus(statusQuery('f1', 's10'))).statusCode, 200);
+});
+
+test('R10 a product whose repository row is gone is a plain 404 and the state is read zero times', async () => {
+  wireState(fullState());
+  const deps = tenantDeps({ getProductRepo: async () => null });
+  const a = await getList('product=' + P1, null, deps);
+  const b = await getStatus(statusQuery('f1', 's1'), null, deps);
+  [a, b].forEach((r) => { assert.strictEqual(r.statusCode, 404); assert.strictEqual(r.body, 'Not found'); });
+  assert.strictEqual(calls.contents.length, 0);
+});
+
+test('R11 a status address without a feature or a story is a 404 even when the state file cannot be read', async () => {
+  wireFailure(() => { throw new Error('Failed to fetch pipeline-state.json: HTTP 404'); });
+  for (const q of ['product=' + P1, 'product=' + P1 + '&feature=f1', 'product=' + P1 + '&story=s1']) {
+    const r = await getStatus(q);
+    assert.strictEqual(r.statusCode, 404, q);
+    assert.strictEqual(r.body, 'Not found');
+  }
+});
+
+test('R12 an id of more than 200 characters in the address is a 404 even when the file holds that id, and a repeated parameter is a 404', async () => {
+  const long = 'z'.repeat(201);
+  wireState(stateOfFeatures([feature('f1', { stories: [story(long), story('s1')] })]));
+  assert.strictEqual((await getStatus(statusQuery('f1', long))).statusCode, 404);
+  assert.strictEqual((await getStatus(statusQuery('f1', 's1') + '&feature=f1')).statusCode, 404);
+  assert.strictEqual((await getStatus(statusQuery('f1', 's1'))).statusCode, 200);
+});
+
+test('R13 a failure of the product lookup says so in words and lists nothing', async () => {
+  wireState(fullState());
+  const lines = await captureLogs(async () => {
+    const r = await getList('product=' + P1, null, tenantDeps({ listProducts: async () => { throw new Error('db down SECRET-DB-TEXT'); } }));
+    assert.strictEqual(r.statusCode, 200);
+    assert.ok(textOf(r.body).includes('The state file could not be read: the product could not be looked up.'), textOf(r.body).slice(0, 300));
+    assert.ok(!r.body.includes('SECRET-DB-TEXT'));
+  });
+  assert.strictEqual(calls.contents.length, 0);
+  assert.ok(lines.every((l) => l.indexOf('SECRET-DB-TEXT') === -1 || /product list/.test(l)));
+});
+
+test('R14 the owner and repository named in the address are never used, whichever query names carry them', async () => {
+  wireState(fullState());
+  await getList('product=' + P1 + '&owner=evil&repo=x&repoOwner=evil&repoName=x&repo_owner=evil&repo_name=x');
+  await getStatus(statusQuery('f1', 's1') + '&owner=evil&repo=x&repoOwner=evil&repoName=x&repo_owner=evil&repo_name=x');
+  assert.ok(calls.contents.length >= 2);
+  calls.contents.forEach((c) => { assert.strictEqual(c.o, 'acme'); assert.strictEqual(c.r, 'widgets'); });
+});
+
 // ── Runner ───────────────────────────────────────────────────────────────────
 (async () => {
   let failed = 0;

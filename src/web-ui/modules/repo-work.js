@@ -61,15 +61,22 @@ const listField = (o, key) => {
 // ── The shape of a state file ───────────────────────────────────────────────
 // Walks the parsed value without recursion: depth and the number of values are bounded.
 function withinBounds(value) {
-  const stack = [[value, 1]];
-  let nodes = 0;
+  // Only containers are held on the stack, and the values of a container are counted before any is visited, so a huge array of numbers is
+  // refused after counting and allocates nothing (an earlier form held a pair per value: about 1 GB for a 20 MB file of zeros).
+  const stack = [value];
+  const depths = [1];
+  let nodes = 1;
   while (stack.length) {
-    const [v, depth] = stack.pop();
-    nodes += 1;
-    if (nodes > MAX_NODES || depth > MAX_DEPTH) return false;
-    if (v !== null && typeof v === 'object') {
-      const children = Array.isArray(v) ? v : Object.keys(v).map((k) => v[k]);
-      for (let i = 0; i < children.length; i++) stack.push([children[i], depth + 1]);
+    const v = stack.pop();
+    const depth = depths.pop();
+    if (depth > MAX_DEPTH) return false;
+    const keys = Array.isArray(v) ? null : Object.keys(v);
+    const count = keys ? keys.length : v.length;
+    nodes += count;
+    if (nodes > MAX_NODES) return false;
+    for (let i = 0; i < count; i++) {
+      const child = keys ? v[keys[i]] : v[i];
+      if (child !== null && typeof child === 'object') { stack.push(child); depths.push(depth + 1); }
     }
   }
   return true;
