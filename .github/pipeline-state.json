@@ -53748,7 +53748,7 @@
                 "branch-complete": {
                   "ranAt": "2026-12-22T04:24:29.238Z",
                   "ruleVersion": "ba3cd16d0557",
-                  "actor": "operator",
+                  "actor": "Hamish",
                   "checks": [
                     {
                       "name": "record-readable",
@@ -53771,7 +53771,7 @@
                 "definition-of-done": {
                   "ranAt": "2026-12-22T04:24:29.738Z",
                   "ruleVersion": "ba3cd16d0557",
-                  "actor": "operator",
+                  "actor": "Hamish",
                   "checks": [
                     {
                       "name": "ac-coverage-section",
