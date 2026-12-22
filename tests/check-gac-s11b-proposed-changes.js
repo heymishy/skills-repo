@@ -1038,6 +1038,14 @@ test('F1 the cache holds at most MAX_ENTRIES entries and evicts the oldest first
   assert.strictEqual(tr.calls.length, before + 2, 'a fresh read for the evicted key');
   assert.strictEqual(P._cacheDumpForTest().keys.length, cap);
 });
+test('F4 a merged change with a malformed commit id is reported as could not be read, never as removed', async () => {
+  const s = await show({ history: [hist({ oid: 'not a commit id', prs: [{ number: 7 }] })] });
+  const t = textOf(mergedHtml(s.html));
+  assert.ok(/could not be read/.test(t), t);
+  assert.ok(!/removed the rule file/.test(t), t);
+  s.tr.calls.forEach((c) => assert.ok(c.query.indexOf('not a commit') === -1));
+});
+
 // ── Runner ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 (async () => {
   const started = Date.now();

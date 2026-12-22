@@ -153,7 +153,7 @@ async function realReadRuleFilePullRequests(args) {
   const merged = Object.assign({}, first.merged);
   delete merged.oid;
   if (merged.kind !== 'never') {
-    const file = isCommitId(mergedOid) ? fileOf(texts.m) : { state: 'absent' };
+    const file = isCommitId(mergedOid) ? fileOf(texts.m) : { state: 'unreadable' };
     if (file === null) return unreadable('fetch-failed');
     merged.file = file;
   }

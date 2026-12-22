@@ -84,6 +84,7 @@ function pullRequestSection(p, a) {
 // The hash of the file as the newest change left it, against the hash in force.
 function hashLine(file, inForce) {
   if (!isObject(file) || file.state === 'absent') return '<p>The newest change removed the rule file.</p>';
+  if (file.state === 'unreadable') return '<p>The newest change could not be read.</p>';
   if (file.state === 'too-large') return '<p>The file as that change left it could not be read: too large.</p>';
   const mine = hashRuleText(file.text);
   const usable = isObject(inForce) && (inForce.state === 'file' || inForce.state === 'malformed') && typeof inForce.hash === 'string' && inForce.hash;
