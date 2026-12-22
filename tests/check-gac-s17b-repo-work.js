@@ -818,7 +818,7 @@ test('R7 the addresses built for the list and the status page encode every value
 });
 
 test('R8 a blob answer that is not JSON gives a class and logs none of its text (the start of the file is not repeated)', async () => {
-  const MARK = 'BLOBSTART-SECRET-5512';
+  const MARK = 'QZX'; // short and first: the message of a parse error quotes only the first characters of the text
   const lines = await captureLogs(async () => {
     adapterModule.setPipelineStateFetchAdapter(async () => ({ content: Buffer.from('{"version"').toString('base64'), encoding: 'base64', size: 99999, sha: sha40 }));
     adapterModule.setPipelineStateBlobFetchAdapter(async () => blobOf(MARK + ' is not json {'));
@@ -885,6 +885,27 @@ test('R14 the owner and repository named in the address are never used, whicheve
   await getStatus(statusQuery('f1', 's1') + '&owner=evil&repo=x&repoOwner=evil&repoName=x&repo_owner=evil&repo_name=x');
   assert.ok(calls.contents.length >= 2);
   calls.contents.forEach((c) => { assert.strictEqual(c.o, 'acme'); assert.strictEqual(c.r, 'widgets'); });
+});
+
+test('R15 the pictures on the status page do not repeat the data-stage attribute of the list, so a page holds one per stage', async () => {
+  wireState(fullState());
+  const res = await getStatus(statusQuery('f1', 's1'));
+  assert.strictEqual(res.statusCode, 200);
+  const stages = stageDefs().length;
+  assert.strictEqual((res.body.match(/ data-stage="/g) || []).length, stages, 'one data-stage per listed stage');
+  assert.ok((res.body.match(/data-picture-stage="/g) || []).length >= stages, 'the pictures carry their own attribute');
+});
+
+test('R16 a failure of the repository lookup logs no text of the error and says so in words', async () => {
+  wireState(fullState());
+  const lines = await captureLogs(async () => {
+    const r = await getList('product=' + P1, null, tenantDeps({ getProductRepo: async () => { throw new Error('db down SECRET-DB-TEXT'); } }));
+    assert.strictEqual(r.statusCode, 200);
+    assert.ok(textOf(r.body).includes('The state file could not be read: the product could not be looked up.'));
+  });
+  assert.ok(lines.length >= 1);
+  lines.forEach((l) => assert.ok(l.indexOf('SECRET-DB-TEXT') === -1, 'error text in log: ' + l));
+  assert.strictEqual(calls.contents.length, 0);
 });
 
 // ── Runner ───────────────────────────────────────────────────────────────────
