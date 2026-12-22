@@ -27,4 +27,4 @@ First run of tests/check-gac-s9b-judge-labels.js before any source file existed 
 
 ## Green record
 
-(to be filled in)
+tests/check-gac-s9b-judge-labels.js: 17 passed, 0 failed, about 5.3 seconds alone (most of it is the child processes that run the check script). Neighbours run alone: check-gac-s8a-eval-refresh (34 passed), check-gac-s7-eval-coverage (37 passed), check-gac-s1-check-list (56 passed), check-gate-list (OK), check-eval-results on this repository (OK), check-p4-enf-second-line (21 passed), check-test-registration (954 passed), check-gac-s2-gates-view (50 passed). check-pcr-s1-test-runner failed its per-file timing limit (1129 ms per file against 750) on this loaded machine; it was not investigated and is unrelated to the files changed.

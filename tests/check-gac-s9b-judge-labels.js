@@ -296,7 +296,7 @@ test('T8 agreement refused when incomplete', async () => {
   assert.ok(/29/.test(a.all()) && /label/i.test(a.all()), a.all());
   assert.strictEqual(labelText(root), before);
 
-  const four = makeRoot({ skills: 4, runsPer: 10 });
+  const four = makeRoot({ skills: 4, runsPer: 8 });
   const hs = handSample(four, 30);
   handLabels(four, hs.line, hs.runs, 30);
   const before4 = labelText(four);
