@@ -2,7 +2,7 @@
 // check-gac-s5b-work-picture.js
 // gac-s5b: the work page marks each stage's state on the picture, selects a gate (?gate=), and every stage screen links to the page.
 // Tests T1 to T31 of artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s5b-test-plan.md (T15 is run by the verification
-// script, T28 is a command run by hand because a test that compares files with origin/master goes stale). Plain Node, no framework.
+// script, T28 is a command run by hand because a test that compares files with origin/master goes stale). T32 to T40 were added at the independent review. Plain Node, no framework.
 // Run: node tests/check-gac-s5b-work-picture.js
 
 process.env.NODE_ENV = 'test';
@@ -473,6 +473,117 @@ test('T30 hygiene the file defines no request of its own for journey.js (the sha
   assert.strictEqual(runScriptFile('scripts/check-journey-fixture-usage.js'), 0);
 });
 test('T31 hygiene the skills fixture rule holds for this file', () => { assert.strictEqual(runScriptFile('scripts/check-skills-fixture-usage.js'), 0); });
+
+// ── T32 to T40: tests added at the independent review (they kill mutants the first 31 tests let through) ─────────
+const ROW_STEP = 30;
+const geometry = (html) => [...html.matchAll(/<rect class="gv-pill" x="([\d.]+)" y="[\d.]+" width="([\d.]+)"/g)].map((m) => [Number(m[1]), Number(m[2])]);
+
+test('T32 AC2 each mark draws a shape of its own besides the label box (not text and a box only)', () => {
+  [svg().drawWide(picture(), cycleStatus()), svg().drawNarrow(picture(), cycleStatus())].forEach((html) => {
+    markGroups(html).forEach((g) => {
+      assert.ok(/class="gv-mk(-open|-line)?"/.test(g.inner), 'a shape element in ' + attr(g.attrs, 'data-mark-stage'));
+    });
+  });
+});
+
+test('T33 AC5 the plain pictures keep their own size and the marked ones are taller by the room the marks need', () => {
+  const pic = picture();
+  assert.ok(/<svg class="gv-wide" viewBox="0 0 1150 950"/.test(svg().drawWide(pic)), 'plain wide picture is 1150 by 950');
+  const heightOf = (html) => Number(/viewBox="0 0 358 ([\d.]+)"/.exec(html)[1]);
+  const plain = heightOf(svg().drawNarrow(pic));
+  const marked = heightOf(svg().drawNarrow(pic, cycleStatus()));
+  assert.strictEqual(marked - plain, 13 * ROW_STEP, 'each of the 13 rows gains 30 pixels only when marked');
+  assert.ok(/viewBox="0 0 1150 975"/.test(svg().drawWide(pic, cycleStatus())));
+});
+
+test('T34 NFR a long phrase stays inside both pictures (70 characters wide, 30 characters on the track, which is 358 wide)', () => {
+  const long = 'x'.repeat(70);
+  const mid = 'x'.repeat(30);
+  const withState = (state) => ({ stages: picture().stages.map((s) => ({ key: s.key, name: s.name, state, blocks: [] })) });
+  const status = withState(long);
+  geometry(svg().drawWide(picture(), status)).forEach(([x, w]) => { if (w < 600) assert.ok(x >= 0 && x + w <= 1150, 'wide mark at ' + x + ' width ' + w); });
+  const narrow = geometry(svg().drawNarrow(picture(), withState(mid))).filter(([x, w]) => w !== 220);
+  assert.ok(narrow.length >= 13);
+  narrow.forEach(([x, w]) => assert.ok(x >= 0 && x + w <= 358 + 0.5, 'narrow mark at ' + x + ' width ' + w));
+});
+
+test('T35 AC1 the work page holds the key of the marks with every phrase and the stage name in the results block is escaped', async () => {
+  const j = mkJourney('t1', { complete: ['discovery'], active: 'benefit-metric' });
+  const res = await work(j, []);
+  assert.ok(res.body.indexOf('data-mark-key') !== -1, 'the key is on the work page');
+  VOCAB().forEach((p) => assert.ok(new RegExp('<li data-state="' + p.replace(/[()]/g, '\\$&') + '"').test(res.body.replace(/&amp;/g, '&')) || res.body.indexOf(p) !== -1, p));
+  const html = ws().renderStageResults({ key: 'k', name: '"><b>n</b>', state: 'Passed', blocks: [] });
+  assert.ok(html.indexOf('<b>') === -1 && html.indexOf('&lt;b&gt;') !== -1);
+});
+
+test('T37 NFR (tenant) another organisation, an ownerless journey and an unknown id give the same plain 404 on the gate path, and nothing of the journey or the gate is shown', async () => {
+  const mine = mkJourney('t1', { complete: ['discovery'], active: 'benefit-metric' });
+  const other = mkJourney('t2', { slug: 'other-org-secret-slug', complete: ['discovery'], active: 'benefit-metric' });
+  const ownerless = store.createJourney('ownerless-secret-slug', 'default');
+  const bodies = [];
+  for (const id of [other.journeyId, ownerless.journeyId, 'no-such-journey']) {
+    const res = await work({ journeyId: id }, [], '/gates/work/' + id + '?gate=definition-of-ready-rule');
+    assert.strictEqual(res.statusCode, 404, id);
+    assert.ok(res.body.indexOf('secret-slug') === -1 && res.body.indexOf('gate-panel') === -1 && res.body.indexOf('gv-mark') === -1, id);
+    bodies.push(res.body);
+  }
+  assert.strictEqual(new Set(bodies).size, 1, 'one and the same answer');
+  const ok = await work(mine, [], '/gates/work/' + mine.journeyId + '?gate=definition-of-ready-rule');
+  assert.strictEqual(ok.statusCode, 200);
+});
+
+test('T38 NFR the address Escape puts back is only ever a path under /gates/work built from the encoded id, whatever the id holds', () => {
+  const picture0 = picture();
+  const status = cycleStatus();
+  const hostile = ['//evil.example', 'https://evil.example', 'javascript:alert(1)', '\\\\evil.example', "a'+alert(1)+'", 'a\r\nLocation: http://evil.example', '%2F%2Fevil.example', '</script><script>alert(1)</script>', '../../evil', 'a b'];
+  hostile.forEach((id) => {
+    const html = gates().renderWorkBody(picture0, status, { journeyId: id });
+    const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]).filter((s) => s.indexOf('gate-panel') !== -1);
+    assert.strictEqual(scripts.length, 1, 'one script for ' + id);
+    const target = /history\.replaceState\(null,'','([^']*)'\)/.exec(scripts[0]);
+    assert.ok(target, 'the address is one plain string literal for ' + JSON.stringify(id));
+    assert.ok(target[1] === '/gates' || /^\/gates\/work\/[A-Za-z0-9_%-]+$/.test(target[1]), 'address ' + target[1] + ' for ' + JSON.stringify(id));
+    assert.ok(!/\/\/|\\|:/.test(target[1]), 'no protocol, host or backslash in ' + target[1]);
+    assert.ok(html.indexOf('</script><script>alert') === -1, 'no script break-out');
+    assert.ok(!/href="[^"]*\r|href="[^"]*\n/.test(html));
+  });
+});
+
+test('T39 NFR (gate value) hostile and repeated gate values select nothing, are never echoed and never change the Escape address', async () => {
+  const j = mkJourney('t1', { complete: ['discovery'], active: 'benefit-metric' });
+  const values = ['//evil.example', 'https://evil.example', 'javascript:alert(1)', '..%5C..%5Cevil', '%0d%0aLocation:%20http://evil.example', '%27%2Balert(1)%2B%27', 'definition-of-ready-rule%00', 'DEFINITION-OF-READY-RULE', '__proto__', 'constructor'];
+  for (const v of values) {
+    const res = await work(j, [], '/gates/work/' + j.journeyId + '?gate=' + v);
+    assert.strictEqual(res.statusCode, 200, v);
+    assert.ok(!/<a class="gv-gate"[^>]*aria-current/.test(res.body) || /definition-of-ready-rule/i.test(v), 'nothing selected for ' + v);
+    assert.ok(res.body.indexOf('evil.example') === -1 && res.body.indexOf('alert(1)') === -1, v);
+    const log = runScript(res.body, 'definition-of-ready-rule');
+    assert.deepStrictEqual(log.replaced, ['/gates/work/' + j.journeyId], v);
+  }
+  const twice = await work(j, [], '/gates/work/' + j.journeyId + '?gate=nope&gate=definition-of-ready-rule');
+  assert.strictEqual(twice.statusCode, 200);
+});
+
+test('T40 AC8 the live session page of a session without a journey id shows no link and no error', async () => {
+  const skillsPath = P('src/web-ui/routes/skills.js');
+  const routes = require(skillsPath);
+  const sid = 'live-sid-nojourney';
+  routes._setHtmlSession(sid, { skillName: 'discovery', sessionPath: '/tmp/t', systemPrompt: '# discovery', turns: [], artefactContent: null, artefactPath: null, done: false, featureSlug: 'gac-s5b-nojourney' });
+  const out = skillsFixtureRes();
+  out.write = () => {};
+  await routes.handleGetChatHtml(skillsFixture({ params: { name: 'discovery', id: sid }, session: { tenantId: 't1', login: 'alice' } }), out);
+  const res = out._get();
+  assert.ok(res.statusCode === 200 || res.statusCode === 302 || res.statusCode === 303, 'status ' + res.statusCode);
+  assert.ok(res.body.indexOf('Status of this work') === -1, 'no link without a journey');
+});
+
+test('T41 AC6 the review page link and the stage view link name the journey of the page, not another', async () => {
+  const a = await withSpy(() => reviewPage(tmp(), 'gac-s5b-review-b'));
+  const b = await withSpy(() => viewPage(tmp(), 'gac-s5b-view-b'));
+  assert.strictEqual(hrefOf(linksIn(navOf(a.value.res.body))[0]), '/gates/work/' + encodeURIComponent(a.value.id));
+  assert.strictEqual(hrefOf(linksIn(navOf(b.value.res.body))[0]), '/gates/work/' + encodeURIComponent(b.value.id));
+  assert.notStrictEqual(a.value.id, b.value.id);
+});
 
 // ── Runner ───────────────────────────────────────────────────────────────────
 (async () => {
