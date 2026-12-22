@@ -22,3 +22,7 @@
 ## Red counts
 
 tests/check-sarm-s1-reader-merge.js with the child-process runs skipped (SARM_S1_SKIP_CHILD_RUNS=1): 9 passed, 16 failed, before the loader and the five edits exist.
+
+## Green results
+
+tests/check-sarm-s1-reader-merge.js: 25 passed, 0 failed (T16b is a hang guard); about 3.5 seconds alone, including the child runs of the four reader tests and check-gpa-sc03. The five fixed tests, check-gac-s22, check-gac-s17a, check-gasb-s1, scripts/check-gate-list.js and scripts/check-pipeline-state-integrity.js all exit 0 on this checkout (each under 5 seconds). On a scratch worktree of the trial archive branch, kfd1, psh-s1, sri-s1, cat-s6 and gpa-sc03 all exit 1 before the change and exit 0 after it; the new test file also passes there; node bin/skills validate --story gpa-sc-01-trace-contract --ci reports 9 passed, 0 failed there. The scratch worktree was removed afterwards.

@@ -4,14 +4,9 @@ const { execSync } = require('child_process');
 
 // Helper: read pipeline-state story
 function getStory(slug) {
-  const ps = JSON.parse(require('fs').readFileSync('.github/pipeline-state.json', 'utf8'));
-  for (const f of ps.features) {
-    const all = f.stories || [];
-    const inEpics = (f.epics || []).flatMap(e => e.stories || []);
-    const found = [...all, ...inEpics].find(s => s.slug === slug);
-    if (found) return found;
-  }
-  return null;
+  // sarm-s1: through the shared loader, so a story in the archive file is found too
+  const found = require('../scripts/lib/pipeline-state-loader').findStory(require('path').resolve(__dirname, '..'), slug);
+  return found ? found.story : null;
 }
 
 let passed = 0; let failed = 0;

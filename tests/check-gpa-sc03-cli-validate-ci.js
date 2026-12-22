@@ -64,8 +64,8 @@ function ok(condition, label) {
   try {
     const mod = require('../src/enforcement/governance-package');
     // Find a story that has dorStatus: signed-off in pipeline-state.json
-    const stateRaw = fs.readFileSync(path.join(ROOT, '.github', 'pipeline-state.json'), 'utf8');
-    const state = JSON.parse(stateRaw);
+    // sarm-s1: merged view, so a signed-off story in the archive file is found too
+    const state = require('../scripts/lib/pipeline-state-loader').loadMerged(ROOT);
     let signedOffSlug = null;
     for (const feat of state.features) {
       const stories = [

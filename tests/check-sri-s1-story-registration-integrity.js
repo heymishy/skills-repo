@@ -87,7 +87,8 @@ console.log('\n[sri-s1] AC2 (regression guard) -- a flat-only slug with no epic 
 
 console.log('\n[sri-s1] AC3 -- real pipeline-state.json registers all 30 previously-missing story slugs');
 {
-  var state = JSON.parse(fs.readFileSync(REAL_STATE_PATH, 'utf8'));
+  // sarm-s1: merged view, so features that have moved to the archive file are still found
+  var state = require('../scripts/lib/pipeline-state-loader').loadMerged(path.resolve(__dirname, '..'));
 
   function epicSlugs(featureSlug, epicSlug) {
     var f = state.features.find(function(x) { return x.slug === featureSlug; });
