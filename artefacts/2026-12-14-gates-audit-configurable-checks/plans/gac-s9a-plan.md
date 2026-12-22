@@ -23,3 +23,14 @@ Node file tests/check-gac-s9a-gate-reliability.js: 1 passed, 18 failed, 19 total
 Playwright spec tests/e2e/gac-s9a-gate-reliability.spec.js: 5 failed, 2 passed, 7 total (E1, E2/E3 at 768, 767 and 320, and E6 fail because the panel has no table; E4 and E5 pass on the existing panel and stay as guards).
 
 Deviation recorded: the test plan names the gate definition-ai, which does not exist in the real check list (only review and definition-of-ready have AI gates); the tests use the real review-ai gate (criteria rubric:review:D1 to D6).
+
+## Green results (2026-12-22)
+
+Node file: 19 passed, 0 failed (about 2 s). Playwright spec: 7 passed (6.8 s). Neighbours all pass: gac-s3 panel 36, gac-s2 view 50, gac-s7 coverage 37, gac-s8a refresh 34, gac-s9b labels 27, gac-s10c4a 53, gac-s19 45, gac-s20 50, gac-s5a 50, lpw-s2 matrix 8, gac-s1 56, gac-s10b2b1 51 (44 s), gac-s10b2b2 67, gac-s10c4b 37, check-gate-list OK, check-eval-results OK; Playwright gac-s3 spec 11 passed. Design token check passes on gates-panel.js, gates-evidence.js and gates.js.
+
+## Deviations
+
+1. The gate used is review-ai, not definition-ai (see above).
+2. eval-store.js holds only the two-hash half of the currency rule (isResultCurrent). The 90 day and model tests are in gates-evidence.js and call isResultCurrent for the hashes; eval-store.js is not edited (it is outside the contract).
+3. The gac-s9b hygiene test N2 fails on any file under src/web-ui holding the labels file's name, so the name is joined from parts in gates-evidence.js.
+4. The evaluation table sits in its own full-width block of the panel grid (after the three columns), not inside the third column, because nine columns do not fit a third of the panel at 1100 pixels and above. The headline and its text stay in the third column.

@@ -32,7 +32,7 @@ const OTHER_REFRESH = 'refresh-20261001T100000Z';
 const CASES = ['skills/review/corpus/c1.md', 'skills/review/corpus/c2.md'];
 const EXISTING_NOT_MEASURED_TEXT = 'The check list records no evaluation for this gate, so no reliability figure is shown.';
 
-const decode = (s) => String(s).replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const decode = (s) => String(s).replace(/&#(39|x27);/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 const textOf = (html) => decode(html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
 
 // Makes the temporary repository. Options replace parts: results (array of objects or raw text), labels, config, mapping, skipStore, skipLabels.
