@@ -167,3 +167,85 @@ withAuth('E5 a long unbroken value wraps inside its own cell at every width, and
     expect(area.left, where(width, 'long') + ': the text area left edge').toBeGreaterThanOrEqual(area.rootLeft - TOLERANCE);
   }
 });
+
+// ── Real routes (added for the coverage ratchet): the browser drives GET and POST /gates/rules/check on the running server with the
+// sign-in fixture, so the handlers, the comparison display and the shared row renderers run in the server process. ──────────────────────
+async function submit(page, text) {
+  await page.goto('/gates/rules/check');
+  await page.locator('textarea#gpc-text').fill(text);
+  await Promise.all([page.waitForURL(/\/gates\/rules\/check/), page.locator('form button[type="submit"]').click()]);
+}
+
+withAuth('R1 the gates view opens, and the real form has a labelled text area and a CSRF field', async ({ page }) => {
+  const gates = await page.goto('/gates');
+  expect(gates.status()).toBe(200);
+  const response = await page.goto('/gates/rules/check');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['cache-control']).toBe('no-store');
+  await expect(page.locator('label[for="gpc-text"]')).toBeVisible();
+  expect(await page.locator('form input[name="_csrf"]').first().getAttribute('value')).toMatch(/^[0-9a-f]{20,}$/);
+  await expect(page.locator('body')).toContainText('Nothing you paste here is saved or sent to your repository.');
+});
+
+withAuth('R2 a valid version 1 proposal shows the three columns, the sentence and the hash', async ({ page }) => {
+  await submit(page, JSON.stringify({ schemaVersion: 1, thresholds: { acceptanceCriteriaMinimum: 5 }, modes: { discovery: 'block' }, note: 'Our note' }));
+  await expect(page.locator('[data-gpc-row]')).toHaveCount(7);
+  await expect(page.locator('body')).toContainText('Nothing has changed.');
+  await expect(page.locator('body')).toContainText('raised for your organisation only');
+  await expect(page.locator('[data-gpc="hash"] code')).toHaveText(/^[0-9a-f]{64}$/);
+  await expect(page.locator('body')).toContainText('Our note');
+});
+
+withAuth('R3 a proposal with rejections shows each reason', async ({ page }) => {
+  await submit(page, JSON.stringify({ schemaVersion: 1, thresholds: { acceptanceCriteriaMinimum: 1 }, modes: { 'definition-of-ready': 'warn' }, surprise: true }));
+  await expect(page.locator('[data-gcr-rejected]')).toHaveCount(2);
+  await expect(page.locator('body')).toContainText('is below the platform floor');
+  await expect(page.locator('body')).toContainText('is weaker than the platform mode block');
+  await expect(page.locator('body')).toContainText('the platform value would apply');
+  await expect(page.locator('body')).toContainText('Not recognised');
+});
+
+withAuth('R4 a version 2 file lists added and declared checks and a rejected entry through the shared row renderers', async ({ page }) => {
+  await submit(page, JSON.stringify({
+    schemaVersion: 2,
+    addedChecks: [{ name: 'has-owner', stage: 'definition', type: 'heading-present', text: 'Owner', mode: 'block', message: '' }, { name: 'bad-one', stage: 'definition', type: 'regex', text: 'x' }],
+    ciChecks: [{ name: 'build-job', workflowFile: '.github/workflows/ci.yml', job: 'build', guards: 'definition-of-ready' }],
+  }));
+  await expect(page.locator('[data-gcr="added"] [data-gcr-row]')).toHaveCount(1);
+  await expect(page.locator('[data-gcr="declared"] [data-gcr-row]')).toHaveCount(1);
+  await expect(page.locator('[data-gcr-rejected]')).toHaveCount(1);
+  await expect(page.locator('body')).toContainText('heading present');
+  await expect(page.locator('body')).toContainText('no message');
+  await expect(page.locator('body')).toContainText('needs schemaVersion 2');
+});
+
+withAuth('R5 an empty paste and text that is not JSON are said to be refused, with no table', async ({ page }) => {
+  await submit(page, '');
+  await expect(page.locator('body')).toContainText('the file is empty');
+  await expect(page.locator('[data-gpc-row]')).toHaveCount(0);
+  await submit(page, '{');
+  await expect(page.locator('body')).toContainText('not valid JSON');
+  await expect(page.locator('body')).toContainText('would be refused');
+});
+
+withAuth('R6 a body over 65536 bytes is answered 413 with the fixed message, and a post without the token is 403', async ({ page }) => {
+  await page.goto('/gates/rules/check');
+  const out = await page.evaluate(async () => {
+    const token = document.querySelector('form input[name="_csrf"]').value;
+    const headers = { 'content-type': 'application/x-www-form-urlencoded' };
+    const big = await fetch('/gates/rules/check', { method: 'POST', headers, body: new URLSearchParams({ _csrf: token, rules: 'a'.repeat(70000) }).toString() });
+    const bare = await fetch('/gates/rules/check', { method: 'POST', headers, body: new URLSearchParams({ rules: '{}' }).toString() });
+    return { bigStatus: big.status, bigText: await big.text(), bareStatus: bare.status };
+  });
+  expect(out.bigStatus).toBe(413);
+  expect(out.bigText).toBe('The request is too large to check. The rule file may be at most 10240 bytes.');
+  expect(out.bareStatus).toBe(403);
+});
+
+withAuth('R7 a product id that is not a UUID is a plain 404, and a GET shows no pasted text', async ({ page }) => {
+  const bad = await page.goto('/gates/rules/check?product=not-a-uuid');
+  expect(bad.status()).toBe(404);
+  const ok = await page.goto('/gates/rules/check?rules=CANARY');
+  expect(ok.status()).toBe(200);
+  expect(await page.content()).not.toContain('CANARY');
+});
