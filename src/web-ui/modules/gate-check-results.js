@@ -394,7 +394,7 @@ function safeNext(next) {
   return typeof next === 'string' && /^\/(?![/\\])[^\s\\]*$/.test(next) ? next : '/journey';
 }
 
-function renderGateNotice(outcome, next) {
+function renderGateNotice(outcome, next, journeyId) {
   const parts = ['<div class="sw-page-content">', '<h1>Stage confirmed</h1>'];
   if (outcome.validatorError) {
     parts.push('<div role="alert"><p><strong>Not recorded:</strong> the rule checks for this stage could not be run, so no result was recorded.</p></div>');
@@ -415,7 +415,11 @@ function renderGateNotice(outcome, next) {
       parts.push('<p>The result of each rule check was recorded.</p>');
     }
   }
-  parts.push('<p><a class="sw-btn sw-btn--primary" href="' + escHtml(safeNext(next)) + '">Continue</a></p>', '</div>');
+  parts.push('<p><a class="sw-btn sw-btn--primary" href="' + escHtml(safeNext(next)) + '">Continue</a></p>');
+  // gac-s5b: the same link as in the navigator bars of the stage screens (none when the page has no journey id).
+  const status = require('./work-status').statusLink(journeyId);
+  if (status) parts.push('<p>' + status + '</p>');
+  parts.push('</div>');
   return parts.join('');
 }
 

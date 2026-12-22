@@ -832,7 +832,7 @@ async function handleGetStageReview(req, res, pool) {
     '</style>',
     '<nav class="sn-bar" aria-label="Journey stages">',
       '<span class="sn-feature">' + escHtml(journey.featureSlug || '') + '</span>',
-      '<ul class="sn-steps">' + _stepsHtml + '</ul>',
+      '<ul class="sn-steps">' + _stepsHtml + '</ul>' + require('../modules/work-status').statusLink(journeyId),
     '</nav>'
   ].join('');
 
@@ -1111,7 +1111,7 @@ async function handleGetJourneyStageView(req, res, pool) {
     '</style>',
     '<nav class="sn-bar" aria-label="Journey stages">',
       '<a href="/journey" class="sn-feature" style="text-decoration:none;color:var(--muted)">' + escHtml(journey.featureSlug || '') + '</a>',
-      '<ul class="sn-steps">' + _stepsHtml + '</ul>',
+      '<ul class="sn-steps">' + _stepsHtml + '</ul>' + require('../modules/work-status').statusLink(journeyId),
     '</nav>'
   ].join('');
 
@@ -3324,7 +3324,7 @@ async function handleGetGateNotice(req, res, pool) {
     res.end();
     return;
   }
-  var opts = { title: 'Stage confirmed', bodyContent: _gateChecks.renderGateNotice(notice, notice.next), user: { login: req.session.login || '' }, active: 'journey' };
+  var opts = { title: 'Stage confirmed', bodyContent: _gateChecks.renderGateNotice(notice, notice.next, journeyId), user: { login: req.session.login || '' }, active: 'journey' };
   var html = pool ? await _renderShellWithNav(pool, req.session.tenantId, opts) : renderShell(opts);
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
   res.end(html);

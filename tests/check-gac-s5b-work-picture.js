@@ -455,7 +455,7 @@ test('T21 AC7 the route passes the journey id, and a notice of another journey i
   const res = journeyFixtureRes();
   const spy = await withSpy(async () => { await route.handleGetGateNotice(req, res, null); });
   assert.strictEqual(res._get().statusCode, 200);
-  assert.ok(/href="\/gates\/work\/journey-one">Status of this work<\/a>/.test(res._get().body));
+  assert.ok(/href="\/gates\/work\/journey-one"[^>]*>Status of this work<\/a>/.test(res._get().body));
   assert.deepStrictEqual(spy.calls, ['journey-one']);
   const other = journeyFixtureRes();
   await route.handleGetGateNotice(journeyFixture({ params: { journeyId: 'journey-two' }, session }), other, null);
