@@ -23,6 +23,7 @@ const { listProductsWithRepoForTenant } = require('../modules/product-repo');
 const { renderNotices, NOTICE_CSS } = require('../modules/gates-rule-notices');
 const _viewMemo = require('../modules/tenant-rules-view-memo');
 const { buildSettingsView, SETTINGS_CSS } = require('../modules/gates-settings');
+const { renderDeclaredGuards } = require('../modules/gates-declared-ci');
 const { loadPlatformFloors } = require('../../enforcement/platform-floors');
 const _gateResults = require('../modules/gate-check-results');
 const _journeyStore = require('../modules/journey-store');
@@ -97,12 +98,13 @@ function gateItem(gate) {
     gate.notes.map(note).join('') + gate.ciNotes.map(ciNote).join('') + '</li>';
 }
 
-function stageItem(picture, stage) {
+function stageItem(picture, stage, guards) {
   const names = new Map(picture.stages.map((s) => [s.key, s.name]));
   const requires = picture.links.filter((l) => l.type === 'required' && l.to === stage.key).map((l) =>
     '<li>' + escHtml(names.get(l.from) + ': ' + l.lines[0] + ' (' + l.lines[1] + '). ' + l.detail + '.') + '</li>')
     .concat(stage.conditions.map((c) => '<li>' + escHtml(c + ' (command line only).') + '</li>'));
   return '<li id="gates-stage-' + stage.key + '"><h3>' + escHtml(stage.name) + (stage.loop === 'inner' ? ' (inner loop)' : '') + '</h3>' +
+    ((guards && guards[stage.key]) || '') +
     (stage.gates.length ? '<ul>' + stage.gates.map(gateItem).join('') + '</ul>' : '<p>' + escHtml(sentence(stage.noGateMark)) + '</p>') +
     (requires.length ? '<p>Required first:</p><ul>' + requires.join('') + '</ul>' : '') +
     stage.notes.map((n) => '<p>' + escHtml(n) + '</p>').join('') +
@@ -177,6 +179,7 @@ const PANEL_SCRIPT = panelScript('/gates');
 
 function renderGatesBody(picture, view) {
   view = view || {};
+  const guards = renderDeclaredGuards(view.rules); // gac-s13: the `Declared guard` lines, only in state file
   const across = entryList(picture.acrossChecks, null, 'check', 'checks');
   const offLoop = picture.offLoopGates.length
     ? '<h2>Gates with no place on either loop</h2><ul>' + picture.offLoopGates.map(entryItem).join('') + '</ul>' : '';
@@ -189,7 +192,7 @@ function renderGatesBody(picture, view) {
     (view.notices || '') + (view.settings || '') + LEGEND + linkGates(drawWide(picture), view.selectedId) + linkGates(drawNarrow(picture), view.selectedId) +
     (view.notFound ? NOT_FOUND : '') + (view.panelHtml || '') +
     limits(picture) +
-    '<h2>Stages in order</h2><ol class="gl-stages">' + picture.stages.map((s) => stageItem(picture, s)).join('') + '</ol>' +
+    '<h2>Stages in order</h2><ol class="gl-stages">' + picture.stages.map((s) => stageItem(picture, s, guards)).join('') + '</ol>' +
     (across ? '<h2>Checks that apply across stages</h2>' + across : '') + offLoop +
     (picture.scopeNote ? '<h2>What the list file says it holds</h2><p>' + escHtml(picture.scopeNote) + '</p>' : '') +
     '</div>' + PANEL_SCRIPT;
@@ -306,7 +309,7 @@ async function handleGetGates(req, res, pool, deps) {
     const picture = buildPicture(list, artefactNames());
     const platformBox = {};
     const settingsHtml = await buildSettingsHtml(session, deps, chosen, rules, platformBox);
-    const view = { notices, settings: settingsHtml + (await buildProposalsHtml(proposalsRead, rules, platformBox)) };
+    const view = { notices, rules, settings: settingsHtml + (await buildProposalsHtml(proposalsRead, rules, platformBox)) };
     const asked = queryValue(req, 'gate');
     if (asked !== undefined) {
       const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir, evidence: deps && deps.evidence, now: deps && deps.now });

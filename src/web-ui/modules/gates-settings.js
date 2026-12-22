@@ -10,6 +10,7 @@
 const { escHtml } = require('../utils/html-shell');
 const { renderRuleText, RULE_TEXT_CSS } = require('./gates-rule-text');
 const { renderOrgChecks, isAddedChecksRejection, ORG_CHECKS_CSS } = require('./gates-org-checks');
+const { renderDeclaredCi, isCiChecksRejection, DECLARED_CI_CSS } = require('./gates-declared-ci');
 
 const STAGES = ['discovery', 'benefit-metric', 'definition', 'test-plan', 'definition-of-ready'];
 const ROWS = [
@@ -55,6 +56,7 @@ const SETTINGS_CSS = [
   '}',
   RULE_TEXT_CSS,
   ORG_CHECKS_CSS,
+  DECLARED_CI_CSS,
 ].join('\n');
 
 const str = (v) => (v === undefined || v === null ? '' : String(v));
@@ -120,8 +122,8 @@ function renderHighMinimums(settings) {
 }
 
 function renderRejections(resolved) {
-  // gac-s18d: the rejections of added checks are shown once, in the organisation's checks block.
-  const list = Array.isArray(resolved.rejections) ? resolved.rejections.filter((r) => isObject(r) && !isAddedChecksRejection(r)) : [];
+  // gac-s18d and gac-s13: the rejections of added checks and of declared checks are shown once, in their own blocks.
+  const list = Array.isArray(resolved.rejections) ? resolved.rejections.filter((r) => isObject(r) && !isAddedChecksRejection(r) && !isCiChecksRejection(r)) : [];
   if (!list.length) return '';
   return '<h3>Rejected</h3><ul>' + list.map((r) => '<li>' + escHtml(str(r.setting) + ': ' + str(r.given) + ' ' + str(r.reason)) + '</li>').join('') + '</ul>';
 }
@@ -179,7 +181,9 @@ function buildSettingsView(args) {
     renderFaults(a.platform) +
     renderLead(resolved, usable) +
     renderTable(a.platform, settings) +
-    (usable ? renderHighMinimums(settings) + renderOrgChecks(resolved) + renderRejections(resolved) + renderNotRecognised(resolved) + renderNote(resolved) : '') +
+    (usable ? renderHighMinimums(settings) + renderOrgChecks(resolved) : '') +
+    renderDeclaredCi(resolved) +
+    (usable ? renderRejections(resolved) + renderNotRecognised(resolved) + renderNote(resolved) : '') +
     renderRuleText(resolved) +
     renderHashLine(resolved, a.hashRow, a.hashError === true) +
     renderCheckLink(a.proposalHref) +
