@@ -13,7 +13,7 @@ const RULES_FILE_PATH = 'governance/tenant-rules.json';
 const ENTRY_TTL_MS = 5 * 60 * 1000;
 const READ_DEADLINE_MS = 1500;
 const HANG_GUARD_MS = 1700;
-const PRUNE_ABOVE = 500;
+const MAX_ENTRIES = 200; // a hard cap: each entry can hold up to 11 file texts, so memory must not grow without bound within the 5 minute life
 const CLASSES = ['no-access', 'repository-not-visible', 'timeout', 'fetch-failed'];
 
 let _clock = () => Date.now();
@@ -153,10 +153,12 @@ async function readOnce(c) {
 
 const completed = (r) => isObject(r) && r.outcome === 'list' && Array.isArray(r.open) && isObject(r.merged);
 
-function prune() {
-  if (entries.size <= PRUNE_ABOVE) return;
+// Expired entries go first; then, while the cap is reached, the oldest stored entry is evicted (a Map keeps insertion order).
+function makeRoom(key) {
   const t = _clock();
   entries.forEach((e, k) => { if (!(t - e.storedAt < ENTRY_TTL_MS)) entries.delete(k); });
+  entries.delete(key);
+  while (entries.size >= MAX_ENTRIES) entries.delete(entries.keys().next().value);
 }
 
 /**
@@ -178,7 +180,7 @@ async function getProposals(ctx) {
   const got = await readOnce(c);
   if (completed(got)) {
     const result = Object.assign({}, got, { readAt: _clock(), fromCache: false });
-    if (key) { prune(); entries.set(key, { result, storedAt: _clock() }); }
+    if (key) { makeRoom(key); entries.set(key, { result, storedAt: _clock() }); }
     return result;
   }
   const cls = isObject(got) && got.outcome === 'unreadable' && CLASSES.indexOf(got.class) !== -1 ? got.class : 'fetch-failed';
@@ -187,5 +189,5 @@ async function getProposals(ctx) {
 
 module.exports = {
   classifyReviews, shapeFirstAnswer, ageWords, mergedByProposer, getProposals,
-  resetProposalCache, setClock, setLimitMs, now, _cacheDumpForTest, RULES_FILE_PATH, CLASSES,
+  resetProposalCache, MAX_ENTRIES, setClock, setLimitMs, now, _cacheDumpForTest, RULES_FILE_PATH, CLASSES,
 };

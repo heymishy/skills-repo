@@ -953,12 +953,12 @@ test('R6 a class outside the fixed set, from the adapter or in the view, becomes
   const html2 = view().buildProposalsBlock({ result: { outcome: 'unreadable', class: 'constructor' }, inForce: IN_FORCE, platform: PLAT, now: NOW });
   assert.ok(html2.indexOf('data-gpp-class="fetch-failed"') !== -1);
 });
-test('R7 expired entries are pruned once the cache holds more than 500, and the list of keys never holds the token', async () => {
+test('R7 the cache is held at the cap (F1 replaced the old 500 threshold), expired entries are dropped, and the keys never hold the token', async () => {
   pre();
   const A = adapter();
   A.setReadRuleFilePullRequests(async () => ({ outcome: 'list', readAt: NOW, open: [], moreOpen: 0, uncheckedLarge: 0, unreadableRows: 0, merged: { kind: 'never' } }));
   for (let i = 0; i < 520; i += 1) await proposals().getProposals(Object.assign({}, CTX, { login: 'user' + i }));
-  assert.strictEqual(proposals()._cacheDumpForTest().keys.length, 520, 'all fresh entries are kept');
+  assert.strictEqual(proposals()._cacheDumpForTest().keys.length, proposals().MAX_ENTRIES, 'fresh entries are kept up to the cap');
   NOW += 6 * MIN;
   await proposals().getProposals(Object.assign({}, CTX, { login: 'late' }));
   const keys = proposals()._cacheDumpForTest().keys;
@@ -1014,6 +1014,30 @@ test('R12 the sentence that the platform enforces nothing is in the block for a 
   [a, b].forEach((h) => assert.ok(textOf(h).indexOf('This block shows what GitHub records and enforces nothing.') !== -1));
 });
 
+test('F1 the cache holds at most MAX_ENTRIES entries and evicts the oldest first', async () => {
+  const P = proposals();
+  const cap = P.MAX_ENTRIES;
+  assert.ok(Number.isInteger(cap) && cap > 0 && cap <= 500, 'a named cap: ' + cap);
+  const tr = transport({ open: [pr({ number: 1 })] });
+  wire(tr);
+  P.setClock(() => NOW);
+  const total = cap + 5;
+  for (let i = 0; i < total; i += 1) {
+    NOW += 1000;
+    await P.getProposals(Object.assign({}, CTX, { login: 'user' + i }));
+    assert.ok(P._cacheDumpForTest().keys.length <= cap, 'size after ' + (i + 1));
+  }
+  const keys = P._cacheDumpForTest().keys.map((k) => JSON.parse(k)[2]);
+  assert.strictEqual(keys.length, cap);
+  for (let i = 0; i < 5; i += 1) assert.ok(keys.indexOf('user' + i) === -1, 'oldest user' + i + ' evicted');
+  assert.ok(keys.indexOf('user' + (total - 1)) !== -1 && keys.indexOf('user5') !== -1, 'the newest survive');
+  const before = tr.calls.length;
+  const again = await P.getProposals(Object.assign({}, CTX, { login: 'user0' }));
+  assert.strictEqual(again.outcome, 'list');
+  assert.strictEqual(again.fromCache, false);
+  assert.strictEqual(tr.calls.length, before + 2, 'a fresh read for the evicted key');
+  assert.strictEqual(P._cacheDumpForTest().keys.length, cap);
+});
 // ── Runner ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 (async () => {
   const started = Date.now();
