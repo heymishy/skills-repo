@@ -466,6 +466,7 @@ async function buildSettingsHtml(session, deps, chosen, rules) {
   }
   const args = { resolved: rules, platform };
   if (chosen && chosen.current) {
+    args.proposalHref = '/gates/rules/check?product=' + encodeURIComponent(chosen.current.product_id); // gac-s11a
     try {
       const row = await ((deps && deps.latestRuleFileHash) || _gateResults.latestRuleFileHash)(session.tenantId, chosen.current.product_id);
       args.hashRow = row === undefined ? null : row;
@@ -593,3 +594,6 @@ async function handlePostRulesRefresh(req, res, pool) {
 }
 
 module.exports = { handleGetGates, handleGetGateResults, handleGetWorkStatus, handleGetRuleFile, handlePostRulesRefresh, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
+
+// gac-s11a: the gates view's own resolver call and shell options, reused by routes/gates-rules-check.js (kept apart from the export line above so other stories can add handlers to it).
+Object.assign(module.exports, { readRulesForView, shellOptions });

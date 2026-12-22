@@ -123,6 +123,7 @@ const { migrateFeatureCollaboratorsSchema, migrateFeatureCollaboratorRemovalsSch
 const { createImpersonationHandlers }                                = require('./routes/impersonation');         // d1
 const { handleGetSignals }                                           = require('./routes/signals');                // ep1-s2 (2026-09-28-weeb-ui-learnings-and-improvements -- distinct from the unrelated ep1-s2/pod-assignment-store above, which reuses the same generic slug)
 const { handleGetGates, handleGetGateResults, handleGetWorkStatus, handleGetRuleFile, handlePostRulesRefresh } = require('./routes/gates'); // gac-s2, gac-s3, gac-s5a, gac-s10b1b, gac-s20
+const { handleGetRulesCheck, handlePostRulesCheck } = require('./routes/gates-rules-check'); // gac-s11a
 const { handleGetSignalsPanelHtml, handlePostDismissSignal, handlePostUndismissSignal } = require('./routes/signals-panel');      // ep2-s1, sptu-s4
 // cj-ep1-s1/cj-ep1-s2: customer journey entity creation + stage add
 // (2026-10-05-customer-journey-as-first-class) -- NOT the same "ep1-s1"/"ep1-s2"
@@ -3611,6 +3612,14 @@ async function router(req, res) {
       if (!_rnvOk) return;
       await handlePostRulesRefresh(req, res, _pshPool);
     });
+
+  } else if (pathname === '/gates/rules/check' && req.method === 'GET') {
+    // gac-s11a -- the form to check a proposed rule file (read only; a viewer may use it, so authGuard only)
+    authGuard(req, res, async () => { await handleGetRulesCheck(req, res, _pshPool); });
+
+  } else if (pathname === '/gates/rules/check' && req.method === 'POST') {
+    // gac-s11a -- the result of the check (bounded body and CSRF guarded in the handler; nothing is stored or sent to the repository)
+    authGuard(req, res, async () => { await handlePostRulesCheck(req, res, _pshPool); });
 
   } else if (pathname === '/dashboard') {
     if (_pshPool) {
