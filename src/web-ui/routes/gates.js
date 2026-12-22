@@ -131,7 +131,7 @@ function limits(picture) {
     'The solid lines from Review and Definition of ready read only what the state file records, and hold on the command line only. ' +
       'The line from Test plan looks for the test plan file, only when the readiness file names the story; on the command line, ' +
       'gate-advance also wants a recorded test plan status, of any value.',
-    'The command gate-advance writes only the fields of the gate named, plus stage, health, blocker and date. Except at branch ' +
+    'The command gate-advance writes the fields of the gate named, plus stage, health, blocker and date, and, when the gate passes, the record of its checks (gateChecks). Except at branch ' +
       'complete, it does not check that the file belongs to the story. So once a gate\'s own order check is met, it can still record ' +
       'a test plan status (test plan gate) or sign-off (definition of ready gate, which passes a readiness file that names no story). ' +
       'The branch complete gate can record the pull request as merged when nothing was merged.',

@@ -146,6 +146,42 @@
                 },
                 "sourceIssue":         { "type": "integer", "minimum": 1, "description": "GitHub issue number this story fixes (icf-s1). The draft PR carries 'Fixes #N' and /definition-of-done checks the issue is closed." },
                 "dorStatus":           { "type": "string", "enum": ["not-started", "blocked", "signed-off"] },
+                "gateChecks": {
+                  "type": "object",
+                  "description": "gac-s17a: the results of the checks run when gate-advance passed a gate, one entry per gate name (the name as given to the command), the newest run only. Written by skills gate-advance through recordGateChecks in src/enforcement/cli-advance.js; a failed run records nothing.",
+                  "additionalProperties": {
+                    "type": "object",
+                    "required": ["ranAt", "ruleVersion", "actor", "checks"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "ranAt":       { "type": "string", "format": "date-time", "description": "ISO 8601 time the gate passed" },
+                      "ruleVersion": { "type": "string", "description": "First 12 hex characters of the SHA-256 of src/enforcement/cli-outer-loop.js, line endings normalised" },
+                      "actor":       { "type": "string", "maxLength": 100, "description": "Operating system user name of the person who ran the command, or unknown. Never a full name or email address." },
+                      "ruleFile": {
+                        "type": "object",
+                        "description": "Present only for the gates that read the working copy rule file",
+                        "required": ["source", "hash"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "source": { "type": "string", "enum": ["working-copy"] },
+                          "hash":   { "type": "string", "description": "none, or the hash the command printed" }
+                        }
+                      },
+                      "checks": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": ["name", "result"],
+                          "additionalProperties": false,
+                          "properties": {
+                            "name":   { "type": "string" },
+                            "result": { "type": "string", "enum": ["pass", "fail", "not-run"] }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
                 "dorArtefact":         { "type": "string", "description": "Relative path to the DoR artefact" },
                 "dorContractArtefact": { "type": "string", "description": "Relative path to the DoR contract artefact" },
                 "dorSignedOffAt":      { "type": "string", "format": "date-time" },
@@ -197,6 +233,42 @@
                       "verifyStatus": { "type": "string", "enum": ["not-started", "running", "passed"], "description": "Verify-completion evidence written by /verify-completion skill" },
                       "prStatus":    { "type": "string", "enum": ["none", "draft", "open", "merged"] },
                       "prUrl":       { "type": "string" },
+                      "gateChecks": {
+                        "type": "object",
+                        "description": "gac-s17a: the results of the checks run when gate-advance passed a gate, one entry per gate name (the name as given to the command), the newest run only. Written by skills gate-advance through recordGateChecks in src/enforcement/cli-advance.js; a failed run records nothing.",
+                        "additionalProperties": {
+                          "type": "object",
+                          "required": ["ranAt", "ruleVersion", "actor", "checks"],
+                          "additionalProperties": false,
+                          "properties": {
+                            "ranAt":       { "type": "string", "format": "date-time", "description": "ISO 8601 time the gate passed" },
+                            "ruleVersion": { "type": "string", "description": "First 12 hex characters of the SHA-256 of src/enforcement/cli-outer-loop.js, line endings normalised" },
+                            "actor":       { "type": "string", "maxLength": 100, "description": "Operating system user name of the person who ran the command, or unknown. Never a full name or email address." },
+                            "ruleFile": {
+                              "type": "object",
+                              "description": "Present only for the gates that read the working copy rule file",
+                              "required": ["source", "hash"],
+                              "additionalProperties": false,
+                              "properties": {
+                                "source": { "type": "string", "enum": ["working-copy"] },
+                                "hash":   { "type": "string", "description": "none, or the hash the command printed" }
+                              }
+                            },
+                            "checks": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "required": ["name", "result"],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "name":   { "type": "string" },
+                                  "result": { "type": "string", "enum": ["pass", "fail", "not-run"] }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
                       "lastSyncedStage": { "type": "string", "description": "css-s3: the stage/gate value both pipeline-state.json and the connected web-UI journey last agreed on, via css-s1/css-s2's sync mechanisms. Used to detect genuine cross-surface conflicts (both sides independently changed since this marker) versus ordinary single-sided propagation." },
                       "dodStatus":   { "type": "string", "enum": ["not-started", "complete"] },
                       "gateScriptRef":          { "type": "string",  "description": "The platform-infrastructure ref (full commit SHA or version tag) used to download the gate script for this delivery. Part of the immutable gate audit trail (p3.3)." },

@@ -225,7 +225,7 @@ test('T8 ruleFile for the threshold gates only: none with no file, the printed h
   files.forEach((rec) => assert.ok(!('ruleFile' in rec)));
 });
 test('T8b a working copy rule file that passes records the hash the command printed', async () => {
-  const rule = fs.readFileSync(path.join(ROOT, 'tests/fixtures/gac-s10c1b/rules/lf-form.json'), 'utf8').replace(/\r\n/g, '\n');
+  const rule = '{"schemaVersion":1,"thresholds":{"acceptanceCriteriaMinimum":3,"givenWhenThenMinimum":3}}';
   const r = await run('definition-complete', { rule });
   assert.strictEqual(r.result.exitCode, 0, r.result.stderr);
   const printed = /hash ([0-9a-f]{64})\./.exec(r.result.stderr);

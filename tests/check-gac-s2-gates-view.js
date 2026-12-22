@@ -494,7 +494,7 @@ test('AC2 every limit is visible without opening anything', async () => {
     /these skills only: definition-of-ready, review/,
     /Not on the loops: Architecture, Decisions, ADR-005, Trace/,
     /not drawn as gates: Verify, Release/,
-    /gate-advance writes only the fields of the gate named, plus stage, health, blocker and date/,
+    /gate-advance writes the fields of the gate named, plus stage, health, blocker and date, and, when the gate passes, the record of its checks \(gateChecks\)/,
     /test plan status \(test plan gate\) or sign-off \(definition of ready gate, which passes a readiness file that names no story\)/,
     /branch complete gate can record the pull request as merged when nothing was merged/,
     /Confirming definition of ready in the web[^<]*no order check[^<]*branch-complete without calling the branch complete gate/,

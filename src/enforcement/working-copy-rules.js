@@ -83,10 +83,11 @@ function thresholdRules(gateName, repoRoot) {
     decorate: (result) => result,
   });
   const rules = loadWorkingCopyRules(repoRoot);
-  if (rules.state === 'none') return { settings: undefined, refusal: null, decorate: decorateWith([NO_FILE, ADVISORY]) };
+  // gac-s17a: what the command judged, for the record of the gate's checks.
+  if (rules.state === 'none') return { settings: undefined, refusal: null, ruleFile: { source: 'working-copy', hash: 'none' }, decorate: decorateWith([NO_FILE, ADVISORY]) };
   if (rules.state === 'unreadable') return refuse(unreadableMessage(rules.cls));
   if (rules.state === 'malformed') return refuse(malformedMessage(rules.reason));
-  return { settings: rules.settings, refusal: null, decorate: decorateWith([judgedLine(rules.hash), ADVISORY]) };
+  return { settings: rules.settings, refusal: null, ruleFile: { source: 'working-copy', hash: rules.hash }, decorate: decorateWith([judgedLine(rules.hash), ADVISORY]) };
 }
 
 // gac-s18e: the entries an organisation has added, as the shared interpreter (gac-s18a) returns them. Empty for a missing,

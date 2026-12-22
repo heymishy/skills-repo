@@ -297,4 +297,52 @@ function advance(featureSlug, storyId, rawFields, repoRoot) {
   return { exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr };
 }
 
-module.exports = { advance: advance, applyAdvance: applyAdvance, findStory: findStory };
+/**
+ * gac-s17a: save the results of the checks a passing gate ran on the story's own entry, as
+ * story.gateChecks[gateName] (the newest run of each gate only). Written through the same read, guard and
+ * temporary-file-then-rename steps as advance(); it changes nothing else: not updatedAt of the story, not the feature's.
+ *
+ * @param {string} featureSlug
+ * @param {string} storyId
+ * @param {string} gateName   the gate name as given to the command
+ * @param {object} entry      { ranAt, ruleVersion, actor, ruleFile?, checks: [{ name, result }] }
+ * @param {string} repoRoot
+ * @returns {{ ok: boolean, recorded?: boolean, reason?: 'read'|'write'|'refused' }}
+ */
+function recordGateChecks(featureSlug, storyId, gateName, entry, repoRoot) {
+  var PROTO_BLOCKED = ['__proto__', 'constructor', 'prototype'];
+  if (!gateName || typeof gateName !== 'string' || PROTO_BLOCKED.indexOf(gateName) !== -1 ||
+      !storyId || PROTO_BLOCKED.indexOf(storyId) !== -1 || !entry || typeof entry !== 'object') {
+    return { ok: false, reason: 'refused' };
+  }
+  var statePath = path.resolve(repoRoot, '.github', 'pipeline-state.json');
+  var rootWithSep = repoRoot.endsWith(path.sep) ? repoRoot : repoRoot + path.sep;
+  if (!statePath.startsWith(rootWithSep)) { return { ok: false, reason: 'refused' }; }
+
+  var state;
+  try {
+    state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
+  } catch (_) {
+    return { ok: false, reason: 'read' };
+  }
+  var feature = state && Array.isArray(state.features) && state.features.find(function(feat) {
+    return feat.slug === featureSlug || feat.id === featureSlug;
+  });
+  var story = feature && findStory(feature, storyId);
+  // Nothing to record on (a feature level gate for a story that has no entry): leave the file as it is.
+  if (!story) { return { ok: true, recorded: false }; }
+  if (typeof story.gateChecks !== 'object' || story.gateChecks === null || Array.isArray(story.gateChecks)) { story.gateChecks = {}; }
+  story.gateChecks[gateName] = entry;
+
+  var tmpPath = statePath + '.tmp';
+  try {
+    fs.writeFileSync(tmpPath, JSON.stringify(state, null, 2) + '\n', 'utf8');
+    fs.renameSync(tmpPath, statePath);
+  } catch (_) {
+    try { fs.unlinkSync(tmpPath); } catch (__) {}
+    return { ok: false, reason: 'write' };
+  }
+  return { ok: true, recorded: true };
+}
+
+module.exports = { advance: advance, applyAdvance: applyAdvance, findStory: findStory, recordGateChecks: recordGateChecks };

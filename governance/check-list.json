@@ -3426,7 +3426,7 @@
         "line": 99,
         "text": "function checkGateFields(gateName, rawFields) {"
       },
-      "note": "gate-advance refuses the whole call if any field or stage value does not belong to the named gate. bin/skills advance is not restricted."
+      "note": "gate-advance refuses the whole call if any field or stage value does not belong to the named gate. When the gate passes it also saves the results of its checks on the story (gateChecks). bin/skills advance is not restricted."
     },
     {
       "origin": "entered by hand",
