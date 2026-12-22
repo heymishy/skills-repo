@@ -481,6 +481,61 @@ test('T34 no network call is made', async () => {
   const src = read('src/enforcement/cli-advance.js') + read('src/enforcement/working-copy-rules.js');
   assert.ok(!/require\(['"](https?|net)['"]\)/.test(src));
 });
+// ── Reviewer additions (independent review): survivors of the mutation run ──────────────────────────────────────────────
+test('R1 an empty or non-text operating system user name is stored as unknown', async () => {
+  for (const bad of ['', 12345, null, undefined, { toString: () => 'x' }]) {
+    const r = await withActor(bad, () => run('definition-complete'));
+    assert.strictEqual(r.result.exitCode, 0);
+    assert.strictEqual(storyOf(stateOf(r.root), 'story-a').gateChecks['definition-complete'].actor, 'unknown', String(bad));
+  }
+});
+test('R2 a failed second write keeps the advance output (the original stderr text comes first)', async () => {
+  const ok = await run('definition-complete');
+  const w = await withDouble('write');
+  assert.ok(ok.result.stderr.length > 0, 'the ordinary pass must print its advice line for this check to mean anything');
+  assert.ok(w.result.stderr.startsWith(ok.result.stderr), w.result.stderr);
+});
+test('R3 recordGateChecks changes only gateChecks on the named story, writes LF with two-space indent and a final newline', () => {
+  const root = newRoot();
+  const before = stateOf(root);
+  const out = cliAdvance.recordGateChecks('f1', 'story-a', 'definition-complete', goodGate(), root);
+  assert.deepStrictEqual(out, { ok: true, recorded: true });
+  const bytes = fs.readFileSync(statePath(root), 'utf8');
+  const expected = JSON.parse(JSON.stringify(before));
+  storyOf(expected, 'story-a').gateChecks = { 'definition-complete': goodGate() };
+  assert.strictEqual(bytes, JSON.stringify(expected, null, 2) + '\n');
+  assert.ok(!bytes.includes('\r'));
+});
+test('R4 recordGateChecks writes into the feature named, not the first feature', () => {
+  const root = newRoot();
+  const out = cliAdvance.recordGateChecks('f2', 'story-a', 'definition-complete', goodGate(), root);
+  assert.strictEqual(out.recorded, true);
+  const st = stateOf(root);
+  assert.ok(storyOf(st, 'story-a', 'f2').gateChecks);
+  assert.ok(!storyOf(st, 'story-a', 'f1').gateChecks);
+  const none = cliAdvance.recordGateChecks('no-such-feature', 'story-a', 'definition-complete', goodGate(), root);
+  assert.deepStrictEqual(none, { ok: true, recorded: false });
+});
+test('R5 the strict walker rejects a missing required key, a long actor, a bad time and another rule file source (flat and epic)', () => {
+  [flatGate(), epicGate()].forEach((schema) => {
+    ['ranAt', 'ruleVersion', 'actor', 'checks'].forEach((k) => {
+      const g = goodGate(); delete g[k];
+      assert.ok(walk(schema, { x: g }, 'gateChecks', []).length > 0, 'missing ' + k);
+    });
+    const long = goodGate(); long.actor = 'x'.repeat(101);
+    assert.ok(walk(schema, { x: long }, 'gateChecks', []).length > 0, 'actor 101');
+    const time = goodGate(); time.ranAt = 'yesterday';
+    assert.ok(walk(schema, { x: time }, 'gateChecks', []).length > 0, 'ranAt');
+    const src = goodGate(); src.ruleFile.source = 'web';
+    assert.ok(walk(schema, { x: src }, 'gateChecks', []).length > 0, 'ruleFile.source');
+    const noHash = goodGate(); delete noHash.ruleFile.hash;
+    assert.ok(walk(schema, { x: noHash }, 'gateChecks', []).length > 0, 'ruleFile.hash');
+    const noName = goodGate(); delete noName.checks[0].name;
+    assert.ok(walk(schema, { x: noName }, 'gateChecks', []).length > 0, 'check name');
+  });
+  assert.deepStrictEqual(flatGate(), epicGate(), 'the flat and epic shapes must be identical');
+});
+
 test('T35 the whole file stays under 30 seconds (checked at the end)', () => { /* see the summary */ });
 
 (async () => {
