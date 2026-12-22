@@ -438,6 +438,53 @@ test('C1 the settings css carries the new block css, tokens only, one 768px brea
   assert.ok(!/@media[^{]*(max|min)-width:\s*(?!768px|769px)\d+/.test(orgChecks().ORG_CHECKS_CSS));
 });
 
+// ── Added by the independent review (mutation survivors) ─────────────────────
+test('K1 the block sits after the high minimum notices and before the old Rejected list', () => {
+  const r = resolvedFor(V2({ thresholds: { acceptanceCriteriaMinimum: 12 } }), {});
+  r.rejections = r.rejections.concat([{ setting: 'thresholds.other', given: 1, floor: null, reason: 'other reason' }]);
+  const html = view(r);
+  const notice = html.indexOf('Stories need 12 acceptance criteria');
+  const at = html.indexOf('data-gv="org-checks"');
+  const old = html.indexOf('<h3>Rejected</h3>');
+  assert.ok(notice > -1 && at > notice, 'after the notices');
+  assert.ok(old > -1 && at < old, 'before the old list');
+});
+test('K2 a state other than file shows no block even when a settings object is present', () => {
+  ['unreadable', 'no-file', 'malformed', 'not-read-test-mode', 'no-repository'].forEach((state) => {
+    assert.strictEqual(orgChecks().renderOrgChecks(plain(state, { settings: resolvedFor(V2()).settings, addedChecks: TWO })), '', state);
+  });
+});
+test('K3 state file without a settings object shows no block', () => {
+  assert.strictEqual(orgChecks().renderOrgChecks(plain('file', { settings: null, addedChecks: TWO })), '');
+  assert.strictEqual(orgChecks().renderOrgChecks(plain('file', { settings: [], addedChecks: TWO })), '');
+});
+test('K4 a rejection whose setting is missing or not text does not crash and stays out of the block', () => {
+  const r = plain('file', { settings: resolvedFor(V2()).settings, rejections: [
+    { given: 1, reason: 'no setting' }, { setting: 7, given: 1, reason: 'number setting' }, { setting: null, reason: 'null setting' }, null, 'text'] });
+  let html;
+  assert.doesNotThrow(() => { html = view(r); });
+  assert.ok(!blockOf(html).includes('no setting') && !blockOf(html).includes('Rejected entries'));
+});
+test('K5 the hash is control-character stripped, cut to 100 points and escaped', () => {
+  const hash = '<b>' + String.fromCharCode(7) + 'x'.repeat(300) + '"';
+  const block = orgChecks().renderOrgChecks(plain('file', { settings: resolvedFor(V2()).settings, addedChecks: TWO, hash }));
+  const code = /<code>([\s\S]*?)<\/code>/.exec(block)[1];
+  assert.ok(code.startsWith('&lt;b&gt;x') && !/[\u0000-\u001f]/.test(code));
+  assert.strictEqual(Array.from(decode(code)).length, 100);
+  assert.ok(!block.includes('<b>'));
+  const nul = orgChecks().renderOrgChecks(plain('file', { settings: resolvedFor(V2()).settings, addedChecks: TWO, hash: null }));
+  assert.ok(/<code><\/code>/.test(nul), 'a missing hash shows nothing, not the word null');
+});
+test('K6 a list of entries that are not objects counts as no added checks', () => {
+  const block = orgChecks().renderOrgChecks(plain('file', { settings: resolvedFor(V2()).settings, addedChecks: [null, 'x', 7] }));
+  assert.ok(block.includes(NONE) && !block.includes(JUDGED) && !block.includes('did not run'));
+});
+test('K7 the module css carries the shared row css and the block rules', () => {
+  const css = orgChecks().ORG_CHECKS_CSS;
+  assert.ok(css.includes(require(P('src/web-ui/modules/gates-check-rows.js')).CHECK_ROWS_CSS));
+  assert.ok(/gv-org-checks h4/.test(css) && /gv-org-label/.test(css) && /gv-org-checks p\{[^}]*overflow-wrap:anywhere/.test(css));
+});
+
 (async () => {
   const started = Date.now();
   let passed = 0; let failed = 0;
