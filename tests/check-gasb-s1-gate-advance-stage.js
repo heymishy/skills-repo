@@ -37,6 +37,8 @@ const helper = mod.stageDefaultFields;
 const hasHelper = typeof helper === 'function';
 const call = (gate, fields) => (hasHelper ? helper(gate, fields) : null);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+// gac-s17a: a passing gate also saves the record of its checks on the story; the rest of the story must be unchanged.
+const noRecord = (s) => { const c = Object.assign({}, s); delete c.gateChecks; return c; };
 
 // ── Throwaway repository roots ───────────────────────────────────────────────
 const roots = [];
@@ -209,9 +211,9 @@ const spec = (g) => GATES.find((x) => x.gate === g);
     const before = stateOf(dir);
     const r = await gateAdvance('f1', 's1', 'discovery-approved', ARTEFACT['discovery-approved'], [], dir);
     const after = stateOf(dir);
-    const strip = (f) => { const c = Object.assign({}, f); delete c.stage; delete c.updatedAt; return c; };
+    const strip = (f) => { const c = Object.assign({}, f); delete c.stage; delete c.updatedAt; delete c.stories; return c; };
     assert(r.exitCode === 0 && after.features[0].stage === 'discovery' && typeof after.features[0].updatedAt === 'string' &&
-      same(strip(after.features[0]), strip(before.features[0])) && same(after.features[0].stories, before.features[0].stories),
+      same(strip(after.features[0]), strip(before.features[0])) && same(after.features[0].stories.map(noRecord), before.features[0].stories),
     'T7 only feature.stage and feature.updatedAt changed, the story record is identical');
     const dir2 = makeRoot();
     const r2 = await gateAdvance('f1', 'no-such-story', 'discovery-approved', ARTEFACT['discovery-approved'], [], dir2);

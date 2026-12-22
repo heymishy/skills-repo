@@ -113,7 +113,7 @@ function setRule(text) {
   else if (text !== null) fs.writeFileSync(RULE_PATH(), text);
 }
 // the state file records a time of writing; every other byte must be equal (the plan's W5 (c): the platform's own clock)
-const stripClock = (buf) => JSON.stringify(JSON.parse(buf.toString('utf8')), (k, v) => (/At$/.test(k) || k === 'updatedAt' || k === 'lastUpdated' ? undefined : v));
+const stripClock = (buf) => JSON.stringify(JSON.parse(buf.toString('utf8')), (k, v) => (/At$/.test(k) || k === 'updatedAt' || k === 'lastUpdated' || k === 'gateChecks' ? undefined : v)); // gac-s17a: the record of a pass holds the rule file hash, which differs with and without a file
 const stateFile = () => path.join(install(), '.github', 'pipeline-state.json');
 const resetState = () => fs.writeFileSync(stateFile(), pristineState);
 function skills(args, extraEnv) {
