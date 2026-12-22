@@ -891,15 +891,15 @@ test('H3 no route reads the old session token field', () => {
 test('H4 no new module makes a network call', () => {
   NEW_FILES.forEach((f) => { const src = read(f); assert.ok(!/\bfetch\s*\(|require\(\s*['"]https?['"]\s*\)|require\(\s*['"]node:https?['"]\s*\)/.test(src), f); });
 });
-test('H5 the reader file is unchanged', () => {
-  const r = spawnSync('git', ['diff', '--quiet', 'origin/master', '--', 'src/enforcement/tenant-rules.js'], { cwd: root });
-  assert.ok(r.status === 0 || r.status === 128, 'src/enforcement/tenant-rules.js differs from origin/master');
+// H5 and H6 used to compare the reader, the shared csrf guard, the Playwright config and the check list with origin/master. That is a build-time scope check: it fails for any later branch that edits those files for its own reasons (the same defect was removed from gac-s8b T13 and gac-s18c T55). They now check what must stay true after merge: the handler uses the shared reader and the shared guard, and has no copy of either.
+test('H5 the handler judges the proposal with the shared reader, not a copy of it', () => {
+  const src = read('src/web-ui/routes/gates-rules-check.js');
+  assert.ok(/require\('\.\.\/\.\.\/enforcement\/tenant-rules'\)/.test(src) && /interpretTenantRules/.test(src), 'the shared reader is not used');
+  assert.ok(!/schemaVersion\s*[=!]==?\s*[12]/.test(src), 'the handler holds its own copy of the reader rules');
 });
-test('H6 the shared csrf guard, playwright config and check list are not edited', () => {
-  ['src/web-ui/middleware/csrf.js', 'playwright.config.js', 'governance/check-list.json'].forEach((f) => {
-    const r = spawnSync('git', ['diff', '--quiet', 'origin/master', '--', f], { cwd: root });
-    assert.ok(r.status === 0 || r.status === 128, f + ' differs from origin/master');
-  });
+test('H6 the handler runs the shared csrf guard, not its own copy', () => {
+  const src = read('src/web-ui/routes/gates-rules-check.js');
+  assert.ok(/require\('\.\.\/middleware\/csrf'\)/.test(src) && /csrfGuard\(/.test(src), 'the shared csrf guard is not used');
 });
 test('H7 the capability matrix lists the new spec once with a capability and a lane', () => {
   const m = JSON.parse(read('tests/e2e/capability-matrix.json'));
