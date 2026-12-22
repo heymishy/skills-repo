@@ -415,6 +415,66 @@ test('T16: the runner picks this file up by its name pattern', () => {
   assertTrue(/^check-.*\.js$/.test(path.basename(__filename)), 'file name does not match');
 });
 
+// ════════════════════════════════════════════════════════════════════════════
+// Added by the independent review (mutation survivors): behaviours the first 25 tests did not pin.
+console.log('\n[sarm-s1] review additions');
+test('R1: a feature is found by id as well as by slug, in either file, and only by an exact match', () => {
+  const root = makeRoot({ version: '1', features: [{ slug: 'live-f', id: 'live-id', stories: [] }] }, { version: '1', features: [{ slug: 'old-f', id: 'old-id', stories: [] }] });
+  assertTrue(loader.findFeature(root, 'live-id') && loader.findFeature(root, 'live-id').feature.slug === 'live-f', 'active by id');
+  const old = loader.findFeature(root, 'old-id');
+  assertTrue(old && old.archived === true && old.feature.slug === 'old-f', 'archive by id');
+  ['stories', 'slug', 'id', 'toString', 'hasOwnProperty'].forEach(k => {
+    eq(loader.findFeature(root, k), null, 'feature key ' + k);
+    eq(loader.findStory(root, k), null, 'story key ' + k);
+  });
+});
+test('R2: prototype-named slugs are exact matches only and nothing global changes', () => {
+  const evil = '{"version":"1","features":[{"slug":"__proto__","stories":[{"id":"__proto__","slug":"constructor"}]},{"slug":"constructor","stories":[]}]}';
+  const root = makeRoot(activeOnly(), evil);
+  const f = loader.findFeature(root, '__proto__');
+  assertTrue(f && f.archived === true && Object.prototype.hasOwnProperty.call(f.feature, 'slug') && f.feature.slug === '__proto__', 'own __proto__ slug found');
+  eq(loader.findFeature(root, 'toString'), null, 'inherited name is not a slug');
+  assertTrue(loader.findStory(root, 'constructor') !== null, 'story with that slug found by its slug');
+  eq(Object.keys({}).length, 0, 'Object.prototype gained a key');
+  eq(({}).slug, undefined, 'Object.prototype gained slug');
+  eq(loader.findFeature(activeOnlyRoot(), '__proto__'), null, 'absent in both files is null');
+});
+function activeOnlyRoot() { return makeRoot(activeOnly(), archiveWithF2()); }
+test('R3: loadMerged with an archive holds archived features and the stories of a partial archive', () => {
+  const act = { version: '1', features: [{ slug: 'feat-p', stories: [{ id: 'live' }] }] };
+  const arch = { version: '1', features: [{ slug: 'feat-p', completedStories: [{ id: 'done' }] }, JSON.parse(JSON.stringify(F2))] };
+  const m = loader.loadMerged(makeRoot(act, arch));
+  eq(m.features.map(f => f.slug).sort(), ['feat-p', 'feat-two'], 'features');
+  eq(m.features.find(f => f.slug === 'feat-p').stories.map(s => s.id).sort(), ['done', 'live'], 'stories');
+});
+test('R4: an archive whose features are not a list of objects never throws and is a miss', () => {
+  ['{"features":{"a":1}}', '{"features":"abc"}', '[]', 'null', '{"features":3}'].forEach(raw => {
+    const root = makeRoot(activeOnly(), raw);
+    eq(loader.findFeature(root, 'feat-two'), null, raw + ' findFeature');
+    eq(loader.findStory(root, 's3'), null, raw + ' findStory');
+    eq(loader.loadMerged(root), loader.loadActive(root), raw + ' loadMerged');
+  });
+});
+test('R5: a slug in both files resolves to the active feature, and a story id in both resolves to the active story', () => {
+  const root = makeRoot({ version: '1', features: [{ slug: 'dup', name: 'ACTIVE', stories: [{ id: 'x', name: 'live' }] }] }, { version: '1', features: [{ slug: 'dup', name: 'ARCHIVE', completedStories: [{ id: 'x', name: 'old' }] }] });
+  const f = loader.findFeature(root, 'dup');
+  assertTrue(f.feature.name === 'ACTIVE' && f.archived === false, 'feature precedence');
+  const s = loader.findStory(root, 'x');
+  assertTrue(s.story.name === 'live' && s.archived === false, 'story precedence');
+});
+test('R6: the guard flags a planted reader that uses require of the json, or readFile, or a CRLF file that also builds a temporary file', () => {
+  const dir = scratch({
+    'scripts/req.js': "const s = require('../.github/pipeline-state.json');\nconst f = s.features.find(x => x.slug === 'a');\n",
+    'scripts/rf.js': "require('fs').promises.readFile('.github/pipeline-state.json', 'utf8').then(t => JSON.parse(t).features.find(f => f.slug === 'a'));\n",
+    'tests/check-crlf.js': "const fs = require('fs'), os = require('os'), path = require('path');\r\nconst d = fs.mkdtempSync(path.join(os.tmpdir(), 'x'));\r\nfs.writeFileSync(path.join(d, 'a'), '1');\r\nconst s = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '.github', 'pipeline-state.json'), 'utf8'));\r\ns.features.find(f => f.slug === 'a');\r\n"
+  });
+  eq(scanForActiveOnlyReaders(dir, ['scripts', 'tests']), ['scripts/req.js', 'scripts/rf.js', 'tests/check-crlf.js']);
+});
+test('R7: a register entry with an unknown class or an empty reason is reported', () => {
+  const res = checkRegister([], [['x.js', 'bogus', 'reason'], ['y.js', 'tolerant', '']], ROOT);
+  eq(res.badClass, ['x.js', 'y.js'], 'badClass');
+});
+
 tmpRoots.forEach(d => { try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) { /* best effort */ } });
 const elapsed = Date.now() - STARTED;
 test('T16b: hang guard, finished within 60 seconds', () => assertTrue(elapsed < 60000, 'took ' + elapsed + ' ms'));
