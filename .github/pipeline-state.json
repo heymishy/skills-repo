@@ -53724,10 +53724,10 @@
               "id": "gac-s17a",
               "slug": "gac-s17a",
               "name": "Record each check's result in the repository when the command line passes a stage",
-              "stage": "definition-of-ready",
+              "stage": "definition-of-done",
               "health": "green",
               "acTotal": 10,
-              "updatedAt": "2026-12-21T18:14:44.773Z",
+              "updatedAt": "2026-12-22T04:24:29.708Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": false,
@@ -53735,12 +53735,57 @@
               "highFindings": 0,
               "testPlan": {
                 "status": "written",
-                "totalTests": 35,
-                "passing": 0,
+                "totalTests": 43,
+                "passing": 43,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s17a-test-plan.md"
               },
               "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s17a-verification.md",
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "prStatus": "merged",
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1239",
+              "verifyStatus": "passed",
+              "gateChecks": {
+                "branch-complete": {
+                  "ranAt": "2026-12-22T04:24:29.238Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "operator",
+                  "checks": [
+                    {
+                      "name": "record-readable",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "pr-url",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "verify-status",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "inner-loop-artefacts",
+                      "result": "pass"
+                    }
+                  ]
+                },
+                "definition-of-done": {
+                  "ranAt": "2026-12-22T04:24:29.738Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "operator",
+                  "checks": [
+                    {
+                      "name": "ac-coverage-section",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "ac-rows-satisfied",
+                      "result": "pass"
+                    }
+                  ]
+                }
+              },
+              "dodStatus": "complete",
+              "acVerified": 10
             },
             {
               "id": "gac-s17b",
