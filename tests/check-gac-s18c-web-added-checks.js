@@ -735,10 +735,10 @@ test('T54 the check list stays true after the journey.js edit', () => {
   const r = spawnSync(process.execPath, [path.join(root, 'scripts/check-gate-list.js')], { cwd: root, encoding: 'utf8' });
   assert.strictEqual(r.status, 0, r.stdout + r.stderr);
 });
-test('T55 the validator is unchanged (not edited by this story)', () => {
-  const g = spawnSync('git', ['diff', '--quiet', 'origin/master', '--', 'src/enforcement/cli-outer-loop.js'], { cwd: root });
-  if (g.error || g.status === null || g.status > 1) return; // git is not available here: skip
-  assert.strictEqual(g.status, 0, 'src/enforcement/cli-outer-loop.js differs from origin/master');
+test('T55 the validator does not run the added checks (they run in runAndRecord, after the validator)', () => {
+  // Owner decision 2026-12-22. The earlier form of this test compared cli-outer-loop.js with origin/master, which failed for any later branch that edits the validator for its own reasons.
+  const src = fs.readFileSync(path.join(root, 'src/enforcement/cli-outer-loop.js'), 'utf8');
+  assert.ok(!/require\([^)]*added-check/.test(src), 'cli-outer-loop.js requires the added-checks judge');
 });
 test('T57 the new code writes no log line holding added check text', () => {
   const src = fs.readFileSync(RESULTS_PATH, 'utf8');
