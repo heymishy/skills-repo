@@ -84,12 +84,22 @@
  * C28 spikes[] entry missing a required field (id | storySlug).
  * C29 spikes[] entry's verdict present, non-null, and not in schema enum
  *     (PROCEED | REDESIGN | DEFER | REJECT) — null is valid (unset verdict).
+ * C30 story gateChecks record does not match the schema's gateChecks
+ *     subschema (gac-s22): not a plain object, more than 8 gate entries, a
+ *     gate name outside 1-64 characters or a reserved name, an entry that is
+ *     not a plain object or has a missing or extra key, ranAt not a real ISO
+ *     8601 date-time, ruleVersion not 1-64 characters of text, actor not text
+ *     of at most 100 characters, ruleFile not exactly source working-copy plus
+ *     a hash of 1-128 characters, or checks not a list of at most 50 items
+ *     each exactly a name (1-100 characters) and a result (pass | fail |
+ *     not-run). Applies to flat and epic-nested stories alike; a story with no
+ *     gateChecks is not touched. A message never repeats a value from the file.
  *
  * Severity: C1 is FAIL — prStatus=draft/open with testPlan.passing=0 means the
  *            audit comment will show 0/N passing for every story. Fix by updating
  *            testPlan.passing to the confirmed count in the branch-complete
  *            pipeline-state commit before the PR CI run completes.
- *            C2, C3, C4, C6, C7, C8, C15-C29 are FAIL (data corruption — always wrong).
+ *            C2, C3, C4, C6, C7, C8, C15-C30 are FAIL (data corruption — always wrong).
  *            C5 is WARN — heuristic signal; update acVerified on the feature branch.
  *
  * Run:  node scripts/check-pipeline-state-integrity.js
@@ -227,6 +237,110 @@ function checkSpikes(featureSlug, spikes) {
                  `Valid values: ${VALID_SPIKE_VERDICT.join(' | ')} (or null).`,
       });
     }
+  });
+  return findings;
+}
+
+// C30: story.gateChecks record structural validity (gac-s22) — strict to the schema's gateChecks subschema
+// (flat and epic-nested stories hold the same definition). The bounds are this rule's own; the schema states only
+// the actor length. Keys are read with Object.keys / hasOwnProperty only, nothing is assigned to a key taken from the
+// data, and a message never repeats a value from the file (only the feature slug, the story id and a gate name cut to
+// 40 printable ASCII characters).
+const GATECHECKS_MAX_ENTRIES      = 8;
+const GATECHECKS_MAX_NAME_LEN     = 64;
+const GATECHECKS_MAX_VERSION_LEN  = 64;
+const GATECHECKS_MAX_ACTOR_LEN    = 100;
+const GATECHECKS_MAX_HASH_LEN     = 128;
+const GATECHECKS_MAX_CHECKS       = 50;
+const GATECHECKS_MAX_CHECK_NAME   = 100;
+const GATECHECKS_NAME_SHOWN       = 40;
+const GATECHECKS_RESERVED_NAMES   = ['__proto__', 'constructor', 'prototype'];
+const GATECHECKS_RESULTS          = ['pass', 'fail', 'not-run'];
+const GATECHECKS_ENTRY_KEYS       = ['ranAt', 'ruleVersion', 'actor', 'ruleFile', 'checks'];
+const GATECHECKS_REQUIRED_KEYS    = ['ranAt', 'ruleVersion', 'actor', 'checks'];
+const GATECHECKS_RECORD_REASONS = [
+  'is not a plain object',
+  'holds more than 8 gate entries',
+];
+const GATECHECKS_ENTRY_REASONS = [
+  'has a name that is not 1 to 64 characters or is a reserved name',
+  'is not a plain object',
+  'has a missing or an extra key',
+  'has a ranAt that is not a real ISO 8601 date-time',
+  'has a ruleVersion that is not text of 1 to 64 characters',
+  'has an actor that is not text of at most 100 characters',
+  'has a ruleFile that is not exactly a working-copy source and a hash of 1 to 128 characters',
+  'has checks that are not a list of at most 50 items',
+  'has a check that is not exactly a name of 1 to 100 characters and a result of pass, fail or not-run',
+];
+
+function gcIsPlainObject(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+function gcIsText(v, min, max) {
+  return typeof v === 'string' && v.length >= min && v.length <= max;
+}
+function gcHas(o, k) {
+  return Object.prototype.hasOwnProperty.call(o, k);
+}
+// A real ISO 8601 date-time: the parts are checked here because Date.parse rolls 30 February over to 1 March.
+function gcIsRealDateTime(v) {
+  if (typeof v !== 'string') return false;
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(?:Z|[+-](\d{2}):(\d{2}))$/.exec(v);
+  if (!m) return false;
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  const hour = Number(m[4]), minute = Number(m[5]), second = Number(m[6]);
+  if (month < 1 || month > 12 || day < 1) return false;
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const dim = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1];
+  if (day > dim) return false;
+  if (hour > 23 || minute > 59 || second > 59) return false;
+  if (m[7] !== undefined && (Number(m[7]) > 23 || Number(m[8]) > 59)) return false;
+  return true;
+}
+function gcEntryReasonIndex(name, e) {
+  if (name.length < 1 || name.length > GATECHECKS_MAX_NAME_LEN || GATECHECKS_RESERVED_NAMES.includes(name)) return 0;
+  if (!gcIsPlainObject(e)) return 1;
+  const keys = Object.keys(e);
+  if (keys.some(k => !GATECHECKS_ENTRY_KEYS.includes(k)) || GATECHECKS_REQUIRED_KEYS.some(k => !gcHas(e, k))) return 2;
+  if (!gcIsRealDateTime(e.ranAt)) return 3;
+  if (!gcIsText(e.ruleVersion, 1, GATECHECKS_MAX_VERSION_LEN)) return 4;
+  if (!gcIsText(e.actor, 0, GATECHECKS_MAX_ACTOR_LEN)) return 5;
+  if (gcHas(e, 'ruleFile')) {
+    const rf = e.ruleFile;
+    if (!gcIsPlainObject(rf)) return 6;
+    const rk = Object.keys(rf);
+    if (rk.length !== 2 || !gcHas(rf, 'source') || !gcHas(rf, 'hash')) return 6;
+    if (rf.source !== 'working-copy' || !gcIsText(rf.hash, 1, GATECHECKS_MAX_HASH_LEN)) return 6;
+  }
+  if (!Array.isArray(e.checks) || e.checks.length > GATECHECKS_MAX_CHECKS) return 7;
+  for (let i = 0; i < e.checks.length; i++) {
+    const c = e.checks[i];
+    if (!gcIsPlainObject(c)) return 8;
+    const ck = Object.keys(c);
+    if (ck.length !== 2 || !gcHas(c, 'name') || !gcHas(c, 'result')) return 8;
+    if (!gcIsText(c.name, 1, GATECHECKS_MAX_CHECK_NAME) || !GATECHECKS_RESULTS.includes(c.result)) return 8;
+  }
+  return -1;
+}
+function checkGateChecks(featureSlug, story) {
+  const findings = [];
+  if (!story || typeof story !== 'object' || !gcHas(story, 'gateChecks')) return findings;
+  const id = story.id || story.slug || '(unknown)';
+  const rec = story.gateChecks;
+  const add = (sentence) => findings.push({
+    level: 'fail',
+    code:  'C30',
+    message: `${featureSlug} / ${id}: gateChecks ${sentence}.`,
+  });
+  if (!gcIsPlainObject(rec)) { add(GATECHECKS_RECORD_REASONS[0]); return findings; }
+  const names = Object.keys(rec);
+  if (names.length > GATECHECKS_MAX_ENTRIES) { add(GATECHECKS_RECORD_REASONS[1]); return findings; }
+  names.forEach(function(name) {
+    const idx = gcEntryReasonIndex(name, rec[name]);
+    if (idx < 0) return;
+    const shown = name.slice(0, GATECHECKS_NAME_SHOWN).replace(/[^\x20-\x7E]/g, '?');
+    add(`entry for gate "${shown}" ${GATECHECKS_ENTRY_REASONS[idx]}`);
   });
   return findings;
 }
@@ -475,6 +589,9 @@ function checkStory(featureSlug, story, isEpicNested) {
       }
     });
   }
+
+  // C30: gateChecks record structural validity (gac-s22) — before the testPlan early return so every story is judged
+  findings.push(...checkGateChecks(featureSlug, story));
 
   if (!tp || tp.totalTests == null || tp.totalTests === 0) return findings;
 
@@ -954,11 +1071,11 @@ selfAssert(checkStory('f', { id: 's1', prStatus: 'open', testPlan: { totalTests:
   const newCodes = [
     'C10', 'C11', 'C12', 'C13', 'C14',
     'C15', 'C16', 'C17', 'C18', 'C19', 'C20', 'C21', 'C22', 'C23',
-    'C24', 'C25', 'C26', 'C27', 'C28', 'C29',
+    'C24', 'C25', 'C26', 'C27', 'C28', 'C29', 'C30',
   ];
   selfAssert(
     ff.every(x => !newCodes.includes(x.code)) && sf.every(x => !newCodes.includes(x.code)),
-    'AC6: fully-valid fixture → none of C10-C29 fire'
+    'AC6: fully-valid fixture → none of C10-C30 fire'
   );
 }
 {
@@ -1218,6 +1335,45 @@ selfAssert(checkStory('f', { id: 's1', prStatus: 'open', testPlan: { totalTests:
 // C28/C29: no spikes[] array → no findings, no throw
 {
   selfAssert(checkSpikes('feat1', undefined).length === 0, 'C28-C29: spikes absent → no findings');
+}
+
+// C30: gateChecks record (gac-s22)
+{
+  const good = () => ({
+    ranAt: '2026-12-22T04:24:29.238Z', ruleVersion: 'ba3cd16d0557', actor: 'Hamish',
+    ruleFile: { source: 'working-copy', hash: 'abc123' },
+    checks: [{ name: 'a', result: 'pass' }, { name: 'b', result: 'fail' }, { name: 'c', result: 'not-run' }],
+  });
+  const c30 = (rec) => checkGateChecks('feat1', { id: 's1', gateChecks: rec }).filter(x => x.code === 'C30');
+  const withG = (fn) => { const g = good(); fn(g); return { 'dor-signed-off': g }; };
+  selfAssert(checkGateChecks('feat1', { id: 's1' }).length === 0, 'C30: story without gateChecks → no findings');
+  selfAssert(c30({}).length === 0, 'C30: empty record → valid');
+  selfAssert(c30({ 'dor-signed-off': good() }).length === 0, 'C30: well formed record → valid');
+  selfAssert(c30(null).length === 1 && c30('x').length === 1 && c30([]).length === 1, 'C30: null, text or list record → fail');
+  selfAssert(c30(withG(g => { g.checks = [{ name: 'a', result: 'passed' }]; })).length === 1, 'C30: result outside the enum → fail');
+  selfAssert(c30(withG(g => { g.ranAt = '2026-02-30T00:00:00Z'; })).length === 1, 'C30: ranAt 30 February → fail');
+  selfAssert(c30(withG(g => { g.ranAt = '2026-12-22T24:00:00Z'; })).length === 1, 'C30: ranAt hour 24 → fail');
+  selfAssert(c30(withG(g => { g.extra = 1; })).length === 1, 'C30: extra key on an entry → fail');
+  selfAssert(c30(withG(g => { delete g.actor; })).length === 1, 'C30: missing required key → fail');
+  selfAssert(c30(withG(g => { g.actor = 'a'.repeat(101); })).length === 1, 'C30: actor over 100 characters → fail');
+  selfAssert(c30(withG(g => { g.ruleFile.source = 'other'; })).length === 1, 'C30: ruleFile source other than working-copy → fail');
+  selfAssert(c30(withG(g => { g.checks = new Array(51).fill({ name: 'a', result: 'pass' }); })).length === 1, 'C30: 51 checks → fail');
+  {
+    const many = {}; for (let i = 0; i < 9; i++) many['g' + i] = good();
+    selfAssert(c30(many).length === 1, 'C30: 9 gate entries → one finding for the record');
+  }
+  {
+    const f = c30({ constructor: good(), prototype: good(), '': good() });
+    selfAssert(f.length === 3, 'C30: reserved or empty gate names → fail, one finding per entry');
+  }
+  {
+    const f = c30(withG(g => { g.actor = 'SECRET-VALUE'.repeat(10); }));
+    selfAssert(f.length === 1 && f[0].level === 'fail' && !/SECRET-VALUE/.test(f[0].message), 'C30: level is fail and the value is never echoed');
+  }
+  {
+    const f = c30({ ['a\tb' + 'n'.repeat(60)]: null });
+    selfAssert(f.length === 1 && f[0].message.includes('"a?b' + 'n'.repeat(37) + '"'), 'C30: gate name shown cut to 40 characters with ? for unusual characters');
+  }
 }
 
 // shr.1: optional infra/migration track fields — present or absent, no C-check fires

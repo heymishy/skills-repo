@@ -28,4 +28,4 @@ Abbreviations: AC (acceptance criterion), CRLF (carriage return and line feed li
 
 ## Green run
 
-(filled in after the build)
+New file: 78 passed, 0 failed (1.5 s). The script alone on the real state: 167 self-tests passed, 0 fail, exit 0 (943 stories in this checkout). Run alone, unchanged, all pass: check-gac-s17a-record-checks (43, 3.9 s), check-gac-s1-check-list (56), check-gasb-s1-gate-advance-stage (88), check-bfl-s2-real-ci-failures (9), check-shr1-schema-harness (11), check-b3-boolean-coercion (21), check-wfe-s1-complete-feature-entries (7), check-tst-s1-baseline-triage (19), scripts/check-gate-list.js OK. check-pcr-s1-test-runner failed once on its own per-file timing average (953.6 ms against a 749.8 ms limit, a wall-clock measure under load, 38 s) and passed on the rerun (14 checks, 30 s).
