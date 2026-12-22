@@ -462,6 +462,153 @@ test('N2 hygiene: no network, nothing in the web process, sampled from the corpu
   assert.strictEqual(networkAttempts, 0);
 });
 
+// ---- reviewer additions (R1 to R10): behaviours that a mutation run showed no test pinned ----
+const runOf = (root, it) => runLines(root).find((r) => runKey(r) === [it.runRef.skill, it.runRef.caseId, it.runRef.trial, it.runRef.model].join('|'));
+
+test('R1 a refused hash shows nothing of the output, the verdict or the scores, and asks nothing', async () => {
+  const root = makeRoot();
+  await draw(root);
+  const s = sampleOf(root);
+  fs.writeFileSync(path.join(root, runOf(root, s.items[0]).outputFile), 'CHANGED TEXT MARKER');
+  const io = await run(root, ['label', '--sample', s.sampleId, '--labeller', 'Ada L.'], ['pass', 'pass']);
+  assert.notStrictEqual(io.code, 0);
+  assert.strictEqual(io.asks.length, 0, 'no prompt after a refusal');
+  assert.ok(!/0\.5\d*|judgePass|scores|verdict|\btrue\b|\bfalse\b/i.test(io.all()), io.all());
+  assert.ok(!io.all().includes('output of'), 'no output text is shown');
+});
+
+test('R2 the output path guard (parent folders, absolute paths, a sibling folder with the same prefix)', async () => {
+  const root = makeRoot();
+  const verify = need(labels, 'verifyOutput');
+  const sibling = root + '-evil';
+  fs.mkdirSync(sibling, { recursive: true });
+  fs.writeFileSync(path.join(sibling, 'f.md'), 'SECRET');
+  fs.writeFileSync(path.join(root, '..', 'gac-s9b-outside.md'), 'SECRET');
+  const outside = path.join(root, '..', 'gac-s9b-outside.md');
+  const cases = ['../gac-s9b-outside.md', path.resolve(outside), '../' + path.basename(sibling) + '/f.md', 'workspace/../../gac-s9b-outside.md'];
+  cases.forEach((p) => {
+    const r = verify(root, { outputFile: p, outputHash: sha('SECRET') });
+    assert.strictEqual(r.ok, false, 'refused: ' + p);
+    assert.ok(!JSON.stringify(r).includes('SECRET'));
+  });
+  // a path that leads outside is never eligible for a sample either
+  const bad = makeRoot({ skills: 5, runsPer: 6, extra: (r, lines) => { lines[0].outputFile = '../gac-s9b-outside.md'; lines[0].outputHash = sha('SECRET'); } });
+  const io = await draw(bad);
+  assert.notStrictEqual(io.code, 0);
+  assert.ok(/only 29 judged runs/.test(io.all()), io.all());
+  fs.unlinkSync(outside);
+  fs.rmSync(sibling, { recursive: true, force: true });
+});
+
+test('R3 labeller names: slash, line break and inner control characters are refused', () => {
+  const check = need(labels, 'validateLabeller');
+  ['a/b', 'a\nb', 'a\rb', 'a\tb', 'a\u0000b', 'a\u0008b', 'a\u0007b', 'a\\b'].forEach((n) => assert.ok(!check(n).ok, 'refused: ' + JSON.stringify(n)));
+  assert.strictEqual(check('  Ada  ').name, 'Ada');
+});
+
+test('R4 the sample covers every skill in turn and uses exactly the eligible runs at the limits', async () => {
+  const root = makeRoot({ skills: 8, runsPer: 5 });
+  const s = need(labels, 'buildSample')({ root, refreshId: R, seed: 1 });
+  const per = new Map();
+  s.items.forEach((i) => per.set(i.skill, (per.get(i.skill) || 0) + 1));
+  assert.strictEqual(per.size, 8, 'every skill is drawn from');
+  per.forEach((n, k) => assert.ok(n >= 3 && n <= 4, k + ' has ' + n));
+  // exactly 30 judged runs over exactly 5 skills is enough; runs of other refreshes and non-corpus runs add nothing
+  const edge = makeRoot({
+    skills: 5, runsPer: 6,
+    extra: (r, lines) => {
+      for (let i = 0; i < 4; i += 1) lines.push(Object.assign({}, lines[i], { refreshId: 'refresh-other', caseId: 'o' + i }));
+      for (let i = 0; i < 4; i += 1) lines.push(Object.assign({}, lines[i], { caseFile: 'tests/fixtures/x.md', caseId: 'n' + i }));
+    }
+  });
+  const io = await draw(edge);
+  assert.strictEqual(io.code, 0, io.all());
+  const items = sampleOf(edge).items;
+  assert.strictEqual(items.length, 30);
+  items.forEach((i) => { assert.strictEqual(i.runRef.refreshId, R); assert.ok(!/^[on]\d$/.test(i.caseId), 'drew ' + i.caseId); });
+});
+
+test('R5 addLabel itself refuses a second label and a changed output, and appends nothing', async () => {
+  const root = makeRoot();
+  await draw(root);
+  const s = sampleOf(root);
+  const add = need(labels, 'addLabel');
+  assert.ok(add({ root, sampleId: s.sampleId, item: 1, label: 'pass', labeller: 'Ada L.' }).ok);
+  const text = labelText(root);
+  assert.strictEqual(add({ root, sampleId: s.sampleId, item: 1, label: 'fail', labeller: 'Ada L.' }).ok, false);
+  fs.writeFileSync(path.join(root, runOf(root, s.items[1]).outputFile), 'changed');
+  assert.strictEqual(add({ root, sampleId: s.sampleId, item: 2, label: 'pass', labeller: 'Ada L.' }).ok, false);
+  assert.strictEqual(labelText(root), text);
+});
+
+test('R6 the file check names a CR, a repeated label, a bad labeller name and a wrong ratio', async () => {
+  const good = makeRoot();
+  await draw(good);
+  await labelAll(good, 24);
+  await run(good, ['agreement', '--sample', SAMPLE_ID]);
+  const text = labelText(good);
+  const check = need(labels, 'checkLabelsFile');
+  const lines = text.split('\n').filter(Boolean);
+  assert.ok(check(text.replace(/\n/g, '\r\n')).some((m) => /LF/.test(m)));
+  const dup = lines.slice(0, 32).concat([lines[1]]).join('\n') + '\n';
+  assert.ok(check(dup).some((m) => /line 33 .*labelled twice/.test(m)), JSON.stringify(check(dup)));
+  const badName = lines.slice(); badName[1] = badName[1].replace('Ada L.', 'a;rm');
+  assert.ok(check(badName.join('\n') + '\n').some((m) => /line 2 .*labeller/.test(m)));
+  const ratio = lines.slice(); ratio[31] = ratio[31].replace('"agreement":0.8', '"agreement":0.5');
+  assert.ok(ratio[31] !== lines[31]);
+  assert.ok(check(ratio.join('\n') + '\n').some((m) => /line 32 .*agreed divided/.test(m)), JSON.stringify(check(ratio.join('\n') + '\n')));
+});
+
+test('R7 the check script compares earlier lines with the base ref in git', async () => {
+  const root = makeRoot();
+  await draw(root);
+  await labelAll(root, 24);
+  const git = (...a) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'core.autocrlf=false'].concat(a), { cwd: root, encoding: 'utf8' });
+  assert.strictEqual(git('init', '-q').status, 0);
+  git('add', '-A'); assert.strictEqual(git('commit', '-q', '-m', 'base').status, 0);
+  assert.strictEqual(checkScript(root, 'HEAD').status, 0, 'unchanged is accepted');
+  const lines = labelText(root).split('\n').filter(Boolean);
+  lines[1] = lines[1].includes('"label":"pass"') ? lines[1].replace('"label":"pass"', '"label":"fail"') : lines[1].replace('"label":"fail"', '"label":"pass"');
+  write(root, LABELS, lines.join('\n') + '\n');
+  const r = checkScript(root, 'HEAD');
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.ok(/line 2/.test(r.stderr), r.stderr);
+});
+
+test('R8 agreement is saved once, and an unknown sample error text has no control characters', async () => {
+  const root = makeRoot();
+  await draw(root);
+  await labelAll(root, 24);
+  assert.strictEqual((await run(root, ['agreement', '--sample', SAMPLE_ID])).code, 0);
+  const text = labelText(root);
+  const again = await run(root, ['agreement', '--sample', SAMPLE_ID]);
+  assert.notStrictEqual(again.code, 0);
+  assert.strictEqual(labelText(root), text);
+  const io = await run(root, ['label', '--sample', 'x\u001b[2Jy', '--labeller', 'Ada L.'], ['pass']);
+  assert.notStrictEqual(io.code, 0);
+  assert.ok(!/[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/.test(io.all()), JSON.stringify(io.all()));
+});
+
+test('R9 the labeller name is saved trimmed and the answer is read without case or spaces', async () => {
+  const root = makeRoot();
+  await draw(root);
+  const s = sampleOf(root);
+  await run(root, ['label', '--sample', s.sampleId, '--labeller', '  Ada L.  '], [' PASS ', 'Fail', null]);
+  const ls = ofKind(root, 'label');
+  assert.deepStrictEqual(ls.map((l) => l.label), ['pass', 'fail']);
+  assert.deepStrictEqual(ls.map((l) => l.labeller), ['Ada L.', 'Ada L.']);
+  assert.deepStrictEqual(check_ok(root), []);
+});
+function check_ok(root) { return need(labels, 'checkLabelsFile')(labelText(root)); }
+
+test('R10 a labels file that does not end in a line feed is not appended to', async () => {
+  const root = makeRoot();
+  write(root, LABELS, '{"kind":"sample"');
+  const io = await draw(root);
+  assert.notStrictEqual(io.code, 0);
+  assert.strictEqual(labelText(root), '{"kind":"sample"');
+});
+
 (async () => {
   let passed = 0; let failed = 0;
   for (const t of tests) {
