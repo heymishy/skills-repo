@@ -36,7 +36,7 @@
       "slug": "2026-06-22-skills-infra-migration-tracks",
       "name": "Skills Infrastructure and Schema-Migration Pipeline Tracks",
       "track": "library",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-10-18T08:11:49.202Z",
       "discoveryArtefact": "artefacts/2026-06-22-skills-infra-migration-tracks/discovery.md",
@@ -586,7 +586,7 @@
     {
       "slug": "2026-06-15-ideate-web-ux-inc2",
       "name": "/ideate Web UX — Increment 2 (Conditions Sidebar)",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "track": "standard",
       "regulated": false,
@@ -1129,7 +1129,7 @@
         }
       ],
       "track": "standard",
-      "stage": "released",
+      "stage": "definition-of-done",
       "health": "green",
       "benefitMetricArtefact": "artefacts/2026-05-05-web-ui-dynamic-skill-questions/benefit-metric.md",
       "epics": [
@@ -1145,7 +1145,7 @@
       "slug": "2026-05-06-web-ui-guided-outer-loop",
       "name": "Web UI Guided Outer Loop Journey",
       "track": "standard",
-      "stage": "released",
+      "stage": "definition-of-done",
       "health": "green",
       "releaseReady": true,
       "dodArtefact": "artefacts/2026-05-06-web-ui-guided-outer-loop/dod/ougl-dod.md",
@@ -1444,7 +1444,7 @@
       "slug": "2026-05-07-web-ui-outer-loop-extensions",
       "name": "Web UI Outer Loop Extensions",
       "track": "short",
-      "stage": "released",
+      "stage": "definition-of-done",
       "health": "green",
       "releaseReady": false,
       "regulated": false,
@@ -2080,7 +2080,7 @@
     {
       "slug": "2026-05-18-skill-robustness-improvements",
       "name": "Skill Robustness Improvements (Consumer-Reported)",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "health": "green",
       "track": "short",
       "regulated": false,
@@ -2377,7 +2377,7 @@
       "slug": "2026-05-27-cli-advance-boolean-coercion",
       "name": "Fix cli-advance boolean coercion defect",
       "track": "short",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -2698,7 +2698,7 @@
       "slug": "2026-06-17-kanban-feature-detail-cx",
       "name": "Truncated Kanban card titles, artefact-count indicator, and design-system-styled feature/artefact detail pages",
       "track": "short",
-      "stage": "released",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -2844,7 +2844,7 @@
       "slug": "2026-06-28-definition-canvas",
       "name": "Definition Story Map — Interactive Canvas",
       "track": "standard",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-10-18T08:11:49.202Z",
       "regulated": false,
@@ -3711,7 +3711,7 @@
       "slug": "2026-07-03-skills-session-resume",
       "name": "Skills Session Resume: Redis Restore on Cache Miss",
       "track": "short",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-07-03T07:11:51.075Z",
       "stories": [
@@ -4043,7 +4043,7 @@
           "assessedAt": "2026-07-03"
         }
       ],
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "stories": [],
       "traceStatus": "passed"
     },
@@ -4051,7 +4051,7 @@
       "slug": "2026-07-05-product-stds-hierarchy",
       "name": "Product Hierarchy, Standards and Patterns Library",
       "track": "standard",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "discoveryStatus": "approved",
       "health": "green",
       "updatedAt": "2026-10-18T08:11:49.202Z",
@@ -6254,7 +6254,7 @@
       "slug": "2026-07-13-epic-learnings-capture",
       "name": "Capture delivery-pattern learnings from the beta-readiness-infra and team-identity-roles epics",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -7120,7 +7120,7 @@
       "slug": "2026-07-19-new-feature-redirect-fix",
       "name": "Fix \"New feature\" redirecting to the sign-in page for logged-in users",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -7160,7 +7160,7 @@
       "slug": "2026-07-19-product-repo-connect-ux",
       "name": "Give every product a UI path to connect or create a GitHub repo",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -7200,7 +7200,7 @@
       "slug": "2026-07-19-kanban-consolidation",
       "name": "Consolidate kanban rendering into one shared pattern; retire /features, /actions, /status",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -8531,7 +8531,7 @@
       "slug": "2026-07-22-taxonomy-module-classification",
       "name": "Persist a feature-to-module join so any product's real synced features can be classified and rendered by module",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-07-22T07:29:00.722Z",
       "nfrProfileArtefact": "artefacts/2026-07-22-taxonomy-module-classification/nfr-profile.md",
@@ -8639,7 +8639,7 @@
       "slug": "2026-07-22-product-view-consolidation",
       "name": "Consolidate the product view features section into one, with By Module/By Phase/All tabs and filtering",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-07-22T08:39:36.155Z",
       "guardrails": [],
@@ -8693,7 +8693,7 @@
       "slug": "2026-07-22-session-redis-fallback",
       "name": "Session middleware falls back to Redis on an in-memory cache miss",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-07-22T10:11:21.980Z",
       "guardrails": [],
@@ -8752,7 +8752,7 @@
       "slug": "2026-07-22-journey-registration-fix",
       "name": "Register product-feature journeys in the shared in-memory journey store",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-07-22T18:10:13.582Z",
       "guardrails": [],
@@ -8859,7 +8859,7 @@
       "slug": "2026-07-23-skill-session-full-restore",
       "name": "Full skill-session state restore from Redis (allowlist to denylist)",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-07-22T18:22:15.653Z",
       "guardrails": [],
@@ -9788,7 +9788,7 @@
       "slug": "2026-07-23-streaming-route-mock-gateway-wiring",
       "name": "Wire {stage, scenarioName} into handlePostTurnStreamHtml so MOCK_LLM_GATEWAY actually activates for the real chat UI streaming turn endpoint",
       "track": "short",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -9903,7 +9903,7 @@
       "slug": "2026-07-23-ideate-canvas-resume-hydration-fix",
       "name": "Hydrate the ideate canvas from restored session.canvasBlocks on page load/session-resume",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -10132,7 +10132,7 @@
       "slug": "2026-07-24-interactive-kanban-boards",
       "name": "Interactive, Trello-style kanban boards (product/org/tenant) with drag-and-drop stage advance, prioritisation, WIP limits, and item detail",
       "track": "standard",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "regulated": false,
       "complianceProfile": "standard",
@@ -10412,7 +10412,7 @@
       "slug": "2026-07-24-admin-credits-page-styling",
       "name": "Style the admin credits page with the shared design system shell",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -10451,7 +10451,7 @@
       "slug": "2026-07-24-admin-mock-gateway-toggle",
       "name": "Let an admin toggle the mock LLM gateway on/off from an in-app admin page",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -10489,7 +10489,7 @@
       "slug": "2026-07-24-product-new-feature-idea-choice",
       "name": "Offer the formed-idea/rough-idea choice when creating a new feature from a product's page",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -10527,7 +10527,7 @@
       "slug": "2026-07-24-definition-stories-default-all",
       "name": "Default to all stories from /definition when starting the per-story review sequence",
       "track": "short",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -10565,7 +10565,7 @@
       "slug": "2026-07-24-feature-row-session-resume-link",
       "name": "Make feature rows in a product's view clickable, linking through to persisted conversation/artefacts",
       "track": "short",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -10602,7 +10602,7 @@
     {
       "slug": "2026-07-24-kanban-card-resume-session",
       "name": "Clicking a kanban card resumes the live session, not a static summary",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10639,7 +10639,7 @@
     {
       "slug": "2026-07-25-stripe-price-id-validation",
       "name": "Reject a non-price-shaped Stripe price ID config with a clear log",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10712,7 +10712,7 @@
     {
       "slug": "2026-07-25-staging-safe-test-endpoints",
       "name": "Staging-safe gate for the 4 test-support endpoints the mocked smoke suite needs",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10750,7 +10750,7 @@
     {
       "slug": "2026-07-25-deploy-safety-net",
       "name": "A single deploy-to-staging entry point that cannot silently use the wrong Fly config",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10788,7 +10788,7 @@
     {
       "slug": "2026-07-25-free-tier-credit-grant",
       "name": "Grant every brand-new tenant a free-tier credit balance at signup",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10827,7 +10827,7 @@
     {
       "slug": "2026-07-25-advance-cli-visibility",
       "name": "bin/skills advance fails loudly on unknown story id",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10865,7 +10865,7 @@
     {
       "slug": "2026-07-25-pipeline-state-schema-validation",
       "name": "Local pipeline-state schema validation helper (C10-C14)",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10904,7 +10904,7 @@
     {
       "slug": "2026-07-25-realllm-counter-isolation",
       "name": "Staging smoke-test job worker isolation for the real-LLM-call counter",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10943,7 +10943,7 @@
     {
       "slug": "2026-07-25-named-identity-stub",
       "name": "Staging-safe named-identity stub for bri-s3.3/bri-s3.6",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -10982,7 +10982,7 @@
     {
       "slug": "2026-07-25-billing-journey-staging-safe",
       "name": "bri-s3.5 billing journey staging-safe fixes (session seeding + webhook signature stub)",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "reviewStatus": "not-required",
       "highFindings": 0,
@@ -11772,7 +11772,7 @@
       "slug": "2026-07-26-function-level-audit",
       "name": "Function-level audit: dead code and duplicate implementations beyond storage",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -11924,7 +11924,7 @@
       "slug": "2026-07-27-journey-stage-view-routing",
       "name": "Wire the completed-stage view route into server.js's router (short-track bug fix)",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -11958,7 +11958,7 @@
     {
       "slug": "2026-07-28-durable-session-history",
       "name": "Durable Session History for Completed Pipeline Stages",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "track": "standard",
       "regulated": false,
@@ -12679,7 +12679,7 @@
     {
       "slug": "2026-07-30-staging-smoke-test-regressions",
       "name": "Fix the E2E test gaps blocking every staging-deploy smoke test since at least 2026-07-28",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12701,7 +12701,7 @@
     {
       "slug": "2026-07-30-real-llm-call-leak-diagnostics",
       "name": "Temporary diagnostic logging to identify the real-LLM-call leak documented but unsolved in rlcc-s1",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12729,7 +12729,7 @@
     {
       "slug": "2026-07-30-product-draft-mock-gateway-bypass",
       "name": "Fix generateProductDraft bypassing the mock LLM gateway on staging -- root cause of the real-LLM-call leak found via rlld-s1's diagnostic logging",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12757,7 +12757,7 @@
     {
       "slug": "2026-07-30-bri-s34-rate-limit-bypass",
       "name": "Fix bri-s3.4's own rate-limit bypass gap -- same class of fix as ssr-s1",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12785,7 +12785,7 @@
     {
       "slug": "2026-07-30-seedtestsession-and-withauth-staging",
       "name": "Fix seedTestSession's dead staging bypass and withAuth's staging-incompatible tests",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12842,7 +12842,7 @@
     {
       "slug": "2026-07-30-billing-tenant-id-isolation",
       "name": "Give bri-s3.5's billing E2E tenants unique per-run IDs to prevent cross-run plan-state pollution",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12871,7 +12871,7 @@
     {
       "slug": "2026-07-30-tenant-plan-write-diagnostics",
       "name": "Add temporary diagnostic logging to identify why bri-s3.5's paid-plan writes aren't taking effect",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12900,7 +12900,7 @@
     {
       "slug": "2026-07-30-stripe-event-idempotency-collision",
       "name": "Give bri-s3.5's webhook event IDs unique per-run values so the AC5 idempotency guard doesn't silently skip processing",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12929,7 +12929,7 @@
     {
       "slug": "2026-07-30-billing-cookie-domain-mismatch",
       "name": "Fix bri-s3.5 AC2's browser session cookie so it actually attaches to real staging requests",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12958,7 +12958,7 @@
     {
       "slug": "2026-07-30-posthog-flag-graceful-degradation",
       "name": "Degrade gracefully when the PostHog flags adapter is unwired, instead of 500ing every gated page",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -12987,7 +12987,7 @@
     {
       "slug": "2026-07-30-product-feature-cap-bypass",
       "name": "Close the usage-cap bypass in the add-feature-from-within-a-product flow",
-      "stage": "discovery",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -13324,7 +13324,7 @@
     {
       "slug": "2026-08-06-durable-artefact-storage",
       "name": "Durable Artefact Storage for SaaS-Hosted Journeys",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [],
       "metrics": [
@@ -13484,7 +13484,7 @@
     {
       "slug": "2026-08-06-tenant-plan-admin-control",
       "name": "Give admins a real control to lift a tenant's journey cap, separate from credits",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -13524,7 +13524,7 @@
     {
       "slug": "2026-08-06-nav-products-wiring-expansion",
       "name": "Show the Products sidebar during skill chat sessions",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -13564,7 +13564,7 @@
     {
       "slug": "2026-08-07-export-multi-story-selection",
       "name": "Let a --from-saas export request specify which DoR-approved story to fetch",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -13604,7 +13604,7 @@
     {
       "slug": "2026-08-07-skill-categorization-reconciliation",
       "name": "Unify skill-categorization into one source of truth and close the --with-outer-loop NFR gap",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -14021,7 +14021,7 @@
     {
       "slug": "2026-08-07-artefact-not-found-vs-fetch-failed",
       "name": "das-s1's git-fallback conflates ArtefactNotFoundError (expected, brand-new feature) with ArtefactFetchError (a real failure), showing a scary message when an artefact simply doesn't exist yet",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -14067,7 +14067,7 @@
     {
       "slug": "2026-08-07-delete-journey-session-turns-fk",
       "name": "deleteJourney fails with a foreign key violation when a journey has session_turns rows",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -14113,7 +14113,7 @@
     {
       "slug": "2026-08-08-kanban-board-unstyled-shell-fix",
       "name": "Kanban board renders unstyled in production -- renderKanban() output never wrapped in the shared shell that defines its design-token CSS custom properties",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -15597,7 +15597,7 @@
     {
       "slug": "2026-08-10-standards-management-ui-gap",
       "name": "Standards management has a fully-built backend but no way to reach it by clicking anything",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -15641,7 +15641,7 @@
     {
       "slug": "2026-08-10-bulk-module-assignment-ui-gap",
       "name": "Bulk-assign-to-module has a working, tested backend but no UI trigger anywhere",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -15726,7 +15726,7 @@
     {
       "slug": "2026-08-10-mock-diagram-showcase-fixtures",
       "name": "Add a richer mock-gateway scenario covering every diagram type a skill session can legitimately emit",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -15770,7 +15770,7 @@
     {
       "slug": "2026-08-10-ideate-success-lens-cycling",
       "name": "Make the default mock-gateway /ideate scenario actually cycle through lenses, assumptions, conditions, and completion",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -15925,7 +15925,7 @@
     {
       "slug": "2026-08-10-resume-history-trailing-turn-fix",
       "name": "A completed stage resumed history silently drops its final assistant message when nothing followed it",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -15969,7 +15969,7 @@
     {
       "slug": "2026-08-10-org-kanban-filter-ui-gap",
       "name": "Org kanban has a working, tested product filter on the backend but no UI control to trigger it",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -16013,7 +16013,7 @@
     {
       "slug": "2026-08-10-mock-gateway-turn-index-cycling",
       "name": "The mock LLM gateway returns the identical response on every turn, blocking multi-turn skill progression in mock mode",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -16057,7 +16057,7 @@
     {
       "slug": "2026-08-10-journey-page-nav-products-gap",
       "name": "Resuming a stage history and viewing a completed journey both strand the operator with no way back to the dashboard",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -16142,7 +16142,7 @@
     {
       "slug": "2026-08-11-standards-tab-nav-and-breadcrumb-fix",
       "name": "Fix the Standards tab missing sidebar nav and duplicate breadcrumb",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "updatedAt": "2026-08-11T08:42:00.178Z",
@@ -18007,7 +18007,7 @@
       "slug": "2026-08-16-team-management-shared-shell-migration",
       "name": "Migrate team-management admin pages onto the shared HTML shell",
       "track": "short",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "epics": [],
       "stories": [
@@ -18084,7 +18084,7 @@
     {
       "slug": "2026-08-16-billing-portal-error-handling",
       "name": "Add error handling and a missing-customer guard to the Stripe Billing Portal redirect",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -18151,7 +18151,7 @@
     {
       "slug": "2026-08-16-button-contrast-fix",
       "name": "Fix dark-mode (and light-mode) button contrast bug on the Products page",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -18209,7 +18209,7 @@
     {
       "slug": "2026-08-16-billing-settings-error-banner",
       "name": "Show a visible error banner on Settings when a billing-portal redirect carries an error",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -18903,7 +18903,7 @@
     {
       "slug": "2026-08-22-platform-init-stale-source-dirs",
       "name": "Point platform-init.js at the real skills/ and templates/ source directories (found during 33-failures cleanup)",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -18987,7 +18987,7 @@
     {
       "slug": "2026-08-24-e2e-verification-coverage-gap",
       "name": "Close the E2E verification blind spot in /verify-completion and /branch-complete",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -19023,7 +19023,7 @@
     {
       "slug": "2026-08-24-pipeline-state-merge-safety",
       "name": "Close the silent tasks[] data-loss gap in pipeline-state.json checkpoint writes",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -19160,7 +19160,7 @@
     {
       "slug": "2026-08-27-revise-earlier-stage",
       "name": "Revise an Earlier Stage Mid-Journey",
-      "stage": "released",
+      "stage": "definition-of-done",
       "health": "green",
       "track": "standard",
       "regulated": false,
@@ -19840,7 +19840,7 @@
       "slug": "2026-08-31-web-ui-navigation-legibility",
       "name": "Web UI Navigation and Context Legibility",
       "track": "standard",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "discoveryStatus": "clarified",
       "health": "green",
       "updatedAt": "2026-10-18T07:37:17.601Z",
@@ -21001,7 +21001,7 @@
     {
       "slug": "2026-09-01-artefact-commit-durability-gap",
       "name": "Completed Stages Can Silently Lack Durable Git Backing",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "discoveryStatus": "approved",
       "health": "green",
       "updatedAt": "2026-10-18T07:37:17.601Z",
@@ -21120,7 +21120,7 @@
     {
       "slug": "2026-09-02-product-dashboard-triage",
       "name": "Product Dashboard Becomes Unreadable at Real-World Scale",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "discoveryStatus": "approved",
       "health": "green",
       "updatedAt": "2026-10-18T07:37:17.601Z",
@@ -21761,7 +21761,7 @@
       "id": "2026-09-04-feature-artefact-lookup-epic-nested-fix",
       "name": "Resolve the real feature slug before artefact lookup, for every epic-nested story shape",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-03T18:52:24.671Z",
       "stories": [
@@ -21811,7 +21811,7 @@
       "id": "2026-09-04-product-page-epic-grouping-and-feature-label",
       "name": "Grouped item rows show the parent feature name instead of repeating the epic group header, and epic-grouped view becomes the default when a product has more than one epic",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-03T20:55:10.452Z",
       "stories": [
@@ -21963,7 +21963,7 @@
       "id": "2026-09-04-feature-artefact-page-story-grouping",
       "name": "The feature artefact page groups files by story within one page per feature, instead of one flat list per story slug",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-04T02:00:27.822Z",
       "stories": [
@@ -22019,7 +22019,7 @@
       "id": "2026-09-04-dockerignore-artefacts-and-github-exclusion-fix",
       "name": "Production Docker image includes artefacts/ and .github/pipeline-state.json, so local-disk-based artefact features actually work",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-04T05:25:28.612Z",
       "stories": [
@@ -22075,7 +22075,7 @@
       "id": "2026-09-04-staging-deploy-skip-bookkeeping-pushes",
       "name": "Staging deploy workflow skips bookkeeping-only pushes to master",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-04T06:49:50.249Z",
       "stories": [
@@ -22129,7 +22129,7 @@
       "id": "2026-09-04-staging-cold-start-correctness-gap",
       "name": "purge-e2e-tenants tolerates Neon cold-start and gets a scheduled backstop",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-04T08:25:18.317Z",
       "stories": [
@@ -22177,7 +22177,7 @@
       "id": "2026-09-04-ci-pipeline-install-cache-optimization",
       "name": "CI jobs skip unneeded Playwright browser downloads and cache the browsers they do need",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-04T08:11:43.880Z",
       "stories": [
@@ -22225,7 +22225,7 @@
       "id": "2026-09-04-npm-ci-timing-diagnostic-visibility",
       "name": "Stream npm lifecycle-script output in the two slow staging-deploy.yml jobs",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-04T09:47:41.137Z",
       "stories": [
@@ -22273,7 +22273,7 @@
       "id": "2026-09-05-docker-artefacts-copy-fix",
       "name": "Dockerfile production stage actually copies artefacts/ and .github/ into the image",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-04T19:39:28.122Z",
       "stories": [
@@ -22322,7 +22322,7 @@
       "id": "2026-09-05-promote-to-prod-version-stamp",
       "name": "promote-to-prod writes the real version stamp before deploying",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-09-04T20:31:03.574Z",
       "stories": [
@@ -22419,7 +22419,7 @@
     {
       "slug": "2026-09-05-feature-page-ux-redesign",
       "name": "Feature-detail page UX redesign -- eliminate the .sw-card/plain-details style seam and review the nav path to reach it",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [],
       "metrics": [
@@ -22779,7 +22779,7 @@
     {
       "slug": "2026-09-06-canonical-artefact-trace",
       "name": "Canonical Artefact Trace",
-      "stage": "branch-setup",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [],
       "metrics": [
@@ -23672,7 +23672,7 @@
       "slug": "2026-09-08-session-origin-badge",
       "name": "Session-Origin Badge",
       "track": "standard",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "discoveryStatus": "approved",
       "health": "green",
       "updatedAt": "2026-10-18T07:37:17.601Z",
@@ -24430,7 +24430,7 @@
       "slug": "2026-09-10-journey-autofocus-scroll-trap",
       "name": "Journey page's unconditional autofocus on the new-feature input auto-scrolls past the entire feature list on every load",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -24488,7 +24488,7 @@
       "slug": "2026-09-11-journey-gate-live-completion-sticky-gap",
       "name": "The journey-gate Continue to next stage control is not sticky when it appears via a live turn completion",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -24526,7 +24526,7 @@
       "slug": "2026-09-11-agency-self-activation",
       "name": "A standalone organisation admin can self-activate it as an Agency",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -24564,7 +24564,7 @@
       "slug": "2026-09-11-agency-grant-comment-wiring",
       "name": "Wire the already-built shared-access grant and client-agency comment routes into live URLs",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -24601,7 +24601,7 @@
     {
       "slug": "2026-09-12-nonstream-turn-persist-gap",
       "name": "Add the missing session_turns write to the non-streaming turn handler (found during dsh-s3 web-UI cohesion review)",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -24633,7 +24633,7 @@
     {
       "slug": "2026-09-12-res-s2-audit-log-fields",
       "name": "Add journeyId and timestamp fields to the artefact-save/materiality-check audit log events",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -24667,7 +24667,7 @@
     {
       "slug": "2026-09-13-dod-live-verification-gate",
       "name": "Require verification-strength tagging and a live UI-evidence gate at /verify-completion and /definition-of-done",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -25851,7 +25851,7 @@
     {
       "slug": "2026-09-23-pod-manager-nav-fix",
       "name": "Add Pod Manager to the sidebar nav",
-      "stage": "branch-complete",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "updatedAt": "2026-09-22T20:56:02.725Z",
@@ -27122,7 +27122,7 @@
       "id": "2026-10-04-signals-panel-triage-ux",
       "discoveryStatus": "complete",
       "artefact": "artefacts/2026-10-04-signals-panel-triage-ux/discovery.md",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "name": "Signals Panel Triage UX",
       "track": "standard",
       "health": "green",
@@ -27511,7 +27511,7 @@
     {
       "slug": "2026-10-10-infinite-canvas",
       "name": "Infinite Canvas -- Reusable Free-Form Spatial Canvas Primitive",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -27775,7 +27775,7 @@
     {
       "slug": "2026-10-11-journey-cx-redesign",
       "name": "Journey CX/UX redesign — journey map + placeholder-feature trigger",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -28251,7 +28251,7 @@
     {
       "slug": "2026-10-07-feature-playback-demo-with-video-and-or-screens-",
       "name": "Feature Playback Demo Package",
-      "stage": "released",
+      "stage": "definition-of-done",
       "health": "green",
       "discoveryStatus": "approved",
       "artefact": "artefacts/2026-10-07-feature-playback-demo-with-video-and-or-screens-/discovery.md",
@@ -29082,7 +29082,7 @@
     {
       "slug": "2026-10-19-real-playback-capture-automation",
       "name": "Real Playback Capture Automation",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-10-19T07:55:36.490Z",
       "epics": [
@@ -30973,7 +30973,7 @@
       "slug": "2026-10-29-test-suite-infra-refactor",
       "name": "Test Suite Infrastructure Refactor",
       "track": "standard",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "health": "green",
       "regulated": false,
       "complianceProfile": "standard",
@@ -31998,7 +31998,7 @@
     {
       "slug": "2026-11-04-inner-loop-cycle-efficiency",
       "name": "Inner Loop Cycle Efficiency",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "updatedAt": "2026-11-08T00:37:26.480Z",
       "discoveryStatus": "approved",
@@ -36391,7 +36391,7 @@
       "slug": "2026-11-12-ddft-seed-records-fix",
       "name": "Persist the two seeded deferred-item records that ddft-s1 promised but never shipped",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -36426,7 +36426,7 @@
       "slug": "2026-11-12-itar-wiring-fix",
       "name": "Wire triage drafting to incident creation, so a created incident gets a triage summary",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -36461,7 +36461,7 @@
       "slug": "2026-11-15-coha-scrubber-filename-fix",
       "name": "Keep a placeholder filename on every scrubbed stack frame so PostHog accepts the error events",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -36651,7 +36651,7 @@
       "slug": "2026-11-15-tenant-admin-bootstrap-fix",
       "name": "Make the tenant-admin bootstrap statement valid on a real Postgres so a new tenant first user can be granted admin",
       "track": "short",
-      "stage": "definition",
+      "stage": "definition-of-done",
       "health": "green",
       "stories": [
         {
@@ -40831,7 +40831,7 @@
       "id": "2026-12-17-design-token-check-fix",
       "name": "The design colour check judges only what a change adds",
       "track": "short",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "guardrails": [],
@@ -40866,7 +40866,7 @@
       "id": "2026-12-17-inner-loop-enforcement",
       "name": "The inner loop is checked at branch complete",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "guardrails": [],
@@ -40902,7 +40902,7 @@
       "id": "2026-12-17-remove-comment-sign-off",
       "name": "Remove the unused comment sign-off route",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "guardrails": [],
@@ -40938,7 +40938,7 @@
       "id": "2026-12-17-remove-jira-sign-off",
       "name": "Remove the unused Jira sign-off route",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "guardrails": [],
@@ -40974,7 +40974,7 @@
       "id": "2026-12-18-workflow-input-hardening",
       "name": "Workflow input hardening",
       "track": "short",
-      "stage": "definition-of-ready",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "guardrails": [],
@@ -41011,7 +41011,7 @@
       "id": "2026-12-21-gate-advance-stage-bug",
       "name": "Every gate advance sets the stage",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "guardrails": [],
@@ -41050,7 +41050,7 @@
       "id": "2026-12-21-slow-test-speedup",
       "name": "The command line threshold test file runs inside the suite time limit",
       "track": "short",
-      "stage": "test-plan",
+      "stage": "definition-of-done",
       "health": "green",
       "metrics": [],
       "guardrails": [],
