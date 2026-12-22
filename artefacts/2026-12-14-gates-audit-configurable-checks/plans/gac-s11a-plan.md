@@ -24,5 +24,11 @@ Recorded before any source file was changed (see the section at the end).
 
 Run on the unchanged source (before any source file was touched), 2026-12-22:
 
-- `tests/check-gac-s11a-rule-check.js`: 3 passed, 61 failed (64 tests: T1 to T51, U1 to U3, N1, N2, W1, H1 to H7). The 3 that pass are controls that must stay true (H3, H5, H6). Every other test fails because the new modules, routes and the matrix entry do not exist.
+- `tests/check-gac-s11a-rule-check.js`: 3 passed, 61 failed (64 tests: T1 to T51, U1 to U3, N1, N2, W1, H1 to H7). The 3 that passed were hygiene controls that must stay true (they assert files stay unedited or the check list passes). Every other test fails because the new modules, routes and the matrix entry do not exist.
 - `tests/e2e/gac-s11a-rule-check.spec.js`: 0 tests run (5 written, E1 to E5). The spec fails at load with "Cannot find module gates-proposal", so Playwright reports "No tests found".
+
+## Result after implementation (2026-12-22)
+
+- `tests/check-gac-s11a-rule-check.js`: 64 passed, 0 failed, about 2 seconds alone (it includes the wiring test W1 through the real router in a child process, and the design token and check list hygiene runs).
+- `tests/e2e/gac-s11a-rule-check.spec.js`: 5 passed, 0 failed, about 9 seconds (Playwright, run locally on Windows; not run on Linux or in CI).
+- The fourteen neighbouring test files named in the definition of ready, and the three older gates tests that name the refresh route, all pass unchanged. `node scripts/check-gate-list.js` and `node scripts/check-design-tokens.js --base origin/master` pass.

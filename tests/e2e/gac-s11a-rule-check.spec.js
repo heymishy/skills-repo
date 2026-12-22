@@ -22,7 +22,7 @@ const TOLERANCE = 2;
 const PAGE_NAMES = ['form', 'result', 'long'];
 const SEL = {
   container: 'div.gpc', compare: '[data-gpc="compare"]', row: '[data-gpc-row]', value: '[data-gpc-value]',
-  added: '[data-gcr="added"]', addedRow: '[data-gcr-row]', addedCell: '[data-gcr-cell]',
+  added: '[data-gcr="added"]', addedRow: '[data-gcr="added"] [data-gcr-row]', addedCell: '[data-gcr-cell]',
   blocks: 'p, li, td, th, div, h1, h2, h3, label',
 };
 const LONG = 'w'.repeat(200);

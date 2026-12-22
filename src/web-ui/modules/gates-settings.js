@@ -154,6 +154,12 @@ function renderHashLine(resolved, hashRow, hashError) {
   return '<div class="gv-hash">' + recorded + '</div>';
 }
 
+// gac-s11a: the one link to the proposed rule file check, shown only when the caller gives its address (a product is chosen).
+function renderCheckLink(href) {
+  if (typeof href !== 'string' || !href) return '';
+  return '<p class="gv-check-link"><a href="' + escHtml(href) + '">Check a proposed rule file</a></p>';
+}
+
 /**
  * The HTML string for view.settings.
  * @param {{resolved: object|null, platform: object, hashRow?: ({hash: (string|null), recordedAt: string}|null), hashError?: boolean}} args
@@ -173,7 +179,8 @@ function buildSettingsView(args) {
     (usable ? renderHighMinimums(settings) + renderRejections(resolved) + renderNotRecognised(resolved) + renderNote(resolved) : '') +
     renderRuleText(resolved) +
     renderHashLine(resolved, a.hashRow, a.hashError === true) +
+    renderCheckLink(a.proposalHref) +
     '<p class="gv-ci-note">' + escHtml(CI_NOTE) + '</p></div>';
 }
 
-module.exports = { buildSettingsView, SETTINGS_CSS, CI_NOTE };
+module.exports = { buildSettingsView, SETTINGS_CSS, CI_NOTE, SETTINGS_ROWS: ROWS };

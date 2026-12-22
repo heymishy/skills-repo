@@ -799,7 +799,8 @@ test('H2 the check list file check passes', () => {
   assert.strictEqual(r.status, 0, String(r.stdout).slice(-300) + String(r.stderr).slice(-300));
 });
 test('H3 no route reads the old session token field', () => {
-  const bad = walk(P('src/web-ui'), []).filter((f) => /req\.session\.token[^A]/.test(fs.readFileSync(f, 'utf8')));
+  const code = (f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n'); // comments that say never to use the field are not uses
+  const bad = walk(P('src/web-ui'), []).filter((f) => /req\.session\.token[^A]/.test(code(f)));
   assert.deepStrictEqual(bad, []);
 });
 test('H4 no new module makes a network call', () => {
