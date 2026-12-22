@@ -605,7 +605,7 @@ test('T66 no other entry changes (AC12)', () => {
   // are not compared (only ids in the frozen copy are); an entry that is removed fails.
   const OWN = ['src/enforcement/governance-package.js', 'bin/skills'];
   const strip = (v) => { if (Array.isArray(v)) v.forEach(strip); else if (v && typeof v === 'object') { if (typeof v.file === 'string' && OWN.indexOf(v.file) === -1) { delete v.line; delete v.text; } Object.keys(v).forEach((k) => strip(v[k])); } return v; };
-  const canon = (e, isSel) => { const c = strip(JSON.parse(JSON.stringify(e))); if (isSel) delete c.ci.note; return c; };
+  const canon = (e, isSel) => { const c = strip(JSON.parse(JSON.stringify(e))); if (e.id === 'check:cli:gate-fields') delete c.note; /* gac-s17a: the note now also says a pass saves its check results */ if (isSel) delete c.ci.note; return c; };
   before.entries.forEach((old) => {
     const cur = live.get(old.id);
     assert.ok(cur, 'entry kept: ' + old.id);

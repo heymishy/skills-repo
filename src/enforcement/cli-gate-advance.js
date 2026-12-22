@@ -6,7 +6,7 @@
 var fs = require('fs');
 var path = require('path');
 var { validate } = require('./cli-outer-loop');
-var { advance, findStory } = require('./cli-advance');
+var { advance, findStory, recordGateChecks } = require('./cli-advance');
 var journeySyncClient = require('../sync/journey-sync-client');
 
 // css-s1 (D37 rule 3): wiring the real HTTP transport is kept separate from
@@ -225,6 +225,7 @@ async function gateAdvance(featureSlug, storyId, gateName, artefactPath, rawFiel
 
   // AC2: validation passed — advance pipeline-state fields
   var advanceResult = advance(featureSlug, storyId, stageDefaultFields(gateName, rawFields || []), repoRoot);
+  var recordFailure = advanceResult.exitCode === 0 ? recordPassedGate(featureSlug, storyId, gateName, valResult, rules, repoRoot) : null;
 
   // css-s1 AC1/AC2/AC3/AC4/AC6: synchronous CLI -> web-UI journey sync,
   // scoped to the discovery-approved gate only. A sync failure (network
@@ -280,7 +281,7 @@ async function gateAdvance(featureSlug, storyId, gateName, artefactPath, rawFiel
     }
   }
 
-  return rules.decorate(advanceResult);
+  return withRecordFailure(rules.decorate(advanceResult), recordFailure);
 }
 
 // gasb-s1: the pipeline stage each gate writes when the caller names none. The spellings are the ones the integrity script and the
@@ -302,6 +303,54 @@ function stageDefaultFields(gateName, rawFields) {
   if (!Object.prototype.hasOwnProperty.call(GATE_STAGE, gateName)) { return fields; }
   var named = fields.some(function(raw) { return raw.indexOf('stage=') === 0 || raw.indexOf('feature.stage=') === 0; });
   return named ? fields : fields.concat(GATE_STAGE[gateName]);
+}
+
+// gac-s17a: the results of the checks a passing gate ran, saved on the story's own entry. Only a pass reaches here (a failed or refused
+// run returns before the advance). The version is the first 12 hex characters of the SHA-256 of the validator file with line endings
+// normalised, the same value the web saves (ruleVersionOf in src/web-ui/modules/gate-check-results.js).
+var RECORD_NOT_WRITTEN = 'Check results were not recorded: the state file could not be written.';
+var RECORD_NOT_READ = 'Check results were not recorded: the state file could not be read.';
+var _ruleVersion = null;
+function validatorRuleVersion() {
+  if (!_ruleVersion) {
+    var text = fs.readFileSync(path.join(__dirname, 'cli-outer-loop.js'), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+    _ruleVersion = require('crypto').createHash('sha256').update(text).digest('hex').slice(0, 12);
+  }
+  return _ruleVersion;
+}
+
+function recordingActor() {
+  var name = 'unknown';
+  try {
+    var user = require('os').userInfo().username;
+    if (typeof user === 'string') { name = user; }
+  } catch (_) { /* unknown */ }
+  name = name.replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 100);
+  return name || 'unknown';
+}
+
+// Returns null, or the line to add to stderr when the record could not be saved. The advance's own result is never changed.
+function recordPassedGate(featureSlug, storyId, gateName, valResult, rules, repoRoot) {
+  if (!valResult || !Array.isArray(valResult.checks)) { return null; }
+  try {
+    var entry = {
+      ranAt: new Date().toISOString(),
+      ruleVersion: validatorRuleVersion(),
+      actor: recordingActor(),
+    };
+    if (rules && rules.ruleFile) { entry.ruleFile = { source: rules.ruleFile.source, hash: rules.ruleFile.hash }; }
+    entry.checks = valResult.checks.map(function(c) { return { name: String(c.name), result: c.result }; });
+    var out = recordGateChecks(featureSlug, storyId, gateName, entry, repoRoot);
+    if (out.ok || out.reason === 'refused') { return null; }
+    return out.reason === 'read' ? RECORD_NOT_READ : RECORD_NOT_WRITTEN;
+  } catch (_) {
+    return RECORD_NOT_WRITTEN;
+  }
+}
+
+function withRecordFailure(result, line) {
+  if (!line) { return result; }
+  return Object.assign({}, result, { stderr: result.stderr ? result.stderr + '\n' + line : line });
 }
 
 module.exports = { gateAdvance, stageDefaultFields };
