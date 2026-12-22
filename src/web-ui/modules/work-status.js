@@ -17,6 +17,10 @@ const VOCABULARY = [
   'Still to come',
   'Not part of the web journey',
   'Results could not be read',
+  // gac-s17b: the phrases of work read from a connected repository's state file, where a stage is passed only from the field that is its evidence.
+  'Not recorded as passed',
+  'Not applicable (short track)',
+  'No code check at this stage',
 ];
 
 // gac-s5b: the shape drawn beside each state phrase on the picture, so that a state is told apart without colour. One shape per phrase of
@@ -31,6 +35,9 @@ const MARKS = {
   'Still to come': 'dash',
   'Not part of the web journey': 'cross',
   'Results could not be read': 'hexagon',
+  'Not recorded as passed': 'open-square',
+  'Not applicable (short track)': 'slash',
+  'No code check at this stage': 'bar',
 };
 
 // The stages of the web journey that appear on the picture. Review has no code check. Everything after definition of ready is not part of it.

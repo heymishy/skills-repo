@@ -120,6 +120,9 @@ function markShape(shape, x, y) {
     case 'dash': return '<rect class="gv-mk" x="' + (x - 8) + '" y="' + (y - 2) + '" width="16" height="4"/>';
     case 'cross': return p('M' + (x - 6) + ' ' + (y - 6) + 'L' + (x + 6) + ' ' + (y + 6) + 'M' + (x + 6) + ' ' + (y - 6) + 'L' + (x - 6) + ' ' + (y + 6), 'gv-mk-line');
     case 'hexagon': return p('M' + (x - 8) + ' ' + y + 'L' + (x - 4) + ' ' + (y - 7) + 'L' + (x + 4) + ' ' + (y - 7) + 'L' + (x + 8) + ' ' + y + 'L' + (x + 4) + ' ' + (y + 7) + 'L' + (x - 4) + ' ' + (y + 7) + 'Z', 'gv-mk');
+    case 'open-square': return '<rect class="gv-mk-open" x="' + (x - 6) + '" y="' + (y - 6) + '" width="12" height="12"/>';
+    case 'slash': return p('M' + (x - 6) + ' ' + (y + 7) + 'L' + (x + 6) + ' ' + (y - 7), 'gv-mk-line');
+    case 'bar': return '<rect class="gv-mk" x="' + (x - 2) + '" y="' + (y - 8) + '" width="4" height="16"/>';
     default: return '<circle class="gv-mk" cx="' + x + '" cy="' + y + '" r="3"/>';
   }
 }

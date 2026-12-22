@@ -19,7 +19,7 @@ const { createRuleFileReader } = require('../modules/rule-file-reader');
 const _tenantRules = require('../modules/tenant-rules');
 const { refreshTenantRules } = _tenantRules;
 const _nonViewer = require('../middleware/require-non-viewer');
-const { listProductsWithRepoForTenant } = require('../modules/product-repo');
+const { listProductsWithRepoForTenant, getProductRepoForTenant } = require('../modules/product-repo');
 const { renderNotices, NOTICE_CSS } = require('../modules/gates-rule-notices');
 const _viewMemo = require('../modules/tenant-rules-view-memo');
 const { buildSettingsView, SETTINGS_CSS } = require('../modules/gates-settings');
@@ -31,6 +31,7 @@ const { buildWorkStatus, renderWorkStatus, renderStageResults } = require('../mo
 const _results = require('../modules/gates-results');
 const _proposals = require('../modules/rule-file-proposals'); // gac-s11b
 const { buildProposalsBlock } = require('../modules/gates-proposals'); // gac-s11b
+const _repoWork = require('../modules/repo-work'); // gac-s17b
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
@@ -188,7 +189,7 @@ function renderGatesBody(picture, view) {
     '<p><strong>This list is not complete.</strong> Continuous integration (CI) jobs that run tests, lint, the build and end-to-end ' +
     'tests are not included, and the records behind the solid lines can be written without passing the step before. ' +
     'See Limits, below the diagram.</p>' +
-    '<p><a href="/gates/results">Recorded check results</a></p>' +
+    '<p><a href="/gates/results">Recorded check results</a></p>' + (view.repoWorkLink || '') +
     (view.notices || '') + (view.settings || '') + LEGEND + linkGates(drawWide(picture), view.selectedId) + linkGates(drawNarrow(picture), view.selectedId) +
     (view.notFound ? NOT_FOUND : '') + (view.panelHtml || '') +
     limits(picture) +
@@ -310,6 +311,8 @@ async function handleGetGates(req, res, pool, deps) {
     const platformBox = {};
     const settingsHtml = await buildSettingsHtml(session, deps, chosen, rules, platformBox);
     const view = { notices, rules, settings: settingsHtml + (await buildProposalsHtml(proposalsRead, rules, platformBox)) };
+    // gac-s17b: one link to the work in the connected repository, only for a product that has one.
+    if (chosen && chosen.current && chosen.hasRepo) view.repoWorkLink = '<p><a href="' + escHtml(_repoWork.listAddress(chosen.current.product_id)) + '">Work in the connected repository</a></p>';
     const asked = queryValue(req, 'gate');
     if (asked !== undefined) {
       const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir, evidence: deps && deps.evidence, now: deps && deps.now });
@@ -400,12 +403,12 @@ function notFoundText(res) {
 
 // Which product the view shows (gac-s10b2b1). A value that is not a UUID is a 404 before any query; a UUID that is not a product of
 // this person's own tenant is a 404 before any resolver call. With no parameter, the first product by name with a connected repository.
-async function chooseProduct(req, res, pool, session) {
+async function chooseProduct(req, res, pool, session, listFn) {
   const asked = productParam(req);
   if (asked !== undefined && !(typeof asked === 'string' && UUID_PATTERN.test(asked))) { notFoundText(res); return { answered: true }; }
   let products;
   try {
-    products = await listProductsWithRepoForTenant(pool, session.tenantId);
+    products = await (listFn || listProductsWithRepoForTenant)(pool, session.tenantId);
   } catch (err) {
     console.error('[gates] the product list could not be read: ' + err.message);
     return { answered: false, failed: true, products: [] };
@@ -600,6 +603,94 @@ async function handleGetWorkStatus(req, res, pool, deps) {
   _posthog.capture(distinctId, 'gates_work_status_opened', { tenant_id: session.tenantId }, { company: session.tenantId });
 }
 
+// gac-s17b: the marked pictures of the status page of one story. The states come from the evidence table; the gates of the pictures open
+// the plain gates view. Tokens only (the same styles as the status page of a web journey).
+function renderRepoPictures(picture, stages) {
+  const status = { stages: stages.map((s) => ({ key: s.key, state: s.state })) };
+  const drawn = (svg) => linkGates(svg, undefined, '/gates').replace(/ data-stage="/g, ' data-picture-stage="');
+  return '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '\n' + PANEL_CSS + '\n' + MARK_CSS + '</style><div class="gv" data-work-picture>' +
+    '<h2>Where this work is on the two loops</h2>' +
+    '<p>Each stage is marked with its state, as a shape and in words. The list below the pictures says the same, stage by stage.</p>' +
+    drawMarkKey() + LEGEND + drawn(drawWide(picture, status)) + drawn(drawNarrow(picture, status)) + '</div>';
+}
+
+// gac-s17b: the product the page is about and the state of its connected repository, read with the signed-in person's own token.
+// Returns { answered: true } after a 404, { html } for a page that needs no read, or { product, state } with the checked state file.
+async function openRepoState(req, res, pool, session, deps) {
+  const chosen = await chooseProduct(req, res, pool, session, deps && deps.listProducts);
+  if (chosen.answered) return chosen;
+  if (chosen.failed) return { html: _repoWork.renderUnreadable({ class: 'lookup-failed', productName: '' }) };
+  if (!chosen.current || !chosen.hasRepo) return { noRepository: true, html: _repoWork.renderNoRepository() };
+  const product = chosen.current;
+  let repo;
+  try {
+    repo = await ((deps && deps.getProductRepo) || getProductRepoForTenant)(pool, session.tenantId, product.product_id);
+  } catch (err) {
+    console.error('[gates] the product repository could not be read');
+    return { html: _repoWork.renderUnreadable({ class: 'lookup-failed', productName: product.name }) };
+  }
+  if (!repo) { notFoundText(res); return { answered: true }; }
+  if (repo.repo_provider !== null && repo.repo_provider !== undefined && String(repo.repo_provider).toLowerCase() !== 'github') {
+    return { html: _repoWork.renderUnreadable({ class: 'provider-unsupported', productName: product.name }) };
+  }
+  const out = await _repoWork.readRepoState({
+    owner: repo.repo_owner || product.repo_owner, repo: repo.repo_name || product.repo_name, token: session.accessToken, productId: product.product_id,
+    fetchState: deps && deps.fetchState, adapters: deps && deps.adapters, setTimer: deps && deps.setTimer, clearTimer: deps && deps.clearTimer,
+    timeoutMs: deps && deps.timeoutMs,
+  });
+  if (!out.ok) {
+    // Only the class name is logged, never the token, the repository text or the file.
+    console.error('[gates] the repository state file could not be read: ' + out.class);
+    return { html: _repoWork.renderUnreadable({ class: out.class, productName: product.name }) };
+  }
+  return { product, state: out.state };
+}
+
+/**
+ * GET /gates/repo-work (gac-s17b, behind authGuard). Lists the features and stories of the pipeline state file of a product's connected
+ * repository, each story linking to its status page. Read only; the viewer's own token; the product is one of the person's own organisation.
+ * @param {{listProducts?: Function, getProductRepo?: Function, fetchState?: Function, adapters?: object, setTimer?: Function, clearTimer?: Function, timeoutMs?: number}} [deps]
+ */
+async function handleGetRepoWork(req, res, pool, deps) {
+  const session = req.session || {};
+  const opened = await openRepoState(req, res, pool, session, deps);
+  if (opened.answered) return;
+  const body = opened.html || _repoWork.renderList({ productId: opened.product.product_id, productName: opened.product.name, model: _repoWork.listWork(opened.state) });
+  await sendPage(req, res, pool, 200, await shellOptions(req, session, pool, 'Work in the connected repository', ['Gates', 'Work in the connected repository'], body));
+}
+
+// One value of a query parameter that must be a single piece of text of 1 to 200 characters, or null.
+function singleText(req, name) {
+  const all = paramValues(req, name);
+  return all.length === 1 && typeof all[0] === 'string' && all[0].length >= 1 && all[0].length <= 200 ? all[0] : null;
+}
+
+/**
+ * GET /gates/repo-work/status?product=<id>&feature=<slug>&story=<id> (gac-s17b, behind authGuard). The stages of one story of the state file
+ * with the state of each decided only by the evidence table, and the checks recorded for each gate that has evidence.
+ */
+async function handleGetRepoWorkStatus(req, res, pool, deps) {
+  const session = req.session || {};
+  const featureSlug = singleText(req, 'feature');
+  const storyId = singleText(req, 'story');
+  const opened = await openRepoState(req, res, pool, session, deps);
+  if (opened.answered) return;
+  if (opened.noRepository || featureSlug === null || storyId === null) { notFoundText(res); return; }
+  let body = opened.html;
+  if (!body) {
+    const found = _repoWork.findStory(opened.state, featureSlug, storyId);
+    if (!found) { notFoundText(res); return; }
+    const list = readList((deps && deps.listPath) || LIST_PATH);
+    const picture = buildPicture(list || { entries: [] }, list ? artefactNames() : []);
+    const stages = _repoWork.storyStages(found.feature, found.story, picture.stages.map((s) => ({ key: s.key, name: s.name })));
+    body = _repoWork.renderStatus({
+      productId: opened.product.product_id, productName: opened.product.name, feature: found.feature, story: found.story, stages,
+      beforeList: list ? renderRepoPictures(picture, stages) : '',
+    });
+  }
+  await sendPage(req, res, pool, 200, await shellOptions(req, session, pool, 'Work status', ['Gates', 'Work in the connected repository'], body));
+}
+
 const RULE_FILE_MESSAGE = {
   400: 'That is not a rule file the check list cites, so it cannot be opened.',
   404: 'The check list cites this file, but it is not included in this deployment.',
@@ -679,3 +770,6 @@ module.exports = { handleGetGates, handleGetGateResults, handleGetWorkStatus, ha
 
 // gac-s11a: the gates view's own resolver call and shell options, reused by routes/gates-rules-check.js (kept apart from the export line above so other stories can add handlers to it).
 Object.assign(module.exports, { readRulesForView, shellOptions, renderWorkBody });
+
+// gac-s17b: the work in a connected repository's state file (kept apart from the lines above so other stories can add handlers to them).
+Object.assign(module.exports, { handleGetRepoWork, handleGetRepoWorkStatus });
