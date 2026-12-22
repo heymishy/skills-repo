@@ -40,3 +40,7 @@ Abbreviations: AC (acceptance criterion), ADR (architecture decision record), D3
 ## Red counts
 
 First run of tests/check-gac-s17b-repo-work.js (50 tests written: T1 to T39 and T40 to T48 plus T47), before any source change: 0 passed, 19 failed (T1 to T18 on the missing module repo-work.js, T4 on the missing handler), then the process stopped on an unhandled rejection at T20 because the handlers do not exist. The browser spec was not run red (it needs the server); its four cases are expected to fail until the routes exist (404 or missing page).
+
+## Green results (after the build)
+
+tests/check-gac-s17b-repo-work.js: 48 passed, 0 failed (under 1 second). Browser spec tests/e2e/gac-s17b-repo-work.spec.js: 4 passed (10.6 s run, 22 s with server start). Neighbours run alone, all passing: check-gac-s5a-work-status 50 (2 s), check-gac-s5b-work-picture 38 (3 s), check-gac-s17a-record-checks 43 (5 s), check-gac-s22-state-integrity-gatechecks 94 (2 s), check-gac-s2-gates-view 50 (5 s), check-gac-s4-web-check-results 76 (3 s), check-gac-s11b-proposed-changes 92 (3 s), check-lpw-s2-capability-matrix 8, check-gac-s1-check-list 56 (4 s), check-pr-s2-product-rollup 37 (1 s), check-gac-s20-results-list 50 (2 s), check-gac-s10b2b1-gates-view-notices 51 (45 s), check-gac-s10c4a-gates-settings 53 (1 s), check-gac-s10c4b-gates-states 37 (1 s). scripts/check-gate-list.js OK; scripts/check-design-tokens.js --base origin/master passes on the four edited source files; scripts/check-pipeline-state-integrity.js 0 fail.

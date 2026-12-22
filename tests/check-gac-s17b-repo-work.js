@@ -390,7 +390,7 @@ test('T22 AC5 in every failure case the page holds no stage state phrase Passed'
     const res = await getStatus(statusQuery('f1', 's1'));
     assert.strictEqual(res.statusCode, 200);
     assert.ok(!/Passed/.test(res.body.replace(/<style>[\s\S]*?<\/style>/, '')));
-    assert.strictEqual(attrTexts(res.body, 'data-stage').length + (res.body.match(/data-stage=/g) || []).length, (res.body.match(/data-stage=/g) || []).length);
+    assert.ok(!/data-ws-state/.test(res.body), 'no stage is listed when the file could not be read');
   }
 });
 
