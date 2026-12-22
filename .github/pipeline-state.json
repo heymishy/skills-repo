@@ -53702,10 +53702,10 @@
               "id": "gac-s5b",
               "slug": "gac-s5b",
               "name": "Mark a piece of work's status on the diagram, select a gate on it, and link it from every stage screen",
-              "stage": "definition-of-ready",
-              "health": "green",
+              "stage": "definition-of-done",
+              "health": "amber",
               "acTotal": 9,
-              "updatedAt": "2026-12-21T18:14:44.445Z",
+              "updatedAt": "2026-12-22T06:23:29.358Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": true,
@@ -53713,12 +53713,57 @@
               "highFindings": 0,
               "testPlan": {
                 "status": "written",
-                "totalTests": 38,
-                "passing": 0,
+                "totalTests": 49,
+                "passing": 49,
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s5b-test-plan.md"
               },
               "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s5b-verification.md",
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "prStatus": "merged",
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1242",
+              "verifyStatus": "passed",
+              "gateChecks": {
+                "branch-complete": {
+                  "ranAt": "2026-12-22T06:23:28.578Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "Hamish",
+                  "checks": [
+                    {
+                      "name": "record-readable",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "pr-url",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "verify-status",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "inner-loop-artefacts",
+                      "result": "pass"
+                    }
+                  ]
+                },
+                "definition-of-done": {
+                  "ranAt": "2026-12-22T06:23:29.399Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "Hamish",
+                  "checks": [
+                    {
+                      "name": "ac-coverage-section",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "ac-rows-satisfied",
+                      "result": "pass"
+                    }
+                  ]
+                }
+              },
+              "dodStatus": "complete",
+              "acVerified": 8
             },
             {
               "id": "gac-s17a",
