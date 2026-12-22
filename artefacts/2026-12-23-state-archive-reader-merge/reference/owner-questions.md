@@ -1,0 +1,38 @@
+# Owner questions for sarm-s1 and sarm-s2, with recommended answers
+
+**Date:** 2026-12-23
+**Story reference:** artefacts/2026-12-23-state-archive-reader-merge/stories/sarm-s1.md
+
+None of these blocks sarm-s1. Questions 3 to 5 decide what sarm-s2 contains. Nothing here has been answered; each recommendation is the author's, not a decision.
+
+## 1. Should the loader read the archive file only when a lookup misses?
+
+Recommendation: yes. A lookup that finds its feature in the active file (the common case after archiving, about 1 MB) never parses the archive file (about 1.8 MB and growing); a miss reads it once. `loadMerged` exists for the few whole-state readers (reports, trace validation) that need everything. This is what sarm-s1 builds (AC1 and its read-count test).
+
+## 2. Does the web reader for connected repositories (`src/web-ui/modules/repo-work.js`) need the archive?
+
+Recommendation: no, it stays out of scope. It reads each connected repository's own state file through the GitHub contents adapter, and its purpose is work in progress, which archived (finished) features are not. One related file does need a change in sarm-s2: the local-first wiring in `src/web-ui/server.js` (about line 1790) returns this checkout's active file for the feature list and for connected-repository lookups when run locally; that local branch should return the merged view so the local web pages (playback, artefact trace, feature pages) still find archived features. The connected repository's own archive file, if it has one, is not read.
+
+## 3. How should archived features appear in dashboards and lists?
+
+Recommendation: hidden from boards and lists of active work (the kanban view, the feature picker, the status report body, the dashboards in `dashboards/`), but always resolvable by slug (playback, artefact trace, feature detail pages, `validate`, `trace-report`). The status report could carry one line, "N features archived". A visible "include archived" switch on the boards is a later, separate story. Why: the point of archiving is a short active list; the lookup fix is about not breaking direct links and tools. The seven dashboard and report files in the inventory are marked "decision" until you answer. If you want archived features drawn on the dashboards, say so now, because the dashboards are browser pages that fetch one file by URL and would need a second fetch and a merge.
+
+## 4. Should `bin/skills advance` (and `gate-advance`, `init`) refuse, or un-archive, when asked to change an archived feature?
+
+Recommendation: refuse, with a clear message ("feature X is archived; its record lives in the archive file; restore it before changing it") and exit 8, and make `init` refuse a slug that exists in the archive (otherwise the same slug is created twice and `mergeState` then treats the active copy as a partial archive). Do not un-archive silently: a write that moves data between two files is exactly the kind of change that should be an explicit, separate tool. If a restore tool is wanted (for a feature reopened after a defect), it is a small separate story. Related: the amber features archived in the trial are the ones most likely to need reopening, so it is worth deciding before the archive is merged.
+
+## 5. In what order should the archive and the readers land?
+
+Recommendation: sarm-s1, then sarm-s2, then merge the archive of the rest. The 152 plus 120 plus 5 features already on the trial branch already break five tests; the further 130 will break more. Merging the archive first would leave master red until sarm-s2 is done. If you need the file under 1 MB sooner, the alternative is to archive in tranches, each merged only when its readers are converted, but the guard and the loader should come first either way.
+
+## 6. Should the state integrity script and the trace checks cover archived features?
+
+Recommendation: `scripts/validate-trace.sh` and `.ps1` must use the merged view for their track and stage map (a short-track archived folder has no discovery file and would otherwise fail the hard discovery check; this is a must-change reader, in sarm-s2). The other trace checks (test plan coverage, blockers, schema validity) can stay on the active file. `scripts/check-pipeline-state-integrity.js` should additionally validate the archive file once so a damaged archive is caught, but not recheck every archived story's counts (they were green when archived). This changes only what is read, not what is judged.
+
+## 7. Registration of this feature folder
+
+The folder `artefacts/2026-12-23-state-archive-reader-merge/` has no discovery file (short track). To pass the hard discovery check in trace validation, register the feature in the pipeline state file with `track: short` (the same way the other short-track features are registered) in the same push as the artefacts; the alternative, adding it to `reference_dirs` in `.github/trace-validation.yml`, is wrong because it is a real story. Recommendation: register it; the commands are in the closing report.
+
+## 8. The assurance gate workflow
+
+`.github/workflows/assurance-gate.yml` has about five inline lookups that read the active file. A workflow is not named in the platform change policy list, but it is infrastructure; the sarm-s2 contract gives it its own row. Recommendation: treat it as policy-governed (pull request, your review), and convert it by calling a small script that uses the loader, so the workflow YAML stays free of lookup logic.
