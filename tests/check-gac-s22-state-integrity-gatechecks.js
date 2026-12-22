@@ -213,6 +213,25 @@ checksRow(61, 'holding a numeric name', [{ name: 5, result: 'pass' }]); checksRo
 checksRow(63, 'holding a 101 character name', [{ name: rep('n', 101), result: 'pass' }]);
 // the plan numbers the item-lacking rows T59 and T60 and the name rows T61 to T63
 
+// ── Group R: reviewer additions (calendar, clock and zone parts of ranAt, empty hash) ─────────────────────────────
+const raRow = (n, label, v, good) => addRow('R', n, 'ranAt ' + label + (good ? ' is accepted' : ' is refused'), { rec: gate((g) => { g.ranAt = v; }), good: !!good });
+raRow('R1', '2027-02-29 (not a leap year)', '2027-02-29T00:00:00Z');
+raRow('R2', '1900-02-29 (century, not a leap year)', '1900-02-29T00:00:00Z');
+raRow('R3', '2028-02-29 (leap year)', '2028-02-29T00:00:00Z', true);
+raRow('R4', '2000-02-29 (divisible by 400, leap year)', '2000-02-29T00:00:00Z', true);
+raRow('R5', '31 April', '2026-04-31T00:00:00Z');
+raRow('R6', 'day 00', '2026-01-00T00:00:00Z');
+raRow('R7', 'minute 60', '2026-12-22T23:60:00Z');
+raRow('R8', 'second 60', '2026-12-22T23:59:60Z');
+raRow('R9', 'with no Z or offset', '2026-12-22T04:24:29');
+raRow('R10', 'with an offset hour of 24', '2026-12-22T04:24:29+24:00');
+raRow('R11', 'with an offset minute of 60', '2026-12-22T04:24:29+10:60');
+raRow('R12', 'with a trailing newline', '2026-12-22T04:24:29Z\n');
+raRow('R13', 'with an offset such as -05:30', '2026-12-22T04:24:29-05:30', true);
+raRow('R14', 'last second of a day', '2026-12-31T23:59:59Z', true);
+addRow('R', 'R15', 'an empty ruleFile hash is refused', { rec: gate((g) => { g.ruleFile.hash = ''; }) });
+addRow('R', 'R16', 'a ruleFile lacking source is refused', { rec: gate((g) => { g.ruleFile = { hash: 'abc' }; }) });
+
 // ── Group E: both shapes (AC5) ───────────────────────────────────────────────
 test('T64 only the nested story bad names the nested story; only the flat story bad names the flat story', () => {
   const bad = gate((g) => { g.checks = 'x'; });
