@@ -53006,7 +53006,7 @@
       "name": "Gates audit and tenant-configurable checks",
       "stage": "definition",
       "health": "green",
-      "updatedAt": "2026-12-18T00:56:20.256Z",
+      "updatedAt": "2026-12-22T07:40:37.861Z",
       "track": "standard",
       "regulated": false,
       "complianceProfile": "standard",
@@ -53853,6 +53853,71 @@
               },
               "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s17b-verification.md",
               "dorStatus": "signed-off"
+            },
+            {
+              "id": "gac-s22",
+              "slug": "gac-s22",
+              "name": "The pipeline state integrity script rejects a bad gateChecks record",
+              "stage": "test-plan",
+              "health": "green",
+              "acTotal": 9,
+              "updatedAt": "2026-12-22T07:40:38.401Z",
+              "hasLayoutDependentGaps": false,
+              "e2eToolingRequired": false,
+              "hasDesignSystemTrack": false,
+              "reviewStatus": "passed",
+              "highFindings": 0,
+              "gateChecks": {
+                "definition-complete": {
+                  "ranAt": "2026-12-22T07:40:37.886Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "Hamish",
+                  "ruleFile": {
+                    "source": "working-copy",
+                    "hash": "none"
+                  },
+                  "checks": [
+                    {
+                      "name": "ac-count",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "out-of-scope",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "complexity-rating",
+                      "result": "pass"
+                    }
+                  ]
+                },
+                "test-plan-complete": {
+                  "ranAt": "2026-12-22T07:40:38.206Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "Hamish",
+                  "checks": [
+                    {
+                      "name": "story-reference",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "story-readable",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "ac-coverage",
+                      "result": "pass"
+                    }
+                  ]
+                }
+              },
+              "testPlan": {
+                "status": "written",
+                "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s22-test-plan.md",
+                "totalTests": 78,
+                "passing": 0
+              },
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s22-verification.md"
             }
           ]
         },
