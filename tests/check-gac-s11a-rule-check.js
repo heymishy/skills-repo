@@ -730,8 +730,92 @@ test('U3 buildProposalView is pure: the same input gives the same output and not
   assert.strictEqual(P2.NOTHING_CHANGED, SENTENCE);
 });
 
+// ── Independent review additions (gac-s11a implementation review): body read, tenant and person scoping, escaping and bounds ─────────
+test('R1 the body limit counts bytes, not characters: 32768 two byte characters are over the limit, and a multi byte text split across tiny chunks is read intact', async () => {
+  const over = await post(world(), { raw: 'rules=' + 'é'.repeat(32768), chunkSize: 8191 });
+  assert.strictEqual(over.res.status, 413);
+  assert.strictEqual(over.interpreted, 0);
+  const text = json({ schemaVersion: 1, note: 'é€😀'.repeat(900) });
+  const r = await post(world(), { fields: { rules: text }, chunkSize: 7 });
+  assert.strictEqual(r.res.status, 200);
+  assert.ok(r.html.includes(tenantRulesLib.hashRuleText(text)), 'the hash of the text as pasted, so no character was split');
+});
+
+test('R2 a 413 closes the connection, and a body already parsed onto the request is measured too', async () => {
+  const r = await post(world(), { raw: 'rules=' + 'a'.repeat(70000) });
+  assert.strictEqual(r.res.status, 413);
+  assert.strictEqual(r.res.header('Connection'), 'close');
+  const req = new FakeReq({ method: 'POST', session: baseSession(), headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: { _csrf: 'tok-CSRF', rules: 'a'.repeat(70000), product: PROD_A } });
+  const res = makeRes();
+  await checkRoute().handlePostRulesCheck(req, res, world().pool);
+  assert.strictEqual(res.status, 413);
+});
+
+test('R3 a person who is not signed in is sent to sign in on the form too, and nothing is looked up', async () => {
+  const w = world();
+  const g = await get(w, { session: null });
+  assert.strictEqual(g.res.status, 302);
+  assert.strictEqual(g.res.header('Location'), '/auth/github');
+  assert.strictEqual(productQueries(w).length, 0);
+});
+
+test('R4 the in force values are read with the person\'s own token: a colleague\'s cached read is not shown to a person whose token cannot read the repository', async () => {
+  const mine = json({ schemaVersion: 1, thresholds: { acceptanceCriteriaMinimum: FLOOR + 3 } });
+  const w = world({ files: { acme: mine } });
+  const alice = await post(w, { fields: { rules: V1_VALID }, session: { login: 'alice', accessToken: 'tok-alice' } });
+  assert.strictEqual(rowsOf(alice.html)['thresholds.acceptanceCriteriaMinimum'].inforce.value, String(FLOOR + 3));
+  readerMod.setCheckRepositoryReadable(async (args) => (args.token === 'tok-bob' ? { outcome: 'unreadable', class: 'not-found' } : { outcome: 'readable' }));
+  const bob = await post(w, { fields: { rules: V1_VALID }, session: { login: 'bob', accessToken: 'tok-bob' } });
+  assert.strictEqual(bob.res.status, 200);
+  assert.ok(!bob.html.includes(String(FLOOR + 3) + '</span>'), 'alice\'s in force value is not shown to bob');
+  assert.ok(/could not be read/.test(bob.text), bob.text.slice(0, 300));
+});
+
+test('R5 a malformed rule file in force is said to be unreadable, not shown as no file', async () => {
+  const r = await check(V1_VALID, { acme: '{' });
+  assert.ok(/could not be read/.test(r.text) && /malformed/.test(r.text));
+  assert.ok(!/no rule file is in force/.test(r.text));
+});
+
+test('R6 keys that are not recognised are escaped, cut to 100 characters and shown at most 20 with a count of the rest', async () => {
+  const o = { schemaVersion: 1 };
+  for (let i = 0; i < 25; i += 1) o['<i>' + 'k'.repeat(300) + i] = 1;
+  const r = await check(json(o));
+  assert.strictEqual(r.res.status, 200);
+  const section = r.html.split('Not recognised')[1].split('</ul>')[0];
+  assert.ok(!r.html.includes('<i>k') && !section.includes('k'.repeat(150)) && section.includes('k'.repeat(50)));
+  assert.ok(r.html.includes('and 5 more not shown'));
+  assert.strictEqual(count(section, '<li>'), 20);
+});
+
+test('R7 the sentence that a rejected setting is not applied is shown once with a rejection, and an invalid UTF-8 body and a very long single line give an answer, not an error', async () => {
+  const rej = await check(json({ schemaVersion: 1, thresholds: { acceptanceCriteriaMinimum: 1 } }));
+  assert.strictEqual(count(rej.text, 'A rejected setting is not applied: the platform value would apply.'), 1);
+  const w = world();
+  const raw = Buffer.concat([Buffer.from('rules=%7B%22a%22%3A%22', 'utf8'), Buffer.from([0xff, 0xfe, 0xc3]), Buffer.from('&_csrf=tok-CSRF&product=' + PROD_A, 'utf8')]);
+  const req = new FakeReq({ method: 'POST', session: baseSession(), headers: { 'content-type': 'application/x-www-form-urlencoded' }, chunks: [raw] });
+  const res = makeRes();
+  req.start();
+  await checkRoute().handlePostRulesCheck(req, res, w.pool);
+  assert.strictEqual(res.status, 200);
+  const long = await check('{"schemaVersion":1,"note":"' + 'x'.repeat(60000) + '"}');
+  assert.strictEqual(long.res.status, 200);
+  assert.ok(long.text.includes('the file is over 10240 bytes'));
+  assert.ok(long.html.length < 300000);
+});
+
+test('R8 the display modules escape every value even when they are called directly with hostile input', () => {
+  const P2 = proposalMod();
+  const R = rowsMod();
+  const bad = P2.buildProposalView({ platform: PLAT, inForce: null, proposed: { state: 'malformed', notices: [{ text: HOSTILE }], hash: 'h' } });
+  assert.ok(!bad.includes('<script>'));
+  assert.ok(!R.renderDeclaredCheckRows([{ name: HOSTILE, workflowFile: 'f', job: 'j' }]).includes('<script>'));
+  assert.ok(!P2.renderCheckForm({ csrfHtml: '', productId: '"><script>', text: '' }).includes('<script>'));
+  assert.ok(/<td[^>]*><span>Mode:<\/span> <span class="gcr-v">warn</.test(R.renderAddedCheckRows([{ name: 'n', stage: 's', type: 'text-present', text: 't' }])), 'no mode reads as warn');
+});
+
 // ── Non-functional ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-test('N1 a 10240 byte proposal with ten added entries is read and rendered in under 200 milliseconds (best of three)', async () => {
+test('N1a 10240 byte proposal with ten added entries is read and rendered in under 200 milliseconds (best of three)', async () => {
   const list = []; for (let i = 0; i < 10; i += 1) list.push(entry(i, { text: 't'.repeat(100), message: 'm'.repeat(150), mode: 'block' }));
   const text = json({ schemaVersion: 2, note: 'n'.repeat(400), addedChecks: list });
   assert.ok(Buffer.byteLength(text) < 10240);
