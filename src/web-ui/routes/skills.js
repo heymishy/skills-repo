@@ -4959,7 +4959,7 @@ function _renderChatPage(skillName, sessionId, session, backUrl, navContext, csr
         '</style>',
         '<nav class="sn-bar" aria-label="Journey stages">',
           '<span class="sn-feature">' + _featureDisplaySlug + '</span>',
-          '<ul class="sn-steps">' + _stepsHtml + '</ul>',
+          '<ul class="sn-steps">' + _stepsHtml + '</ul>' + require('../modules/work-status').statusLink(session.journeyId),
           '<a href="/journey/' + escHtml(session.journeyId) + '/reference" class="sn-ref-link" title="Reference docs for this feature">📁 Ref docs</a>',
         '</nav>'
       ].join('');

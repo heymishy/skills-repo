@@ -401,6 +401,12 @@
       "reason": "gac-s5a: geometry and text checks of the work status page at 390, 767, 768, 769 and 1100 pixels, rendered from the real render function with made-up states. Not yet run on Linux or in CI. Non-blocking; moving it to the core is the operator's call."
     },
     {
+      "file": "tests/e2e/gac-s5b-work-picture.spec.js",
+      "capability": "diagrams",
+      "lane": "extended",
+      "reason": "gac-s5b: geometry and text checks of the marked picture on the work status page at 320, 767, 768, 769 and 1024 pixels (the layout that applies at 769 is pinned), plus real-route cases that open the stage screens and the status page of a seeded journey. Not yet run on Linux or in CI. Non-blocking; moving it to the core is the operator's call."
+    },
+    {
       "file": "tests/e2e/ic-s2-canvas-drag-position.spec.js",
       "capability": "journey-canvas",
       "lane": "core"

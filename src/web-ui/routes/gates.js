@@ -13,7 +13,7 @@ const { renderShellWithNav } = require('./products');
 const { isEffectivelyAdmin } = require('../modules/impersonation');
 const _csrf = require('../middleware/csrf');
 const { buildPicture } = require('../modules/gates-picture');
-const { drawWide, drawNarrow, DIAGRAM_CSS, KIND_LABEL } = require('../modules/gates-svg');
+const { drawWide, drawNarrow, drawMarkKey, DIAGRAM_CSS, MARK_CSS, KIND_LABEL } = require('../modules/gates-svg');
 const { gateId, buildPanel, renderPanel, PANEL_CSS, NOT_FOUND } = require('../modules/gates-panel');
 const { createRuleFileReader } = require('../modules/rule-file-reader');
 const _tenantRules = require('../modules/tenant-rules');
@@ -26,7 +26,7 @@ const { buildSettingsView, SETTINGS_CSS } = require('../modules/gates-settings')
 const { loadPlatformFloors } = require('../../enforcement/platform-floors');
 const _gateResults = require('../modules/gate-check-results');
 const _journeyStore = require('../modules/journey-store');
-const { buildWorkStatus, renderWorkStatus } = require('../modules/work-status');
+const { buildWorkStatus, renderWorkStatus, renderStageResults } = require('../modules/work-status');
 const _results = require('../modules/gates-results');
 const _proposals = require('../modules/rule-file-proposals'); // gac-s11b
 const { buildProposalsBlock } = require('../modules/gates-proposals'); // gac-s11b
@@ -147,26 +147,33 @@ function limits(picture) {
 }
 
 // Each gate in the diagram opens its own address, so a gate can be linked to; the selected one is marked.
-function linkGates(svg, selectedId) {
+// gac-s5b: `base` is the page the gate addresses belong to ('/gates' unless a piece of work is shown).
+function linkGates(svg, selectedId, base) {
+  const page = base || '/gates';
   return svg.replace(/<a class="gv-gate" href="#gates-stage-([a-z-]+)" data-stage="\1" data-kind="(rule|ai)"/g, (all, stage, kind) => {
     const id = gateId(stage, kind);
-    return '<a class="gv-gate" href="/gates?gate=' + id + '#gate-panel" data-gate="' + id + '"' + (id === selectedId ? ' aria-current="true"' : '') +
+    return '<a class="gv-gate" href="' + page + '?gate=' + id + '#gate-panel" data-gate="' + id + '"' + (id === selectedId ? ' aria-current="true"' : '') +
       ' data-stage="' + stage + '" data-kind="' + kind + '"';
   });
 }
 
 // Escape closes the panel and puts focus back on the gate that opened it (the one of the two diagrams that is showing).
-const PANEL_SCRIPT = '<script>(function(){' +
+// gac-s5b: the address it puts back is a parameter; with the default the script is the one the gates view has always had.
+function panelScript(back) {
+  const to = typeof back === 'string' && /^\/[A-Za-z0-9_%\/-]*$/.test(back) ? back : '/gates';
+  return '<script>(function(){' +
   "var p=document.getElementById('gate-panel');" +
   "if(p&&location.hash==='#gate-panel')p.focus();" +
   "document.addEventListener('keydown',function(e){" +
   "if(e.key!=='Escape')return;var panel=document.getElementById('gate-panel');if(!panel)return;" +
   "var id=panel.getAttribute('data-gate');panel.parentNode.removeChild(panel);" +
-  "if(window.history&&history.replaceState)history.replaceState(null,'','/gates');" +
+  "if(window.history&&history.replaceState)history.replaceState(null,'','" + to + "');" +
   "var links=document.querySelectorAll('a.gv-gate[data-gate]'),target=null;" +
   "for(var i=0;i<links.length;i++){if(links[i].getAttribute('data-gate')===id){links[i].removeAttribute('aria-current');if(links[i].getClientRects().length)target=links[i];}}" +
   "if(target)target.focus();});" +
   '})();</script>';
+}
+const PANEL_SCRIPT = panelScript('/gates');
 
 function renderGatesBody(picture, view) {
   view = view || {};
@@ -216,6 +223,28 @@ function queryValue(req, name) {
     }
   }
   return value;
+}
+
+/**
+ * gac-s5b: the body of the status page of one piece of work: the marked pictures with their key, the panel of the selected gate (with this
+ * work's recorded results for that stage under it) or the gate-not-found notice, then the ordered list of gac-s5a.
+ * @param {object} picture  - from buildPicture
+ * @param {object} status   - from buildWorkStatus
+ * @param {{journeyId: string, selectedId?: string, selectedStageKey?: string, panelHtml?: string, notFound?: boolean}} view
+ */
+function renderWorkBody(picture, status, view) {
+  view = view || {};
+  const base = '/gates/work/' + encodeURIComponent(view.journeyId);
+  const results = view.panelHtml ? renderStageResults(status.stages.find((st) => st.key === view.selectedStageKey)) : '';
+  const panel = view.panelHtml ? view.panelHtml.replace('href="/gates">Close</a>', 'href="' + escHtml(base) + '">Close</a>') + results : '';
+  // The list below carries data-stage for each stage; the pictures use another name so that each stage is found once on the page.
+  const drawn = (svg) => linkGates(svg, view.selectedId, base).replace(/ data-stage="/g, ' data-picture-stage="');
+  const pictures = '<style>' + DIAGRAM_CSS + '\n' + PAGE_CSS + '\n' + PANEL_CSS + '\n' + MARK_CSS + '</style><div class="gv" data-work-picture>' +
+    '<h2>Where this work is on the two loops</h2>' +
+    '<p>Each stage is marked with its state, as a shape and in words. The list below the pictures says the same, stage by stage.</p>' +
+    drawMarkKey() + LEGEND + drawn(drawWide(picture, status)) + drawn(drawNarrow(picture, status)) +
+    (view.notFound ? NOT_FOUND : '') + panel + '</div>' + panelScript(base);
+  return renderWorkStatus(status, { beforeList: pictures });
 }
 
 async function shellOptions(req, session, pool, title, crumbs, bodyContent) {
@@ -538,8 +567,30 @@ async function handleGetWorkStatus(req, res, pool, deps) {
     readFailed = true;
     console.error('[gates] the recorded results could not be read: ' + ((err && /^[A-Za-z0-9_-]{1,40}$/.test(String(err.code))) ? err.code : 'error'));
   }
-  const picture = buildPicture(readList((deps && deps.listPath) || LIST_PATH) || { entries: [] }, []);
-  const body = renderWorkStatus(buildWorkStatus({ picture, journey, rows: Array.isArray(rows) ? rows : [], readFailed }));
+  const list = readList((deps && deps.listPath) || LIST_PATH);
+  const picture = buildPicture(list || { entries: [] }, list ? artefactNames() : []);
+  const status = buildWorkStatus({ picture, journey, rows: Array.isArray(rows) ? rows : [], readFailed });
+  let body;
+  if (list) {
+    // gac-s5b: the picture is marked, and a gate of it can be selected. The gate id is matched against the picture's own gates and never echoed.
+    const view = { journeyId: id };
+    const asked = queryValue(req, 'gate');
+    if (asked !== undefined) {
+      const repoRoot = (deps && deps.repoRoot) || REPO_ROOT;
+      const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir, evidence: deps && deps.evidence, now: deps && deps.now });
+      if (data) {
+        const reader = createRuleFileReader({ repoRoot, list });
+        view.selectedId = data.id;
+        view.selectedStageKey = data.stageKey;
+        view.panelHtml = renderPanel(data, { fileUrl: ruleFileUrl, exists: reader.exists });
+      } else {
+        view.notFound = true;
+      }
+    }
+    body = renderWorkBody(picture, status, view);
+  } else {
+    body = renderWorkStatus(status);
+  }
   const title = 'Work status';
   await sendPage(req, res, pool, 200, await shellOptions(req, session, pool, title, ['Gates', 'Work status'], body));
   const distinctId = String(session.login || session.userId || session.tenantId || 'anonymous');
@@ -624,4 +675,4 @@ async function handlePostRulesRefresh(req, res, pool) {
 module.exports = { handleGetGates, handleGetGateResults, handleGetWorkStatus, handleGetRuleFile, handlePostRulesRefresh, renderGatesBody, escapeText: escHtml, DIAGRAM_CSS };
 
 // gac-s11a: the gates view's own resolver call and shell options, reused by routes/gates-rules-check.js (kept apart from the export line above so other stories can add handlers to it).
-Object.assign(module.exports, { readRulesForView, shellOptions });
+Object.assign(module.exports, { readRulesForView, shellOptions, renderWorkBody });
