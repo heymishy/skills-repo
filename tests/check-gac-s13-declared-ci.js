@@ -405,6 +405,55 @@ test('C2 the page css carries the guard line rule', () => {
   assert.ok(/gv-declared-guard/.test(declaredMod().DECLARED_CI_CSS));
 });
 
+// Independent review additions (mutation survivors).
+test('K1 a file with both addedChecks and ciChecks rejections: each appears once, in its own block, and other rejections stay in the old list', () => {
+  const r = fileWith({ rejections: [
+    { setting: 'addedChecks[0].text', given: 'AAA', floor: null, reason: 'added reason' },
+    { setting: 'ciChecks[0].job', given: 'JJJ', floor: null, reason: 'declared reason' },
+    { setting: 'x.other', given: 'OOO', floor: null, reason: 'other reason' },
+    { setting: 'y.other', given: 'PPP', floor: null, reason: 'second reason' }] });
+  const html = view(r);
+  ['added reason', 'declared reason', 'other reason', 'second reason'].forEach((w) => assert.strictEqual(count(html, w), 1, w));
+  const declared = blockOf(html);
+  assert.ok(declared.includes('declared reason') && !declared.includes('added reason'));
+  const orgM = /<div class="gv-org-checks"[\s\S]*?<!--\/org-checks-->/.exec(html);
+  if (orgM) assert.ok(orgM[0].includes('added reason') && !orgM[0].includes('declared reason'));
+  const old = html.slice(html.indexOf('<h3>Rejected</h3>'));
+  assert.ok(old.includes('other reason') && old.includes('second reason') && !old.includes('added reason') && !old.includes('declared reason'));
+});
+test('K2 the none-declared sentence is absent when checks are declared', () => {
+  const block = blockFor(fileWith({ ciChecks: TWO }));
+  assert.ok(block.includes('did not run or check them') && !block.includes(NONE));
+});
+test('K3 heading levels: the block is an h3, its rejected list an h4, no h2 or h5 inside', () => {
+  const block = blockFor(fileWith({ rejections: [{ setting: 'ciChecks[0].job', given: 'j', floor: null, reason: 'r' }] }));
+  assert.ok(block.includes('<h3>' + HEADING + '</h3>') && block.includes('<h4>Rejected entries</h4>'));
+  assert.ok(!/<h[1256]/.test(block));
+});
+test('K4 guard lines: control characters replaced, long names cut at 100 characters, an empty guard makes no line', () => {
+  const out = declaredMod().renderDeclaredGuards(fileWith({ ciChecks: [
+    { name: 'a\u0001b', guards: 'definition' },
+    { name: 'n'.repeat(300), guards: 'discovery' },
+    { name: 'empty', guards: '' }] }));
+  assert.ok(!/[\u0000-\u0008\u000b-\u001f]/.test(out.definition));
+  assert.ok(out.definition.includes('a�b'));
+  const shown = out.discovery.replace(/<[^>]*>/g, '').replace('Declared guard: ', '');
+  assert.strictEqual(Array.from(shown).length, 101);
+  assert.ok(shown.endsWith('…'));
+  assert.deepStrictEqual(Object.keys(out).sort(), ['definition', 'discovery']);
+});
+test('K5 guards that name a missing stage or a prototype key are held as own keys only and never reach a stage', () => {
+  const out = declaredMod().renderDeclaredGuards(fileWith({ ciChecks: [
+    { name: 'p', guards: '__proto__' }, { name: 'c', guards: 'constructor' }, { name: 't', guards: 'toString' }, { name: 'z', guards: 'no-such-stage' }] }));
+  ['constructor', 'toString', 'no-such-stage'].forEach((k) => assert.strictEqual(out[k], '<p class="gv-declared-guard">Declared guard: ' + { constructor: 'c', toString: 't', 'no-such-stage': 'z' }[k] + '</p>'));
+  assert.strictEqual(Object.getPrototypeOf(out), null);
+  const body = bodyFor(fileWith({ ciChecks: [{ name: 'p', guards: '__proto__' }, { name: 'c', guards: 'constructor' }] }));
+  assert.ok(!body.includes('Declared guard:') && !body.includes('[object'));
+});
+test('K6 the block css module css carries the shared row css itself', () => {
+  assert.ok(declaredMod().DECLARED_CI_CSS.includes(require(P('src/web-ui/modules/gates-check-rows.js')).CHECK_ROWS_CSS));
+});
+
 (async () => {
   const started = Date.now();
   let passed = 0; let failed = 0;
