@@ -165,3 +165,18 @@ withAuth('E8 (reviewer) the per cell label is hidden above 768 (the column headi
   w = await labelWidths();
   w.forEach((x) => expect(x, 'label shown at 768').toBeGreaterThan(5));
 });
+
+// Coverage case: the real server and the real gates page, so the evidence reader and the panel code run in the server process. The
+// committed results and labels files are empty, so the AI gate must still read Not measured, with no table and no unreadable notice.
+withAuth('E7 the real gates page opens an AI gate with the real evidence reader and still reads Not measured', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  for (const gate of ['review-ai', 'definition-of-ready-ai']) {
+    await page.goto('/gates?gate=' + gate);
+    const panel = page.locator('#gate-panel');
+    await expect(panel).toBeVisible();
+    await expect(panel.getByText('Not measured', { exact: true })).toBeVisible();
+    await expect(panel.locator('table')).toHaveCount(0);
+    await expect(panel.getByText('could not be read')).toHaveCount(0);
+  }
+});

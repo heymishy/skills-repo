@@ -487,13 +487,24 @@ test('R11 AC3 the gate text counts the current criteria, and the Uncovered text 
   assert.strictEqual(build(dir).reliability.text, 'This gate has results, but none is current, so it reads uncovered.');
 });
 
-test('R12 AC5 a missing labels file reads like a missing store: could not be read, Not measured, no table, even with results present', () => {
+test('R12 AC2 AC5 (owner decision 2026-12-22) a missing labels file means no agreements: the figures show and say not checked against people', () => {
   const dir = makeRoot({ skipLabels: true });
   putResults(dir, [result(dir, 'D1')]);
   const data = build(dir);
-  assert.strictEqual(data.reliability.status, 'Not measured');
+  assert.strictEqual(data.reliability.status, 'Measured');
   const out = html(data);
-  assert.ok(textOf(out).includes('The evaluation results could not be read') && out.indexOf('<table') === -1);
+  const t = textOf(out);
+  assert.ok(t.indexOf('could not be read') === -1, 'no unreadable notice');
+  const d1 = textOf(row(out, 'D1'));
+  assert.ok(d1.includes('Current result') && d1.includes('83% (5 of 6 runs)') && d1.includes('not checked against people'), d1);
+});
+
+test('R12b a missing labels file with an empty results file still reads Not measured with no notice, and a missing results file keeps the notice', () => {
+  const empty = build(makeRoot({ skipLabels: true }));
+  assert.strictEqual(empty.reliability.status, 'Not measured');
+  assert.ok(html(empty).indexOf('could not be read') === -1);
+  const gone = html(build(makeRoot({ skipStore: true })));
+  assert.ok(textOf(gone).includes('The evaluation results could not be read'));
 });
 
 test('R13 AC5 the row name, id and status text are escaped even though they come from the check list', () => {

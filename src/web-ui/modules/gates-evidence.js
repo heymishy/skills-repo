@@ -62,13 +62,14 @@ function loadEvidence(opts) {
   const root = path.resolve(opts.root);
   const nowMs = (opts.now ? opts.now() : new Date()).getTime();
   let storeText;
-  let labelsText;
+  let labelsText = '';
   try {
     storeText = fs.readFileSync(path.join(root, evalStore.STORE_PATH), 'utf8');
-    labelsText = fs.readFileSync(path.join(root, LABELS_PATH), 'utf8');
   } catch (_) {
     return { readable: false, skipped: 0, root, nowMs, latest: new Map(), agreements: [], mapping: new Map(), config: null, refreshLine: null };
   }
+  // A missing labels file means no agreements yet (owner decision 2026-12-22), never an unreadable store.
+  try { labelsText = fs.readFileSync(path.join(root, LABELS_PATH), 'utf8'); } catch (_) { labelsText = ''; }
   const parsed = evalStore.parseStore(storeText);
   const labels = parseLabels(labelsText);
   const badLines = new Set(parsed.problems.map((p) => p.line));
