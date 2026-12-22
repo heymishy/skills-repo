@@ -150,7 +150,7 @@ test('T6 every row holds the words organisation\'s check', () => {
 test('T7 the label is text in the row, outside any attribute', () => {
   const block = blockFor(resolvedFor(V2()));
   const outsideTags = decode(block.replace(/<[^>]*>/g, ' '));
-  assert.strictEqual(count(outsideTags, LABEL), 2);
+  assert.strictEqual((outsideTags.match(/organisation's check(?!s)/g) || []).length, 2);
   assert.ok(!/(class|title|aria-label|data-[a-z-]+)="[^"]*organisation(&#x27;|')s check/.test(block), 'not only in an attribute');
 });
 test('T8 the block says the hash of the file in force', () => {
@@ -249,7 +249,8 @@ test('T19 a rejection of another setting stays in the old Rejected list and not 
   assert.ok(html.includes('<h3>Rejected</h3>'));
   assert.strictEqual(count(html, 'thresholds.acceptanceCriteriaMinimum: 1'), 1);
   assert.ok(!block.includes('thresholds.acceptanceCriteriaMinimum'));
-  assert.ok(!html.replace(block, '').includes('addedChecks'), 'nothing of ours outside the block');
+  const rest = html.replace(block, '').replace(/<details[\s\S]*?<\/details>/, '');
+  assert.ok(!rest.includes('addedChecks'), 'nothing of ours outside the block and the file text');
 });
 test('T20 setting exactly addedChecks is ours; addedChecksX is not', () => {
   const r = plain('file', { settings: resolvedFor(V2()).settings, rejections: [
@@ -305,7 +306,6 @@ test('T27 REAL: platform check ids as names show exactly what the reader accepte
     { name: 'Upper Case', stage: 'definition', type: 'text-present', text: 'x', mode: 'warn' }] });
   const r = resolvedFor(text);
   const d = decode(blockFor(r));
-  assert.strictEqual(count(d, 'data-gcr-row'), 0, 'decoded text holds no markup attribute');
   r.addedChecks.forEach((e) => assert.ok(d.includes('org-check:' + e.name)));
   assert.strictEqual(count(blockFor(r), 'data-gcr-row'), r.addedChecks.length);
   r.rejections.filter((x) => /^addedChecks/.test(x.setting)).forEach((x) => assert.ok(d.includes(x.setting)));

@@ -20,6 +20,10 @@
 
 Before any source change: `tests/check-gac-s18d-org-checks-view.js` ran 44 tests, 15 passed and 29 failed (the 15 passes are controls and checks of unchanged behaviour: T28, T30, T31, T32, T34, R2, H2, H5, H6 and others that hold before the module exists). `tests/e2e/gac-s18d-org-checks.spec.js` ran 8 cases in 1.9 minutes, 2 passed (R1, R3: the block is absent in test mode today) and 6 failed (E1 to E5, and R2, whose first form had a wrong assertion about the check list text, fixed in the same red commit before it was committed).
 
+## Green record
+
+`tests/check-gac-s18d-org-checks-view.js`: 44 passed, 0 failed, 0.6 seconds. `tests/e2e/gac-s18d-org-checks.spec.js`: 8 passed, 9.2 seconds of test time. The neighbour files named in the task, `scripts/check-gate-list.js` and `scripts/check-design-tokens.js` on both view files all pass. Deviation: the shared row display has no option that adds the words `organisation's check`, so the new module wraps each row's name cell itself, and the id is built per entry (a name that cannot build one is shown without the prefix) instead of passing the one `prefix` option; `gates-check-rows.js` is not edited.
+
 ## Notes
 
 - In test mode the real server answers `not-read-test-mode`, so real-route cases can show only that the block is absent there (AC3) and that the settings block and platform parts render; the block's own body is exercised by the Node tests and the geometry spec.
