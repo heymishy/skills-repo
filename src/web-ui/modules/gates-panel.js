@@ -7,6 +7,7 @@
 const fs = require('fs');
 const path = require('path');
 const { escHtml } = require('../utils/html-shell');
+const evidenceModule = require('./gates-evidence');
 
 const KIND_LABEL = { rule: 'Rule', ai: 'AI verdict' };
 const COLLAPSE_ABOVE = 8;
@@ -109,6 +110,28 @@ function buildPanel(opts) {
     ? readExperiments(opts.experimentsDir || path.join(opts.repoRoot, 'workspace', 'experiments')).filter((x) => x.skills.some((s) => skills.has(s)))
     : [];
 
+  // gac-s9a: an AI gate's reliability comes from the evaluation store. undefined means the real reader, null means no evidence.
+  let reliability = {
+    status: 'Not measured',
+    text: 'The check list records no evaluation for this gate, so no reliability figure is shown.',
+  };
+  let evidence = null;
+  if (gate.kind === 'ai') {
+    const loaded = opts.evidence === undefined ? evidenceModule.loadEvidence({ root: opts.repoRoot, now: opts.now }) : opts.evidence;
+    const g = loaded ? evidenceModule.gateEvidence(loaded, evaluations) : null;
+    if (g) {
+      if (g.status !== 'Not measured') {
+        reliability = {
+          status: g.status,
+          text: g.status === 'Measured'
+            ? g.current + ' of ' + g.total + ' criteria have a current result.'
+            : 'This gate has results, but none is current, so it reads uncovered.',
+        };
+      }
+      if (g.unreadable || g.skipped > 0 || g.anyResult) evidence = { unreadable: g.unreadable, skipped: g.skipped, rows: g.anyResult ? g.rows : [] };
+    }
+  }
+
   const reach = gate.statusOnly ? 'recorded status only, ' + whereWords(gate.surfaces) : whereWords(gate.surfaces);
   return {
     id: opts.id, stageKey: stage.key, stageName: stage.name, kind: gate.kind, kindLabel: KIND_LABEL[gate.kind],
@@ -116,10 +139,8 @@ function buildPanel(opts) {
     tests: gate.notes.filter((n, i, all) => !all.some((o, j) => j !== i && o.length >= n.length && o.indexOf(n) !== -1 && (o.length > n.length || j < i))),
     checks: checks.map((c) => ({ id: c.id, name: c.name, where: whereWords(c.surfaces), note: c.note })),
     platformDefault: 'The checks listed here, as the platform ships them: ' + reach + '.',
-    reliability: {
-      status: 'Not measured',
-      text: 'The check list records no evaluation for this gate, so no reliability figure is shown.',
-    },
+    reliability,
+    evidence,
     oldResults,
     files: ordered,
   };
@@ -137,8 +158,23 @@ const PANEL_CSS = [
   '.gv .gv-notice{border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:10px 14px;margin:12px 0;color:var(--ink)}',
   '.gv .gv-notice p{margin:0;color:var(--ink)}',
   '.gv a.gv-gate[aria-current="true"] .gv-rule,.gv a.gv-gate[aria-current="true"] .gv-ai{stroke:var(--accent);stroke-width:5;fill:var(--accent-soft)}',
-  '@media (max-width:1099px){.gv .gp{grid-template-columns:1fr;gap:12px}}',
+  '@media (max-width:1099px){.gv .gp{grid-template-columns:minmax(0,1fr);gap:12px}}',
   '@media (max-width:768px){.gv .gp{padding:16px}}',
+  '.gv .gp>div,.gv .gp>section{min-width:0;overflow-wrap:anywhere}',
+  '.gv .gp-ev{grid-column:1/-1;overflow-wrap:anywhere}',
+  '.gv .gp-ev table{width:100%;table-layout:fixed;border-collapse:collapse;margin:8px 0}',
+  '.gv .gp-ev caption{text-align:left;font-weight:600;padding:4px 0}',
+  '.gv .gp-ev th,.gv .gp-ev td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line-2);overflow-wrap:anywhere;font-size:12px}',
+  '.gv .gp-ev thead th{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}',
+  '.gv .gp-ev tbody th{font-weight:600}',
+  '@media (min-width:769px){.gv .gp-ev td{position:relative}.gv .gp-ev td>span:first-child{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}}',
+  '@media (max-width:768px){',
+  '.gv .gp-ev table,.gv .gp-ev tbody,.gv .gp-ev tr,.gv .gp-ev th,.gv .gp-ev td{display:block;width:auto}',
+  '.gv .gp-ev thead{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}',
+  '.gv .gp-ev tr{padding:8px 0;border-bottom:1px solid var(--line-2)}',
+  '.gv .gp-ev th,.gv .gp-ev td{border:0;padding:2px 0}',
+  '.gv .gp-ev td>span:first-child{font-weight:600;color:var(--ink-2)}',
+  '}',
 ].join('\n');
 
 function listOf(items, render) {
@@ -153,6 +189,29 @@ function renderFile(file, fileUrl, exists) {
   const open = !exists || exists(file.path) ? '<a href="' + escHtml(fileUrl(file.path)) + '">' + label + '</a>'
     : label + ' (not included in this deployment)';
   return '<li>' + open + ' <span class="gl-note">' + escHtml(file.role) + line + '</span></li>';
+}
+
+const EV_HEADS = ['Criterion', 'Status', 'Detection rate', 'Good inputs wrongly failed', 'Pass mark', 'Runs', 'Model', 'Date', 'Judge'];
+const evCell = (label, valueHtml) => '<td><span>' + escHtml(label) + ':</span> <span class="gp-v">' + valueHtml + '</span></td>';
+
+function renderEvidence(ev) {
+  const notices = [];
+  if (ev.unreadable) notices.push('The evaluation results could not be read');
+  if (ev.skipped > 0) notices.push(ev.skipped + (ev.skipped === 1 ? ' line' : ' lines') + ' of the evaluation store could not be read');
+  const notice = notices.map((n) => '<p class="gp-warn" role="status">' + escHtml(n) + '</p>').join('');
+  if (!ev.rows.length) return notice;
+  const rows = ev.rows.map((r) => {
+    const x = r.result;
+    const status = escHtml(r.status) + (r.why ? ' <span class="gl-note">(' + escHtml(r.why) + ')</span>' : '');
+    const none = escHtml('-');
+    const judge = x ? escHtml(x.judgeModel) + '. ' + escHtml("This is the judge's own score") + (x.human.checked ? '. ' : ', ') + escHtml(x.human.text) + '.' : none;
+    return '<tr data-ev-row="' + escHtml(r.id) + '"><th scope="row">' + escHtml(r.name) + '</th>' +
+      evCell('Status', status) + evCell('Detection rate', x ? escHtml(x.detection) : none) + evCell('Good inputs wrongly failed', x ? escHtml(x.falseAlarm) : none) +
+      evCell('Pass mark', x ? escHtml(x.passMark) : none) + evCell('Runs', x ? escHtml(x.runs) : none) + evCell('Model', x ? escHtml(x.model) : none) +
+      evCell('Date', x ? escHtml(x.date) : none) + evCell('Judge', judge) + '</tr>';
+  }).join('');
+  return notice + '<table><caption>Measured reliability of each AI-judged criterion</caption><thead><tr>' +
+    EV_HEADS.map((h) => '<th scope="col">' + escHtml(h) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table>';
 }
 
 /**
@@ -177,6 +236,7 @@ function renderPanel(data, opts) {
     '<div><h3>Platform default</h3><p>' + escHtml(data.platformDefault) + '</p>' +
     '<p>The check list records no setting an organisation can change. Editing is not built.</p></div>' +
     '<div><h3>Measured reliability</h3><p class="gp-warn">' + escHtml(data.reliability.status) + '</p><p>' + escHtml(data.reliability.text) + '</p>' + old + '</div>' +
+    (data.evidence ? '<div class="gp-ev">' + renderEvidence(data.evidence) + '</div>' : '') +
     '<p class="gp-hint">Press Escape to close this panel. <a class="gp-close" href="/gates">Close</a></p>' +
     '</section>';
 }

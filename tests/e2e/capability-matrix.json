@@ -353,6 +353,12 @@
       "reason": "gac-s20: geometry checks of the recorded results page (GET /gates/results) at 320, 767, 768 and 1024 pixels. Non-blocking; moving it to the core is the operator's call."
     },
     {
+      "file": "tests/e2e/gac-s9a-gate-reliability.spec.js",
+      "capability": "diagrams",
+      "lane": "extended",
+      "reason": "gac-s9a: geometry checks of the gate panel's reliability table at 320, 767, 768 and 1024 pixels; passes on Windows (7 of 7, run locally). Not yet run on Linux or in CI. Non-blocking; moving it to the core is the operator's call."
+    },
+    {
       "file": "tests/e2e/gac-s11a-rule-check.spec.js",
       "capability": "diagrams",
       "lane": "extended",

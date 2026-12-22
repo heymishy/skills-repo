@@ -274,7 +274,7 @@ async function handleGetGates(req, res, pool, deps) {
     const view = { notices, settings: await buildSettingsHtml(session, deps, chosen, rules) };
     const asked = queryValue(req, 'gate');
     if (asked !== undefined) {
-      const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir });
+      const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir, evidence: deps && deps.evidence, now: deps && deps.now });
       if (data) {
         const reader = createRuleFileReader({ repoRoot, list });
         view.selectedId = data.id;
