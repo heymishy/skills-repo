@@ -487,6 +487,25 @@ test('R11 AC3 the gate text counts the current criteria, and the Uncovered text 
   assert.strictEqual(build(dir).reliability.text, 'This gate has results, but none is current, so it reads uncovered.');
 });
 
+test('R12 AC5 a missing labels file reads like a missing store: could not be read, Not measured, no table, even with results present', () => {
+  const dir = makeRoot({ skipLabels: true });
+  putResults(dir, [result(dir, 'D1')]);
+  const data = build(dir);
+  assert.strictEqual(data.reliability.status, 'Not measured');
+  const out = html(data);
+  assert.ok(textOf(out).includes('The evaluation results could not be read') && out.indexOf('<table') === -1);
+});
+
+test('R13 AC5 the row name, id and status text are escaped even though they come from the check list', () => {
+  const dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1')]);
+  const data = build(dir);
+  data.evidence = { unreadable: false, skipped: 0, rows: [{ id: '"><i>', name: '<b>name', status: '<u>status', why: '<u>why', result: null }] };
+  const out = html(data);
+  assert.ok(out.indexOf('<b>name') === -1 && out.indexOf('<u>') === -1 && out.indexOf('><i>') === -1, 'escaped');
+  assert.ok(out.indexOf('&lt;b&gt;name') !== -1 && out.indexOf('&lt;u&gt;status') !== -1);
+});
+
 (async () => {
   let failed = 0;
   for (const t of tests) {
