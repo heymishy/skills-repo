@@ -1,0 +1,9 @@
+{
+  "storyId": "gac-s13",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1243",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-14-gates-audit-configurable-checks/plans/gac-s13-plan.md",
+    "review-record": "artefacts/2026-12-14-gates-audit-configurable-checks/review/gac-s13-implementation-review.md"
+  }
+}
