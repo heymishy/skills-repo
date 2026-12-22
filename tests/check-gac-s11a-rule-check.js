@@ -809,6 +809,7 @@ test('R8 the display modules escape every value even when they are called direct
   const R = rowsMod();
   const bad = P2.buildProposalView({ platform: PLAT, inForce: null, proposed: { state: 'malformed', notices: [{ text: HOSTILE }], hash: 'h' } });
   assert.ok(!bad.includes('<script>'));
+  assert.ok(!R.renderRejectedEntries([{ setting: 's', given: 1, floor: null, reason: HOSTILE }]).includes('<script>'), 'a rejection reason is escaped');
   assert.ok(!R.renderDeclaredCheckRows([{ name: HOSTILE, workflowFile: 'f', job: 'j' }]).includes('<script>'));
   assert.ok(!P2.renderCheckForm({ csrfHtml: '', productId: '"><script>', text: '' }).includes('<script>'));
   assert.ok(/<td[^>]*><span>Mode:<\/span> <span class="gcr-v">warn</.test(R.renderAddedCheckRows([{ name: 'n', stage: 's', type: 'text-present', text: 't' }])), 'no mode reads as warn');
