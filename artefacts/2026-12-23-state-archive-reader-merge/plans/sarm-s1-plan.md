@@ -26,3 +26,7 @@ tests/check-sarm-s1-reader-merge.js with the child-process runs skipped (SARM_S1
 ## Green results
 
 tests/check-sarm-s1-reader-merge.js: 25 passed, 0 failed (T16b is a hang guard); about 3.5 seconds alone, including the child runs of the four reader tests and check-gpa-sc03. The five fixed tests, check-gac-s22, check-gac-s17a, check-gasb-s1, scripts/check-gate-list.js and scripts/check-pipeline-state-integrity.js all exit 0 on this checkout (each under 5 seconds). On a scratch worktree of the trial archive branch, kfd1, psh-s1, sri-s1, cat-s6 and gpa-sc03 all exit 1 before the change and exit 0 after it; the new test file also passes there; node bin/skills validate --story gpa-sc-01-trace-contract --ci reports 9 passed, 0 failed there. The scratch worktree was removed afterwards.
+
+## Fix round after the implementation review (2026-12-23)
+
+Finding H1: `governance-package.js` now uses `src/enforcement/state-archive-lookup.js` (no scripts dependency). Finding M1: `mergeWith` in the loader catches a throwing merge and treats the archive as a miss. Finding L2: skipped child runs print a SKIPPED line. New tests M1, H1 (layout with `src/enforcement` only) and H1b (parity with the loader); the guard also accepts a reference to `state-archive-lookup` as archive-aware. See decisions.md, Decision 5.

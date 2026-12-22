@@ -262,11 +262,11 @@ function checkHGates(storySlug, repoRoot) {
 
   // ── Check dorStatus: skip signed-off stories ──────────────────────────────
   try {
-    // sarm-s1: look the story up through the shared loader so a story that has moved to the
+    // sarm-s1: look the story up through the self-contained lookup in this folder so a story that has moved to the
     // archive file is found too (the archive is read only when the active file has no match).
     const statePath = path.join(repoRoot, '.github', 'pipeline-state.json');
     if (fs.existsSync(statePath)) {
-      const found = require('../../scripts/lib/pipeline-state-loader').findStory(repoRoot, storySlug);
+      const found = require('./state-archive-lookup').findStory(repoRoot, storySlug);
       if (found && found.story.dorStatus === 'signed-off') {
         return {
           exitCode: 0,

@@ -27,3 +27,12 @@
 **Context:** `scripts/validate-trace.sh` and `.ps1` build their track map from the active file only, so an archived short-track folder (which has no discovery file) would fail the hard discovery check.
 **Decision:** record it as must-change in sarm-s2, with owner question 6.
 **Rationale:** found by reading the scripts, not by any failing test yet; it would only show in CI on the pull request that merges the archive.
+
+## Decision 5: the signed-off skip in governance-package.js uses a self-contained lookup, not the scripts loader (review finding H1)
+
+**Date:** 2026-12-23
+**Context:** the independent review found that `src/enforcement/governance-package.js` required `scripts/lib/pipeline-state-loader.js`; in a layout that holds `src/enforcement` but no `scripts` folder (the temporary repository built by `tests/check-gac-s10c3b-ci-report.js`, and any consumer that receives the enforcement package alone) the require failed, a try and catch swallowed it and the signed-off skip was silently lost, failing T46, T49, T50, T51 and T63 of that test. Nothing else under `src/enforcement` depends on the scripts folder.
+**Options:** (A) keep the require from scripts, make the failure loud and add `scripts` files to the copy list of `check-gac-s10c3b-ci-report.js`; (B) add a small module `src/enforcement/state-archive-lookup.js` (story lookup only, active file first, archive read only on a miss, a bad archive is a miss) used by `governance-package.js`, leaving the scripts loader unchanged for scripts and tests.
+**Decision:** option B.
+**Rationale:** it keeps the enforcement package self-contained, needs no edit to another story's test, and no consumer layout can lose the skip. The cost is a second small search; it is not a second merge: a parity test (H1b) compares it with the loader (built on `mergeState`) on the old-style partial, new-style partial, fully archived, epic-nested and completedStories-only shapes, and test H1 runs `checkHGates` from a copy of `src/enforcement` with no scripts folder. The same fix round also made the loader treat an archive holding a null entry as a miss (finding M1) and made the skipped child runs print a visible SKIPPED line (finding L2).
+**Authority:** the extra file (`src/enforcement/state-archive-lookup.js`), its contract rows and this entry are a mechanical contract addition decided under the owner's standing delegation for mechanical contract additions. It restores the signed-off behaviour and changes none beyond it, and it is open to the owner's review at the pull request.

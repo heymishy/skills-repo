@@ -78,7 +78,7 @@ function scanForActiveOnlyReaders(root, dirs) {
     const t = fs.readFileSync(f, 'utf8').replace(/\r\n/g, '\n');
     if (!/pipeline-state\.json/.test(t)) continue;
     if (!/\b(readFileSync|readFile|createReadStream)\s*\(|require\([^)]*pipeline-state\.json/.test(t)) continue;
-    if (/pipeline-state-loader|mergeState|pipeline-state-archive|archive-completed-features/.test(t)) continue;
+    if (/pipeline-state-loader|state-archive-lookup|mergeState|pipeline-state-archive|archive-completed-features/.test(t)) continue;
     const buildsOwn = /mkdtemp|tmpdir/.test(t) && /writeFileSync/.test(t) &&
       !/^.*(__dirname|ROOT|REPO_ROOT|process\.cwd\(\)|\.\.\/).*pipeline-state\.json.*$/m.test(t);
     if (buildsOwn) continue;
@@ -302,7 +302,7 @@ const READERS = [
   'tests/check-cat-s6-regression-verification.js'
 ];
 test('T9b: the four reader tests pass on this checkout (run as child processes, one at a time)', () => {
-  if (process.env.SARM_S1_SKIP_CHILD_RUNS) return;
+  if (process.env.SARM_S1_SKIP_CHILD_RUNS) { console.log('  SKIPPED T9b child runs (SARM_S1_SKIP_CHILD_RUNS is set)'); return; }
   READERS.forEach(rel => {
     const r = cp.spawnSync(process.execPath, [path.join(ROOT, rel)], { cwd: ROOT, encoding: 'utf8', timeout: 120000, env: Object.assign({}, process.env, { SARM_S1_SKIP_CHILD_RUNS: '1' }) });
     assertTrue(r.status === 0, rel + ' exited ' + r.status + ': ' + String(r.stdout || '').split('\n').filter(l => /FAIL/.test(l)).slice(0, 2).join(' | '));
@@ -334,7 +334,7 @@ test('T9f: the same story in the active file takes the same skip path', () => {
 test('T9g: check-gpa-sc03 reads its signed-off story through the loader', () => {
   const t = fs.readFileSync(path.join(ROOT, 'tests/check-gpa-sc03-cli-validate-ci.js'), 'utf8').replace(/\r\n/g, '\n');
   assertTrue(/pipeline-state-loader/.test(t), 'sc03 does not require the loader');
-  if (process.env.SARM_S1_SKIP_CHILD_RUNS) return;
+  if (process.env.SARM_S1_SKIP_CHILD_RUNS) { console.log('  SKIPPED T9g child run of check-gpa-sc03 (SARM_S1_SKIP_CHILD_RUNS is set)'); return; }
   const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'tests/check-gpa-sc03-cli-validate-ci.js')], { cwd: ROOT, encoding: 'utf8', timeout: 120000, env: Object.assign({}, process.env, { SARM_S1_SKIP_CHILD_RUNS: '1' }) });
   assertTrue(r.status === 0, 'sc03 exited ' + r.status);
 });
@@ -477,6 +477,45 @@ test('R7: a register entry with an unknown class or an empty reason is reported'
 
 tmpRoots.forEach(d => { try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) { /* best effort */ } });
 const elapsed = Date.now() - STARTED;
+test('M1: an archive holding a null or non-object entry is a miss with no throw and no file text leaked', () => {
+  ['{"features":[null]}', '{"features":[null,null]}', '{"features":[null,{"slug":"feat-two","stories":[{"id":"s3"}]}]}'].forEach(raw => {
+    const root = makeRoot(activeOnly(), raw);
+    let a, b, c;
+    try { a = loader.findFeature(root, 'feat-two'); b = loader.findStory(root, 's3'); c = loader.loadMerged(root); } catch (e) { throw new Error(raw + ' threw: ' + String(e.message).slice(0, 80)); }
+    eq(a, null, raw + ' findFeature'); eq(b, null, raw + ' findStory'); eq(c, loader.loadActive(root), raw + ' loadMerged');
+  });
+});
+test('H1: the signed-off skip works in a layout that has src/enforcement but no scripts folder', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sarm-s1-nolib-'));
+  tmpRoots.push(dir);
+  fs.cpSync(path.join(ROOT, 'src', 'enforcement'), path.join(dir, 'src', 'enforcement'), { recursive: true });
+  assertTrue(!fs.existsSync(path.join(dir, 'scripts')), 'scripts folder present');
+  const act = activeOnly();
+  act.features[0].stories.push({ id: 'live-s1', slug: 'live-s1', dorStatus: 'signed-off' });
+  const arch = { version: '1', features: [{ slug: 'feat-arch', stories: [{ id: 'arch-s1', slug: 'arch-s1', dorStatus: 'signed-off' }] }] };
+  fs.mkdirSync(path.join(dir, '.github'), { recursive: true });
+  fs.writeFileSync(path.join(dir, '.github', 'pipeline-state.json'), JSON.stringify(act));
+  fs.writeFileSync(path.join(dir, '.github', 'pipeline-state-archive.json'), JSON.stringify(arch));
+  const code = "const g=require(process.argv[1]);const a=g.checkHGates('live-s1',process.argv[2]);const b=g.checkHGates('arch-s1',process.argv[2]);process.stdout.write(JSON.stringify([a.exitCode,/SKIP/.test(a.stdout),b.exitCode,/SKIP/.test(b.stdout)]));";
+  const r = cp.spawnSync(process.execPath, ['-e', code, path.join(dir, 'src', 'enforcement', 'governance-package.js'), dir], { encoding: 'utf8', timeout: 60000 });
+  eq(JSON.parse(r.stdout || 'null'), [0, true, 0, true], 'child said ' + (r.stderr || '').slice(0, 120));
+});
+test('H1b: the self-contained lookup agrees with the shared loader on every archive shape', () => {
+  const lookup = require('../src/enforcement/state-archive-lookup');
+  const act = activeOnly();
+  const arch = { version: '1', features: [
+    F2 && JSON.parse(JSON.stringify(F2)),
+    { slug: 'feat-one', completedStories: [{ id: 'old-s1', slug: 'old-s1' }] },
+    { slug: 'feat-one', stories: [{ id: 'new-s1', slug: 'new-s1' }] },
+    { slug: 'feat-epic', epics: [{ slug: 'e', stories: [{ id: 'ep-s1', slug: 'ep-s1' }] }] },
+    { slug: 'feat-cs-only', completedStories: [{ id: 'cs-s1' }] }
+  ] };
+  const root = makeRoot(act, arch);
+  ['s1', 's2', 's3', 's3-slug', 'old-s1', 'new-s1', 'ep-s1', 'cs-s1', 'nope'].forEach(k => {
+    const a = loader.findStory(root, k); const b = lookup.findStory(root, k);
+    eq(b && { story: b.story, archived: b.archived }, a && { story: a.story, archived: a.archived }, 'story ' + k);
+  });
+});
 test('T16b: hang guard, finished within 60 seconds', () => assertTrue(elapsed < 60000, 'took ' + elapsed + ' ms'));
 console.log('\n[sarm-s1] Results: ' + passed + ' passed, ' + failed + ' failed (' + elapsed + ' ms)');
 if (failed > 0) process.exit(1);

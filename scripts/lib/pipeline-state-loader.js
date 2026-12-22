@@ -39,7 +39,13 @@ function copy(value) {
 }
 
 function mergeWith(active, archive) {
-  return copy(archive ? mergeState(active, archive) : active);
+  if (!archive) return copy(active);
+  try {
+    return copy(mergeState(active, archive));
+  } catch (_) {
+    // a bad archive entry (for example a null feature) is a miss, never an error and never leaks file text
+    return copy(active);
+  }
 }
 
 function loadMerged(repoRoot, opts) {
