@@ -55439,10 +55439,10 @@
           "id": "sarm-s1",
           "slug": "sarm-s1",
           "name": "Every reader of the pipeline state file sees archived features and stories as well (the loader, the guard test and the five known readers)",
-          "stage": "test-plan",
+          "stage": "definition-of-ready",
           "health": "green",
           "acTotal": 10,
-          "updatedAt": "2026-12-22T17:41:13.880Z",
+          "updatedAt": "2026-12-22T18:55:54.859Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "hasDesignSystemTrack": false,
@@ -55474,8 +55474,60 @@
                   "result": "pass"
                 }
               ]
+            },
+            "dor-signed-off": {
+              "ranAt": "2026-12-22T18:55:54.885Z",
+              "ruleVersion": "ba3cd16d0557",
+              "actor": "Hamish",
+              "ruleFile": {
+                "source": "working-copy",
+                "hash": "none"
+              },
+              "checks": [
+                {
+                  "name": "H1",
+                  "result": "pass"
+                },
+                {
+                  "name": "H2",
+                  "result": "pass"
+                },
+                {
+                  "name": "H3",
+                  "result": "pass"
+                },
+                {
+                  "name": "H4",
+                  "result": "pass"
+                },
+                {
+                  "name": "H5",
+                  "result": "pass"
+                },
+                {
+                  "name": "H6",
+                  "result": "pass"
+                },
+                {
+                  "name": "H7",
+                  "result": "pass"
+                },
+                {
+                  "name": "H8",
+                  "result": "pass"
+                },
+                {
+                  "name": "H8-ext",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H9",
+                  "result": "pass"
+                }
+              ]
             }
-          }
+          },
+          "dorStatus": "signed-off"
         }
       ]
     }

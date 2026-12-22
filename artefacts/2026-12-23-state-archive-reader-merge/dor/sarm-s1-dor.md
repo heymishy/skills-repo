@@ -35,7 +35,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Every reader of the pipeline state file sees archived features and stories as well (sarm-s1) — artefacts/2026-12-23-state-archive-reader-merge/stories/sarm-s1.md
 Test plan: artefacts/2026-12-23-state-archive-reader-merge/test-plans/sarm-s1-test-plan.md
 
@@ -61,6 +61,6 @@ Oversight level: Medium
 
 **Oversight level:** Medium (it adds a shared loader that production lookups will use, and a guard test over the whole repository)
 **Sign-off required:** Engineering lead awareness
-**Signed off by:** not signed off
+**Signed off by:** Hamish King, as engineering lead, 2026-12-23. Given in conversation as "Sign off as recommended" to "As engineering lead, do you sign off sarm-s1 to be built on those recommended answers?" (the six recommended answers stated in that question, each taken as recommended: Q1 the archive file loaded lazily, only when a lookup misses; Q2 the connected-repository reader repo-work.js left out of scope; Q3 archived features hidden from boards and lists but still resolvable by slug; Q4 advance, gate-advance and init refuse on an archived feature with a clear message and never silently un-archive; Q5 built in the order sarm-s1, then sarm-s2, then the archive merged; Q6 validate-trace uses the merged view and the integrity script also validates the archive file). Owner questions 7 (registration as short track, already done) and 8 (the assurance-gate workflow, which belongs to sarm-s2) were not put to the owner in this sign-off. The review of this story was written by the same AI session that wrote it and is not independent; the owner was told this before answering.
 
 Question for the owner: As engineering lead, do you sign off sarm-s1 to be built?
