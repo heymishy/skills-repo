@@ -17,6 +17,7 @@ const path = require('path');
 
 const { escHtml } = require('../utils/html-shell');
 const { readModesFile, setModesPath, getModesPath } = require('../../enforcement/platform-floors');
+const { evaluateAddedChecks, buildOrgCheckId, ORG_CHECK_PREFIX } = require('../../enforcement/added-checks');
 
 const VALIDATOR_FILE = path.join(__dirname, '..', '..', 'enforcement', 'cli-outer-loop.js');
 
@@ -200,8 +201,9 @@ const cutPoints = (v) => Array.from(String(v)).slice(0, NOT_RECOGNISED_POINTS).j
 function appliedSettingsText(rules) {
   const rejections = (Array.isArray(rules.rejections) ? rules.rejections : []).map((r) => ({
     setting: r.setting,
-    // A rejected note would carry the note's own text; the note is never stored.
-    given: r.setting === 'note' ? null : (typeof r.given === 'string' ? cutPoints(r.given) : (r.given === undefined ? null : r.given)),
+    // A rejected note would carry the note's own text; the note is never stored. The same holds for the text of an added or declared check's
+    // message or description (gac-s18c): the rejection's setting, reason and a cut given value are kept for everything else.
+    given: (r.setting === 'note' || (typeof r.setting === 'string' && /\.(message|description)$/.test(r.setting))) ? null : (typeof r.given === 'string' ? cutPoints(r.given) : (r.given === undefined ? null : r.given)),
     floor: r.floor === undefined ? null : r.floor, reason: r.reason }));
   return JSON.stringify({
     settings: rules.settings === undefined ? null : rules.settings,
@@ -236,7 +238,7 @@ function buildRows(run) {
     stage: run.stage,
     check_id: check.name,
     result: check.result,
-    mode: run.mode,
+    mode: check.ownMode || run.mode,
     rule_version: ruleVersion(),
     actor: run.actor,
     recorded_at: new Date(base + i).toISOString(),
@@ -288,6 +290,41 @@ async function readResultsPage(tenantId, featureSlug, page) {
   return rows.filter((r) => r.tenant_id === tenantId);
 }
 
+// ── An organisation's added checks (gac-s18c) ────────────────────────────────
+
+const MAX_ARTEFACT_BYTES = 1048576;
+const NOT_JUDGED_OVER = 'Not judged: the artefact is over 1 MB.';
+const NOT_JUDGED_READ = 'Not judged: the artefact could not be read.';
+const NOT_JUDGED_FAULT = 'Not judged: the check could not be run.';
+const REFUSAL_SENTENCE = 'The stage is already recorded as complete; this refusal stops the move on to the next stage.';
+
+// The added checks of this stage, judged once with all their entries against the confirmed artefact read once from disk. An entry whose name
+// cannot make an identifier is left out and counted (the reader of gac-s18a never lets one through); a file that cannot be read, or is over
+// 1 MB, or a judge that throws, gives every entry the result `not-run`. Never throws.
+function judgeAddedChecks(stage, absPath, rules) {
+  if (!rules || rules.state !== 'file' || !Array.isArray(rules.addedChecks)) return { checks: [], skipped: 0 };
+  const entries = [];
+  let skipped = 0;
+  rules.addedChecks.forEach((e) => {
+    if (!e || e.stage !== stage) return;
+    try { buildOrgCheckId(e.name); entries.push(e); } catch (_) { skipped += 1; }
+  });
+  if (!entries.length) return { checks: [], skipped };
+  const notRun = (detail) => entries.map((e) => { const id = buildOrgCheckId(e.name); return { id, name: id, result: 'not-run', mode: e.mode, detail }; });
+  let text = null;
+  let why = null;
+  try {
+    if (fs.statSync(absPath).size > MAX_ARTEFACT_BYTES) why = NOT_JUDGED_OVER;
+    else text = fs.readFileSync(absPath, 'utf8');
+  } catch (_) { why = NOT_JUDGED_READ; }
+  if (text === null) return { checks: notRun(why), skipped };
+  try { return { checks: evaluateAddedChecks(text, stage, entries), skipped }; } catch (_) { return { checks: notRun(NOT_JUDGED_FAULT), skipped }; }
+}
+const orgName = (check) => String(check.id).slice(ORG_CHECK_PREFIX.length);
+const orgMode = (check) => (check.mode === 'block' ? 'block' : 'warn');
+const orgMessage = (check) => (typeof check.detail === 'string' && check.detail !== '' ? check.detail : '');
+const orgFailLine = (name, message) => "Your organisation's check " + String(name).slice(0, 80) + ' did not pass: ' + String(message || '').slice(0, 500);
+
 // ── Running a stage's checks and recording them ──────────────────────────────
 
 const RULES_REQUIRED_MESSAGE = 'runAndRecord needs rules for a checked stage: pass the resolved rules object from resolveTenantRules.';
@@ -322,9 +359,17 @@ async function runAndRecord(args) {
   const failed = validation.checks.filter((c) => c.result === 'fail');
   const outcome = { ran: true, validation, mode, modeProblem: effective.problem, failed, recorded: false };
   for (let i = 0; i < failed.length && !outcome.orgSentence; i++) outcome.orgSentence = thresholdSentence(failed[i].detail, args.rules);
+  // gac-s18c: the organisation's added checks are judged after the platform validator, only ever adding rows and failures. A `not-run`
+  // check never fails and never blocks; a `block` failure is listed in `orgBlocking` and the confirm path refuses on it.
+  const added = judgeAddedChecks(args.stage, args.absPath, args.rules);
+  outcome.orgFailed = added.checks.filter((c) => c.result === 'fail').map((c) => ({ name: orgName(c), mode: orgMode(c), message: orgMessage(c) }));
+  outcome.orgNotJudged = added.checks.filter((c) => c.result === 'not-run').map((c) => ({ name: orgName(c), mode: orgMode(c), detail: c.detail || '' }));
+  outcome.orgBlocking = outcome.orgFailed.filter((c) => c.mode === 'block');
+  outcome.orgSkipped = added.skipped;
+  const orgRows = added.checks.map((c) => ({ name: c.id, result: c.result, ownMode: orgMode(c) }));
   try {
     await saveResults(buildRows({
-      checks: validation.checks, mode, tenantId: args.tenantId, featureSlug: args.featureSlug, storyId: args.storyId,
+      checks: validation.checks.concat(orgRows), mode, tenantId: args.tenantId, featureSlug: args.featureSlug, storyId: args.storyId,
       stage: args.stage, actor: args.actor, productId: args.productId, rules: args.rules,
     }));
     outcome.recorded = true;
@@ -339,7 +384,7 @@ async function runAndRecord(args) {
 
 // True when the person must be told something before they continue.
 function needsNotice(outcome) {
-  return !!(outcome && outcome.ran && (outcome.failed.length > 0 || !outcome.recorded));
+  return !!(outcome && outcome.ran && (outcome.failed.length > 0 || !outcome.recorded || (outcome.orgFailed || []).length > 0 || (outcome.orgNotJudged || []).length > 0));
 }
 
 // The page body: a warning or a recording problem, announced by role and by its words, then a way to continue.
@@ -360,6 +405,10 @@ function renderGateNotice(outcome, next) {
         ' did not succeed. This stage only warns, so you can continue.</p><ul>' + items + '</ul>' +
         (outcome.orgSentence ? '<p>' + escHtml(outcome.orgSentence) + '</p>' : '') + '</div>');
     }
+    // gac-s18c: the organisation's own checks, each on its own line apart from the platform's (text, not colour alone).
+    const orgLines = (outcome.orgFailed || []).map((c) => '<li>' + "Your organisation's check " + escHtml(String(c.name).slice(0, 80)) + ' did not pass: ' + escHtml(String(c.message || '').slice(0, 500)) + '</li>')
+      .concat((outcome.orgNotJudged || []).map((c) => '<li>' + "Your organisation's check " + escHtml(String(c.name).slice(0, 80)) + ' was not judged' + (c.detail ? ': ' + escHtml(String(c.detail).slice(0, 500)) : '') + '</li>'));
+    if (orgLines.length) parts.push('<div role="alert"><p><strong>Added by your organisation:</strong></p><ul>' + orgLines.join('') + '</ul></div>');
     if (!outcome.recorded) {
       parts.push('<div role="alert"><p><strong>Not recorded:</strong> the results of the rule checks for this stage could not be saved. Tell your platform team if this keeps happening.</p></div>');
     } else {
@@ -399,6 +448,8 @@ function noticeData(outcome) {
     validatorError: !!outcome.validatorError,
     recorded: !!outcome.recorded,
     failed: (outcome.failed || []).map((c) => ({ name: String(c.name).slice(0, 80), detail: c.detail ? String(c.detail).slice(0, 500) : '' })),
+    orgFailed: (outcome.orgFailed || []).map((c) => ({ name: String(c.name).slice(0, 80), message: String(c.message || '').slice(0, 500) })),
+    orgNotJudged: (outcome.orgNotJudged || []).map((c) => ({ name: String(c.name).slice(0, 80), detail: String(c.detail || '').slice(0, 500) })),
   };
 }
 
@@ -421,6 +472,36 @@ function holdRedirectForNotice(res, session, journeyId, outcome, req) {
   };
 }
 
+// gac-s18c: true when a block-mode added check failed and the move on must be refused. At the definition of ready, when the platform's own
+// checks also failed, the platform's refusal (later in the handler, unchanged) is the one sent.
+function orgRefuses(outcome, stage) {
+  if (!outcome || !outcome.ran || !Array.isArray(outcome.orgBlocking) || outcome.orgBlocking.length === 0) return false;
+  return !(stage === 'definition-of-ready' && outcome.failed.length > 0);
+}
+
+// The refusal for a blocking added check: 422, the existing error and sentence, the name and message, and source `organisation-check`.
+// A page request gets the page style of the definition of ready refusal; `renderPage` is the caller's shell renderer. Nothing is logged.
+async function sendOrgRefusal(req, res, outcome, renderPage) {
+  const lines = outcome.orgBlocking.map((c) => orgFailLine(c.name, c.message));
+  const wantsPage = /text\/html/.test(String((req.headers && req.headers.accept) || ''));
+  if (wantsPage) {
+    res.writeHead(422, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' });
+    res.end(await renderPage({
+      title: "Your organisation's check did not pass",
+      user: { login: (req.session && req.session.login) || '' },
+      bodyContent: '<div class="sw-page-content"><h1>Your organisation\'s check did not pass</h1><p>' + escHtml(REFUSAL_SENTENCE) + '</p><ul>' +
+        lines.map((l) => '<li>' + escHtml(l) + '</li>').join('') + '</ul><p><a href="/journey">Back to journeys</a></p></div>',
+    }));
+    return;
+  }
+  res.writeHead(422, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({
+    error: 'validation-failed', mode: 'block', source: 'organisation-check',
+    detail: REFUSAL_SENTENCE + ' ' + lines.join(' '),
+    checks: outcome.orgBlocking.map((c) => ({ name: String(c.name).slice(0, 80), message: String(c.message || '').slice(0, 500) })),
+  }));
+}
+
 // The notice kept for this journey in the session, or null.
 function noticeFor(session, journeyId) {
   const n = session && session.gateNotice;
@@ -433,5 +514,5 @@ module.exports = {
   STAGE_GATES, THRESHOLD_GATES, settingsForGate, thresholdSentence, readCheckModes, setModesPath, ruleVersion, ruleVersionOf,
   setStore, isWired, migrateGateCheckResultsSchema, wireGateCheckResults,
   buildRows, saveResults, readResults, latestRuleFileHash, listFeatureSummaries, readResultsPage, runAndRecord,
-  needsNotice, renderGateNotice, holdRedirectForNotice, noticeData, noticeFor, noticePath, safeNext,
+  needsNotice, renderGateNotice, holdRedirectForNotice, noticeData, noticeFor, noticePath, safeNext, orgRefuses, sendOrgRefusal,
 };

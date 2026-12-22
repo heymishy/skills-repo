@@ -2893,6 +2893,11 @@ async function handlePostGateConfirm(req, res, pool) {
     res.end(JSON.stringify({ error: 'validation-failed', mode: 'block', detail: (_gateRun.modeProblem ? _gateRun.modeProblem + '. ' : '') + 'The stage is already recorded as complete; this refusal stops the move on to the next stage. ' + _gateRun.failed.map(function(c) { return c.detail || c.name; }).join('; ') }));
     return;
   }
+  // gac-s18c: a failed block-mode added check of the organisation refuses the move on at every stage (the results are already saved).
+  if (_gateChecks.orgRefuses(_gateRun, session.skillName)) {
+    await _gateChecks.sendOrgRefusal(req, res, _gateRun, pool ? function (o) { return _renderShellWithNav(pool, req.session.tenantId, Object.assign({ active: 'journey' }, o)); } : function (o) { return Promise.resolve(renderShell(o)); });
+    return;
+  }
   // A warning or a recording problem is shown on the page the redirect goes to (post-redirect-get), so refreshing it
   // cannot confirm the stage a second time.
   if (_gateChecks.needsNotice(_gateRun)) _gateChecks.holdRedirectForNotice(res, req.session, journeyId, _gateRun, req);
