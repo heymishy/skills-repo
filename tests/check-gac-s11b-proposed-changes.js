@@ -882,6 +882,138 @@ test('H7 the new modules never log and the adapter never holds a token or a stor
   });
 });
 
+// ── Added at independent review (R1 to R12): each kills a mutation the first 78 tests let live ────────────────────────────────────────────
+test('R1 a failed real request never puts the token in an error, the error text or the read result', async () => {
+  const A = adapter();
+  const SECRET = 'tok-SECRET-r1';
+  const failures = [() => { throw new Error('socket closed ' + 'x'); }, async () => ({ ok: false, status: 500, json: async () => ({}) }), async () => ({ ok: false, status: 403, json: async () => ({}) })];
+  for (const f of failures) {
+    global.fetch = f;
+    let caught = null;
+    try { await A.realPostGraphql({ query: 'query{x}', variables: {}, token: SECRET, timeoutMs: 1000 }); } catch (e) { caught = e; }
+    assert.ok(caught, 'a failure is thrown');
+    assert.ok(String(caught.message).indexOf(SECRET) === -1);
+    assert.ok(JSON.stringify(Object.assign({ message: caught.message, name: caught.name, stack: String(caught.stack) }, caught)).indexOf(SECRET) === -1);
+  }
+  A.setPostGraphql(A.realPostGraphql);
+  A.setReadRuleFilePullRequests(A.realReadRuleFilePullRequests);
+  global.fetch = async () => { throw new Error('socket closed'); };
+  const out = await A.readRuleFilePullRequests({ owner: 'a', repo: 'b', token: SECRET, deadline: Date.now() + 1500 });
+  assert.deepStrictEqual(out, { outcome: 'unreadable', class: 'fetch-failed' });
+});
+test('R2 only a lowercase 40 hexadecimal commit id is ever placed in a query, for open pull requests and the merged change', async () => {
+  const A = adapter();
+  ['a'.repeat(41), 'a'.repeat(39), 'a'.repeat(39) + '"', 'a'.repeat(40) + '\n', '', 'g'.repeat(40), null, 12].forEach((v) => assert.strictEqual(A.isCommitId(v), false, JSON.stringify(v)));
+  const s = await show({ open: [pr({ number: 1, oid: 'a'.repeat(41) }), pr({ number: 2, oid: 'a'.repeat(39) + '"' }), pr({ number: 3 })] });
+  assert.deepStrictEqual(s.rows.map((r) => r.number), ['3']);
+  s.tr.calls.forEach((c) => { assert.ok(c.query.indexOf('a'.repeat(39)) === -1, c.query); });
+  proposals().resetProposalCache();
+  const m = await show({ open: [pr({ number: 3 })], history: [hist({ oid: 'b'.repeat(39) + '")}', prs: [{ number: 9 }] })] });
+  m.tr.calls.forEach((c) => assert.ok(c.query.indexOf('b'.repeat(39)) === -1, c.query));
+});
+test('R3 when no time is left no request is made at all', async () => {
+  const A = adapter();
+  const tr = transport({ open: [pr({ number: 1 })] });
+  wire(tr);
+  const r = await A.readRuleFilePullRequests({ owner: 'a', repo: 'b', token: 't', deadline: Date.now() - 1 });
+  assert.deepStrictEqual(r, { outcome: 'unreadable', class: 'timeout' });
+  assert.strictEqual(tr.calls.length, 0);
+  const tr2 = transport({ open: [pr({ number: 1 })] });
+  wire(tr2);
+  await A.readRuleFilePullRequests({ owner: 'a', repo: 'b', token: 't', deadline: Date.now() + 1500 });
+  tr2.calls.forEach((c) => { assert.ok(c.timeoutMs > 0 && c.timeoutMs <= 1500, String(c.timeoutMs)); });
+});
+test('R4 two reviews of one person with the same time: the later one in the list decides, either order', () => {
+  const t = '2026-12-02T00:00:00Z';
+  assert.deepStrictEqual(proposals().classifyReviews([R('al', 'APPROVED', t), R('al', 'CHANGES_REQUESTED', t)]), { approvedBy: [], changesRequestedBy: ['al'] });
+  assert.deepStrictEqual(proposals().classifyReviews([R('al', 'CHANGES_REQUESTED', t), R('al', 'APPROVED', t)]), { approvedBy: ['al'], changesRequestedBy: [] });
+});
+test('R5 each failure the answer names gets its own class, separately from the others', async () => {
+  const cases = [
+    [{ errors: [{ type: 'NOT_FOUND' }], data: null }, 'repository-not-visible'],
+    [{ data: { repository: null } }, 'repository-not-visible'],
+    [{ errors: [{ type: 'RATE_LIMITED' }], data: null }, 'no-access'],
+    [{ errors: [{ type: 'INSUFFICIENT_SCOPES' }], data: null }, 'no-access'],
+    [{ errors: [{ type: 'SOMETHING_ELSE' }], data: null }, 'fetch-failed'],
+  ];
+  for (const [first, cls] of cases) {
+    proposals().resetProposalCache();
+    const s = await show({ first });
+    assert.strictEqual(s.result.class, cls, JSON.stringify(first));
+  }
+});
+test('R6 a class outside the fixed set, from the adapter or in the view, becomes fetch-failed and is never placed in the page', async () => {
+  const A = adapter();
+  A.setReadRuleFilePullRequests(async () => ({ outcome: 'unreadable', class: 'x"><script>alert(1)</script>' }));
+  const got = await proposals().getProposals(CTX);
+  assert.deepStrictEqual(got, { outcome: 'unreadable', class: 'fetch-failed' });
+  const html = view().buildProposalsBlock({ result: { outcome: 'unreadable', class: 'x"><script>alert(1)</script>' }, inForce: IN_FORCE, platform: PLAT, now: NOW });
+  assert.ok(html.indexOf('<script>') === -1 && html.indexOf('alert(1)') === -1, html);
+  assert.ok(html.indexOf('data-gpp-class="fetch-failed"') !== -1);
+  const html2 = view().buildProposalsBlock({ result: { outcome: 'unreadable', class: 'constructor' }, inForce: IN_FORCE, platform: PLAT, now: NOW });
+  assert.ok(html2.indexOf('data-gpp-class="fetch-failed"') !== -1);
+});
+test('R7 expired entries are pruned once the cache holds more than 500, and the list of keys never holds the token', async () => {
+  pre();
+  const A = adapter();
+  A.setReadRuleFilePullRequests(async () => ({ outcome: 'list', readAt: NOW, open: [], moreOpen: 0, uncheckedLarge: 0, unreadableRows: 0, merged: { kind: 'never' } }));
+  for (let i = 0; i < 520; i += 1) await proposals().getProposals(Object.assign({}, CTX, { login: 'user' + i }));
+  assert.strictEqual(proposals()._cacheDumpForTest().keys.length, 520, 'all fresh entries are kept');
+  NOW += 6 * MIN;
+  await proposals().getProposals(Object.assign({}, CTX, { login: 'late' }));
+  const keys = proposals()._cacheDumpForTest().keys;
+  assert.ok(keys.length < 50, 'expired entries are dropped: ' + keys.length);
+  assert.ok(JSON.stringify(keys).indexOf(TOKEN) === -1);
+});
+test('R8 control characters in a title, a login, an approver and a merged title are replaced everywhere', async () => {
+  pre();
+  const dirty = 'A\u0000B\u001bC\u007fD\u0007E';
+  const s = await show({
+    open: [pr({ number: 1, title: dirty, author: dirty, reviews: [[dirty, 'APPROVED']] })],
+    history: [hist({ prs: [{ number: 2, title: dirty, author: dirty, mergedBy: dirty, reviews: [[dirty, 'APPROVED']] }] })],
+  });
+  ['\u0000', '\u001b', '\u007f', '\u0007'].forEach((c) => assert.ok(s.html.indexOf(c) === -1, JSON.stringify(c)));
+  assert.ok(s.html.indexOf('A�B�C�D�E') !== -1);
+});
+test('R9 a login of 150 characters is cut to 100 and a date with markup is escaped', async () => {
+  pre();
+  const long = 'l'.repeat(150);
+  const s = await show({ open: [pr({ number: 1, author: long })], history: [hist({ date: '<b>2026</b>', prs: [{ number: 2 }] })] });
+  assert.strictEqual(s.rows[0].cells.author, 'l'.repeat(100) + '…');
+  assert.ok(s.html.indexOf('<b>2026</b>') === -1 && s.html.indexOf('&lt;b&gt;2026') !== -1);
+});
+test('R10 through the page, one person reading twice reads once; another person reads for themselves; no sign-in name is never cached', async () => {
+  pre();
+  const tr = transport({ open: [pr({ number: 1 })] });
+  wire(tr);
+  await page({ resolver: IN_FORCE, query: { product: ALPHA } });
+  const first = tr.calls.length;
+  assert.ok(first >= 1);
+  await page({ resolver: IN_FORCE, query: { product: ALPHA } });
+  assert.strictEqual(tr.calls.length, first, 'the second view of the same person made no call');
+  await page({ resolver: IN_FORCE, query: { product: ALPHA }, session: { login: 'bob' } });
+  assert.ok(tr.calls.length > first, 'another person reads for themselves');
+});
+test('R11 a person whose sign-in changed to a different login does not get the first person list, even with the same token text', async () => {
+  pre();
+  const tr = transport({ open: [pr({ number: 1, title: 'CANARY-TITLE-ABC' })] });
+  wire(tr);
+  await proposals().getProposals(Object.assign({}, CTX, { login: 'alice' }));
+  const n = tr.calls.length;
+  await proposals().getProposals(Object.assign({}, CTX, { login: 'carol' }));
+  assert.ok(tr.calls.length > n);
+  await proposals().getProposals(Object.assign({}, CTX, { login: null }));
+  const m = tr.calls.length;
+  await proposals().getProposals(Object.assign({}, CTX, { login: null }));
+  assert.ok(tr.calls.length > m, 'with no login nothing is cached');
+  assert.strictEqual(proposals()._cacheDumpForTest().keys.length, 2);
+});
+test('R12 the sentence that the platform enforces nothing is in the block for a list and for an unreadable result', async () => {
+  const a = view().buildProposalsBlock({ result: { outcome: 'unreadable', class: 'timeout' }, inForce: IN_FORCE, platform: PLAT, now: NOW });
+  const b = (await show({ open: [pr({ number: 1 })] })).html;
+  [a, b].forEach((h) => assert.ok(textOf(h).indexOf('This block shows what GitHub records and enforces nothing.') !== -1));
+});
+
 // ── Runner ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 (async () => {
   const started = Date.now();
