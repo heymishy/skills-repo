@@ -53858,10 +53858,10 @@
               "id": "gac-s22",
               "slug": "gac-s22",
               "name": "The pipeline state integrity script rejects a bad gateChecks record",
-              "stage": "definition-of-ready",
+              "stage": "definition-of-done",
               "health": "green",
               "acTotal": 9,
-              "updatedAt": "2026-12-22T07:58:28.205Z",
+              "updatedAt": "2026-12-22T08:59:14.550Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": false,
@@ -53960,16 +53960,59 @@
                       "result": "pass"
                     }
                   ]
+                },
+                "branch-complete": {
+                  "ranAt": "2026-12-22T08:59:14.038Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "Hamish",
+                  "checks": [
+                    {
+                      "name": "record-readable",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "pr-url",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "verify-status",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "inner-loop-artefacts",
+                      "result": "pass"
+                    }
+                  ]
+                },
+                "definition-of-done": {
+                  "ranAt": "2026-12-22T08:59:14.574Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "Hamish",
+                  "checks": [
+                    {
+                      "name": "ac-coverage-section",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "ac-rows-satisfied",
+                      "result": "pass"
+                    }
+                  ]
                 }
               },
               "testPlan": {
                 "status": "written",
                 "artefact": "artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s22-test-plan.md",
-                "totalTests": 78,
-                "passing": 0
+                "totalTests": 94,
+                "passing": 94
               },
               "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s22-verification.md",
-              "dorStatus": "signed-off"
+              "dorStatus": "signed-off",
+              "prStatus": "merged",
+              "prUrl": "https://github.com/heymishy/skills-repo/pull/1244",
+              "verifyStatus": "passed",
+              "dodStatus": "complete",
+              "acVerified": 9
             }
           ]
         },
