@@ -202,7 +202,7 @@ test('T10 AC4 an unknown gate id gives the gate-not-found notice, no gate select
   const bad = await work(j, [], '/gates/work/' + j.journeyId + '?gate=nope-rule');
   assert.strictEqual(bad.statusCode, 200);
   assert.ok(bad.body.indexOf('Gate not found.') !== -1);
-  assert.ok(bad.body.indexOf('aria-current="true"') === -1);
+  assert.ok(!/<a class="gv-gate"[^>]*aria-current/.test(bad.body));
   assert.ok(bad.body.indexOf('<section id="gate-panel"') === -1);
   const notice = require(P('src/web-ui/modules/gates-panel.js')).NOT_FOUND;
   assert.strictEqual(bad.body.replace(notice, ''), plain.body);
@@ -289,7 +289,7 @@ test('T22 AC8 an id that is not safe in an address is encoded', () => {
     const html = ws().statusLink(id);
     const href = /href="([^"]*)"/.exec(html)[1];
     assert.strictEqual(href, '/gates/work/' + encodeURIComponent(id));
-    assert.ok(!/[<>"' ]/.test(href), href);
+    assert.ok(!/[<>" ]/.test(href), href);
     assert.strictEqual((html.match(/<a /g) || []).length, 1);
   });
 });

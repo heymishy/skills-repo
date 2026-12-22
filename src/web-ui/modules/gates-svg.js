@@ -5,6 +5,7 @@
 // Colours come from the shared shell's variables only.
 
 const { escHtml } = require('../utils/html-shell');
+const { VOCABULARY, MARKS } = require('./work-status');
 
 const KIND_LABEL = { rule: 'Rule', ai: 'AI verdict' };
 
@@ -25,6 +26,18 @@ const DIAGRAM_CSS = [
   '.gv-head{fill:var(--ink)}.gv-head-usual{fill:var(--muted)}',
   '.gv a.gv-gate:focus{outline:none}',
   '.gv a.gv-gate:focus-visible .gv-rule,.gv a.gv-gate:focus-visible .gv-ai{stroke:var(--warn);stroke-width:5}',
+].join('\n');
+
+// gac-s5b: styles of the marks, used by the work status page only (the plain gates view does not include them).
+const MARK_CSS = [
+  '.gv svg .gv-mk{fill:var(--ink);stroke:var(--ink);stroke-width:1.5}',
+  '.gv svg .gv-mk-open{fill:var(--surface);stroke:var(--ink);stroke-width:2.5}',
+  '.gv svg .gv-mk-line{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round}',
+  '.gv svg.gv-wide text.gv-mark-text{font-size:14px}',
+  '.gv svg.gv-narrow text.gv-mark-text{font-size:13px}',
+  '.gv .gv-markkey{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0;padding:0;list-style:none;color:var(--ink-2)}',
+  '.gv .gv-markkey li{display:inline-flex;align-items:center;gap:6px}',
+  '.gv .gv-markkey svg{width:24px;height:18px;flex:none}',
 ].join('\n');
 
 const linkAttr = (link) => escHtml(link.from + '>' + link.to);
@@ -92,6 +105,53 @@ function pill(x, y, lines) {
 // Every solid line carries its own words: what it needs, where that holds and on what condition.
 const lineLabel = (link, x, y, lines) => '<g class="gv-label" data-label="' + linkAttr(link) + '">' + pill(x, y, lines) + '</g>';
 
+// ── Marks (gac-s5b): where a piece of work is, as a shape and the state phrase under a stage ──────────────────────────────────
+
+// One shape per kind of mark, drawn with absolute coordinates around (x, y). Nothing here comes from a person.
+function markShape(shape, x, y) {
+  const p = (d, cls) => '<path class="' + cls + '" d="' + d + '"/>';
+  switch (shape) {
+    case 'play': return p('M' + (x - 5) + ' ' + (y - 7) + 'L' + (x + 7) + ' ' + y + 'L' + (x - 5) + ' ' + (y + 7) + 'Z', 'gv-mk');
+    case 'disc': return '<circle class="gv-mk" cx="' + x + '" cy="' + y + '" r="7"/>';
+    case 'warning': return p('M' + x + ' ' + (y - 8) + 'L' + (x + 8) + ' ' + (y + 7) + 'L' + (x - 8) + ' ' + (y + 7) + 'Z', 'gv-mk');
+    case 'square': return '<rect class="gv-mk" x="' + (x - 7) + '" y="' + (y - 7) + '" width="14" height="14"/>';
+    case 'ring': return '<circle class="gv-mk-open" cx="' + x + '" cy="' + y + '" r="6"/>';
+    case 'diamond': return p('M' + x + ' ' + (y - 8) + 'L' + (x + 8) + ' ' + y + 'L' + x + ' ' + (y + 8) + 'L' + (x - 8) + ' ' + y + 'Z', 'gv-mk');
+    case 'dash': return '<rect class="gv-mk" x="' + (x - 8) + '" y="' + (y - 2) + '" width="16" height="4"/>';
+    case 'cross': return p('M' + (x - 6) + ' ' + (y - 6) + 'L' + (x + 6) + ' ' + (y + 6) + 'M' + (x + 6) + ' ' + (y - 6) + 'L' + (x - 6) + ' ' + (y + 6), 'gv-mk-line');
+    case 'hexagon': return p('M' + (x - 8) + ' ' + y + 'L' + (x - 4) + ' ' + (y - 7) + 'L' + (x + 4) + ' ' + (y - 7) + 'L' + (x + 8) + ' ' + y + 'L' + (x + 4) + ' ' + (y + 7) + 'L' + (x - 4) + ' ' + (y + 7) + 'Z', 'gv-mk');
+    default: return '<circle class="gv-mk" cx="' + x + '" cy="' + y + '" r="3"/>';
+  }
+}
+const shapeOf = (phrase) => (Object.prototype.hasOwnProperty.call(MARKS, phrase) ? MARKS[phrase] : 'unknown');
+
+// The state phrase the status gives a stage, or null.
+function stateOf(status, key) {
+  if (!status || !Array.isArray(status.stages)) return null;
+  const found = status.stages.find((s) => s && s.key === key);
+  return found && typeof found.state === 'string' && found.state ? found.state : null;
+}
+
+// The mark of one stage: a small label (shape and phrase as text) centred on cx, with its top at top, kept inside a picture width wide.
+function markLabel(stageKey, state, cx, top, width, charW, at) {
+  const textW = state.length * charW;
+  const w = 34 + textW;
+  let left = cx - w / 2;
+  if (at && typeof at.left === 'number') left = at.left;
+  if (at && typeof at.right === 'number') left = at.right - w;
+  left = Math.max(4, Math.min(left, width - w - 4));
+  return '<g class="gv-mark" data-mark-stage="' + escHtml(stageKey) + '" data-state="' + escHtml(state) + '" data-shape="' + shapeOf(state) + '">' +
+    '<rect class="gv-pill" x="' + left + '" y="' + top + '" width="' + w + '" height="24" rx="6"/>' +
+    markShape(shapeOf(state), left + 16, top + 12) +
+    '<text class="gv-mark-text" x="' + (left + 28 + textW / 2) + '" y="' + (top + 17) + '">' + escHtml(state) + '</text></g>';
+}
+
+/** The key of the marks: every phrase of the vocabulary with its shape. */
+function drawMarkKey() {
+  return '<ul class="gv-markkey" data-mark-key>' + VOCABULARY.map((p) => '<li data-state="' + escHtml(p) + '" data-shape="' + shapeOf(p) + '">' +
+    '<svg viewBox="0 0 24 18" aria-hidden="true" focusable="false">' + markShape(shapeOf(p), 12, 9) + '</svg><span>' + escHtml(p) + '</span></li>').join('') + '</ul>';
+}
+
 // ── Wide view ───────────────────────────────────────────────────────────────
 
 const WIDE_AT = {
@@ -99,6 +159,20 @@ const WIDE_AT = {
   'definition-of-ready': [755, 850], 'branch-plan': [720, 330], build: [760, 500], verify: [680, 655],
   'branch-complete': [410, 560], 'definition-of-done': [300, 850], release: [125, 630], 'measure-learn': [175, 240],
 };
+
+// Where a mark sits when the default (centred under the stage) would cover a line's words or the end of an arrow. Marks are only drawn when a
+// status is given, so none of this changes the plain picture. left and right are the edges of the mark; top is its top.
+const WIDE_MARK_AT = {
+  definition: { right: 1018, top: 399 },
+  review: { right: 996, top: 569 },
+  'test-plan': { right: 940, top: 596 },
+  release: { left: 130, top: 668 },
+  'branch-complete': { top: 472 },
+  'measure-learn': { left: 272, top: 228 },
+  'branch-plan': { top: 268 },
+  'definition-of-done': { top: 944 },
+};
+const WIDE_MARKED_HEIGHT = 975;
 
 const WIDE_PATHS = {
   'discovery>benefit-metric': 'M687 100Q780 95 815 122',
@@ -146,7 +220,7 @@ function describe(picture) {
     picture.stages.length + ' stages in order; the same content follows as a list.';
 }
 
-function drawWide(picture) {
+function drawWide(picture, status) {
   const paths = picture.links.map((link) => {
     const a = WIDE_AT[link.from];
     const b = WIDE_AT[link.to];
@@ -157,13 +231,20 @@ function drawWide(picture) {
     return lineLabel(l, at[0], at[1], l.lines);
   }).join('');
   const done = picture.stages.find((s) => s.key === 'definition-of-done');
-  return '<svg class="gv-wide" viewBox="0 0 1150 950" role="group" aria-label="' + escHtml(describe(picture)) + '">' +
+  const marked = status && Array.isArray(status.stages) && status.stages.length > 0;
+  return '<svg class="gv-wide" viewBox="0 0 1150 ' + (marked ? WIDE_MARKED_HEIGHT : 950) + '" role="group" aria-label="' + escHtml(describe(picture)) + '">' +
     markers('gvw-') +
     '<circle class="gv-inner-area" cx="575" cy="490" r="210"/>' +
     '<text class="gv-loop" x="565" y="24">OUTER LOOP: define, release, learn</text>' +
     '<text class="gv-loop" x="595" y="430">INNER LOOP</text><text class="gv-muted" x="595" y="452">repeats for each story</text>' +
     paths + labels +
     picture.stages.map(wideNode).join('') +
+    picture.stages.map((stage) => {
+      const state = stateOf(status, stage.key);
+      if (!state) return '';
+      const at = WIDE_MARK_AT[stage.key] || {};
+      return markLabel(stage.key, state, WIDE_AT[stage.key][0], typeof at.top === 'number' ? at.top : WIDE_AT[stage.key][1] + (stage.gates.length ? 58 : 32) + 6, 1150, 7.6, at);
+    }).join('') +
     done.conditions.map((c) => '<text class="gv-muted" x="345" y="936">' + escHtml(c + ', command line only') + '</text>').join('') +
     '</svg>';
 }
@@ -184,7 +265,9 @@ function arrivals(picture, stage) {
   return labels.concat(stage.conditions.length ? [{ link: null, lines: ['Needs: merged PR recorded', 'command line only'] }] : []);
 }
 
-function drawNarrow(picture) {
+function drawNarrow(picture, status) {
+  // A marked track has room under each stage for its mark, so the next row's words never meet it.
+  const rowHeight = status && Array.isArray(status.stages) && status.stages.length > 0 ? ROW + 30 : ROW;
   const index = new Map(picture.stages.map((s, i) => [s.key, i]));
   // Words about what a stage needs sit on the solid line that runs into it. Where the line on the track is dashed they sit
   // under the stage's title instead, so the dashed line is never read as the requirement.
@@ -203,14 +286,14 @@ function drawNarrow(picture) {
     const under = onSolid ? 0 : block;
     const top = y + above;
     rows.push({ stage, labels, start: y, top, under });
-    y = top + under + ROW;
+    y = top + under + rowHeight;
   });
   const row = (key) => rows[index.get(key)];
   const height = y;
   const inner = rows.filter((r) => r.stage.loop === 'inner');
   const areaTop = inner[0].start - 24;
   const area = '<rect class="gv-inner-area" x="4" y="' + areaTop + '" width="350" height="' +
-    (inner[inner.length - 1].top + inner[inner.length - 1].under + ROW - 8 - areaTop) + '" rx="12"/><text class="gv-loop" x="95" y="' + (inner[0].start - 6) + '">INNER LOOP</text>' +
+    (inner[inner.length - 1].top + inner[inner.length - 1].under + rowHeight - 8 - areaTop) + '" rx="12"/><text class="gv-loop" x="95" y="' + (inner[0].start - 6) + '">INNER LOOP</text>' +
     '<text class="gv-muted" x="268" y="' + (inner[0].start - 6) + '">repeats per story</text>';
 
   const paths = picture.links.map((link) => {
@@ -236,15 +319,17 @@ function drawNarrow(picture) {
       return out;
     }).join('');
     const title = escHtml((stage.number ? stage.number + ' ' : '') + stage.name);
+    const stateText = stateOf(status, stage.key);
+    const mark = stateText ? markLabel(stage.key, stateText, 179, top + under + (stage.gates.length ? 110 : 84), 358, 7) : '';
     const header = '<rect class="gv-pill" x="69" y="' + top + '" width="220" height="26" rx="6"/>' +
       '<text class="gv-title" x="179" y="' + (top + 18) + '">' + title + '</text>';
     if (!stage.gates.length) {
       return words + '<g class="gv-step" data-stage="' + stage.key + '">' + header + '<rect class="gv-box" x="89" y="' + (top + under + 34) +
-        '" width="180" height="40" rx="8"/><text class="gv-muted" x="179" y="' + (top + under + 59) + '">' + escHtml(stage.noGateMark) + '</text></g>';
+        '" width="180" height="40" rx="8"/><text class="gv-muted" x="179" y="' + (top + under + 59) + '">' + escHtml(stage.noGateMark) + '</text></g>' + mark;
     }
     const places = stage.gates.length === 1 ? [179] : [103, 255];
     const gates = stage.gates.map((g, i) => gateShape(stage, g, places[i], top + under + 58, 136, 52)).join('');
-    return words + '<g data-node="' + stage.key + '">' + header + gates + countLink(stage, 179, top + under + 102) + '</g>';
+    return words + '<g data-node="' + stage.key + '">' + header + gates + countLink(stage, 179, top + under + 102) + '</g>' + mark;
   }).join('');
 
   return '<svg class="gv-narrow" viewBox="0 0 358 ' + height + '" role="group" aria-label="' +
@@ -252,4 +337,4 @@ function drawNarrow(picture) {
     markers('gvn-') + area + paths + drawn + '</svg>';
 }
 
-module.exports = { drawWide, drawNarrow, DIAGRAM_CSS, KIND_LABEL };
+module.exports = { drawWide, drawNarrow, drawMarkKey, DIAGRAM_CSS, MARK_CSS, KIND_LABEL };

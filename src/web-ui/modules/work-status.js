@@ -19,6 +19,20 @@ const VOCABULARY = [
   'Results could not be read',
 ];
 
+// gac-s5b: the shape drawn beside each state phrase on the picture, so that a state is told apart without colour. One shape per phrase of
+// the vocabulary above and no two alike; a test walks VOCABULARY, so a phrase added later fails there until it is given a shape here.
+const MARKS = {
+  'Current': 'play',
+  'Passed': 'disc',
+  'Passed with failed checks (warns only)': 'warning',
+  'Blocked': 'square',
+  'Passed, checks not recorded': 'ring',
+  'Confirmed, no code check at this stage': 'diamond',
+  'Still to come': 'dash',
+  'Not part of the web journey': 'cross',
+  'Results could not be read': 'hexagon',
+};
+
 // The stages of the web journey that appear on the picture. Review has no code check. Everything after definition of ready is not part of it.
 const WEB_STAGES = ['discovery', 'benefit-metric', 'definition', 'review', 'test-plan', 'definition-of-ready'];
 const NO_CODE_CHECK = 'review';
@@ -159,14 +173,35 @@ function renderStage(s) {
     (s.blocks.length ? '<div class="ws-blocks">' + s.blocks.map(renderBlock).join('') + '</div>' : '') + '</li>';
 }
 
-/** The page body (with its styles) for a status built by buildWorkStatus. Every value is escaped. */
-function renderWorkStatus(status) {
+/**
+ * gac-s5b: the recorded results of one stage of this piece of work, for the panel of a selected gate: the stage's state phrase, and the same
+ * story blocks as the list holds. A stage with no recorded checks (or not part of the web journey) holds its state phrase only.
+ */
+function renderStageResults(stage) {
+  const s = stage || { key: '', name: '', state: '', blocks: [] };
+  return '<div class="ws-gate-results" data-ws-gate-results="' + escHtml(s.key) + '"><h2>Recorded results for ' + escHtml(s.name) + '</h2>' +
+    '<p class="ws-state" data-ws-gate-state>' + escHtml(s.state) + '</p>' +
+    (s.blocks && s.blocks.length ? '<div class="ws-blocks">' + s.blocks.map(renderBlock).join('') + '</div>' : '') + '</div>';
+}
+
+/**
+ * gac-s5b: the link to the status page of one piece of work, for the navigator bar of every stage screen. The id is encoded. A value that is
+ * not a non-empty string gives no link (and never an error), so a page that has no journey id has no link.
+ */
+function statusLink(journeyId) {
+  if (typeof journeyId !== 'string' || journeyId.length === 0) return '';
+  return '<a class="sn-status-link" href="/gates/work/' + encodeURIComponent(journeyId) + '" style="margin-left:auto;flex-shrink:0;font-size:11px;color:var(--muted);' +
+    'text-decoration:underline;padding:0 12px;white-space:nowrap;border-left:1px solid var(--line)">Status of this work</a>';
+}
+
+/** The page body (with its styles) for a status built by buildWorkStatus. Every value is escaped. `view.beforeList` is markup placed before the ordered list. */
+function renderWorkStatus(status, view) {
   const alert = status.readFailed
     ? '<div class="ws-notice" role="alert"><p>The recorded results could not be read, so no check is shown for any stage. Try again later.</p></div>' : '';
   return '<style>' + WORK_STATUS_CSS + '</style><div class="ws"><h1>Work status: ' + escHtml(status.slug) + '</h1>' +
     '<p>' + (status.complete ? 'This piece of work is complete.' : 'This piece of work is in progress.') +
     ' Each state is read from the results recorded when a stage was confirmed. <a href="/gates">Back to the gates view</a></p>' +
-    alert + '<ol class="ws-stages">' + status.stages.map(renderStage).join('') + '</ol></div>';
+    alert + ((view && view.beforeList) || '') + '<ol class="ws-stages">' + status.stages.map(renderStage).join('') + '</ol></div>';
 }
 
-module.exports = { VOCABULARY, WEB_STAGES, buildWorkStatus, renderWorkStatus, WORK_STATUS_CSS };
+module.exports = { VOCABULARY, MARKS, WEB_STAGES, buildWorkStatus, renderWorkStatus, renderStageResults, statusLink, WORK_STATUS_CSS };
