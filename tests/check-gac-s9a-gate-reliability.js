@@ -358,6 +358,135 @@ test('T15b AC4 the real files in the repository are empty, so every gate still r
   assert.ok(textOf(res.body).includes('Not measured'));
 });
 
+// ── Reviewer additions (independent review, mutation survivors and findings) ─────────────────────────────
+
+const jl = (items) => items.map((x) => JSON.stringify(x) + '\n').join('');
+const putResults = (dir, items) => fs.writeFileSync(path.join(dir, 'governance/eval-results.jsonl'), jl(items));
+const putLabels = (dir, items) => fs.writeFileSync(path.join(dir, 'governance/judge-labels.jsonl'), Array.isArray(items) ? jl(items) : items);
+
+test('R1 AC3 a skill with no model in the configuration makes its result old; an unparseable date does too', () => {
+  let dir = makeRoot({ config: { schemaVersion: 1, passMark: 0.7, trials: 3, judgeModel: JUDGE, models: {} } });
+  putResults(dir, [result(dir, 'D1')]);
+  assert.ok(textOf(row(panelHtml(dir), 'D1')).includes('Old result, not current'), 'no configured model');
+  dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1', { date: 'not a date' })]);
+  assert.ok(textOf(row(panelHtml(dir), 'D1')).includes('Old result, not current'), 'unparseable date');
+});
+
+test('R2 AC2 the agreement of the result\'s own refresh is shown whatever order the lines come in, the latest of two for one refresh wins', () => {
+  const dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1')]);
+  putLabels(dir, [agreement({ sampleId: 's1', labellers: ['Ada L.'] }), agreement({ sampleId: 's2', refreshId: OTHER_REFRESH, labellers: ['Other P.'], agreement: 0.5, agreed: 15 })]);
+  let t = textOf(row(panelHtml(dir), 'D1'));
+  assert.ok(t.includes('Ada L.') && !t.includes('Other P.'), t);
+  putLabels(dir, [agreement({ sampleId: 's1', labellers: ['Early E.'] }), agreement({ sampleId: 's3', labellers: ['Late L.'], agreement: 0.9, agreed: 27 })]);
+  t = textOf(row(panelHtml(dir), 'D1'));
+  assert.ok(t.includes('Late L.') && t.includes('agreement 90%') && !t.includes('Early E.'), t);
+});
+
+test('R3 AC5 unreadable lines of the labels file are counted with those of the store', () => {
+  const dir = makeRoot({});
+  fs.writeFileSync(path.join(dir, 'governance/eval-results.jsonl'), 'not json\n' + JSON.stringify(result(dir, 'D1')) + '\n');
+  putLabels(dir, 'garbage\n' + JSON.stringify({ kind: 'mystery' }) + '\n' + JSON.stringify({ kind: 'agreement', sampleId: 's1' }) + '\n' + JSON.stringify({ kind: 'sample', sampleId: 's1' }) + '\n');
+  const t = textOf(panelHtml(dir));
+  assert.ok(t.includes('4 lines of the evaluation store could not be read'), t.slice(0, 400));
+});
+
+test('R4 AC2 an agreement line that contradicts itself is skipped and counted, never shown as people having checked', () => {
+  const dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1')]);
+  [{ agreement: 0.99, agreed: 3 }, { agreement: 'high' }, { agreed: 31, agreement: 31 / 30 }, { sampleSize: 0 }, { labellers: [] }, { agreement: null }].forEach((bad) => {
+    putLabels(dir, [agreement(bad)]);
+    const out = panelHtml(dir);
+    const t = textOf(row(out, 'D1'));
+    assert.ok(t.includes('not checked against people') && !t.includes('Checked against people') && !t.includes('NaN'), JSON.stringify(bad) + ' ' + t);
+    assert.ok(textOf(out).includes('1 line of the evaluation store could not be read'), JSON.stringify(bad));
+  });
+});
+
+test('R5 AC3 the live fingerprints are kept per repository root, and a reset makes the next read see an edited file', () => {
+  const a = makeRoot({});
+  const b = makeRoot({});
+  putResults(a, [result(a, 'D1')]);
+  putResults(b, [result(b, 'D1')]);
+  reset();
+  assert.ok(textOf(row(html(build(a)), 'D1')).includes('Current result'));
+  fs.appendFileSync(path.join(b, CASES[0]), 'edited\n');
+  assert.ok(textOf(row(html(build(b)), 'D1')).includes('Old result, not current'), 'a second root is not answered from the first root\'s kept fingerprints');
+  reset();
+  fs.appendFileSync(path.join(a, CASES[0]), 'edited\n');
+  assert.ok(textOf(row(html(build(a)), 'D1')).includes('Old result, not current'), 'after a reset an edited file is seen');
+});
+
+test('R6 AC4 the reason for not running comes from the latest refresh line only', () => {
+  const dir = makeRoot({});
+  const first = Object.assign(refreshLine([{ check: 'rubric:review:D5', reason: 'older reason' }]), { refreshId: OTHER_REFRESH });
+  putResults(dir, [first, result(dir, 'D1'), refreshLine([])]);
+  const t = textOf(row(panelHtml(dir), 'D5'));
+  assert.ok(t.includes('Not run yet') && !t.includes('older reason'), t);
+});
+
+test('R7 AC1 rates are rounded to a whole percent, a null rate reads no runs, an agreement rounds the same way', () => {
+  const dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1', { detectionRate: 0.856, falseAlarmRate: null })]);
+  putLabels(dir, [agreement({ agreed: 23, agreement: 23 / 30 })]);
+  let t = textOf(row(panelHtml(dir), 'D1'));
+  assert.ok(t.includes('86% (5 of 6 runs)'), t);
+  assert.ok(t.includes('no runs') && !t.includes('null'), t);
+  assert.ok(t.includes('agreement 77%'), t);
+});
+
+test('R8 AC5 a byte order mark at the start of the configuration or the mapping is ignored', () => {
+  const dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1')]);
+  ['governance/eval-refresh-config.json', 'governance/eval-coverage.json'].forEach((f) => {
+    const p = path.join(dir, f);
+    fs.writeFileSync(p, '﻿' + fs.readFileSync(p, 'utf8'));
+  });
+  const t = textOf(row(panelHtml(dir), 'D1'));
+  assert.ok(t.includes('Current result'), t);
+  assert.ok(textOf(row(panelHtml(dir), 'D4')).includes('Uncovered: no test case with a failing input'));
+});
+
+test('R9 AC5 every stored value that is shown is escaped and bounded, whichever field it sits in', () => {
+  const evil = '<i>' + 'x'.repeat(300);
+  ['model', 'judgeModel', 'date', 'passMark', 'runs', 'detected', 'mustFailRuns', 'passRuns', 'falseAlarms'].forEach((field) => {
+    const dir = makeRoot({});
+    putResults(dir, [result(dir, 'D1', { [field]: evil })]);
+    const out = panelHtml(dir);
+    assert.ok(out.indexOf('<i>') === -1, field + ' is escaped');
+    assert.ok(out.indexOf('&lt;i&gt;') !== -1, field + ' is shown as text');
+    assert.ok(!/x{201}/.test(textOf(row(out, 'D1'))), field + ' is cut at 200 characters');
+  });
+  const dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1')]);
+  putLabels(dir, [agreement({ labellers: ['<i>' + 'x'.repeat(300)], date: '<i>' + 'y'.repeat(300) })]);
+  const out = panelHtml(dir);
+  assert.ok(out.indexOf('<i>') === -1 && !/x{201}/.test(out) && !/y{201}/.test(out), 'labeller and date are escaped and cut');
+});
+
+test('R10 AC5 one unreadable line reads in the singular, shows no table, and the gate stays Not measured', () => {
+  const dir = makeRoot({});
+  fs.writeFileSync(path.join(dir, 'governance/eval-results.jsonl'), 'not json\n');
+  const data = build(dir);
+  assert.strictEqual(data.reliability.status, 'Not measured');
+  assert.strictEqual(data.reliability.text, EXISTING_NOT_MEASURED_TEXT);
+  const out = html(data);
+  assert.ok(textOf(out).includes('1 line of the evaluation store could not be read') && !textOf(out).includes('1 lines'));
+  assert.ok(out.indexOf('<table') === -1);
+});
+
+test('R11 AC3 the gate text counts the current criteria, and the Uncovered text says none is current', () => {
+  let dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1'), result(dir, 'D2', { date: daysAgo(200) })]);
+  reset();
+  assert.strictEqual(build(dir).reliability.text, '1 of 6 criteria have a current result.');
+  dir = makeRoot({});
+  putResults(dir, [result(dir, 'D1', { date: daysAgo(200) })]);
+  reset();
+  assert.strictEqual(build(dir).reliability.text, 'This gate has results, but none is current, so it reads uncovered.');
+});
+
 (async () => {
   let failed = 0;
   for (const t of tests) {

@@ -32,6 +32,12 @@ function readJsonFile(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8').replace(/^﻿/, '')); } catch (_) { return null; }
 }
 
+// An agreement line that contradicts itself is not shown as people having checked the judge (the same rules the labelling module applies when it writes one).
+function agreementIsConsistent(a) {
+  return Number.isInteger(a.sampleSize) && a.sampleSize > 0 && Number.isInteger(a.agreed) && a.agreed >= 0 && a.agreed <= a.sampleSize &&
+    typeof a.agreement === 'number' && Math.abs(a.agreement - a.agreed / a.sampleSize) <= 1e-9 && Array.isArray(a.labellers) && a.labellers.length > 0;
+}
+
 // The agreement lines of the labels file (the only part the panel shows) and the count of lines that could not be read.
 function parseLabels(text) {
   const out = { agreements: [], bad: 0 };
@@ -41,7 +47,7 @@ function parseLabels(text) {
     try { obj = JSON.parse(line); } catch (_) { out.bad += 1; return; }
     if (!obj || typeof obj !== 'object' || LABEL_KINDS.indexOf(obj.kind) === -1) { out.bad += 1; return; }
     if (obj.kind !== 'agreement') return;
-    if (AGREEMENT_FIELDS.some((f) => !(f in obj))) { out.bad += 1; return; }
+    if (AGREEMENT_FIELDS.some((f) => !(f in obj)) || !agreementIsConsistent(obj)) { out.bad += 1; return; }
     out.agreements.push(obj);
   });
   return out;
@@ -108,7 +114,7 @@ function oldReasons(ev, result) {
   return reasons;
 }
 
-const percent = (rate, count, of, noun) => (typeof rate === 'number' ? Math.round(rate * 100) + '% (' + count + ' of ' + of + ' ' + noun + ')' : 'no runs');
+const percent = (rate, count, of, noun) => (typeof rate === 'number' ? Math.round(rate * 100) + '% (' + cut(count, 20) + ' of ' + cut(of, 20) + ' ' + noun + ')' : 'no runs');
 
 function humanLine(ev, result) {
   let found = null;
