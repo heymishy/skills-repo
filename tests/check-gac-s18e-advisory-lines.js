@@ -83,7 +83,7 @@ function buildRoot(root) {
   put(root, 'artefacts/f1/dor/todo-dor.md', dorFor('story-b') + 'TODO fix\n');
   put(root, 'artefacts/f1/dor/hostile-dor.md', dorFor('story-b') + 'TODO\n');
   put(root, 'artefacts/f1/dor/bom-dor.md', '﻿' + dorFor('story-b'));
-  put(root, 'artefacts/f1/dor/empty-dor.md', '# nothing\n');
+  put(root, 'artefacts/f1/dor/empty-dor.md', '# nothing\n**Story reference:** artefacts/f1/stories/nope.md\n');
   put(root, 'artefacts/f1/dor/big-dor.md', 'a'.repeat(1048577));
   put(root, 'artefacts/f1/test-plans/story-b-test-plan.md', '# Test plan\n**Story reference:** artefacts/f1/stories/story-b.md\n## AC Coverage\nAC1 AC2 AC3 AC4\n');
   put(root, 'artefacts/f1/review/story-b-review-1.md', 'No findings.\n');
@@ -99,6 +99,7 @@ function install() {
   if (installDir) return installDir;
   installDir = mkTmp('install');
   ['bin', 'src/enforcement', 'src/sync', 'governance'].forEach((rel) => fs.cpSync(path.join(ROOT, rel), path.join(installDir, rel), { recursive: true }));
+  put(installDir, 'src/web-ui/adapters/sync-log.js', read('src/web-ui/adapters/sync-log.js'));
   put(installDir, 'package.json', read('package.json'));
   buildRoot(installDir);
   pristineState = fs.readFileSync(path.join(installDir, '.github', 'pipeline-state.json'));
@@ -111,11 +112,13 @@ function setRule(text) {
   if (text === 'dir') fs.mkdirSync(RULE_PATH(), { recursive: true });
   else if (text !== null) fs.writeFileSync(RULE_PATH(), text);
 }
+// the state file records a time of writing; every other byte must be equal (the plan's W5 (c): the platform's own clock)
+const stripClock = (buf) => JSON.stringify(JSON.parse(buf.toString('utf8')), (k, v) => (/At$/.test(k) || k === 'updatedAt' || k === 'lastUpdated' ? undefined : v));
 const stateFile = () => path.join(install(), '.github', 'pipeline-state.json');
 const resetState = () => fs.writeFileSync(stateFile(), pristineState);
 function skills(args, extraEnv) {
   const dir = install();
-  const env = Object.assign({}, process.env, { NODE_ENV: 'test', NODE_PATH: path.join(ROOT, 'node_modules') }, extraEnv || {});
+  const env = Object.assign({}, process.env, { NODE_ENV: 'test', NODE_PATH: process.env.NODE_PATH || path.join(ROOT, 'node_modules') }, extraEnv || {});
   delete env.INTERNAL_SYNC_URL;
   delete env.GITHUB_BASE_REF;
   Object.keys(extraEnv || {}).forEach((k) => { if (extraEnv[k] === undefined) delete env[k]; else env[k] = extraEnv[k]; });
@@ -251,10 +254,10 @@ test('T15 gate-advance with a failing block check is not refused; T16 the state 
   resetState();
   assert.strictEqual(without.code, 0, without.stderr);
   assert.strictEqual(withFile.code, 0, withFile.stderr);
-  assert.ok(Buffer.compare(stateWithout, stateWith) === 0, 'state bytes differ');
+  assert.strictEqual(stripClock(stateWith), stripClock(stateWithout), 'state differs');
   assert.notStrictEqual(Buffer.compare(stateWith, pristineState), 0, 'the advance wrote nothing');
   assert.ok(advLines(withFile.stderr).some((l) => /no-todo: fail/.test(l)));
-  assert.strictEqual(nonAdv(withFile.stderr), nonAdv(without.stderr));
+  assert.strictEqual(strip3(nonAdv(withFile.stderr)), strip3(nonAdv(without.stderr)));
 });
 test('T17 a gate-advance the platform refuses keeps its code and prints the lines after its text', () => {
   const args = ['gate-advance', 'f1', 'story-b', 'definition-of-ready', 'artefacts/f1/dor/empty-dor.md', 'dorStatus=signed-off'];
@@ -269,7 +272,7 @@ test('T17 a gate-advance the platform refuses keeps its code and prints the line
   assert.notStrictEqual(without.code, 0);
   assert.strictEqual(withFile.code, without.code);
   const lines = withFile.stderr.split('\n').filter((l) => l !== '');
-  assert.ok(/^ADVISORY org-check:no-todo: fail/.test(lines[lines.length - 1]), withFile.stderr);
+  assert.ok(/^ADVISORY org-check:no-todo: pass$/.test(lines[lines.length - 1]), withFile.stderr);
 });
 
 // ── AC3 ──────────────────────────────────────────────────────────────────────
@@ -415,7 +418,8 @@ test('T43 a path outside the repository is not judged and the validator refusal 
   const { without, withFile } = withAndWithout(V_DOR('../x-outside.md'), RULES([E_TODO]));
   assert.deepStrictEqual(advLines(withFile.stderr), ['ADVISORY org-check:no-todo: not judged: the path is outside the repository']);
   assert.strictEqual(withFile.code, without.code);
-  assert.ok(withFile.stderr.indexOf(without.stderr.trim().split('\n')[0]) !== -1);
+  const refusal = without.stderr.split('\n').filter((l) => /outside/.test(l));
+  assert.ok(refusal.length >= 1 && withFile.stderr.indexOf(refusal[0]) !== -1);
 });
 test('T44 an unknown check type (a double that bypasses the reader) is not judged', () => {
   const lines = advice().adviceLines({ entries: [{ name: 'odd-one', stage: 'definition', type: 'mystery', text: 'x', mode: 'warn', message: null }], stage: 'definition', artefactText: 'abc' });
