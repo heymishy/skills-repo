@@ -28,6 +28,8 @@ const _gateResults = require('../modules/gate-check-results');
 const _journeyStore = require('../modules/journey-store');
 const { buildWorkStatus, renderWorkStatus } = require('../modules/work-status');
 const _results = require('../modules/gates-results');
+const _proposals = require('../modules/rule-file-proposals'); // gac-s11b
+const { buildProposalsBlock } = require('../modules/gates-proposals'); // gac-s11b
 
 const LIST_PATH = path.join(__dirname, '..', '..', '..', 'governance', 'check-list.json');
 const REPO_ROOT = path.join(__dirname, '..', '..', '..');
@@ -259,9 +261,11 @@ async function handleGetGates(req, res, pool, deps) {
   let notices = '';
   let chosen = null;
   let rules = null;
+  let proposalsRead = null;
   if (pool) {
     chosen = await chooseProduct(req, res, pool, session);
     if (chosen.answered) return;
+    proposalsRead = startProposals(session, chosen); // gac-s11b: runs beside the rule file read
     const built = await buildNotices(req, pool, session, deps, chosen);
     notices = built.html;
     rules = built.rules;
@@ -271,7 +275,9 @@ async function handleGetGates(req, res, pool, deps) {
   let body;
   if (list) {
     const picture = buildPicture(list, artefactNames());
-    const view = { notices, settings: await buildSettingsHtml(session, deps, chosen, rules) };
+    const platformBox = {};
+    const settingsHtml = await buildSettingsHtml(session, deps, chosen, rules, platformBox);
+    const view = { notices, settings: settingsHtml + (await buildProposalsHtml(proposalsRead, rules, platformBox)) };
     const asked = queryValue(req, 'gate');
     if (asked !== undefined) {
       const data = buildPanel({ list, picture, id: asked, repoRoot, experimentsDir: deps && deps.experimentsDir, evidence: deps && deps.evidence, now: deps && deps.now });
@@ -457,13 +463,14 @@ async function buildNotices(req, pool, session, deps, chosen) {
 // The settings block (gac-s10c4a). The Platform column comes from loadPlatformFloors, the organisation column from the one resolved
 // object of this page, and the hash line from the last recorded row for this tenant and product. The hash seam defaults to the real
 // exported function, looked up when the request is served so a store wired later is seen. A failed query shows its fallback line.
-async function buildSettingsHtml(session, deps, chosen, rules) {
+async function buildSettingsHtml(session, deps, chosen, rules, platformBox) {
   let platform;
   try {
     platform = ((deps && deps.loadPlatformFloors) || loadPlatformFloors)();
   } catch (err) {
     platform = loadPlatformFloors();
   }
+  if (platformBox) platformBox.platform = platform; // gac-s11b: the proposed changes block reuses the one platform read of the page
   const args = { resolved: rules, platform };
   if (chosen && chosen.current) {
     args.proposalHref = '/gates/rules/check?product=' + encodeURIComponent(chosen.current.product_id); // gac-s11a
@@ -476,6 +483,27 @@ async function buildSettingsHtml(session, deps, chosen, rules) {
     }
   }
   return buildSettingsView(args);
+}
+
+// gac-s11b: the read of the pull requests that change the rule file starts as soon as the product is chosen (so it runs beside the rule file
+// read) and only for a product with a connected repository; it uses the signed-in person's own token and never rejects.
+function startProposals(session, chosen) {
+  if (!chosen || !chosen.current || !chosen.hasRepo) return null;
+  return Promise.resolve().then(() => _proposals.getProposals({
+    tenantId: session.tenantId, productId: chosen.current.product_id, login: session.login,
+    owner: chosen.current.repo_owner, repo: chosen.current.repo_name, token: session.accessToken,
+  })).catch(() => ({ outcome: 'unreadable', class: 'fetch-failed' }));
+}
+
+async function buildProposalsHtml(proposalsRead, rules, platformBox) {
+  if (!proposalsRead) return '';
+  const result = await proposalsRead;
+  const platform = platformBox.platform || loadPlatformFloors();
+  try {
+    return buildProposalsBlock({ result, inForce: rules, platform, now: _proposals.now() });
+  } catch (err) {
+    return buildProposalsBlock({ result: { outcome: 'unreadable', class: 'fetch-failed' }, inForce: null, platform, now: _proposals.now() });
+  }
 }
 
 // gac-s5a: the id in the address, from the route parameters or, failing that, the path. Anything that is not a plain id is no journey.

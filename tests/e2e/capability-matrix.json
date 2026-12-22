@@ -365,6 +365,12 @@
       "reason": "gac-s11a: geometry checks of the proposed rule file check (GET and POST /gates/rules/check) at 320, 767, 768 and 1024 pixels. Not yet run on Linux or in CI. Non-blocking; moving it to the core is the operator's call."
     },
     {
+      "file": "tests/e2e/gac-s11b-proposed-changes.spec.js",
+      "capability": "diagrams",
+      "lane": "extended",
+      "reason": "gac-s11b: geometry checks of the proposed changes block of the gates view at 320, 767, 768 and 1024 pixels, plus real-route cases that open the gates page of a seeded product. Not yet run on Linux or in CI. Non-blocking; moving it to the core is the operator's call."
+    },
+    {
       "file": "tests/e2e/gac-s19-rule-text-view.spec.js",
       "capability": "diagrams",
       "lane": "extended",

@@ -172,6 +172,9 @@ withAuth('E5 a long unbroken value wraps inside its own cell at every width, and
 // sign-in fixture, so the handlers, the comparison display and the shared row renderers run in the server process. ──────────────────────
 async function submit(page, text) {
   await page.goto('/gates/rules/check');
+  // Another spec may have seeded a repository-connected product, whose id in the shared test database is not a UUID; the form would then
+  // carry it as a hidden field and the route would answer 404. These cases want the "no product chosen" path, so the field is removed.
+  await page.evaluate(() => { document.querySelectorAll('form input[name="product"]').forEach((e) => e.remove()); });
   await page.locator('textarea#gpc-text').fill(text);
   await Promise.all([page.waitForURL(/\/gates\/rules\/check/), page.locator('form button[type="submit"]').click()]);
 }
