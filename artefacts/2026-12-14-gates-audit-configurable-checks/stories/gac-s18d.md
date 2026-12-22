@@ -38,7 +38,7 @@ So that **nobody mistakes one for the other and I can see why a stage failed**.
 
 ## Acceptance Criteria
 
-**AC1:** Given state `file` and added checks, When the view is opened, Then a block headed `Your organisation's checks` lists each with its id (`org-check:<name>`), stage, check type in words, the text it looks for, its mode (`warn` or `block`) and message (`no message` when there is none or it is empty), each row carrying the words `organisation's check`, and the block says the hash of the file in force (`hash` of the resolved object) and that these checks are judged when a stage is confirmed on the web.
+**AC1:** Given state `file` and added checks, When the view is opened, Then a block headed `Your organisation's checks` lists each with its id (`org-check:<name>`), stage, check type in words, the text it looks for, its mode (`warn` or `block`) and message (`no message` when there is none or it is empty), each row carrying the words `organisation's check`, and the block says the hash of the file in force (`hash` of the resolved object) and that these checks are judged when a stage is confirmed on the web, followed by the fixed sentence `A check marked "not judged" did not run when the stage was confirmed, and it does not block, even if its mode is block.`.
 
 **AC2:** Given state `file` with no added checks (including a version 1 file), When the view is opened, Then the block says `Your organisation has added no checks.`
 
