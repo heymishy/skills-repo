@@ -53858,10 +53858,10 @@
               "id": "gac-s22",
               "slug": "gac-s22",
               "name": "The pipeline state integrity script rejects a bad gateChecks record",
-              "stage": "test-plan",
+              "stage": "definition-of-ready",
               "health": "green",
               "acTotal": 9,
-              "updatedAt": "2026-12-22T07:40:38.401Z",
+              "updatedAt": "2026-12-22T07:58:28.205Z",
               "hasLayoutDependentGaps": false,
               "e2eToolingRequired": false,
               "hasDesignSystemTrack": false,
@@ -53909,6 +53909,57 @@
                       "result": "pass"
                     }
                   ]
+                },
+                "dor-signed-off": {
+                  "ranAt": "2026-12-22T07:58:28.229Z",
+                  "ruleVersion": "ba3cd16d0557",
+                  "actor": "Hamish",
+                  "ruleFile": {
+                    "source": "working-copy",
+                    "hash": "none"
+                  },
+                  "checks": [
+                    {
+                      "name": "H1",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H2",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H3",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H4",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H5",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H6",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H7",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H8",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H8-ext",
+                      "result": "pass"
+                    },
+                    {
+                      "name": "H9",
+                      "result": "pass"
+                    }
+                  ]
                 }
               },
               "testPlan": {
@@ -53917,7 +53968,8 @@
                 "totalTests": 78,
                 "passing": 0
               },
-              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s22-verification.md"
+              "verificationScriptArtefact": "artefacts/2026-12-14-gates-audit-configurable-checks/verification-scripts/gac-s22-verification.md",
+              "dorStatus": "signed-off"
             }
           ]
         },

@@ -43,7 +43,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: The pipeline state integrity script rejects a bad gateChecks record - artefacts/2026-12-14-gates-audit-configurable-checks/stories/gac-s22.md
 Test plan: artefacts/2026-12-14-gates-audit-configurable-checks/test-plans/gac-s22-test-plan.md
 Merge first: nothing outstanding (gac-s17a is merged). Pull master before creating the worktree.
@@ -69,7 +69,7 @@ Oversight level: High
 
 **Oversight level:** High (the epic changes what an organisation can enforce and how work is blocked)
 **Sign-off required:** Yes, named sign-off before building
-**Proceed:** awaiting sign-off
-**Signed off by:** not signed off
+**Proceed:** Yes
+**Signed off by:** Hamish King, as engineering lead, 2026-12-22. Given in conversation as "Sign off as recommended" to "As engineering lead, do you sign off gac-s22 to be built on those six recommended answers?" (the six owner questions of this definition of ready, each taken as the recommended answer stated against it: Q1 a hard failure; Q2 the bounds the story chooses (at most 8 gate entries; gate names 1 to 64 characters and not __proto__, constructor or prototype; a rule version of 1 to 64 characters; an actor of at most 100 characters; a rule file hash of 1 to 128 characters; at most 50 checks, each name 1 to 100 characters and a result of pass, fail or not-run); Q3 any non-reserved gate name up to 64 characters; Q4 the schema left untouched now, with a later small story adding the same bounds to the schema and a test that the script and the schema agree; Q5 control characters in the actor not checked now; Q6 built before gac-s17b as a build order only). The review of this story was written by the same AI session that wrote it and is not independent; the owner was told this before answering.
 
 Sign-off question for the owner: As engineering lead, do you sign off gac-s22 to be built, and do you accept the recommended answers Q1 to Q6 in `reference/gac-s22-owner-confirmations.md`?
