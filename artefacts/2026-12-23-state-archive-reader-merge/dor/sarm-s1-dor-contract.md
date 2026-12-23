@@ -25,3 +25,11 @@ No workflow file (`.github/workflows/`) is touched by sarm-s1; the assurance gat
 **schemaDepends:** []
 
 **Estimated touch points:** Files: scripts/lib/pipeline-state-loader.js, src/enforcement/governance-package.js, tests/check-kfd1-kanban-card-and-detail-page-cx.js, tests/check-psh-s1-schema.js, tests/check-sri-s1-story-registration-integrity.js, tests/check-gpa-sc03-cli-validate-ci.js, tests/check-sarm-s1-reader-merge.js, plus the plan and review records under artefacts/2026-12-23-state-archive-reader-merge/. Services: none. APIs: none.
+
+**Contract addition (2026-12-23, after the implementation review finding H1, decided under the owner's standing delegation for mechanical contract additions; open to the owner's review at the pull request):**
+
+| Path | Governed by | Note |
+|------|-------------|------|
+| `src/enforcement/state-archive-lookup.js` (new) | `src/enforcement/` change by pull request; ADR-013 (shared governance package) | self-contained story lookup (active first, archive on a miss) so the enforcement package does not depend on the scripts folder; see decisions.md, Decision 5 |
+
+`src/enforcement/governance-package.js` now requires `./state-archive-lookup` instead of the scripts loader. `tests/check-gac-s10c3b-ci-report.js` is not edited. The loader `scripts/lib/pipeline-state-loader.js` also gains a guard so an archive holding a bad entry is a miss.

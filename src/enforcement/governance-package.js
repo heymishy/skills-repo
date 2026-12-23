@@ -262,24 +262,17 @@ function checkHGates(storySlug, repoRoot) {
 
   // ── Check dorStatus: skip signed-off stories ──────────────────────────────
   try {
+    // sarm-s1: look the story up through the self-contained lookup in this folder so a story that has moved to the
+    // archive file is found too (the archive is read only when the active file has no match).
     const statePath = path.join(repoRoot, '.github', 'pipeline-state.json');
     if (fs.existsSync(statePath)) {
-      const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
-      const features = Array.isArray(state.features) ? state.features : [];
-      for (const feat of features) {
-        const flatStories = Array.isArray(feat.stories) ? feat.stories : [];
-        const epicStories = Array.isArray(feat.epics)
-          ? feat.epics.flatMap(e => Array.isArray(e.stories) ? e.stories : [])
-          : [];
-        const allStories = flatStories.concat(epicStories);
-        const match = allStories.find(s => (s.id === storySlug || s.slug === storySlug));
-        if (match && match.dorStatus === 'signed-off') {
-          return {
-            exitCode: 0,
-            stdout: 'SKIP — dorStatus is signed-off for ' + storySlug + '\n[skills-validate] Results: 9 passed, 0 failed',
-            stderr: '',
-          };
-        }
+      const found = require('./state-archive-lookup').findStory(repoRoot, storySlug);
+      if (found && found.story.dorStatus === 'signed-off') {
+        return {
+          exitCode: 0,
+          stdout: 'SKIP — dorStatus is signed-off for ' + storySlug + '\n[skills-validate] Results: 9 passed, 0 failed',
+          stderr: '',
+        };
       }
     }
   } catch (_) {

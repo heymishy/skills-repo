@@ -64,8 +64,8 @@ console.log('\n[kfd1] AC1 — card title truncation, tooltip, and encoding fix')
     'AC1e: full title present in a title= attribute for hover');
 
   // Mojibake correction in source data
-  const pipelineStatePath = path.join(ROOT, '.github', 'pipeline-state.json');
-  const state = JSON.parse(fs.readFileSync(pipelineStatePath, 'utf8'));
+  // sarm-s1: merged view, so a feature that has moved to the archive file is still found
+  const state = require('../scripts/lib/pipeline-state-loader').loadMerged(ROOT);
   const mojibakeSlugs = [
     '2026-04-19-skills-platform-phase4-opus',
     '2026-04-14-skills-platform-phase3',
