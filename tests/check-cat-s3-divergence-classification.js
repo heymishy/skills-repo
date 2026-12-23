@@ -12,6 +12,21 @@ var os = require('os');
 var TRACE_PATH = path.resolve(__dirname, '../src/web-ui/adapters/artefact-trace.js');
 var REPO_ROOT = path.resolve(__dirname, '..');
 
+// sarm-s2a: the real phase4 feature now sits in the archive file, so a lookup by its own slug finds it and it
+// is no longer "absent from the state file". These tests need a large feature that no state file registers, so
+// they use a copy of its real artefact folder under a slug that is in neither state file, in a temporary root.
+var REAL_P4_DIR = path.resolve(__dirname, '../artefacts/archived/2026-04-19-skills-platform-phase4');
+var P4_SLUG = 'sarm-s2a-unregistered-phase4-copy';
+var P4_ROOT = (function () {
+  var fsx = require('fs'), osx = require('os');
+  var root = fsx.mkdtempSync(path.join(osx.tmpdir(), 'cat-p4-copy-'));
+  fsx.mkdirSync(path.join(root, '.github'), { recursive: true });
+  fsx.writeFileSync(path.join(root, '.github', 'pipeline-state.json'), JSON.stringify({ version: '1', features: [] }));
+  fsx.cpSync(REAL_P4_DIR, path.join(root, 'artefacts', P4_SLUG), { recursive: true });
+  process.on('exit', function () { try { fsx.rmSync(root, { recursive: true, force: true }); } catch (_) {} });
+  return root;
+})();
+
 function freshRequire(p) {
   try { delete require.cache[require.resolve(p)]; } catch (_) {}
   return require(p);
@@ -105,7 +120,7 @@ console.log('\n[cat-s3] AC1 -- real phase4 fixture: all files unregistered, no c
   test('does not throw for a large real unregistered fixture', function() {
     // buildArtefactTrace now classifies internally (wired in this story), so
     // this is a direct call -- no separate classifyDivergence(...) wrapper needed.
-    classified = mod.buildArtefactTrace(REPO_ROOT, '2026-04-19-skills-platform-phase4');
+    classified = mod.buildArtefactTrace(P4_ROOT, P4_SLUG);
   });
   test('every one of the real phase4 files is classified unregistered', function() {
     var allUnregistered = classified.artefacts.every(function(a) { return a.divergence === 'unregistered'; });
@@ -136,7 +151,7 @@ console.log('\n[cat-s3] Integration -- buildArtefactTrace now returns pre-classi
   // "classification overhead on top of the walk" as a separate measurement,
   // and duplicating the same threshold against the same fixture here would
   // just be the same test twice under a different name.
-  var directResult = mod.buildArtefactTrace(REPO_ROOT, '2026-04-19-skills-platform-phase4');
+  var directResult = mod.buildArtefactTrace(P4_ROOT, P4_SLUG);
   test('buildArtefactTrace output already has divergence classification (wired in)', function() {
     assert.ok(directResult.artefacts.length > 0);
     assert.ok(directResult.artefacts.every(function(a) { return a.divergence === 'unregistered'; }));
