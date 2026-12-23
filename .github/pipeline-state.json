@@ -55575,17 +55575,19 @@
           "id": "sarm-s2a",
           "slug": "sarm-s2a",
           "name": "Web pages, adapters and approval lookups find archived features by slug, and lists keep hiding them (state archive reader merge, part 2a)",
-          "stage": "test-plan",
+          "stage": "definition-of-ready",
           "health": "green",
           "acTotal": 7,
-          "updatedAt": "2026-12-23T01:06:21.544Z",
+          "updatedAt": "2026-12-23T01:53:39.180Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "hasDesignSystemTrack": false,
           "reviewStatus": "passed",
           "highFindings": 0,
           "testPlan": {
-            "totalTests": 22
+            "totalTests": 22,
+            "status": "written",
+            "artefact": "artefacts/2026-12-23-state-archive-reader-merge/test-plans/sarm-s2a-test-plan.md"
           },
           "gateChecks": {
             "test-plan-complete": {
@@ -55603,6 +55605,57 @@
                 },
                 {
                   "name": "ac-coverage",
+                  "result": "pass"
+                }
+              ]
+            },
+            "dor-signed-off": {
+              "ranAt": "2026-12-23T01:53:39.213Z",
+              "ruleVersion": "ba3cd16d0557",
+              "actor": "Hamish",
+              "ruleFile": {
+                "source": "working-copy",
+                "hash": "none"
+              },
+              "checks": [
+                {
+                  "name": "H1",
+                  "result": "pass"
+                },
+                {
+                  "name": "H2",
+                  "result": "pass"
+                },
+                {
+                  "name": "H3",
+                  "result": "pass"
+                },
+                {
+                  "name": "H4",
+                  "result": "pass"
+                },
+                {
+                  "name": "H5",
+                  "result": "pass"
+                },
+                {
+                  "name": "H6",
+                  "result": "pass"
+                },
+                {
+                  "name": "H7",
+                  "result": "pass"
+                },
+                {
+                  "name": "H8",
+                  "result": "pass"
+                },
+                {
+                  "name": "H8-ext",
+                  "result": "pass"
+                },
+                {
+                  "name": "H9",
                   "result": "pass"
                 }
               ]

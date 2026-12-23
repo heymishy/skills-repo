@@ -15,7 +15,7 @@
 |---|-------|--------|-------|
 | H1 to H6 | Story format, ACs (Given/When/Then), tests, out of scope, benefit linkage, complexity | ✅ | |
 | H7 | Review findings | ✅ | review/sarm-s2a-review-1.md: no HIGH finding. A self-review by the author, not independent (see W-REVIEW) |
-| H8, H8-ext | Test coverage, schema dependencies | ✅ | Every AC has at least one test; upstream sarm-s1 merged; no schema change |
+| H8, H8-ext | Test coverage, schema dependencies | ✅ | schemaDepends: [] (none). Every AC has at least one test; upstream sarm-s1 merged; no schema change |
 | H9 | Architecture constraints | ✅ | Named: ADR-002, ADR-003, ADR-008, ADR-011, ADR-012, ADR-013, the CommonJS guardrail, the platform change policy, and the rule that `src/` does not require `scripts/` |
 | H-ADAPTER | Injectable adapter wiring | ✅ | The `server.js` local-first branch is a wiring change: AC3 and T13 to T15 exercise the real function and assert observable outcomes, not only that a function was assigned |
 | H-E2E, H-INF, H-MIG, H-DESIGN | Browser, infrastructure, migration, design | — | Not applicable (no browser spec in this story, no infrastructure, no migration, no layout change) |
@@ -38,7 +38,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: Web pages, adapters and approval lookups find archived features by slug, and lists keep hiding them (sarm-s2a) — artefacts/2026-12-23-state-archive-reader-merge/stories/sarm-s2a.md
 Test plan: artefacts/2026-12-23-state-archive-reader-merge/test-plans/sarm-s2a-test-plan.md
 
@@ -63,6 +63,6 @@ Oversight level: Medium
 
 **Oversight level:** Medium (production lookups in the web interface change; no write path changes)
 **Sign-off required:** Engineering lead
-**Signed off by:** not signed off
+**Signed off by:** Hamish King, as engineering lead, 2026-12-23. Given in conversation as "Sign off" to "As engineering lead, do you sign off sarm-s2a (web pages, adapters and approval lookups find archived features by slug; lists keep hiding them) to be built?" The question described 7 acceptance criteria, 22 planned tests, oversight Medium, and the open warnings (the review was written by the same AI session as the story and is not independent; the server.js consumers are listed as the first build task). The owner answers on the split (three stories) and the workflow (small script, separate PR) were given earlier the same day and are recorded in decisions.md.
 
 Question for the owner: As engineering lead, do you sign off sarm-s2a to be built?
