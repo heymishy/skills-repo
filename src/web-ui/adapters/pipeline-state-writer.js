@@ -102,6 +102,13 @@ module.exports = function pipelineStateWriterFactory(repoRoot) {
       state.features = [];
     }
 
+    // sarm-s2b: a feature that lives only in .github/pipeline-state-archive.json (or a story archived under an active
+    // feature) is refused before anything is written, so no second copy is ever created.
+    var archivedMessage = require('../../enforcement/cli-advance').archivedRefusal(repoRoot, featureSlug, storyId);
+    if (archivedMessage) {
+      throw new Error(archivedMessage);
+    }
+
     // Find or create feature entry
     var feature = state.features.find(function(f) {
       return f.slug === featureSlug || f.id === featureSlug;

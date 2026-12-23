@@ -55,15 +55,15 @@ function feature(slug, track, stories) {
   return { slug, name: 'Feature ' + slug, track, stage: 'definition', health: 'green', stories: stories || [] };
 }
 function activeState() {
-  return { features: [feature('FA', 'standard', [story('FA-1')]), feature('FP', 'standard', [story('FP-1')])] };
+  return { features: [feature('fa', 'standard', [story('FA-1')]), feature('fp', 'standard', [story('FP-1')])] };
 }
 function archiveState() {
   return {
     version: 1,
     features: [
-      feature('FX', 'short', [story('FX-1')]),
-      feature('FS', 'standard', [story('FS-1')]),
-      { slug: 'FP', completedStories: [story('FP-2')] }
+      feature('fx', 'short', [story('FX-1')]),
+      feature('fs', 'standard', [story('FS-1')]),
+      { slug: 'fp', completedStories: [story('FP-2')] }
     ]
   };
 }
@@ -87,7 +87,7 @@ function copyFile(rel, toDir) {
 const tree = mkdir('sarm-s2b-tree-');
 fs.cpSync(path.join(ROOT, 'src'), path.join(tree, 'src'), { recursive: true });
 copyFile('bin/skills', tree);
-['scripts/review-server.js', 'scripts/check-pipeline-state-integrity.js'].forEach(f => copyFile(f, tree));
+['scripts/review-server.js', 'scripts/check-pipeline-state-integrity.js', 'scripts/lib/pipeline-state-loader.js', 'scripts/archive-completed-features.js'].forEach(f => copyFile(f, tree));
 function resetTree() { writeState(tree, activeState(), archiveState()); }
 
 const advanceMod = require(path.join(ROOT, 'src', 'enforcement', 'cli-advance.js'));
@@ -105,30 +105,30 @@ console.log('\n[sarm-s2b] commands refuse on archived features (AC1)');
 test('T1: advance on a feature that is only in the archive refuses with exit 8 and writes nothing', () => {
   resetTree();
   const before = hashes(tree);
-  refusedWith(advanceMod.advance('FX', 'FX-1', ['stage=test-plan'], tree), 8, 'FX');
+  refusedWith(advanceMod.advance('fx', 'FX-1', ['stage=test-plan'], tree), 8, 'fx');
   eq(hashes(tree), before, 'files changed');
 });
 test('T2: advance on a story that is only in the archive (feature still active) refuses and adds no second copy', () => {
   resetTree();
   const before = hashes(tree);
-  refusedWith(advanceMod.advance('FP', 'FP-2', ['stage=test-plan'], tree), 8, 'FP');
+  refusedWith(advanceMod.advance('fp', 'FP-2', ['stage=test-plan'], tree), 8, 'fp');
   eq(hashes(tree), before, 'files changed');
   assertTrue(fs.readFileSync(path.join(tree, '.github', 'pipeline-state.json'), 'utf8').indexOf('FP-2') === -1, 'FP-2 was added');
 });
 test('T3: gateAdvance on an archived feature refuses with exit 8 and writes nothing', async () => {
   resetTree();
   const before = hashes(tree);
-  const artefact = path.join(tree, 'artefacts', 'FX', 'test-plans', 'FX-1-test-plan.md');
+  const artefact = path.join(tree, 'artefacts', 'fx', 'test-plans', 'FX-1-test-plan.md');
   fs.mkdirSync(path.dirname(artefact), { recursive: true });
   fs.writeFileSync(artefact, '# plan\n');
-  const res = await gateMod.gateAdvance('FX', 'FX-1', 'test-plan-complete', artefact, [], tree);
-  refusedWith(res, 8, 'FX');
+  const res = await gateMod.gateAdvance('fx', 'FX-1', 'test-plan-complete', artefact, [], tree);
+  refusedWith(res, 8, 'fx');
   eq(hashes(tree), before, 'files changed');
 });
 test('T4: init with the slug of an archived feature refuses with exit 2 and writes nothing', () => {
   resetTree();
   const before = hashes(tree);
-  refusedWith(initMod.init('FX', null, tree), 2, 'FX');
+  refusedWith(initMod.init('fx', null, tree), 2, 'fx');
   eq(hashes(tree), before, 'files changed');
 });
 test('T5: active features and new slugs behave as before, and an active hit does not read the archive', async () => {
@@ -138,11 +138,11 @@ test('T5: active features and new slugs behave as before, and an active hit does
   let archiveReads = 0;
   fs.readFileSync = function (p) { if (String(p).indexOf(ARCHIVE_NAME) !== -1) archiveReads++; return realRead.apply(fs, arguments); };
   let res;
-  try { res = advanceMod.advance('FA', 'FA-1', ['stage=definition-of-ready'], tree); } finally { fs.readFileSync = realRead; }
+  try { res = advanceMod.advance('fa', 'FA-1', ['stage=definition-of-ready'], tree); } finally { fs.readFileSync = realRead; }
   eq(res.exitCode, 0, 'advance on FA: ' + res.stderr);
   eq(archiveReads, 0, 'archive reads for an active feature and story');
   assertTrue(JSON.parse(fs.readFileSync(path.join(tree, '.github', 'pipeline-state.json'), 'utf8')).features[0].stories[0].stage === 'definition-of-ready', 'story not advanced');
-  const gate = await gateMod.gateAdvance('FA', 'FA-1', 'test-plan-complete', path.join(tree, 'missing.md'), [], tree);
+  const gate = await gateMod.gateAdvance('fa', 'FA-1', 'test-plan-complete', path.join(tree, 'missing.md'), [], tree);
   assertTrue(gate.exitCode !== 0 && gate.stderr.indexOf('is archived') === -1, 'gate on FA: ' + gate.stderr);
   const created = initMod.init('brand-new-slug', null, tree);
   eq(created.exitCode, 0, 'init new slug: ' + created.stderr);
@@ -151,12 +151,12 @@ test('T5: active features and new slugs behave as before, and an active hit does
 test('T6: node bin/skills advance and init, run as child processes, give the same exit codes and message', () => {
   resetTree();
   const before = hashes(tree);
-  const a = cp.spawnSync(process.execPath, [path.join(tree, 'bin', 'skills'), 'advance', 'FX', 'FX-1', 'stage=test-plan'], { cwd: tree, encoding: 'utf8', timeout: 60000 });
+  const a = cp.spawnSync(process.execPath, [path.join(tree, 'bin', 'skills'), 'advance', 'fx', 'FX-1', 'stage=test-plan'], { cwd: tree, encoding: 'utf8', timeout: 60000 });
   eq(a.status, 8, 'advance exit: ' + a.stderr);
-  assertTrue(a.stderr.indexOf(MESSAGE('FX')) !== -1, 'advance message: ' + a.stderr);
-  const i = cp.spawnSync(process.execPath, [path.join(tree, 'bin', 'skills'), 'init', 'FX'], { cwd: tree, encoding: 'utf8', timeout: 60000 });
+  assertTrue(a.stderr.indexOf(MESSAGE('fx')) !== -1, 'advance message: ' + a.stderr);
+  const i = cp.spawnSync(process.execPath, [path.join(tree, 'bin', 'skills'), 'init', 'fx'], { cwd: tree, encoding: 'utf8', timeout: 60000 });
   eq(i.status, 2, 'init exit: ' + i.stderr);
-  assertTrue(i.stderr.indexOf(MESSAGE('FX')) !== -1, 'init message: ' + i.stderr);
+  assertTrue(i.stderr.indexOf(MESSAGE('fx')) !== -1, 'init message: ' + i.stderr);
   eq(hashes(tree), before, 'files changed');
 });
 
@@ -170,16 +170,16 @@ test('T7: pipeline-state-writer refuses an archived feature and an archived stor
   const info = console.info; console.info = () => {};
   try {
     let msg = '';
-    try { write('FX', null, { stage: 'discovery' }); } catch (e) { msg = e.message; }
-    assertTrue(msg.indexOf(MESSAGE('FX')) !== -1, 'feature refusal: ' + msg);
+    try { write('fx', null, { stage: 'discovery' }); } catch (e) { msg = e.message; }
+    assertTrue(msg.indexOf(MESSAGE('fx')) !== -1, 'feature refusal: ' + msg);
     msg = '';
-    try { write('FP', 'FP-2', { prStatus: 'merged' }); } catch (e) { msg = e.message; }
-    assertTrue(msg.indexOf(MESSAGE('FP')) !== -1, 'story refusal: ' + msg);
+    try { write('fp', 'FP-2', { prStatus: 'merged' }); } catch (e) { msg = e.message; }
+    assertTrue(msg.indexOf(MESSAGE('fp')) !== -1, 'story refusal: ' + msg);
     eq(hashes(tree), before, 'files changed');
-    write('FA', 'FA-1', { prStatus: 'draft' });
+    write('fa', 'FA-1', { prStatus: 'draft' });
   } finally { console.info = info; }
   const st = JSON.parse(fs.readFileSync(path.join(tree, '.github', 'pipeline-state.json'), 'utf8'));
-  eq(st.features.filter(f => f.slug === 'FX').length, 0, 'FX was created');
+  eq(st.features.filter(f => f.slug === 'fx').length, 0, 'FX was created');
   eq(st.features[0].stories[0].prStatus, 'draft', 'active write');
 });
 
@@ -203,11 +203,11 @@ test('T8: review server POST /advance answers 4xx with the same message for an a
       child.on('exit', () => { clearTimeout(t); reject(new Error('review server exited')); });
     });
     const before = hashes(tree);
-    const r = await postJson(port, { featureSlug: 'FX', newStage: 'definition' });
+    const r = await postJson(port, { featureSlug: 'fx', newStage: 'definition' });
     assertTrue(r.status >= 400 && r.status < 500, 'status ' + r.status);
-    assertTrue(JSON.parse(r.body).error.indexOf(MESSAGE('FX')) !== -1, 'body ' + r.body);
+    assertTrue(JSON.parse(r.body).error.indexOf(MESSAGE('fx')) !== -1, 'body ' + r.body);
     eq(hashes(tree), before, 'files changed');
-    const ok = await postJson(port, { featureSlug: 'FA', newStage: 'test-plan' });
+    const ok = await postJson(port, { featureSlug: 'fa', newStage: 'test-plan' });
     eq(ok.status, 200, 'active feature: ' + ok.body);
   } finally { child.kill(); }
 });
@@ -251,30 +251,30 @@ function runTraceSh(dir) {
 function runTracePs(dir) {
   return cp.spawnSync('pwsh', ['-NoProfile', '-File', 'scripts/validate-trace.ps1', '-check', 'discovery_exists'], { cwd: dir, encoding: 'utf8', timeout: 120000 });
 }
-const traceActive = { features: [feature('FA', 'standard', [story('FA-1')])] };
+const traceActive = { features: [feature('fa', 'standard', [story('FA-1')])] };
 test('T9: validate-trace.sh does not fail the discovery check for an archived short-track folder', () => {
   if (!shimDir) return skipped('T9', 'no usable bash and python here');
-  const r = runTraceSh(traceRoot(traceActive, archiveState(), ['FX']));
+  const r = runTraceSh(traceRoot(traceActive, archiveState(), ['fx']));
   eq(r.status, 0, 'exit ' + r.status + ' ' + r.stdout + r.stderr);
 });
 test('T10: validate-trace.sh still fails an archived standard-track folder with no discovery file', () => {
   if (!shimDir) return skipped('T10', 'no usable bash and python here');
-  const r = runTraceSh(traceRoot(traceActive, archiveState(), ['FS']));
+  const r = runTraceSh(traceRoot(traceActive, archiveState(), ['fs']));
   eq(r.status, 1, 'exit ' + r.status);
-  assertTrue((r.stdout + r.stderr).indexOf('FS') !== -1, 'FS not named');
+  assertTrue((r.stdout + r.stderr).indexOf('fs') !== -1, 'FS not named');
 });
 test('T11: validate-trace.sh with no archive file behaves as before', () => {
   if (!shimDir) return skipped('T11', 'no usable bash and python here');
-  const withFx = { features: [feature('FX', 'short', [])] };
-  eq(runTraceSh(traceRoot(withFx, undefined, ['FX'])).status, 0, 'registered short track');
-  eq(runTraceSh(traceRoot(traceActive, undefined, ['FX'])).status, 1, 'unregistered folder');
+  const withFx = { features: [feature('fx', 'short', [])] };
+  eq(runTraceSh(traceRoot(withFx, undefined, ['fx'])).status, 0, 'registered short track');
+  eq(runTraceSh(traceRoot(traceActive, undefined, ['fx'])).status, 1, 'unregistered folder');
 });
 test('T12: validate-trace.ps1 gives the same three results where PowerShell is available', () => {
   if (!hasPwsh) return skipped('T12', 'PowerShell not available here');
-  eq(runTracePs(traceRoot(traceActive, archiveState(), ['FX'])).status, 0, 'archived short track');
-  eq(runTracePs(traceRoot(traceActive, archiveState(), ['FS'])).status, 1, 'archived standard track');
-  eq(runTracePs(traceRoot({ features: [feature('FX', 'short', [])] }, undefined, ['FX'])).status, 0, 'no archive, registered');
-  eq(runTracePs(traceRoot(traceActive, undefined, ['FX'])).status, 1, 'no archive, unregistered');
+  eq(runTracePs(traceRoot(traceActive, archiveState(), ['fx'])).status, 0, 'archived short track');
+  eq(runTracePs(traceRoot(traceActive, archiveState(), ['fs'])).status, 1, 'archived standard track');
+  eq(runTracePs(traceRoot({ features: [feature('fx', 'short', [])] }, undefined, ['fx'])).status, 0, 'no archive, registered');
+  eq(runTracePs(traceRoot(traceActive, undefined, ['fx'])).status, 1, 'no archive, unregistered');
 });
 
 // ── AC4 ─────────────────────────────────────────────────────────────────────
@@ -294,7 +294,7 @@ test('T14: a damaged archive file exits 1 and names the archive file', () => {
     'not valid JSON': '{ not json',
     'features not an array': { features: {} },
     'entry with no slug': { features: [{ name: 'x', track: 'short', stage: 'definition', health: 'green' }] },
-    'slug in both files, not a partial archive': { features: [feature('FA', 'standard', [])] }
+    'slug in both files, not a partial archive': { features: [feature('fa', 'standard', [])] }
   };
   Object.keys(cases).forEach(k => {
     const r = runIntegrity(activeState(), cases[k]);

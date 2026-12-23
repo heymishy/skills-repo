@@ -6,7 +6,7 @@
 var fs = require('fs');
 var path = require('path');
 var { validate } = require('./cli-outer-loop');
-var { advance, findStory, recordGateChecks } = require('./cli-advance');
+var { advance, findStory, recordGateChecks, archivedRefusal } = require('./cli-advance');
 var journeySyncClient = require('../sync/journey-sync-client');
 
 // css-s1 (D37 rule 3): wiring the real HTTP transport is kept separate from
@@ -138,8 +138,8 @@ function checkGateFields(gateName, rawFields) {
 //   - definition-of-done requires its own entry condition verbatim: "PR has
 //     been merged (not just opened or approved)", i.e. story.prStatus === 'merged'
 function checkGateSequencing(featureSlug, storyId, gateName, repoRoot) {
-  // No state file, feature or story — nothing to sequence-check against;
-  // let validate() run and report its own, more specific failure.
+  // sarm-s2b: an archived feature or story is refused first; with no state file, feature or story there is nothing to check here.
+  var archived = archivedRefusal(repoRoot, featureSlug, storyId); if (archived) { return archived; }
   var found = findInState(featureSlug, storyId, repoRoot);
   var feature = found.feature;
   var story = found.story;

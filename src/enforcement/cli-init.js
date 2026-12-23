@@ -5,6 +5,7 @@
 
 var fs   = require('fs');
 var path = require('path');
+var archiveLookup = require('./state-archive-lookup');
 
 // Slug regex: must start and end with alphanum, middle may contain hyphens.
 // Allows 2-char minimum slugs (both alphanum).
@@ -73,6 +74,13 @@ function init(slug, description, repoRoot, track) {
   var existing = state.features.find(function(f) { return f.slug === slug; });
   if (existing) {
     return { exitCode: 2, stdout: '', stderr: 'Error: feature slug \'' + slug + '\' already exists in pipeline-state.json' };
+  }
+
+  // ── sarm-s2b: a feature that lives only in the archive file is never created a second time ──
+  var archivedHit = null;
+  try { archivedHit = archiveLookup.findFeature(repoRoot, slug); } catch (_) { archivedHit = null; }
+  if (archivedHit && archivedHit.archived) {
+    return { exitCode: 2, stdout: '', stderr: 'feature ' + slug + ' is archived; its record lives in .github/pipeline-state-archive.json; restore it before changing it' };
   }
 
   // ── Build new feature stub ─────────────────────────────────────────────────

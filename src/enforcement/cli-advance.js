@@ -5,6 +5,32 @@
 
 var fs   = require('fs');
 var path = require('path');
+var archiveLookup = require('./state-archive-lookup');
+
+// sarm-s2b: a command that changes the state file never acts on a feature that lives only in the archive file,
+// and never adds a second copy of a story that is archived under a feature that is still active. The refusal
+// writes nothing and never un-archives. The archive file is read only when the feature is missing from the
+// active file, or the story is missing from an active feature.
+function archivedRefusal(repoRoot, featureSlug, storyId) {
+  var message = 'feature ' + featureSlug + ' is archived; its record lives in .github/pipeline-state-archive.json; restore it before changing it';
+  try {
+    var hit = archiveLookup.findFeature(repoRoot, featureSlug);
+    if (!hit) { return null; }
+    if (hit.archived) { return message; }
+    if (storyId && !findStory(hit.feature, storyId) && archivedStoryUnder(repoRoot, hit.feature.slug, storyId)) { return message; }
+  } catch (_) { /* an unreadable archive is a miss, never an error */ }
+  return null;
+}
+
+function archivedStoryUnder(repoRoot, featureSlug, storyId) {
+  var archive = JSON.parse(fs.readFileSync(path.join(repoRoot, '.github', 'pipeline-state-archive.json'), 'utf8'));
+  var entries = (archive && Array.isArray(archive.features)) ? archive.features : [];
+  return entries.some(function(entry) {
+    if (!entry || entry.slug !== featureSlug) { return false; }
+    var held = (Array.isArray(entry.completedStories) ? entry.completedStories : []).concat(Array.isArray(entry.stories) ? entry.stories : []);
+    return held.some(function(s) { return s && (s.id === storyId || s.slug === storyId); });
+  });
+}
 
 // Known enum fields and their valid values.
 // Fields not listed here accept any string value.
@@ -279,6 +305,9 @@ function advance(featureSlug, storyId, rawFields, repoRoot) {
   }
   if (!Array.isArray(state.features)) state.features = [];
 
+  var refusal = archivedRefusal(repoRoot, featureSlug, storyId);
+  if (refusal) { return { exitCode: 8, stdout: '', stderr: refusal }; }
+
   var result = applyAdvance(state, featureSlug, storyId, rawFields);
   if (result.exitCode !== 0) {
     return { exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr };
@@ -345,4 +374,4 @@ function recordGateChecks(featureSlug, storyId, gateName, entry, repoRoot) {
   return { ok: true, recorded: true };
 }
 
-module.exports = { advance: advance, applyAdvance: applyAdvance, findStory: findStory, recordGateChecks: recordGateChecks };
+module.exports = { advance: advance, applyAdvance: applyAdvance, findStory: findStory, recordGateChecks: recordGateChecks, archivedRefusal: archivedRefusal };

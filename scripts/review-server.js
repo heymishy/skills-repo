@@ -103,6 +103,12 @@ function handleAdvance(req, res) {
     const features = Array.isArray(state.features) ? state.features : [];
     const idx = features.findIndex(f => f.slug === featureSlug);
     if (idx < 0) {
+      // sarm-s2b: a feature that lives only in .github/pipeline-state-archive.json is refused, never un-archived
+      let archived = null;
+      try { archived = require('./lib/pipeline-state-loader').findFeature(REPO_ROOT, featureSlug); } catch (_) { archived = null; }
+      if (archived && archived.archived) {
+        return sendErr(res, 409, 'feature ' + featureSlug + ' is archived; its record lives in .github/pipeline-state-archive.json; restore it before changing it');
+      }
       return sendErr(res, 404, 'Feature not found: ' + featureSlug);
     }
 
