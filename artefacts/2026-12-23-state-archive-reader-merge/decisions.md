@@ -36,3 +36,31 @@
 **Decision:** option B.
 **Rationale:** it keeps the enforcement package self-contained, needs no edit to another story's test, and no consumer layout can lose the skip. The cost is a second small search; it is not a second merge: a parity test (H1b) compares it with the loader (built on `mergeState`) on the old-style partial, new-style partial, fully archived, epic-nested and completedStories-only shapes, and test H1 runs `checkHGates` from a copy of `src/enforcement` with no scripts folder. The same fix round also made the loader treat an archive holding a null entry as a miss (finding M1) and made the skipped child runs print a visible SKIPPED line (finding L2).
 **Authority:** the extra file (`src/enforcement/state-archive-lookup.js`), its contract rows and this entry are a mechanical contract addition decided under the owner's standing delegation for mechanical contract additions. It restores the signed-off behaviour and changes none beyond it, and it is open to the owner's review at the pull request.
+
+## Decision 6: code under src/ uses the self-contained lookup, never the scripts loader (sarm-s2)
+
+**Date:** 2026-12-23
+**Context:** the sarm-s2 readers include web pages and adapters under `src/`; the deployed image copies `src/` only (the `Dockerfile` has `COPY src/ ./src/` and no `scripts/`), and `src/web-ui/routes/playback.js` records an earlier hotfix for requiring a `scripts/` file from `src/`.
+**Decision:** extend `src/enforcement/state-archive-lookup.js` with `findFeature` and use it from every `src/` reader; scripts and tests keep using `scripts/lib/pipeline-state-loader.js`. A parity test (T5) keeps the two equal.
+**Rationale:** a require from `scripts/` would fail only in the deployed image, not in the test run, so the rule is stated once here and in the contract. The cost is the second small search, held equal by the parity test as in Decision 5.
+
+## Decision 7: lists hide archived features, so readers that only build lists are recorded, not changed (sarm-s2)
+
+**Date:** 2026-12-23
+**Context:** the owner decided archived features are hidden from boards and lists of active work and resolvable by slug.
+**Decision:** the six dashboard files, the journeys feature picker and the body of the status report keep reading the active file and move from "decision" to `tolerant` on the guard register with the owner decision as reason; the report gains one line giving the archived count. Lookups by slug (playback, trace, journey slug check, roadmap cross-reference, approval, outer-loop skip names) resolve archived features.
+**Rationale:** the point of archiving is a short active list; changing the browser dashboards to fetch a second file is a larger change with no owner request behind it.
+
+## Decision 8: refusal codes follow each command's existing convention (sarm-s2)
+
+**Date:** 2026-12-23
+**Context:** the owner decided `advance`, `gate-advance` and `init` refuse on an archived feature and never silently un-archive. `advance` and `gate-advance` already use exit 8 for rejected input; `init` already uses exit 2 for a slug that exists.
+**Decision:** refuse with exit 8 (`advance`, `gate-advance`) and exit 2 (`init`), one shared message naming the feature and the archive file, writing nothing; `advance` also refuses a story id that exists only in the archive under an active feature, so a second copy of the story is never created.
+**Rationale:** callers and tests already branch on these codes; the partial-archive case would otherwise add a duplicate story to the active copy of the feature.
+
+## Decision 9: sarm-s2 is written as one story with a proposed split, and the workflow row is held (sarm-s2)
+
+**Date:** 2026-12-23
+**Context:** the guard register held 39 `known-pending` files when sarm-s2 was written (13 production files and 10 tests it scans, 16 it cannot), more than the 27 first estimated.
+**Decision:** keep one story and one contract as asked, record a proposed three-way split (s2a readers and guard, s2b commands, integrity and trace validation, s2c CI script, workflow and tests) for the owner to accept before sign-off, and hold the workflow row until owner question 8 is answered.
+**Rationale:** the ACs and tests divide cleanly along the proposed lines, so the split costs nothing to take later; shrinking scope silently was not acceptable.
