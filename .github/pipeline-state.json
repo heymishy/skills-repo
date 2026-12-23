@@ -55439,10 +55439,10 @@
           "id": "sarm-s1",
           "slug": "sarm-s1",
           "name": "Every reader of the pipeline state file sees archived features and stories as well (the loader, the guard test and the five known readers)",
-          "stage": "definition-of-ready",
+          "stage": "definition-of-done",
           "health": "green",
           "acTotal": 10,
-          "updatedAt": "2026-12-22T18:55:54.859Z",
+          "updatedAt": "2026-12-23T00:55:19.037Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "hasDesignSystemTrack": false,
@@ -55451,8 +55451,8 @@
           "testPlan": {
             "status": "written",
             "artefact": "artefacts/2026-12-23-state-archive-reader-merge/test-plans/sarm-s1-test-plan.md",
-            "totalTests": 24,
-            "passing": 0
+            "totalTests": 35,
+            "passing": 35
           },
           "verificationScriptArtefact": "artefacts/2026-12-23-state-archive-reader-merge/verification-scripts/sarm-s1-verification.md",
           "gateChecks": {
@@ -55525,9 +55525,51 @@
                   "result": "pass"
                 }
               ]
+            },
+            "branch-complete": {
+              "ranAt": "2026-12-23T00:55:14.307Z",
+              "ruleVersion": "ba3cd16d0557",
+              "actor": "Hamish",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            },
+            "definition-of-done": {
+              "ranAt": "2026-12-23T00:55:19.061Z",
+              "ruleVersion": "ba3cd16d0557",
+              "actor": "Hamish",
+              "checks": [
+                {
+                  "name": "ac-coverage-section",
+                  "result": "pass"
+                },
+                {
+                  "name": "ac-rows-satisfied",
+                  "result": "pass"
+                }
+              ]
             }
           },
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "prStatus": "merged",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1246",
+          "verifyStatus": "passed",
+          "acVerified": 10
         }
       ]
     }
