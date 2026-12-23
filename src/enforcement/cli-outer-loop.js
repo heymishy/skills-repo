@@ -6,8 +6,7 @@
 
 const fs   = require('fs');
 const path = require('path');
-const { findStory } = require('./cli-advance');
-const stateLookup = require('./state-archive-lookup'); // sarm-s2a -- archived stories are named too
+const { findStory } = require('./cli-advance'); const stateLookup = require('./state-archive-lookup'); // sarm-s2a: archived stories are named too (kept on one line: governance/gate-list.json cites line numbers below)
 const { loadPlatformFloors, MIN_FLOOR, MAX_FLOOR } = require('./platform-floors');
 
 // gav-s1: 'definition-of-ready' kept as a permanent alias of the canonical
@@ -345,16 +344,10 @@ function storyNames(storyId, repoRoot) {
   const names = [storyId];
   try {
     const state = JSON.parse(fs.readFileSync(path.join(repoRoot, '.github', 'pipeline-state.json'), 'utf8'));
-    let found = false;
-    (state.features || []).forEach((feature) => {
-      const story = findStory(feature, storyId);
-      if (story) { names.push(story.id, story.slug); found = true; }
-    });
-    if (!found) {
-      // sarm-s2a: the story may be in the archive file (a feature moved out, or its finished stories)
-      const hit = stateLookup.findStory(repoRoot, storyId);
-      if (hit && hit.story) names.push(hit.story.id, hit.story.slug);
-    }
+    const hits = (state.features || []).map((feature) => findStory(feature, storyId)).filter(Boolean);
+    // sarm-s2a: a story that is only in the archive file is named too
+    const archived = hits.length ? null : stateLookup.findStory(repoRoot, storyId);
+    hits.concat(archived && archived.story ? [archived.story] : []).forEach((story) => names.push(story.id, story.slug));
   } catch (_) {
     // No readable state: only the record's own id names the story.
   }

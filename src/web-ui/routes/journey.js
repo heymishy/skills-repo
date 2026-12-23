@@ -2,8 +2,7 @@
 var path = require('path');
 var crypto = require('crypto');
 var os = require('os');
-var fs = require('fs');
-var _stateLookup = require('../../enforcement/state-archive-lookup'); // sarm-s2a -- archived features resolve by slug
+var fs = require('fs'); var _stateLookup = require('../../enforcement/state-archive-lookup'); // sarm-s2a: archived features resolve by slug (same line as fs: governance entries cite line numbers below)
 var { renderShell, escHtml } = require('../utils/html-shell');
 var { requireJourneyAccess, asHttpResponse, POLICY } = require('../middleware/journey-access');
 var { renderChat } = require('../views/chat-view'); // dsh-s3
