@@ -55575,19 +55575,20 @@
           "id": "sarm-s2a",
           "slug": "sarm-s2a",
           "name": "Web pages, adapters and approval lookups find archived features by slug, and lists keep hiding them (state archive reader merge, part 2a)",
-          "stage": "definition-of-ready",
-          "health": "green",
+          "stage": "definition-of-done",
+          "health": "amber",
           "acTotal": 7,
-          "updatedAt": "2026-12-23T01:53:39.180Z",
+          "updatedAt": "2026-12-23T07:50:31.450Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "hasDesignSystemTrack": false,
           "reviewStatus": "passed",
           "highFindings": 0,
           "testPlan": {
-            "totalTests": 22,
+            "totalTests": 30,
             "status": "written",
-            "artefact": "artefacts/2026-12-23-state-archive-reader-merge/test-plans/sarm-s2a-test-plan.md"
+            "artefact": "artefacts/2026-12-23-state-archive-reader-merge/test-plans/sarm-s2a-test-plan.md",
+            "passing": 30
           },
           "gateChecks": {
             "test-plan-complete": {
@@ -55659,8 +55660,51 @@
                   "result": "pass"
                 }
               ]
+            },
+            "branch-complete": {
+              "ranAt": "2026-12-23T07:50:31.175Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "Hamish",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            },
+            "definition-of-done": {
+              "ranAt": "2026-12-23T07:50:31.481Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "Hamish",
+              "checks": [
+                {
+                  "name": "ac-coverage-section",
+                  "result": "pass"
+                },
+                {
+                  "name": "ac-rows-satisfied",
+                  "result": "pass"
+                }
+              ]
             }
-          }
+          },
+          "dorStatus": "signed-off",
+          "prStatus": "merged",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1247",
+          "verifyStatus": "passed",
+          "acVerified": 6
         },
         {
           "id": "sarm-s2b",
