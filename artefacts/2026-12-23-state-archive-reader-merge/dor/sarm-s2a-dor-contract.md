@@ -19,6 +19,7 @@
 | `scripts/generate-status-report.js` | `scripts/` | one added line |
 | `tests/check-sarm-s2a-reader-merge.js` (new) | `tests/`; ADR-011 | picked up by `scripts/run-all-tests.js` |
 | `tests/check-sarm-s1-reader-merge.js` | `tests/` | register edit only (AC5); the guard's logic and other tests unchanged |
+| `tests/check-cat-s1-core-trace-builder.js`, `tests/check-cat-s3-divergence-classification.js`, `tests/check-cat-s4-features-page-integration.js` | `tests/` | added at the implementation review (Decision 14): each used the real phase4 feature as a feature missing from the state file; they now build a temporary root with an empty state file and a copy of that feature's artefact folder under a slug in neither file; assertions unchanged |
 | `artefacts/2026-12-23-state-archive-reader-merge/` | bookkeeping | bundled with the build |
 
 **Contract check against the test plan (B1/D1):** every file a test touches is in the contract or only read. The only assertions on files outside it are read-only: T17 (the dashboards and the picker read the active file only, asserting the behaviour the contract keeps), T18 (a source scan of `src/`) and T21 (six files stay identical). The dashboards are not edited, so no CSS or layout AC exists.
@@ -27,4 +28,4 @@
 
 **schemaDepends:** []
 
-**Estimated touch points:** Files: the 14 listed above plus the plan and review records. Services: none. APIs: none.
+**Estimated touch points:** Files: the 14 listed above, the three trace tests added at review, plus the plan and review records. Services: none. APIs: none.

@@ -334,9 +334,14 @@ function loadFresh(p) { delete require.cache[require.resolve(p)]; return require
     "  const hit = (k) => { const r = find(k); return r ? { slug: r.feature.slug, archived: r.archived } : null; };",
     "  out.FA = hit('FA'); out.FX = hit('FX'); out.ZZ = hit('ZZ');",
     "  out.json = JSON.stringify(st).indexOf('findFeature') === -1;",
+    "  out.enumerable = Object.keys(st).indexOf('findFeature') !== -1 || Object.prototype.propertyIsEnumerable.call(st, 'findFeature');",
+    "  out.spread = typeof Object.assign({}, st).findFeature; out.clone = typeof structuredClone(st).findFeature;",
+    "  out.cloneSlugs = structuredClone(st).features.map(f => f.slug);",
     "  fl.setValidateRepositoryAccess(async () => true);",
     "  fl.setConfiguredRepositories(() => ['o/r']);",
     "  out.listed = (await fl.listFeatures('tok')).map(f => f.slug);",
+    "  require('fs').unlinkSync(require('path').join(roots.full, '.github', 'pipeline-state.json'));",
+    "  try { out.afterDelete = st.findFeature('FX'); } catch (e) { out.afterDeleteThrew = String(e && e.message); }",
     "  const before = fetchCalls;",
     "  process.env.COPILOT_REPO_PATH = roots.absent;",
     "  const r1 = await captured('o', 'r', 't');",
@@ -470,6 +475,116 @@ function loadFresh(p) { delete require.cache[require.resolve(p)]; return require
     assertTrue(/check-\*\.js/.test(runner), 'runner globs check-*.js');
     assertTrue(/^check-.*\.js$/.test(path.basename(__filename)), 'name matches the pattern');
     assertTrue(Date.now() - STARTED < 60000, 'took ' + (Date.now() - STARTED) + ' ms');
+  });
+
+  // ═════════════════════════════════════════════════════════════════════════
+  console.log('\n[sarm-s2a] reviewer additions (R1 to R7), written to kill surviving mutants');
+
+  await test('R1: a feature is found by id as well as by slug, in either file, and the archive flag follows', () => {
+    const a = activeData(); a.features[0].id = 'fa-id';
+    const arch = archiveData(); arch.features[0].id = 'fx-id';
+    const root = makeRoot(a, arch);
+    const byId = lk('findFeature', root, 'fx-id');
+    assertTrue(byId && byId.archived === true && byId.feature.slug === 'FX', 'archived feature found by id');
+    const act = lk('findFeature', root, 'fa-id');
+    assertTrue(act && act.archived === false && act.feature.slug === 'FA', 'active feature found by id');
+    eq(lk('findFeature', root, 'FX').archived, true);
+  });
+
+  await test('R2: the page and allowlist readers match a feature by slug only, never by its id', async () => {
+    const arch = archiveData(); arch.features[0].id = 'fx-id';
+    const root = makeRoot(activeData(), arch); addArtefacts(root, 'FX');
+    const trace = loadFresh(path.join(ROOT, 'src', 'web-ui', 'adapters', 'artefact-trace.js'));
+    addArtefacts(root, 'fx-id');
+    const byId = trace.buildArtefactTrace(root, 'fx-id');
+    assertTrue(byId.stories.length === 0 && byId.epics.length === 0, 'artefact-trace by id registers no stories: ' + JSON.stringify(byId.stories));
+    assertTrue(trace.buildArtefactTrace(root, 'FX').stories.length === 2, 'control: by slug the archived stories are registered');
+    const structure = loadFresh(path.join(ROOT, 'src', 'web-ui', 'adapters', 'feature-story-structure.js'));
+    eq(structure.getFeatureStoryStructure(root, 'fx-id'), null, 'feature-story-structure by id');
+    const repoRootAdapter = require(path.join(ROOT, 'src', 'web-ui', 'adapters', 'repo-root.js'));
+    const playback = loadFresh(path.join(ROOT, 'src', 'web-ui', 'routes', 'playback.js'));
+    repoRootAdapter.setRepoRoot(root);
+    try {
+      const res = mockRes();
+      await playback.handleGetPlaybackReview({ session: { tenantId: 't', login: 'u' } }, res, 'fx-id', mockPool);
+      assertTrue(res.statusCode === 404, 'playback by id is 404, got ' + res.statusCode);
+    } finally { repoRootAdapter.setRepoRoot(null); }
+    const journey = loadFresh(path.join(ROOT, 'src', 'web-ui', 'routes', 'journey.js'));
+    journey.setRepoRoot(root);
+    try {
+      const req = { session: { accessToken: 't', csrfToken: 'c' }, body: { selection: 'existing', featureSlug: 'fx-id', _csrf: 'c' } };
+      const res = mockRes();
+      await journey.handlePostWizardSelection(req, res);
+      assertTrue(res.statusCode === 400 && !req.session.activeFeatureSlug, 'journey allowlist by id is 400, got ' + res.statusCode);
+      journey.setJourneyStoreModule({ getJourneyByFeatureSlug: () => null, createJourney: () => ({ journeyId: 'j' }), completeStage: () => {}, setJourneyFields: () => {}, getJourney: (i) => ({ journeyId: i }) });
+      assertTrue(journey.backfillJourneyFromPipelineState('fx-id', root) === null, 'backfill by id is null');
+    } finally { journey.setRepoRoot(null); }
+  });
+
+  await test('R3: the journey wizard sets the stage of an archived feature as it does for the same feature in the active file', async () => {
+    const journey = loadFresh(path.join(ROOT, 'src', 'web-ui', 'routes', 'journey.js'));
+    const stageFor = async (root) => {
+      journey.setRepoRoot(root);
+      try {
+        const req = { session: { accessToken: 't', csrfToken: 'c' }, body: { selection: 'existing', featureSlug: 'FX', _csrf: 'c' } };
+        const res = mockRes();
+        await journey.handlePostWizardSelection(req, res);
+        return req.session.stageIndex;
+      } finally { journey.setRepoRoot(null); }
+    };
+    const fromArchive = await stageFor(fixtureRoot());
+    const fromActive = await stageFor(equivalentActiveRoot());
+    assertTrue(fromActive > 0, 'control: the active-file stage index is above zero (' + fromActive + ')');
+    eq(fromArchive, fromActive, 'stage index for the archived feature');
+  });
+
+  await test('R4: the approval refusal names the archive only for an archived story', () => {
+    const teams = loadFresh(path.join(ROOT, 'src', 'approval-channel', 'adapters', 'teams-adapter.js'));
+    const root = fixtureRoot();
+    const state = path.join(root, '.github', 'pipeline-state.json');
+    const old = process.env.PIPELINE_STATE_PATH;
+    process.env.PIPELINE_STATE_PATH = state;
+    const msgFor = (id) => { try { teams._defaultProcessDorApproval({ storyId: id, status: 'signed-off' }); return ''; } catch (e) { return e.message; } };
+    try {
+      assertTrue(/archived/i.test(msgFor('FX-1')), 'archived story FX-1 is refused as archived');
+      const unknown = msgFor('nope');
+      assertTrue(unknown && !/archived/i.test(unknown), 'unknown story is not called archived: ' + unknown);
+      const active = msgFor('FA-1');
+      assertTrue(!/archived/i.test(active), 'an active story is never called archived: ' + active);
+    } finally { if (old === undefined) delete process.env.PIPELINE_STATE_PATH; else process.env.PIPELINE_STATE_PATH = old; }
+  });
+
+  await test('R5: the outer-loop names of an archived story include its slug when the id and the slug differ, in either direction', () => {
+    const outer = loadFresh(path.join(ROOT, 'src', 'enforcement', 'cli-outer-loop.js'));
+    const arch = { version: '1', features: [{ slug: 'FZ', name: 'Feature Z', stories: [{ id: 'ARC-9', slug: 'arc-nine', name: 'Nine' }] }] };
+    const root = makeRoot(activeData(), arch);
+    assertTrue(outer._storyNames('ARC-9', root).indexOf('arc-nine') !== -1, 'id finds the slug');
+    assertTrue(outer._storyNames('arc-nine', root).indexOf('ARC-9') !== -1, 'slug finds the id');
+    const act = makeRoot({ version: '1', features: [{ slug: 'FZ', stories: [{ id: 'ARC-9', slug: 'arc-nine' }] }] }, { version: '1', features: [] });
+    eq(outer._storyNames('ARC-9', act), ['ARC-9', 'ARC-9', 'arc-nine'], 'active-file names are as before (no second lookup)');
+  });
+
+  await test('R6: the resolver on the local-first state is not enumerable and does not survive a copy, and a deleted file is a miss', () => {
+    assertTrue(wiring && !wiring.error, 'T13 produced no result');
+    eq(wiring.enumerable, false, 'findFeature is enumerable');
+    eq(wiring.spread, 'undefined', 'Object.assign copy');
+    eq(wiring.clone, 'undefined', 'structuredClone copy');
+    assertTrue(wiring.cloneSlugs.indexOf('FX') === -1 && wiring.cloneSlugs.indexOf('FA') !== -1, 'a copy lists active features only');
+    assertTrue(!wiring.afterDeleteThrew, 'findFeature threw after the file was removed: ' + wiring.afterDeleteThrew);
+    eq(wiring.afterDelete, null, 'a vanished state file is a miss');
+  });
+
+  await test('R7: the status report gives no archived line for an unusable archive file and gives the line in the weekly report too', () => {
+    const script = path.join(ROOT, 'scripts', 'generate-status-report.js');
+    const run = (root, extra) => cp.spawnSync(process.execPath, [script, '--root', root].concat(extra || []), { encoding: 'utf8', timeout: 60000 });
+    for (const raw of ['{ nope', '{"features":"x"}', '{"version":"1"}', '']) {
+      const r = run(makeRoot(activeData(), raw));
+      assertTrue(r.status === 0 && !/features archived/.test(r.stdout), 'no line for archive ' + JSON.stringify(raw) + ' (exit ' + r.status + ')');
+    }
+    const weekly = run(fixtureRoot(), ['--weekly']);
+    assertTrue(weekly.status === 0 && /^3 features archived$/m.test(weekly.stdout), 'weekly report has the line: ' + weekly.stdout.slice(-120));
+    const weeklyNone = run(makeRoot(activeData()), ['--weekly']);
+    assertTrue(weeklyNone.status === 0 && !/features archived/.test(weeklyNone.stdout), 'weekly report has no line without an archive');
   });
 
   for (const d of tmpRoots) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) { /* best effort */ } }
