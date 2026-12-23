@@ -56,3 +56,9 @@ Answer needed from the owner: C as recommended (yes or no), and whether the work
 ## 9. Should sarm-s2 be built as one story or split?
 
 Recommendation: split into sarm-s2a (the `findFeature` helper, the `src/` and web readers, the `server.js` branch, the guard register: AC1 to AC3, AC10, AC12), sarm-s2b (refusals, integrity script, trace validation: AC4 to AC6, AC9) and sarm-s2c (the CI script, the workflow and the converted tests: AC7, AC8, AC11), each with its own pull request, so a failure in the largest group does not hold the rest and the workflow change (question 8) can wait without holding the other two. The story is written whole so you can sign it whole or split it; the acceptance criteria and tests already divide along these lines.
+
+## Answers received (2026-12-23, to questions put by the orchestrator)
+
+Question 8 (the assurance gate workflow): answered "Small script, separate PR (Recommended)". `scripts/ci-state-lookup.js` is built on the loader, each of the five workflow steps calls it, there is no other workflow change, the owner reviews it as a policy-governed file, the assurance gate check must run green on the pull request, and the workflow change ships with sarm-s2c in its own pull request, not bundled with sarm-s2a or sarm-s2b. Status: answered; the held acceptance criterion is released (AC2 of sarm-s2c).
+
+Question 9 (how to cut sarm-s2): answered "Split in three (Recommended)": sarm-s2a (helper, `src/` readers, the `server.js` branch, lists and the guard register), sarm-s2b (refusals, integrity script, trace validation) and sarm-s2c (CI script, assurance gate workflow, converted tests). Build order sarm-s2a, sarm-s2b, sarm-s2c. Status: answered; the three stories replace the single sarm-s2 (Decision 11 has the division of the guard register between them).
