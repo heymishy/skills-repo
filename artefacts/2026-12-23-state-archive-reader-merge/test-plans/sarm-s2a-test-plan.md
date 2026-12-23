@@ -14,7 +14,7 @@ Common fixture (built by a helper in the test): feature `FA` (active only, story
 |----|------|----------------------------------|
 | AC1 | T1: `findFeature` from `state-archive-lookup.js` for `FA` with the archive file malformed | `{ archived: false }`, no error (fails: the export does not exist) |
 | AC1 | T2: same, through an instrumented `fs.readFileSync` counting reads of the archive path | zero archive reads for the active hit |
-| AC1 | T3: `FX`, `FP`, `FQ` and an unknown slug | `archived: true`; the merged feature (active and archived stories both present); `null` |
+| AC1 | T3: `FX`, `FP`, `FQ` and an unknown slug | `archived: true`; for `FP` and `FQ` (still active) the active copy with `archived: false`, without the archived stories (the archive is read only on a miss); `null` |
 | AC1 | T4: archive absent, empty, invalid JSON, no `features`, a null entry | no throw; a miss; byte hash of both files unchanged |
 | AC1 | T5: parity: for every input of T1 to T4 the result equals `findFeature` of the scripts loader (deep equal) | equal |
 | AC2 | T6: `artefact-trace.js` resolves `FX` by slug (same output as the same data in the active file); unknown slug as before | resolves |
