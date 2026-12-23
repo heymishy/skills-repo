@@ -369,6 +369,78 @@ test('T20: the runner picks this file up by its name pattern, and the file finis
   assertTrue(Date.now() - STARTED < 60000, 'over the 60 s hang guard');
 });
 
+// ── review additions (independent review of sarm-s2b: gaps found by mutation) ──
+console.log('\n[sarm-s2b] review additions R1 to R9');
+function archiveWithFp(heldKey, held) {
+  const a = archiveState();
+  a.features[2] = { slug: 'fp', [heldKey]: held };
+  return a;
+}
+test('R1: a story archived under an active feature is refused by its slug as well as by its id', () => {
+  writeState(tree, activeState(), archiveWithFp('completedStories', [story('FP-9', { slug: 'fp-nine' })]));
+  const before = hashes(tree);
+  refusedWith(advanceMod.advance('fp', 'fp-nine', ['stage=test-plan'], tree), 8, 'fp');
+  eq(hashes(tree), before, 'files changed');
+});
+test('R2: a story held in the flat stories list of a partial archive entry is refused too', () => {
+  writeState(tree, activeState(), archiveWithFp('stories', [story('FP-8')]));
+  const before = hashes(tree);
+  refusedWith(advanceMod.advance('fp', 'FP-8', ['stage=test-plan'], tree), 8, 'fp');
+  eq(hashes(tree), before, 'files changed');
+});
+test('R3: a story id that is archived under a different feature is not refused for an active feature', () => {
+  resetTree();
+  const res = advanceMod.advance('fa', 'FX-1', ['stage=test-plan'], tree);
+  eq(res.exitCode, 0, 'advance: ' + res.stderr);
+  assertTrue(res.stderr.indexOf('is archived') === -1, 'wrongly refused: ' + res.stderr);
+});
+test('R4: an unreadable archive file never turns an active-feature command into an error', () => {
+  writeState(tree, activeState(), '{ not json');
+  const res = advanceMod.advance('fa', 'FA-1', ['stage=definition-of-ready'], tree);
+  eq(res.exitCode, 0, 'advance on an active story: ' + res.stderr);
+  const miss = advanceMod.advance('fp', 'FP-new', ['stage=test-plan'], tree);
+  eq(miss.exitCode, 0, 'advance on a new story of an active feature: ' + miss.stderr);
+  const created = initMod.init('another-new-slug', null, tree);
+  eq(created.exitCode, 0, 'init: ' + created.stderr);
+});
+test('R5: the web writer refuses an archived story before its feature-level write, so the state file is not rewritten', () => {
+  resetTree();
+  fs.mkdirSync(path.join(tree, '.git'), { recursive: true });
+  const write = writerFactory(tree);
+  const before = hashes(tree);
+  const info = console.info; console.info = () => {};
+  let msg = '';
+  try { write('fp', 'FP-2', { stage: 'definition-of-done', health: 'red', prStatus: 'merged' }); } catch (e) { msg = e.message; } finally { console.info = info; }
+  assertTrue(msg.indexOf(MESSAGE('fp')) !== -1, 'refusal: ' + msg);
+  eq(hashes(tree), before, 'files changed (a feature-level field was written before the refusal)');
+});
+test('R6: an archived entry that fails the per-feature checks fails the integrity script and names the archive file', () => {
+  const arch = archiveState();
+  arch.features.push({ slug: 'fbad', name: 'Bad', track: 'short', stage: 'definition', health: 'purple' });
+  const r = runIntegrity(activeState(), arch);
+  eq(r.status, 1, 'exit ' + r.status);
+  assertTrue(r.stderr.indexOf(ARCHIVE_FILE_TEXT) !== -1, 'archive file not named: ' + r.stderr);
+});
+test('R7: the integrity script says the archive file was checked once', () => {
+  const r = runIntegrity(activeState(), archiveState());
+  assertTrue(/checked once/.test(r.stdout), 'no "checked once" line: ' + r.stdout.slice(-300));
+});
+test('R8: validate-trace.sh keeps the active track when a partial archive entry has the same slug and no track', () => {
+  if (!shimDir) return skipped('R8', 'no usable bash and python here');
+  const active = { features: [feature('fx', 'short', [])] };
+  const arch = { features: [{ slug: 'fx', completedStories: [story('FX-1')] }] };
+  eq(runTraceSh(traceRoot(active, arch, ['fx'])).status, 0, 'active short track must win over the archive entry');
+});
+test('R9: an archived feature with no track field is standard in both trace scripts, and a partial entry never overrides the active track in the PowerShell script', () => {
+  const arch = { features: [{ slug: 'ftn', name: 'No track', stage: 'definition', health: 'green' }] };
+  if (shimDir) eq(runTraceSh(traceRoot(traceActive, arch, ['ftn'])).status, 1, 'sh: default standard');
+  else skipped('R9 (sh part)', 'no usable bash and python here');
+  if (!hasPwsh) return skipped('R9 (ps1 part)', 'PowerShell not available here');
+  eq(runTracePs(traceRoot(traceActive, arch, ['ftn'])).status, 1, 'ps1: default standard');
+  const active = { features: [feature('fx', 'short', [])] };
+  eq(runTracePs(traceRoot(active, { features: [{ slug: 'fx', completedStories: [story('FX-1')] }] }, ['fx'])).status, 0, 'ps1: active short track must win');
+});
+
 // ── run ─────────────────────────────────────────────────────────────────────
 runQueue().then(() => {
   tmpDirs.forEach(d => { try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) { /* ignore */ } });
