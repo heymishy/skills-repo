@@ -55710,17 +55710,19 @@
           "id": "sarm-s2b",
           "slug": "sarm-s2b",
           "name": "State-changing commands refuse on archived features, the integrity script checks the archive file, and trace validation sees archived tracks (state archive reader merge, part 2b)",
-          "stage": "test-plan",
+          "stage": "definition-of-ready",
           "health": "green",
           "acTotal": 7,
-          "updatedAt": "2026-12-23T01:06:21.851Z",
+          "updatedAt": "2026-12-23T08:35:58.523Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "hasDesignSystemTrack": false,
           "reviewStatus": "passed",
           "highFindings": 0,
           "testPlan": {
-            "totalTests": 21
+            "totalTests": 21,
+            "status": "written",
+            "artefact": "artefacts/2026-12-23-state-archive-reader-merge/test-plans/sarm-s2b-test-plan.md"
           },
           "gateChecks": {
             "test-plan-complete": {
@@ -55741,8 +55743,60 @@
                   "result": "pass"
                 }
               ]
+            },
+            "dor-signed-off": {
+              "ranAt": "2026-12-23T08:35:58.324Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "Hamish",
+              "ruleFile": {
+                "source": "working-copy",
+                "hash": "none"
+              },
+              "checks": [
+                {
+                  "name": "H1",
+                  "result": "pass"
+                },
+                {
+                  "name": "H2",
+                  "result": "pass"
+                },
+                {
+                  "name": "H3",
+                  "result": "pass"
+                },
+                {
+                  "name": "H4",
+                  "result": "pass"
+                },
+                {
+                  "name": "H5",
+                  "result": "pass"
+                },
+                {
+                  "name": "H6",
+                  "result": "pass"
+                },
+                {
+                  "name": "H7",
+                  "result": "pass"
+                },
+                {
+                  "name": "H8",
+                  "result": "pass"
+                },
+                {
+                  "name": "H8-ext",
+                  "result": "pass"
+                },
+                {
+                  "name": "H9",
+                  "result": "pass"
+                }
+              ]
             }
-          }
+          },
+          "dorStatus": "signed-off"
         },
         {
           "id": "sarm-s2c",

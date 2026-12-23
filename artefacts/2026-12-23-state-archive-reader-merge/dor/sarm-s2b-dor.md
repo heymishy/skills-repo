@@ -15,7 +15,7 @@
 |---|-------|--------|-------|
 | H1 to H6 | Story format, ACs (Given/When/Then), tests, out of scope, benefit linkage, complexity | ✅ | |
 | H7 | Review findings | ✅ | review/sarm-s2b-review-1.md: no HIGH finding. A self-review by the author, not independent (see W-REVIEW) |
-| H8, H8-ext | Test coverage, schema dependencies | ✅ | Every AC has at least one test; upstream sarm-s1 merged, sarm-s2a must merge first; no schema change |
+| H8, H8-ext | Test coverage, schema dependencies | ✅ | schemaDepends: [] (none). Every AC has at least one test; upstream sarm-s1 merged, sarm-s2a must merge first; no schema change |
 | H9 | Architecture constraints | ✅ | Named: ADR-002, ADR-003, ADR-008, ADR-011, ADR-012, ADR-013, the CommonJS guardrail, the platform change policy, and the rule that `src/` does not require `scripts/` |
 | H-ADAPTER | Injectable adapter wiring | ✅ | No new injectable adapter; the writer adapter's existing factory is tested with a temporary root |
 | H-E2E, H-INF, H-MIG, H-DESIGN | Browser, infrastructure, migration, design | — | Not applicable |
@@ -38,7 +38,7 @@
 ```
 ## Coding Agent Instructions
 
-Proceed: awaiting sign-off
+Proceed: Yes
 Story: State-changing commands refuse on archived features, the integrity script checks the archive file, and trace validation sees archived tracks (sarm-s2b) — artefacts/2026-12-23-state-archive-reader-merge/stories/sarm-s2b.md
 Test plan: artefacts/2026-12-23-state-archive-reader-merge/test-plans/sarm-s2b-test-plan.md
 
@@ -65,6 +65,6 @@ Oversight level: High
 
 **Oversight level:** High (it changes commands that write the state file)
 **Sign-off required:** Engineering lead
-**Signed off by:** not signed off
+**Signed off by:** Hamish King, as engineering lead, 2026-12-23. Given in conversation as "Sign off" to "As engineering lead, do you sign off sarm-s2b (state-changing commands refuse on archived features, the integrity script checks the archive file, and trace validation sees archived tracks) to be built?" The question described 7 acceptance criteria, 21 planned tests, build after sarm-s2a (merged), the refusal exit codes, the guard floor now named in the contract, and that the review is by the same AI session as the story and is not independent.
 
 Question for the owner: As engineering lead, do you sign off sarm-s2b to be built?
