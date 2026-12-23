@@ -478,7 +478,7 @@ function loadFresh(p) { delete require.cache[require.resolve(p)]; return require
   });
 
   // ═════════════════════════════════════════════════════════════════════════
-  console.log('\n[sarm-s2a] reviewer additions (R1 to R7), written to kill surviving mutants');
+  console.log('\n[sarm-s2a] reviewer additions (R1 to R8), written to kill surviving mutants');
 
   await test('R1: a feature is found by id as well as by slug, in either file, and the archive flag follows', () => {
     const a = activeData(); a.features[0].id = 'fa-id';
@@ -585,6 +585,15 @@ function loadFresh(p) { delete require.cache[require.resolve(p)]; return require
     assertTrue(weekly.status === 0 && /^3 features archived$/m.test(weekly.stdout), 'weekly report has the line: ' + weekly.stdout.slice(-120));
     const weeklyNone = run(makeRoot(activeData()), ['--weekly']);
     assertTrue(weeklyNone.status === 0 && !/features archived/.test(weeklyNone.stdout), 'weekly report has no line without an archive');
+  });
+
+  await test('R8: artefact-trace with an injected fs does not fall back to the archive file on the real disk', () => {
+    const trace = loadFresh(path.join(ROOT, 'src', 'web-ui', 'adapters', 'artefact-trace.js'));
+    const root = fixtureRoot(); addArtefacts(root, 'FX');
+    const injected = Object.assign({}, fs);
+    const r = trace.buildArtefactTrace(root, 'FX', injected);
+    assertTrue(r.stories.length === 0, 'no archived story is registered through an injected fs: ' + JSON.stringify(r.stories));
+    assertTrue(trace.buildArtefactTrace(root, 'FX').stories.length === 2, 'control: the real fs resolves the archived feature');
   });
 
   for (const d of tmpRoots) { try { fs.rmSync(d, { recursive: true, force: true }); } catch (_) { /* best effort */ } }
