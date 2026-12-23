@@ -1,0 +1,9 @@
+{
+  "storyId": "sarm-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1246",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-23-state-archive-reader-merge/plans/sarm-s1-plan.md",
+    "review-record": "artefacts/2026-12-23-state-archive-reader-merge/review/sarm-s1-implementation-review.md"
+  }
+}
