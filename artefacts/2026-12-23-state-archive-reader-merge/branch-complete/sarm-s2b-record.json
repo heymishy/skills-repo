@@ -1,0 +1,8 @@
+{
+  "storyId": "sarm-s2b",
+  "prUrl": "not opened (the branch is pushed for the orchestrator to review and open)",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-23-state-archive-reader-merge/plans/sarm-s2b-plan.md"
+  }
+}

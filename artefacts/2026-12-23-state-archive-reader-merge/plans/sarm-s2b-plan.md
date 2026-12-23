@@ -28,8 +28,17 @@
 
 ## Results
 
-(filled in at the end of the build)
+Red (commit e90f78609, before any implementation): `tests/check-sarm-s2b-reader-merge.js` 12 failed, 9 passed of 21 (the nine that pass check behaviour that is already true: active features and new slugs, no archive file, the register comparison with master, five files identical to master, the runner pattern, and the integrity script cases that already hold).
+
+Green: 21 passed, 0 failed, about 14 seconds on this machine (the first run copies `src/` into a temporary tree and runs the guard, the review server, the shell and PowerShell trace scripts as child processes). `tests/check-sarm-s1-reader-merge.js` 35 passed. `tests/check-sarm-s2a-reader-merge.js` 30 passed. `node scripts/check-pipeline-state-integrity.js` 947 stories checked, 0 fail, 21 archived features checked once (and 172 self-tests). `node scripts/check-gate-list.js` OK. `tests/check-gac-s1-check-list.js` 56 passed (every governed line citation in `cli-gate-advance.js` and `validate-trace.sh` still matches). `bash scripts/validate-trace.sh --check discovery_exists` and `--check discovery_approved` pass on the real repository.
+
+Neighbour tests: 56 test files that mention a changed file (found by search, run alone, never the full suite) were run. All pass except `tests/check-sarm-s2a-reader-merge.js` T20 (fixed, see Deviations) and `tests/check-pcr-s1-test-runner.js` N1, a timing check on the first 40 test files in name order (measured 758 and 766 ms per file against a limit of 749.8), which does not involve any file of this story and varies with machine load.
 
 ## Deviations
 
-(filled in at the end of the build)
+- `tests/check-sarm-s2a-reader-merge.js` is outside the contract and was edited by two lines: its T20 compares the guard register with `origin/master` and allowed only the entries sarm-s2a moved, so it failed once this story removed the seven readers and the integrity script from the register. The allowed list now includes them (Decision 16). Without it the pull request check fails.
+- AC5 says the `tolerant` entry for `scripts/check-pipeline-state-integrity.js` keeps its place with an updated reason. The guard exempts any file that names the archive file, so once the integrity script validates the archive it is no longer flagged and a register entry for it would be reported as stale. The entry therefore leaves the register (the same rule as Decision 13c). The new test T18 allows exactly the seven files and the integrity script to leave.
+- The review server answers 409 for an archived feature. A story archived under an active feature is refused by `advance`, `gateAdvance` and the web state writer only; the review server changes a feature stage and never a story.
+- `gateAdvance` refuses inside the sequencing check on its existing line so the governed line citations did not move; `advance()` refuses as well for the later writes.
+- `scripts/validate-trace.sh`: two comment blocks inside the embedded Python program were condensed to pay for the added lines, so the cited line numbers stay where they were.
+- The guard's row-count floor now follows the register: at least as many inventory rows marked `sarm-s2` as there are pending readers (Decision 15).

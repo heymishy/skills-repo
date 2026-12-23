@@ -25,8 +25,8 @@ if (process.env.NODE_ENV !== 'test') {
 
 var USAGE = 'Usage: skills gate-advance <feature-slug> <story-id> <gate-name> <artefact-path> [field=value...] (the gate\'s stage is written when none is named)';
 
-// The feature and story in pipeline-state.json; either is undefined when the
-// file cannot be read or holds no match.
+// The feature and story in pipeline-state.json; either is undefined when the file cannot be read or holds
+// no match (an archived feature is refused before this runs: see archivedRefusal, state-archive-lookup).
 function findInState(featureSlug, storyId, repoRoot) {
   var state;
   try {

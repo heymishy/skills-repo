@@ -109,3 +109,13 @@
 **Decision:** the contracts of sarm-s2b and sarm-s2c name the floor as part of their register edit: lower or derive it as rows are re-marked as built.
 
 **Rationale:** a mechanical contract addition that stops the guard failing for a reason unrelated to a reader. It rests on the owner's standing instruction for small mechanical contract additions and is open to the owner's review when the stories are signed off.
+
+## Decision 16: sarm-s2b leaves the integrity script out of the register and adds its files to the sarm-s2a register comparison (sarm-s2b build)
+
+**Date:** 2026-12-23
+
+**Context:** the guard exempts any file that names the archive file, so the integrity script, now validating the archive file, is no longer flagged and a `tolerant` register entry for it would be stale; and test T20 of `tests/check-sarm-s2a-reader-merge.js` compares the register with `origin/master` and allowed only the entries sarm-s2a moved.
+
+**Decision:** the integrity script and the seven converted files leave the register; T20 of the sarm-s2a test allows those eight files to differ from master (a two-line edit to a file outside the sarm-s2b contract). Test T18 of the new file allows exactly the same eight.
+
+**Rationale:** otherwise the guard (stale entry) or the sarm-s2a test (entry removed) fails for a reason unrelated to a reader. Mechanical, under the owner's standing instruction for small mechanical contract additions, and open to the owner's review at the pull request.

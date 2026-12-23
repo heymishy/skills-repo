@@ -1406,6 +1406,42 @@ selfAssert(checkStory('f', { id: 's1', prStatus: 'open', testPlan: { totalTests:
   selfAssert(f.every(x => x.code !== 'C9'), 'C9: standard slug → no C9 (unaffected)');
 }
 
+// ── sarm-s2b: the archive file (.github/pipeline-state-archive.json), validated once ───────────────────────
+// Parses, "features" is an array, every entry has a slug; an entry that is not a partial archive of a feature that is
+// still active must pass the same per-feature checks as an active feature; a slug in both files must be a partial archive
+// (completedStories or stories). Archived stories are not rechecked one by one.
+const ARCHIVE_FILE_LABEL = '.github/pipeline-state-archive.json';
+function checkArchiveData(archive, activeSlugs) {
+  const findings = [];
+  const fail = (code, message) => findings.push({ level: 'fail', code, message: ARCHIVE_FILE_LABEL + ': ' + message });
+  if (!archive || typeof archive !== 'object' || !Array.isArray(archive.features)) {
+    fail('A2', '"features" is not an array');
+    return findings;
+  }
+  archive.features.forEach((entry, i) => {
+    if (!entry || typeof entry !== 'object' || typeof entry.slug !== 'string' || !entry.slug) {
+      fail('A3', 'entry ' + i + ' has no slug');
+      return;
+    }
+    if (activeSlugs.has(entry.slug)) {
+      if (!Array.isArray(entry.completedStories) && !Array.isArray(entry.stories)) {
+        fail('A4', 'slug "' + entry.slug + '" is also in pipeline-state.json and is not a partial archive (no completedStories or stories)');
+      }
+      return;
+    }
+    checkFeature(entry).forEach(f => findings.push(Object.assign({}, f, { message: ARCHIVE_FILE_LABEL + ': ' + f.message })));
+  });
+  return findings;
+}
+{
+  const ok = checkArchiveData({ features: [{ slug: 'a', name: 'A', stage: 'definition', health: 'green', track: 'short' }] }, new Set());
+  selfAssert(ok.length === 0, 'A: a valid archived feature passes');
+  selfAssert(checkArchiveData({ features: {} }, new Set()).some(x => x.code === 'A2'), 'A2: features not an array fails');
+  selfAssert(checkArchiveData({ features: [{ name: 'x' }] }, new Set()).some(x => x.code === 'A3'), 'A3: entry with no slug fails');
+  selfAssert(checkArchiveData({ features: [{ slug: 'a', name: 'A' }] }, new Set(['a'])).some(x => x.code === 'A4'), 'A4: slug in both files and not partial fails');
+  selfAssert(checkArchiveData({ features: [{ slug: 'a', completedStories: [] }] }, new Set(['a'])).length === 0, 'A4: a partial archive of an active feature passes');
+}
+
 if (selfFailed > 0) {
   process.stdout.write(`  ${selfFailed} self-test(s) FAILED — aborting integration check\n`);
   process.exit(1);
@@ -1430,6 +1466,22 @@ try {
 const allFeatures = (state && Array.isArray(state.features)) ? state.features : [];
 const allStories  = collectStories(state);
 const allFindings = [];
+
+// sarm-s2b: the archive file, read once. Absent: nothing to check. Present but unreadable: a failure that names the file.
+const archivePath = path.join(ROOT, '.github', 'pipeline-state-archive.json');
+if (fs.existsSync(archivePath)) {
+  let archiveData = null;
+  try {
+    archiveData = JSON.parse(fs.readFileSync(archivePath, 'utf8'));
+  } catch (e) {
+    allFindings.push({ level: 'fail', code: 'A1', message: ARCHIVE_FILE_LABEL + ': not valid JSON (' + e.message + ')' });
+  }
+  if (archiveData !== null) {
+    allFindings.push(...checkArchiveData(archiveData, new Set(allFeatures.map(f => f && f.slug))));
+    const n = archiveData && Array.isArray(archiveData.features) ? archiveData.features.length : 0;
+    process.stdout.write('[pipeline-state-integrity] ' + ARCHIVE_FILE_LABEL + ': ' + n + ' feature(s) checked once\n');
+  }
+}
 
 for (const feature of allFeatures) {
   allFindings.push(...checkFeature(feature));

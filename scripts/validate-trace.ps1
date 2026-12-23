@@ -95,6 +95,21 @@ function Read-FeatureTracks {
             }
         }
     } catch {}
+    # sarm-s2b: features that live only in .github/pipeline-state-archive.json keep their track (the active file wins)
+    $archiveFile = Join-Path $GithubDir "pipeline-state-archive.json"
+    if (Test-Path $archiveFile) {
+        try {
+            $archived = Get-Content $archiveFile -Raw | ConvertFrom-Json
+            $archivedFeatures = Get-JsonProp $archived 'features'
+            if ($null -ne $archivedFeatures) {
+                foreach ($feature in $archivedFeatures) {
+                    $slug  = Get-JsonProp $feature 'slug'
+                    $track = Get-JsonProp $feature 'track' 'standard'
+                    if ($slug -and -not $tracks.ContainsKey($slug)) { $tracks[$slug] = $track }
+                }
+            }
+        } catch {}
+    }
     return $tracks
 }
 

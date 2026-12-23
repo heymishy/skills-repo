@@ -117,10 +117,8 @@ if state_file and os.path.exists(state_file):
     except Exception:
         state = None
 
-# Raw config, loaded once. Each check below applies its OWN original default
-# fallback behaviour on top of this shared value -- the two checks that read
-# tracks_without_discovery historically defaulted differently when the key
-# (or the file) was absent, and that distinction is preserved deliberately.
+# Raw config, loaded once; each check applies its own original default
+# (the two tracks_without_discovery readers differ on purpose).
 config = None
 if config_file and os.path.exists(config_file) and has_yaml:
     try:
@@ -138,10 +136,19 @@ if artefacts_isdir:
     except Exception as ex:
         entries_error = str(ex)
 
+# sarm-s2b: tracks come from the active file plus features that live only in .github/pipeline-state-archive.json
+merged_features = list(state.get('features', [])) if state else []
+try:
+    with open(os.path.join(os.path.dirname(state_file), 'pipeline-state-archive.json'), encoding='utf-8') as f:
+        _archive = json.load(f)
+    _seen = set(x.get('slug') for x in merged_features)
+    merged_features += [x for x in _archive.get('features', []) if isinstance(x, dict) and x.get('slug') not in _seen]
+except Exception:
+    pass
 track_map = {}
 stage_map = {}
 if state:
-    for feature in state.get('features', []):
+    for feature in merged_features:
         slug = feature.get('slug', '')
         if slug:
             track_map[slug] = feature.get('track', 'standard')
@@ -224,18 +231,11 @@ else:
 print('===DISCOVERY_EXISTS_END===')
 
 # ═══════════════════════════════════════════════════════════════════════════
-# discovery_approved needs: (1) "slug|stage|track" lines for the grep -m1
-# lookup the bash side used to do against a python3-computed feature_meta
-# blob, (2) the exempt-tracks list (its OWN original default, which included
-# 'programme' whenever the config key was absent OR the file didn't load --
-# not the same default check_discovery_exists used), and (3) each candidate
-# feature directory's discovery.md content so the bash side's `grep -qi
-# 'status.*approved'` / `'status.*draft'` calls can be replaced with an
-# equivalent in-process per-line regex search (same case-insensitive,
-# single-line semantics grep -i provides; no DOTALL).
+# discovery_approved needs: (1) "slug|stage|track" lines, (2) the exempt-tracks list (its own default, which includes programme),
+# (3) each candidate folder's discovery.md lines, searched per line, case-insensitively, as grep -i did.
 print('===DISCOVERY_APPROVED_FEATURE_META_START===')
 if state:
-    for feature in state.get('features', []):
+    for feature in merged_features:
         slug = feature.get('slug', '')
         stage = feature.get('stage', '')
         track = feature.get('track', 'standard')

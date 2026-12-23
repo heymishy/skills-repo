@@ -239,6 +239,7 @@ if (python && hasBash) {
 function traceRoot(active, archive, folders) {
   const dir = mkdir('sarm-s2b-trace-');
   writeState(dir, active, archive);
+  fs.writeFileSync(path.join(dir, '.github', 'trace-validation.yml'), 'tracks_without_discovery:\n  - short\n');
   copyFile('scripts/validate-trace.sh', dir);
   copyFile('scripts/validate-trace.ps1', dir);
   for (const f of folders) fs.mkdirSync(path.join(dir, 'artefacts', f), { recursive: true });
@@ -294,7 +295,7 @@ test('T14: a damaged archive file exits 1 and names the archive file', () => {
     'not valid JSON': '{ not json',
     'features not an array': { features: {} },
     'entry with no slug': { features: [{ name: 'x', track: 'short', stage: 'definition', health: 'green' }] },
-    'slug in both files, not a partial archive': { features: [feature('fa', 'standard', [])] }
+    'slug in both files, not a partial archive': { features: [{ slug: 'fa', name: 'copy', track: 'standard', stage: 'definition', health: 'green' }] }
   };
   Object.keys(cases).forEach(k => {
     const r = runIntegrity(activeState(), cases[k]);

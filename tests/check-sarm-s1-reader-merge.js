@@ -92,14 +92,9 @@ function scanForActiveOnlyReaders(root, dirs) {
 // sarm-s2 converts it), tolerant (an archived feature does not matter to it), not-a-lookup (the
 // name appears in text, a mock or a path list), out-of-scope (other repositories, one-off scripts).
 const REGISTER = [
-  // known-pending: converted by sarm-s2b and sarm-s2c (sarm-s2a converted its readers and removed them from this list)
-  ['src/enforcement/cli-advance.js', 'known-pending', 'sarm-s2: feature lookup, and it writes (owner question 4)'],
-  ['src/enforcement/cli-gate-advance.js', 'known-pending', 'sarm-s2: findInState lookup, and it writes'],
-  ['src/enforcement/cli-init.js', 'known-pending', 'sarm-s2: duplicate slug check'],
-  ['src/web-ui/adapters/pipeline-state-writer.js', 'known-pending', 'sarm-s2: follows the cli-advance decision'],
+  // known-pending: converted by sarm-s2c (sarm-s2a and sarm-s2b converted theirs and removed them from this list)
   ['src/web-ui/routes/journeys.js', 'tolerant', 'owner decision (sarm-s1 sign-off, question 3): archived features are hidden from the feature picker'],
   ['scripts/ci-audit-comment.js', 'known-pending', 'sarm-s2: slug lookup in the state its caller supplies'],
-  ['scripts/review-server.js', 'known-pending', 'sarm-s2: lookup by slug then write'],
   ['tests/check-bfl-s2-real-ci-failures.js', 'known-pending', 'sarm-s2: reads the real state'],
   ['tests/check-gac-s22-state-integrity-gatechecks.js', 'known-pending', 'sarm-s2: verify at build; reads the real state'],
   ['tests/check-gpa-sc05-skills-init.js', 'known-pending', 'sarm-s2: reads the real state to compare'],
@@ -111,7 +106,6 @@ const REGISTER = [
   ['tests/check-p4-spike-c.js', 'known-pending', 'sarm-s2: reads the real state'],
   ['tests/check-p4-spike-d.js', 'known-pending', 'sarm-s2: reads the real state'],
   // tolerant: archived (finished) features do not matter to them
-  ['scripts/check-pipeline-state-integrity.js', 'tolerant', 'validates the active file itself (owner question 6)'],
   ['scripts/check-source-issue-closure.js', 'tolerant', 'archived stories are definition-of-done complete'],
   ['scripts/detect-programme-candidates.js', 'tolerant', 'scans active features; archived ones are finished'],
   ['src/web-ui/routes/features.js', 'tolerant', 'labels come from feature-story-structure.js (sarm-s2 converts that)'],
@@ -159,8 +153,6 @@ const CLASSES = ['known-pending', 'tolerant', 'not-a-lookup', 'out-of-scope'];
 const UNSCANNED_PENDING = [
   '.github/workflows/assurance-gate.yml',
   'scripts/extract-pr-slug.js',
-  'scripts/validate-trace.ps1',
-  'scripts/validate-trace.sh',
   'scripts/confirm-incident-fix.js',
   'tests/check-enfr-s1-journey-merge-nfr-coverage.js',
   'tests/e2e/fpd-s1-walkthrough-capture.spec.js'
@@ -348,8 +340,9 @@ test('T10: the real repository has no unregistered or stale reader, and the regi
   const inv = fs.readFileSync(INVENTORY_PATH, 'utf8').replace(/\r\n/g, '\n');
   const pending = [];
   inv.replace(/^\|\s*`([^`]+)`\s*\|[^|]*\|\s*sarm-s2\s*\|/gm, (_, f) => { pending.push(f); return ''; });
-  assertTrue(pending.length >= 20, 'inventory sarm-s2 rows not found (' + pending.length + ')');
   const known = new Set(REGISTER.filter(r => r[1] === 'known-pending').map(r => r[0]).concat(UNSCANNED_PENDING));
+  // the floor follows the register (sarm-s2b, Decision 15): every pending reader keeps an inventory row marked sarm-s2
+  assertTrue(pending.length >= known.size, 'inventory sarm-s2 rows not found (' + pending.length + ', expected at least ' + known.size + ')');
   const missing = pending.filter(f => !known.has(f));
   assertTrue(missing.length === 0, 'inventory sarm-s2 readers missing from the register: ' + missing.join(', '));
   const unscannedGone = UNSCANNED_PENDING.concat(UNSCANNED_TOLERANT).filter(f => !fs.existsSync(path.join(ROOT, f)));
