@@ -55433,7 +55433,7 @@
       "releaseReady": false,
       "regulated": false,
       "discoveryStatus": "not-required",
-      "updatedAt": "2026-12-22T17:41:13.389Z",
+      "updatedAt": "2026-12-23T01:06:16.377Z",
       "stories": [
         {
           "id": "sarm-s1",
@@ -55570,6 +55570,120 @@
           "prUrl": "https://github.com/heymishy/skills-repo/pull/1246",
           "verifyStatus": "passed",
           "acVerified": 10
+        },
+        {
+          "id": "sarm-s2a",
+          "slug": "sarm-s2a",
+          "name": "Web pages, adapters and approval lookups find archived features by slug, and lists keep hiding them (state archive reader merge, part 2a)",
+          "stage": "test-plan",
+          "health": "green",
+          "acTotal": 7,
+          "updatedAt": "2026-12-23T01:06:21.544Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "hasDesignSystemTrack": false,
+          "reviewStatus": "passed",
+          "highFindings": 0,
+          "testPlan": {
+            "totalTests": 22
+          },
+          "gateChecks": {
+            "test-plan-complete": {
+              "ranAt": "2026-12-23T01:06:21.568Z",
+              "ruleVersion": "ba3cd16d0557",
+              "actor": "Hamish",
+              "checks": [
+                {
+                  "name": "story-reference",
+                  "result": "pass"
+                },
+                {
+                  "name": "story-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "ac-coverage",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "sarm-s2b",
+          "slug": "sarm-s2b",
+          "name": "State-changing commands refuse on archived features, the integrity script checks the archive file, and trace validation sees archived tracks (state archive reader merge, part 2b)",
+          "stage": "test-plan",
+          "health": "green",
+          "acTotal": 7,
+          "updatedAt": "2026-12-23T01:06:21.851Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "hasDesignSystemTrack": false,
+          "reviewStatus": "passed",
+          "highFindings": 0,
+          "testPlan": {
+            "totalTests": 21
+          },
+          "gateChecks": {
+            "test-plan-complete": {
+              "ranAt": "2026-12-23T01:06:21.876Z",
+              "ruleVersion": "ba3cd16d0557",
+              "actor": "Hamish",
+              "checks": [
+                {
+                  "name": "story-reference",
+                  "result": "pass"
+                },
+                {
+                  "name": "story-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "ac-coverage",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "sarm-s2c",
+          "slug": "sarm-s2c",
+          "name": "The assurance gate and the remaining tests find archived features, and the guard register is empty (state archive reader merge, part 2c)",
+          "stage": "test-plan",
+          "health": "green",
+          "acTotal": 6,
+          "updatedAt": "2026-12-23T01:06:22.156Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "hasDesignSystemTrack": false,
+          "reviewStatus": "passed",
+          "highFindings": 0,
+          "testPlan": {
+            "totalTests": 21
+          },
+          "gateChecks": {
+            "test-plan-complete": {
+              "ranAt": "2026-12-23T01:06:22.180Z",
+              "ruleVersion": "ba3cd16d0557",
+              "actor": "Hamish",
+              "checks": [
+                {
+                  "name": "story-reference",
+                  "result": "pass"
+                },
+                {
+                  "name": "story-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "ac-coverage",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
         }
       ]
     }
