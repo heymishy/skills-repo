@@ -452,16 +452,7 @@ function loadFresh(p) { delete require.cache[require.resolve(p)]; return require
     for (const f of TOLERANT_LISTED.slice(1)) assertTrue(reg.unscannedTolerant.indexOf(f) !== -1 && reg.unscannedPending.indexOf(f) === -1, f + ' is tolerant');
   });
 
-  await test('T21: the six named files are identical to master', () => {
-    const g = cp.spawnSync('git', ['rev-parse', '--verify', 'origin/master'], { cwd: ROOT, encoding: 'utf8' });
-    if (g.status !== 0) { console.log('    SKIPPED: origin/master is not available here'); return; }
-    for (const f of ['.github/pipeline-state.json', '.github/pipeline-state-archive.json', '.github/pipeline-state.schema.json', 'scripts/archive-completed-features.js', 'scripts/lib/pipeline-state-loader.js', 'src/web-ui/modules/repo-work.js']) {
-      const m = cp.spawnSync('git', ['show', 'origin/master:' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-      assertTrue(m.status === 0, f + ' not on master');
-      assertTrue(m.stdout.replace(/\r\n/g, '\n') === read(f), f + ' differs from master');
-    }
-  });
-
+  // T21 (six files identical to master) was removed in review (Decision 17): tests never diff files against origin/master; AC6 rests on the pull request diff and the byte-for-byte checks of T11.
   await test('T22: the runner picks the file up by name and it finishes quickly (60 second hang guard)', () => {
     const runner = fs.readFileSync(path.join(ROOT, 'scripts', 'run-all-tests.js'), 'utf8');
     assertTrue(/check-\*\.js/.test(runner), 'runner globs check-*.js');
