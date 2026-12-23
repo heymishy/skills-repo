@@ -102,6 +102,18 @@ function extractStoryId(payload) {
 // ─────────────────────────────────────────────────────────────────────────────
 
 /**
+ * sarm-s2a: finds a story by id or slug in the active state file and, when it is not there, in the
+ * archive file. Returns { story, archived } or null. Reads only; never throws.
+ */
+function lookupStory(repoRoot, storyId) {
+  try {
+    return require(path.join(ROOT, 'src', 'enforcement', 'state-archive-lookup.js')).findStory(repoRoot, storyId);
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
  * Default implementation: reads pipeline-state.json and calls
  * processApproveCommentEvent from src/approval-channel/index.js.
  *
@@ -128,6 +140,12 @@ function defaultProcessDorApproval(opts) {
 
   var result = processApproveCommentEvent(event, pipelineState, {});
   if (!result.success) {
+    // sarm-s2a: a story that was moved to the archive file is found, but its sign-off is not recorded
+    // here (nothing is written to the archive file or put back in the active file).
+    var archivedHit = lookupStory(process.env.PIPELINE_STATE_PATH ? path.dirname(path.dirname(statePath)) : ROOT, opts.storyId);
+    if (archivedHit && archivedHit.archived) {
+      throw new Error('[teams-adapter] story ' + opts.storyId + ' is archived; its sign-off is not recorded');
+    }
     throw new Error('[teams-adapter] processApproveCommentEvent failed for ' + opts.storyId);
   }
 
@@ -186,4 +204,4 @@ async function handle(rawBody, headers, opts) {
   }
 }
 
-module.exports = { handle, verifyHmac, extractStoryId };
+module.exports = { handle, verifyHmac, extractStoryId, _lookupStory: lookupStory, _defaultProcessDorApproval: defaultProcessDorApproval };

@@ -7,6 +7,7 @@
 const fs   = require('fs');
 const path = require('path');
 const { findStory } = require('./cli-advance');
+const stateLookup = require('./state-archive-lookup'); // sarm-s2a -- archived stories are named too
 const { loadPlatformFloors, MIN_FLOOR, MAX_FLOOR } = require('./platform-floors');
 
 // gav-s1: 'definition-of-ready' kept as a permanent alias of the canonical
@@ -344,10 +345,16 @@ function storyNames(storyId, repoRoot) {
   const names = [storyId];
   try {
     const state = JSON.parse(fs.readFileSync(path.join(repoRoot, '.github', 'pipeline-state.json'), 'utf8'));
+    let found = false;
     (state.features || []).forEach((feature) => {
       const story = findStory(feature, storyId);
-      if (story) names.push(story.id, story.slug);
+      if (story) { names.push(story.id, story.slug); found = true; }
     });
+    if (!found) {
+      // sarm-s2a: the story may be in the archive file (a feature moved out, or its finished stories)
+      const hit = stateLookup.findStory(repoRoot, storyId);
+      if (hit && hit.story) names.push(hit.story.id, hit.story.slug);
+    }
   } catch (_) {
     // No readable state: only the record's own id names the story.
   }
@@ -1010,4 +1017,4 @@ function checkDefinitionOfReady(resolved, gateName, repoRoot, rootWithSep, mark,
   };
 }
 
-module.exports = { validate };
+module.exports = { validate, _storyNames: storyNames };

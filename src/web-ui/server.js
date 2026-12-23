@@ -1790,7 +1790,17 @@ if (process.env.NODE_ENV !== 'test') {
     const _localPath = _path.join(_repoRoot, '.github', 'pipeline-state.json');
     if (_fs.existsSync(_localPath)) {
       try {
-        return JSON.parse(_fs.readFileSync(_localPath, 'utf8'));
+        const _localState = JSON.parse(_fs.readFileSync(_localPath, 'utf8'));
+        // sarm-s2a: `features` stays the active list (the feature list shows active work only). An archived
+        // feature is found by slug through findFeature, which is not part of the data (not enumerable).
+        const _stateLookup = require('../enforcement/state-archive-lookup');
+        Object.defineProperty(_localState, 'findFeature', {
+          enumerable: false,
+          value: function (slugOrId) {
+            try { return _stateLookup.findFeature(_repoRoot, slugOrId); } catch (_) { return null; }
+          }
+        });
+        return _localState;
       } catch (e) {
         console.warn('[feature-list] local pipeline-state parse error, falling back to GitHub API', e.message);
       }

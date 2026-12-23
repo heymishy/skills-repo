@@ -14,6 +14,7 @@ var _repoPicker = require('../modules/repo-picker'); // mtrr-s2 -- repo-connecti
 var _productRollup = require('../modules/product-rollup'); // pr-s3
 var _pipelineStateFetchAdapter = require('../adapters/pipeline-state-fetch-adapter'); // pr-s3
 var _syncFreshness = require('../modules/sync-freshness'); // pr-s3
+var _stateLookup = require('../../enforcement/state-archive-lookup'); // sarm-s2a -- archived features count as registered
 // lpw-s3 (issue #1140): the board script sends the session's CSRF token with every advance request, because the
 // advance endpoint delegates to gate-confirm's csrfGuard. Creates the token if the session has none yet.
 async function _boardCsrfToken(req) {
@@ -1805,6 +1806,22 @@ async function handleGetProductRoadmap(req, res, _next, pool) {
     journeySlugRows.forEach(function(r) { slugsForThisProduct[r.feature_slug] = true; });
   } catch (_) {
     // fail closed -- see comment above
+  }
+
+  // sarm-s2a: a folder whose feature is only in the archive file is registered too, not early-stage work.
+  // Only the slugs of this product's journeys can reach the list below, so only those are looked up.
+  var trackedSlugs = {};
+  ((pipelineState && pipelineState.features) || []).forEach(function(f) { if (f && f.slug) trackedSlugs[f.slug] = true; });
+  var archivedRegistered = [];
+  Object.keys(slugsForThisProduct).forEach(function(s) {
+    if (trackedSlugs[s]) return;
+    try {
+      var hit = _stateLookup.findFeature(repoRoot, s);
+      if (hit && hit.feature && hit.feature.slug === s) archivedRegistered.push({ slug: s });
+    } catch (_) { /* a miss */ }
+  });
+  if (archivedRegistered.length) {
+    pipelineState = Object.assign({}, pipelineState, { features: ((pipelineState && pipelineState.features) || []).concat(archivedRegistered) });
   }
 
   var roadmapEntries = _roadmapScan.scanRoadmapArtefacts(artefactsDir, pipelineState)

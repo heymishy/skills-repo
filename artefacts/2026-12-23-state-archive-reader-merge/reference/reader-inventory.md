@@ -31,28 +31,28 @@ Story split: the reader list is large (about 33 must-change files), so this is s
 | `scripts/review-server.js` | must-change | sarm-s2 | lookup by slug then WRITE; refuse for archived |
 | `scripts/validate-trace.ps1` | must-change | sarm-s2 | same as validate-trace.sh |
 | `scripts/validate-trace.sh` | must-change | sarm-s2 | track and stage map built from the active file only: an archived short-track feature folder with no discovery file fails the hard discovery check |
-| `src/approval-channel/adapters/teams-adapter.js` | must-change | sarm-s2 | story lookup by id for the approval event |
+| `src/approval-channel/adapters/teams-adapter.js` | must-change | sarm-s2a (built) | story lookup by id for the approval event |
 | `src/enforcement/cli-advance.js` | must-change | sarm-s2 | feature lookup in advance() and in its second helper; it WRITES, so it needs the refuse-or-unarchive decision (owner question 4) |
 | `src/enforcement/cli-gate-advance.js` | must-change | sarm-s2 | findInState and the journey-sync marker read; same write question |
 | `src/enforcement/cli-init.js` | must-change | sarm-s2 | duplicate-slug check would let an archived feature be created a second time |
-| `src/enforcement/cli-outer-loop.js` | must-change | sarm-s2 | story id and slug names lookup (about line 346) for skip decisions |
+| `src/enforcement/cli-outer-loop.js` | must-change | sarm-s2a (built) | story id and slug names lookup (about line 346) for skip decisions |
 | `src/enforcement/governance-package.js` | must-change | sarm-s1 | story lookup for the signed-off skip (line about 265); the cause of the gpa-sc03 failure |
-| `src/web-ui/adapters/artefact-trace.js` | must-change | sarm-s2 | feature lookup by slug |
-| `src/web-ui/adapters/feature-story-structure.js` | must-change | sarm-s2 | feature and story structure by slug |
-| `src/web-ui/routes/journey.js` | must-change | sarm-s2 | features list loader (about line 5467) |
-| `src/web-ui/routes/journeys.js` | must-change | sarm-s2 | feature picker list (about line 803); owner question 3 |
-| `src/web-ui/routes/playback.js` | must-change | sarm-s2 | feature list and feature lookup (two reads) |
-| `src/web-ui/routes/products.js` | must-change | sarm-s2 | roadmap cross-reference of registered features (about line 1783) |
-| `src/web-ui/server.js` | must-change | sarm-s2 | setFetchPipelineState wiring reads the local file first for the feature list and every connected-repository lookup when run locally (about line 1790) |
+| `src/web-ui/adapters/artefact-trace.js` | must-change | sarm-s2a (built) | feature lookup by slug |
+| `src/web-ui/adapters/feature-story-structure.js` | must-change | sarm-s2a (built) | feature and story structure by slug |
+| `src/web-ui/routes/journey.js` | must-change | sarm-s2a (built) | features list loader (about line 5467) |
+| `src/web-ui/routes/journeys.js` | must-change | sarm-s2a (built) | feature picker list (about line 803); owner question 3 |
+| `src/web-ui/routes/playback.js` | must-change | sarm-s2a (built) | feature list and feature lookup (two reads) |
+| `src/web-ui/routes/products.js` | must-change | sarm-s2a (built) | roadmap cross-reference of registered features (about line 1783) |
+| `src/web-ui/server.js` | must-change | sarm-s2a (built) | setFetchPipelineState wiring reads the local file first for the feature list and every connected-repository lookup when run locally (about line 1790) |
 | `scripts/confirm-incident-fix.js` | verify-at-build | sarm-s2 | takes the state path and hands it to scripts/lib/incident-handoff.js; confirm whether a story is looked up |
 | `src/web-ui/adapters/pipeline-state-writer.js` | verify-at-build | sarm-s2 | writes the local file through advance(); follows the cli-advance decision |
-| `dashboards/artefact-content.js` | decision | sarm-s2 | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
-| `dashboards/canvas.html` | decision | sarm-s2 | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
-| `dashboards/pipeline-adapter.js` | decision | sarm-s2 | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
-| `dashboards/pipeline-viz.html` | decision | sarm-s2 | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
-| `dashboards/pipeline.html` | decision | sarm-s2 | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
-| `dashboards/review.html` | decision | sarm-s2 | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
-| `scripts/generate-status-report.js` | decision | sarm-s2 | a report over all features; whether archived ones appear is owner question 3 |
+| `dashboards/artefact-content.js` | decision | sarm-s2a (built) | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
+| `dashboards/canvas.html` | decision | sarm-s2a (built) | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
+| `dashboards/pipeline-adapter.js` | decision | sarm-s2a (built) | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
+| `dashboards/pipeline-viz.html` | decision | sarm-s2a (built) | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
+| `dashboards/pipeline.html` | decision | sarm-s2a (built) | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
+| `dashboards/review.html` | decision | sarm-s2a (built) | browser dashboard loads the active file by URL; archived features are not shown (owner question 3) |
+| `scripts/generate-status-report.js` | decision | sarm-s2a (built) | a report over all features; whether archived ones appear is owner question 3 |
 | `scripts/trace-report.js` | already-tolerant | - | already merges the archive through mergeState |
 | `scripts/check-pipeline-state-integrity.js` | tolerant-by-design | - | validates the active file itself; archived features are not rechecked (owner question 6) |
 | `scripts/check-source-issue-closure.js` | tolerant-by-design | - | scans all stories for open source issues; archived stories are definition-of-done complete |

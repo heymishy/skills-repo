@@ -146,6 +146,8 @@ function generateDailyReport(state, opts) {
   lines.push('- Total tests: ' + totalTests);
   lines.push('- Passing: ' + passing);
 
+  // sarm-s2a: archived features are not listed in the body; one line gives their number
+  if (typeof opts.archivedCount === 'number') lines.push('\n' + opts.archivedCount + ' features archived');
   const report = lines.join('\n');
   if (opts.output) {
     const dir = path.dirname(opts.output);
@@ -241,6 +243,8 @@ function generateWeeklyReport(state, opts) {
     }
   }
 
+  // sarm-s2a: archived features are not listed in the body; one line gives their number
+  if (typeof opts.archivedCount === 'number') lines.push('\n' + opts.archivedCount + ' features archived');
   const report = lines.join('\n');
   if (opts && opts.output) {
     const dir = path.dirname(opts.output);
@@ -254,9 +258,11 @@ function generateWeeklyReport(state, opts) {
 // ── CLI ──────────────────────────────────────────────────────────
 
 if (require.main === module) {
-  const rootDir   = path.join(__dirname, '..');
-  const statePath = path.join(rootDir, '.github', 'pipeline-state.json');
   const args      = process.argv.slice(2);
+  // --root <dir> reads the state and archive files of another checkout (default: this repository)
+  const rootIdx   = args.indexOf('--root');
+  const rootDir   = rootIdx !== -1 && args[rootIdx + 1] ? path.resolve(args[rootIdx + 1]) : path.join(__dirname, '..');
+  const statePath = path.join(rootDir, '.github', 'pipeline-state.json');
   const isWeekly  = args.includes('--weekly');
   // --daily is the default; accepted as an explicit flag but has no effect
   const outIdx    = args.indexOf('--output');
@@ -268,6 +274,14 @@ if (require.main === module) {
   }
   const state = JSON.parse(fs.readFileSync(statePath, 'utf8'));
   const opts  = outPath ? { output: outPath } : {};
+  // sarm-s2a: the number of features moved to the archive file; omitted when there is no archive file
+  const archivePath = path.join(rootDir, '.github', 'pipeline-state-archive.json');
+  if (fs.existsSync(archivePath)) {
+    try {
+      const archived = JSON.parse(fs.readFileSync(archivePath, 'utf8'));
+      if (archived && Array.isArray(archived.features)) opts.archivedCount = archived.features.length;
+    } catch (_) { /* an unreadable archive file adds no line */ }
+  }
   const fn    = isWeekly ? generateWeeklyReport : generateDailyReport;
   const result = fn(state, opts);
   if (result) console.log(result);
