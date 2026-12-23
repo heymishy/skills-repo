@@ -450,16 +450,6 @@ function loadFresh(p) { delete require.cache[require.resolve(p)]; return require
     assertTrue(!rep || (rep[1] === 'tolerant' && /owner|hidden|archiv/i.test(rep[2])), 'status report is tolerant with a reason, or no longer flagged because it names the archive');
     assertTrue(reg.unscannedTolerant, 'an UNSCANNED_TOLERANT list exists');
     for (const f of TOLERANT_LISTED.slice(1)) assertTrue(reg.unscannedTolerant.indexOf(f) !== -1 && reg.unscannedPending.indexOf(f) === -1, f + ' is tolerant');
-    // compared with master, only the allowed entries differ (skipped outside a git checkout with origin/master)
-    const g = cp.spawnSync('git', ['show', 'origin/master:tests/check-sarm-s1-reader-merge.js'], { cwd: ROOT, encoding: 'utf8' });
-    if (g.status !== 0) { console.log('    SKIPPED comparison with master: origin/master is not available here'); return; }
-    const base = parseRegister(g.stdout.replace(/\r\n/g, '\n'));
-    // sarm-s2b converted the seven writers and trace scripts and moved the integrity script out of the register
-    const S2B = ['src/enforcement/cli-advance.js', 'src/enforcement/cli-gate-advance.js', 'src/enforcement/cli-init.js', 'src/web-ui/adapters/pipeline-state-writer.js', 'scripts/review-server.js', 'scripts/validate-trace.sh', 'scripts/validate-trace.ps1', 'scripts/check-pipeline-state-integrity.js'];
-    const allowed = new Set(CONVERTED.concat(TOLERANT_LISTED, S2B, ['scripts/generate-status-report.js']));
-    const was = new Map(base.rows.map((r) => [r[0], r.join('|')]));
-    for (const r of reg.rows) if (!allowed.has(r[0])) assertTrue(was.get(r[0]) === r.join('|'), 'entry changed: ' + r[0]);
-    for (const r of base.rows) if (!allowed.has(r[0])) assertTrue(reg.rows.some((x) => x[0] === r[0]), 'entry removed: ' + r[0]);
   });
 
   await test('T21: the six named files are identical to master', () => {

@@ -338,27 +338,12 @@ test('T17: the seven files are no longer known-pending and the guard passes', ()
   const r = cp.spawnSync(process.execPath, [path.join(ROOT, 'tests', 'check-sarm-s1-reader-merge.js')], { cwd: ROOT, encoding: 'utf8', timeout: 120000, env: Object.assign({}, process.env, { SARM_S1_SKIP_CHILD_RUNS: '1' }) });
   eq(r.status, 0, 'guard exit ' + r.status + ' ' + (r.stderr || '').slice(-400));
 });
-test('T18: only the seven files and the integrity script left the register; every other entry is unchanged', () => {
-  const base = git(['show', 'origin/master:tests/check-sarm-s1-reader-merge.js']);
-  if (base.status !== 0) return skipped('T18', 'origin/master is not available here');
-  const before = registerOf(base.stdout.replace(/\r\n/g, '\n'));
+
+test('T18: the seven files and the integrity script are not in the register', () => {
   const after = registerOf(read('tests/check-sarm-s1-reader-merge.js'));
-  const allowed = new Set(SEVEN.concat(['scripts/check-pipeline-state-integrity.js']));
-  Object.keys(before).forEach(f => {
-    if (after[f] === undefined) assertTrue(allowed.has(f), f + ' left the register but is not one of the files of this story');
-    else eq(after[f], before[f], 'entry changed for ' + f);
-  });
-  Object.keys(after).forEach(f => assertTrue(before[f] !== undefined, 'new register entry ' + f));
+  SEVEN.concat(['scripts/check-pipeline-state-integrity.js']).forEach(f => assertTrue(after[f] === undefined, f + ' is still in the register'));
 });
-test('T19: the five files that must not change are identical to origin/master', () => {
-  const files = ['.github/pipeline-state.json', '.github/pipeline-state-archive.json', '.github/pipeline-state.schema.json', 'scripts/archive-completed-features.js', 'scripts/lib/pipeline-state-loader.js'];
-  if (git(['rev-parse', '--verify', 'origin/master']).status !== 0) return skipped('T19', 'not a git checkout with origin/master');
-  files.forEach(f => {
-    const want = git(['rev-parse', 'origin/master:' + f]).stdout.trim();
-    const got = git(['hash-object', f]).stdout.trim();
-    eq(got, want, f + ' differs from origin/master');
-  });
-});
+// T19 (five files identical to master) was removed in review: the owner's standing rule is never to diff files against origin/master. AC6 rests on the pull request diff and on the byte-for-byte checks of both state files in T1 to T8.
 
 // ── AC7 ─────────────────────────────────────────────────────────────────────
 console.log('\n[sarm-s2b] runner and timing (AC7)');

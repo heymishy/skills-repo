@@ -119,3 +119,13 @@
 **Decision:** the integrity script and the seven converted files leave the register; T20 of the sarm-s2a test allows those eight files to differ from master (a two-line edit to a file outside the sarm-s2b contract). Test T18 of the new file allows exactly the same eight.
 
 **Rationale:** otherwise the guard (stale entry) or the sarm-s2a test (entry removed) fails for a reason unrelated to a reader. Mechanical, under the owner's standing instruction for small mechanical contract additions, and open to the owner's review at the pull request.
+
+## Decision 17: tests no longer diff files against origin/master (sarm-s2b implementation review)
+
+**Date:** 2026-12-23
+
+**Context:** `tests/check-sarm-s2a-reader-merge.js` T20 and the new T18 and T19 of `tests/check-sarm-s2b-reader-merge.js` compared the guard register and five files with `origin/master`, the stale-scope shape that fails on the next story (sarm-s2c) and guards nothing after the merge; the builder had grown an allowed list to keep T20 passing (Decision 16).
+
+**Decision:** the master comparison is removed from sarm-s2a T20 (which also drops the builder's two-line edit) and from sarm-s2b T18, and sarm-s2b T19 is removed. T18 now asserts that the seven files and the integrity script are not in the register; the guard's own checks (sarm-s1 T10 and the register scan) judge every other entry. Acceptance criterion 6 (five files unchanged) rests on the pull request diff and on the byte-for-byte checks of both state files in T1 to T8. sarm-s2a T21 still compares six files with master and is left for the owner to decide.
+
+**Rationale:** a test-only change resting on the owner's standing rule that tests never diff files against origin/master, applied under the owner's standing instruction for small mechanical changes; open to the owner's review at the pull request. Decision 16's mention of the T20 edit is superseded.
