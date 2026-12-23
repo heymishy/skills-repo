@@ -16,7 +16,7 @@
 | `scripts/check-pipeline-state-integrity.js` | `scripts/` | archive validated once |
 | `scripts/validate-trace.sh`, `scripts/validate-trace.ps1` | `scripts/` | track map from the merged view |
 | `tests/check-sarm-s2b-reader-merge.js` (new) | `tests/`; ADR-011 | picked up by `scripts/run-all-tests.js` |
-| `tests/check-sarm-s1-reader-merge.js` | `tests/` | register edit only (AC5) |
+| `tests/check-sarm-s1-reader-merge.js` | `tests/` | register edit only (AC5); includes the guard's minimum count of inventory rows still marked `sarm-s2` (20, with 23 remaining after sarm-s2a), which must be lowered or derived as rows are re-marked as built, so the guard does not fail on its own floor (sarm-s2a review finding L2) |
 | `artefacts/2026-12-23-state-archive-reader-merge/` | bookkeeping | bundled with the build |
 
 **Contract check against the test plan (B1/D1):** every file a test touches is in the contract or only read; the only assertion on an excluded file is the read-only identical-to-master comparison of five files in T19. The existing tests of the edited commands and scripts are re-run, not edited.

@@ -17,7 +17,7 @@
 | `tests/check-gpa-sc05-skills-init.js`, `check-bfl-s2-real-ci-failures.js`, `check-p4-enf-decision.js`, `check-p4-spike-a.js`, `-b1`, `-b2`, `-c`, `-d`, `tests/e2e/fpd-s1-walkthrough-capture.spec.js` | `tests/` | lookup lines only |
 | `tests/check-enfr-s1-journey-merge-nfr-coverage.js`, `check-ilce-s4-dod-handoff-reconciliation.js`, `check-gac-s22-state-integrity-gatechecks.js`, `check-detect-programme-candidates.js` (and `scripts/detect-programme-candidates.js`) | `tests/`, `scripts/` | change only where the trial run shows a failure |
 | `tests/check-sarm-s2c-reader-merge.js` (new) | `tests/`; ADR-011 | picked up by `scripts/run-all-tests.js` |
-| `tests/check-sarm-s1-reader-merge.js` | `tests/` | register edit only (AC4) |
+| `tests/check-sarm-s1-reader-merge.js` | `tests/` | register edit only (AC4); includes the guard's minimum count of inventory rows still marked `sarm-s2` (20, with 23 remaining after sarm-s2a), which must be lowered or derived as rows are re-marked as built, so the guard does not fail on its own floor (sarm-s2a review finding L2) |
 | `artefacts/2026-12-23-state-archive-reader-merge/` | bookkeeping | bundled with the build |
 
 **Contract check against the test plan (B1/D1):** every file a test touches is in the contract or only read; the only assertions on excluded files are the read-only comparisons of T19 and T20 (six files identical, `.github/workflows` otherwise unchanged) and the reads of master's workflow in T8 and T11. No file is excluded that a test needs to change.

@@ -101,3 +101,11 @@
 **Decision:** each of the three tests now builds a temporary root holding an empty state file and a copy of the real artefact folder under the slug sarm-s2a-unregistered-phase4-copy, which is in neither state file, and calls the same functions with that root and slug. Assertions, counts (205 files) and time budgets are unchanged. The three files are added to the contract file list.
 **Rationale:** keeps each test's intent (a real, large, unregistered feature) without depending on which file the real feature sits in.
 **Authority:** a mechanical contract addition resting on the owner's standing instruction that small mechanical contract additions may be decided by the reviewer; open to the owner's review at the pull request.
+
+## Decision 15: the guard's row-count floor is part of the register edit in sarm-s2b and sarm-s2c (2026-12-23)
+
+**Context:** the independent review of sarm-s2a (finding L2) found that the guard test requires at least 20 inventory rows still marked sarm-s2, with 23 remaining, so the guard would fail on its own floor once sarm-s2b re-marks more rows.
+
+**Decision:** the contracts of sarm-s2b and sarm-s2c name the floor as part of their register edit: lower or derive it as rows are re-marked as built.
+
+**Rationale:** a mechanical contract addition that stops the guard failing for a reason unrelated to a reader. It rests on the owner's standing instruction for small mechanical contract additions and is open to the owner's review when the stories are signed off.
