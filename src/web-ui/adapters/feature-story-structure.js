@@ -15,6 +15,7 @@
 
 const fs   = require('fs');
 const path = require('path');
+const { findFeature } = require('../../enforcement/state-archive-lookup');
 
 /**
  * Extracts a story's own slug regardless of shape -- fal-s1's own
@@ -48,7 +49,14 @@ function getFeatureStoryStructure(repoRoot, featureSlug) {
     return null;
   }
 
-  const feature = (state.features || []).find((f) => f.slug === featureSlug);
+  let feature = (state.features || []).find((f) => f.slug === featureSlug);
+  if (!feature) {
+    // sarm-s2a: an archived feature is found by slug
+    try {
+      const hit = findFeature(repoRoot, featureSlug);
+      if (hit && hit.feature && hit.feature.slug === featureSlug) feature = hit.feature;
+    } catch (_) { /* a miss */ }
+  }
   if (!feature) return null;
 
   const epics = Array.isArray(feature.epics)

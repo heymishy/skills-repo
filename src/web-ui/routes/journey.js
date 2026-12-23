@@ -2,7 +2,7 @@
 var path = require('path');
 var crypto = require('crypto');
 var os = require('os');
-var fs = require('fs');
+var fs = require('fs'); var _stateLookup = require('../../enforcement/state-archive-lookup'); // sarm-s2a: archived features resolve by slug (same line as fs: governance entries cite line numbers below)
 var { renderShell, escHtml } = require('../utils/html-shell');
 var { requireJourneyAccess, asHttpResponse, POLICY } = require('../middleware/journey-access');
 var { renderChat } = require('../views/chat-view'); // dsh-s3
@@ -5477,6 +5477,17 @@ function _readPipelineFeatures(root) {
   }
 }
 
+// sarm-s2a: a feature that is only in the archive file, found by exact slug. The lists above stay
+// active-only; this is for lookups by slug (the slug allowlist and the journey backfill).
+function _findArchivedFeature(root, featureSlug) {
+  try {
+    var hit = _stateLookup.findFeature(root || _repoRoot || '', featureSlug);
+    return hit && hit.feature && hit.feature.slug === featureSlug ? hit.feature : null;
+  } catch (e) {
+    return null;
+  }
+}
+
 var TERMINAL_STAGES = ['completed', 'archived', 'released'];
 
 /**
@@ -5590,7 +5601,7 @@ function backfillJourneyFromPipelineState(featureSlug, repoRoot, operatorId) {
   if (existing) return existing;
   var features = _readPipelineFeatures(repoRoot);
   if (!features) return null;
-  var feature = features.find(function(f) { return f.slug === featureSlug; });
+  var feature = features.find(function(f) { return f.slug === featureSlug; }) || _findArchivedFeature(repoRoot, featureSlug);
   if (!feature) return null;
 
   var journey = _journeyStore.createJourney(featureSlug, 'default');
@@ -5816,14 +5827,19 @@ async function handlePostWizardSelection(req, res) {
   // Validate slug against pipeline-state.json allowlist (security — AC6)
   var features = _readPipelineFeatures(_repoRoot);
   var allowedSlugs = features ? features.map(function(f) { return f.slug; }) : [];
+  var archivedFeature = null;
   if (allowedSlugs.indexOf(featureSlug) === -1) {
-    res.writeHead(400, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ error: 'Invalid feature slug' }));
-    return;
+    // sarm-s2a: a slug that is only in the archive file is also valid (exact match, found by the lookup)
+    archivedFeature = features ? _findArchivedFeature(_repoRoot, featureSlug) : null;
+    if (!archivedFeature) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Invalid feature slug' }));
+      return;
+    }
   }
 
   // Valid slug — set session
-  var feature = features.find(function(f) { return f.slug === featureSlug; });
+  var feature = archivedFeature || features.find(function(f) { return f.slug === featureSlug; });
   req.session.activeFeatureSlug = featureSlug;
   req.session.stageIndex = (feature && STAGE_INDEX[feature.stage] !== undefined) ? STAGE_INDEX[feature.stage] : 0;
   res.writeHead(302, { Location: '/journey' });

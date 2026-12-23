@@ -12,6 +12,21 @@ var os = require('os');
 var TRACE_PATH = path.resolve(__dirname, '../src/web-ui/adapters/artefact-trace.js');
 var REPO_ROOT = path.resolve(__dirname, '..');
 
+// sarm-s2a: the real phase4 feature now sits in the archive file, so a lookup by its own slug finds it and it
+// is no longer "absent from the state file". These tests need a large feature that no state file registers, so
+// they use a copy of its real artefact folder under a slug that is in neither state file, in a temporary root.
+var REAL_P4_DIR = path.resolve(__dirname, '../artefacts/archived/2026-04-19-skills-platform-phase4');
+var P4_SLUG = 'sarm-s2a-unregistered-phase4-copy';
+var P4_ROOT = (function () {
+  var fsx = require('fs'), osx = require('os');
+  var root = fsx.mkdtempSync(path.join(osx.tmpdir(), 'cat-p4-copy-'));
+  fsx.mkdirSync(path.join(root, '.github'), { recursive: true });
+  fsx.writeFileSync(path.join(root, '.github', 'pipeline-state.json'), JSON.stringify({ version: '1', features: [] }));
+  fsx.cpSync(REAL_P4_DIR, path.join(root, 'artefacts', P4_SLUG), { recursive: true });
+  process.on('exit', function () { try { fsx.rmSync(root, { recursive: true, force: true }); } catch (_) {} });
+  return root;
+})();
+
 function freshRequire(p) {
   try { delete require.cache[require.resolve(p)]; } catch (_) {}
   return require(p);
@@ -73,7 +88,7 @@ console.log('\n[cat-s1] AC2 -- zero-registration feature returns every real file
 {
   var phase4Result;
   test('does not throw despite zero pipeline-state.json registration', function() {
-    phase4Result = mod.buildArtefactTrace(REPO_ROOT, '2026-04-19-skills-platform-phase4');
+    phase4Result = mod.buildArtefactTrace(P4_ROOT, P4_SLUG);
   });
   test('status is found', function() {
     assert.strictEqual(phase4Result.status, 'found');
@@ -277,7 +292,7 @@ console.log('\n[cat-s1] NFR -- directory walk completes within 50ms for phase4-s
   // cold, ~22 ms warm), and failed about one CI run in several. A real slowdown still raises every run.
   function _timeWalkMs() {
     var t0 = process.hrtime.bigint();
-    mod.buildArtefactTrace(REPO_ROOT, '2026-04-19-skills-platform-phase4');
+    mod.buildArtefactTrace(P4_ROOT, P4_SLUG);
     return Number(process.hrtime.bigint() - t0) / 1e6;
   }
   _timeWalkMs();  // warm-up, discarded

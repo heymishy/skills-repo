@@ -9,6 +9,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { findFeature } = require('../../enforcement/state-archive-lookup');
 
 // dir: current directory being walked (changes per recursive call); base: the fixed root all paths are reported relative to
 // fsImpl: fpd-s3 -- optional injectable fs implementation (defaults to the
@@ -45,7 +46,15 @@ const readPipelineStateForSlug = (repoRoot, featureSlug, fsImpl) => {
     return null;
   }
   const feature = (state.features || []).find((f) => f.slug === featureSlug);
-  return feature || null;
+  if (feature) return feature;
+  // sarm-s2a: an archived feature is found by slug; not tried when a caller injects its own fs
+  if (fsImpl && fsImpl !== fs) return null;
+  try {
+    const hit = findFeature(repoRoot, featureSlug);
+    return hit && hit.feature && hit.feature.slug === featureSlug ? hit.feature : null;
+  } catch (_) {
+    return null;
+  }
 };
 
 // Derives inferredGroup assignments for unregistered artefacts from a shared filename prefix (dropping the final hyphen-segment) within the same type -- only assigned when >= 2 artefacts share the same prefix, otherwise null (never a fabricated single-member group).

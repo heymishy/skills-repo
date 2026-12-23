@@ -92,19 +92,13 @@ function scanForActiveOnlyReaders(root, dirs) {
 // sarm-s2 converts it), tolerant (an archived feature does not matter to it), not-a-lookup (the
 // name appears in text, a mock or a path list), out-of-scope (other repositories, one-off scripts).
 const REGISTER = [
-  // known-pending: converted by sarm-s2
+  // known-pending: converted by sarm-s2b and sarm-s2c (sarm-s2a converted its readers and removed them from this list)
   ['src/enforcement/cli-advance.js', 'known-pending', 'sarm-s2: feature lookup, and it writes (owner question 4)'],
   ['src/enforcement/cli-gate-advance.js', 'known-pending', 'sarm-s2: findInState lookup, and it writes'],
   ['src/enforcement/cli-init.js', 'known-pending', 'sarm-s2: duplicate slug check'],
-  ['src/enforcement/cli-outer-loop.js', 'known-pending', 'sarm-s2: story id and slug lookup for skip decisions'],
-  ['src/web-ui/adapters/artefact-trace.js', 'known-pending', 'sarm-s2: feature lookup by slug'],
-  ['src/web-ui/adapters/feature-story-structure.js', 'known-pending', 'sarm-s2: feature and story structure by slug'],
   ['src/web-ui/adapters/pipeline-state-writer.js', 'known-pending', 'sarm-s2: follows the cli-advance decision'],
-  ['src/web-ui/routes/journeys.js', 'known-pending', 'sarm-s2: feature picker list (owner question 3)'],
-  ['src/web-ui/routes/playback.js', 'known-pending', 'sarm-s2: feature list and feature lookup'],
-  ['src/web-ui/server.js', 'known-pending', 'sarm-s2: local-first pipeline state wiring'],
+  ['src/web-ui/routes/journeys.js', 'tolerant', 'owner decision (sarm-s1 sign-off, question 3): archived features are hidden from the feature picker'],
   ['scripts/ci-audit-comment.js', 'known-pending', 'sarm-s2: slug lookup in the state its caller supplies'],
-  ['scripts/generate-status-report.js', 'known-pending', 'sarm-s2: report over all features (owner question 3)'],
   ['scripts/review-server.js', 'known-pending', 'sarm-s2: lookup by slug then write'],
   ['tests/check-bfl-s2-real-ci-failures.js', 'known-pending', 'sarm-s2: reads the real state'],
   ['tests/check-gac-s22-state-integrity-gatechecks.js', 'known-pending', 'sarm-s2: verify at build; reads the real state'],
@@ -167,18 +161,21 @@ const UNSCANNED_PENDING = [
   'scripts/extract-pr-slug.js',
   'scripts/validate-trace.ps1',
   'scripts/validate-trace.sh',
-  'src/approval-channel/adapters/teams-adapter.js',
-  'src/web-ui/routes/journey.js',
-  'src/web-ui/routes/products.js',
   'scripts/confirm-incident-fix.js',
+  'tests/check-enfr-s1-journey-merge-nfr-coverage.js',
+  'tests/e2e/fpd-s1-walkthrough-capture.spec.js'
+];
+
+// Browser dashboards that load the active file by URL. Archived features are hidden from boards and lists of
+// active work by the owner's decision (sarm-s1 sign-off, question 3), so they stay as they are (sarm-s2a).
+// Checked for existence only.
+const UNSCANNED_TOLERANT = [
   'dashboards/artefact-content.js',
   'dashboards/canvas.html',
   'dashboards/pipeline-adapter.js',
   'dashboards/pipeline-viz.html',
   'dashboards/pipeline.html',
-  'dashboards/review.html',
-  'tests/check-enfr-s1-journey-merge-nfr-coverage.js',
-  'tests/e2e/fpd-s1-walkthrough-capture.spec.js'
+  'dashboards/review.html'
 ];
 
 function checkRegister(flagged, register, root) {
@@ -355,7 +352,7 @@ test('T10: the real repository has no unregistered or stale reader, and the regi
   const known = new Set(REGISTER.filter(r => r[1] === 'known-pending').map(r => r[0]).concat(UNSCANNED_PENDING));
   const missing = pending.filter(f => !known.has(f));
   assertTrue(missing.length === 0, 'inventory sarm-s2 readers missing from the register: ' + missing.join(', '));
-  const unscannedGone = UNSCANNED_PENDING.filter(f => !fs.existsSync(path.join(ROOT, f)));
+  const unscannedGone = UNSCANNED_PENDING.concat(UNSCANNED_TOLERANT).filter(f => !fs.existsSync(path.join(ROOT, f)));
   assertTrue(unscannedGone.length === 0, 'unscanned readers that no longer exist: ' + unscannedGone.join(', '));
 });
 test('T11: removing a register entry makes the guard name that file', () => {

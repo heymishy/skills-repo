@@ -10,6 +10,21 @@ var path = require('path');
 var FEATURES_PATH = path.resolve(__dirname, '../src/web-ui/routes/features.js');
 var REPO_ROOT = path.resolve(__dirname, '..');
 
+// sarm-s2a: the real phase4 feature now sits in the archive file, so a lookup by its own slug finds it and it
+// is no longer "absent from the state file". These tests need a large feature that no state file registers, so
+// they use a copy of its real artefact folder under a slug that is in neither state file, in a temporary root.
+var REAL_P4_DIR = path.resolve(__dirname, '../artefacts/archived/2026-04-19-skills-platform-phase4');
+var P4_SLUG = 'sarm-s2a-unregistered-phase4-copy';
+var P4_ROOT = (function () {
+  var fsx = require('fs'), osx = require('os');
+  var root = fsx.mkdtempSync(path.join(osx.tmpdir(), 'cat-p4-copy-'));
+  fsx.mkdirSync(path.join(root, '.github'), { recursive: true });
+  fsx.writeFileSync(path.join(root, '.github', 'pipeline-state.json'), JSON.stringify({ version: '1', features: [] }));
+  fsx.cpSync(REAL_P4_DIR, path.join(root, 'artefacts', P4_SLUG), { recursive: true });
+  process.on('exit', function () { try { fsx.rmSync(root, { recursive: true, force: true }); } catch (_) {} });
+  return root;
+})();
+
 function freshRequire(p) {
   try { delete require.cache[require.resolve(p)]; } catch (_) {}
   return require(p);
@@ -90,7 +105,7 @@ console.log('\n[cat-s4] AC1 real-data regression -- /verify-completion manual wa
   // catch-all row -- only the last artefact written to each cell survived.
   var traceMod = require('../src/web-ui/adapters/artefact-trace');
   var fsForWalk = require('fs');
-  var trace = traceMod.buildArtefactTrace(REPO_ROOT, '2026-04-19-skills-platform-phase4');
+  var trace = traceMod.buildArtefactTrace(P4_ROOT, P4_SLUG);
   test('buildArtefactTrace resolves the real phase4 feature directory on disk', function() {
     assert.strictEqual(trace.status, 'found', 'expected buildArtefactTrace to find the real phase4 feature on disk');
     assert.ok(trace.resolvedDir, 'expected a resolvedDir on the trace result');
@@ -115,8 +130,8 @@ console.log('\n[cat-s4] AC1 real-data regression -- /verify-completion manual wa
   }
   var realFileCount = countRealFilesLikeWalkDir(trace.resolvedDir);
 
-  var grouped = mod._buildGroupedFromTrace(trace, '2026-04-19-skills-platform-phase4');
-  var html = mod.renderGroupedArtefactIndexHtml(grouped, '2026-04-19-skills-platform-phase4', {});
+  var grouped = mod._buildGroupedFromTrace(trace, P4_SLUG);
+  var html = mod.renderGroupedArtefactIndexHtml(grouped, P4_SLUG, {});
   var hrefMatches = html.match(/href="\/artefact\/[^"]*"/g) || [];
   var distinctHrefs = {};
   hrefMatches.forEach(function(h) { distinctHrefs[h] = true; });
@@ -384,9 +399,9 @@ console.log('\n[cat-s4] NFR -- page render for phase4-scale (205 files) does not
 {
   var traceMod = require('../src/web-ui/adapters/artefact-trace');
   var start = process.hrtime.bigint();
-  var trace = traceMod.buildArtefactTrace(REPO_ROOT, '2026-04-19-skills-platform-phase4');
-  var grouped = mod._buildGroupedFromTrace(trace, '2026-04-19-skills-platform-phase4');
-  mod.renderGroupedArtefactIndexHtml(grouped, '2026-04-19-skills-platform-phase4', {});
+  var trace = traceMod.buildArtefactTrace(P4_ROOT, P4_SLUG);
+  var grouped = mod._buildGroupedFromTrace(trace, P4_SLUG);
+  mod.renderGroupedArtefactIndexHtml(grouped, P4_SLUG, {});
   var elapsedMs = Number(process.hrtime.bigint() - start) / 1e6;
   test('walk + classify + adapt + render completes well under 100ms for 205 files (measured: ' + elapsedMs.toFixed(1) + 'ms)', function() {
     assert.ok(elapsedMs < 100, 'expected < 100ms, got ' + elapsedMs.toFixed(1) + 'ms');

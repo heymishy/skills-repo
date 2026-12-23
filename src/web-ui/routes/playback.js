@@ -20,6 +20,7 @@ const { captionTranscriptPaths } = require('../../utils/playback-paths');
 const { escHtml } = require('../utils/html-shell');
 const { renderShellWithNav } = require('./products');
 const { getRepoRoot } = require('../adapters/repo-root');
+const { findFeature } = require('../../enforcement/state-archive-lookup');
 
 // AC1, AC5: "has a package" = artefacts/[slug]/playback/walkthrough.md
 // exists on disk -- the one file every package is guaranteed to have, per
@@ -194,7 +195,14 @@ async function handleGetPlaybackList(req, res, pool) {
 async function handleGetPlaybackReview(req, res, featureSlug, pool) {
   const repoRoot = getRepoRoot(req);
   const state = JSON.parse(fs.readFileSync(path.join(repoRoot, '.github', 'pipeline-state.json'), 'utf8'));
-  const feature = (state.features || []).find((f) => f.slug === featureSlug);
+  let feature = (state.features || []).find((f) => f.slug === featureSlug);
+  if (!feature) {
+    // sarm-s2a: the page for an archived feature is found by slug (the list above stays active-only)
+    try {
+      const hit = findFeature(repoRoot, featureSlug);
+      if (hit && hit.feature && hit.feature.slug === featureSlug) feature = hit.feature;
+    } catch (_) { /* a miss */ }
+  }
   if (!feature) { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }); res.end('Feature not found'); return; }
   const discoveryContent = fs.readFileSync(path.join(repoRoot, 'artefacts', featureSlug, 'discovery.md'), 'utf8');
   const benefitMetricContent = fs.readFileSync(path.join(repoRoot, 'artefacts', featureSlug, 'benefit-metric.md'), 'utf8');

@@ -3,7 +3,8 @@
 // stories as well as active ones, for code under src/enforcement that must not depend on the
 // scripts folder (the enforcement package can be copied without it).
 //
-//   findStory(repoRoot, idOrSlug) -> { story, archived } or null
+//   findStory(repoRoot, idOrSlug)   -> { story, archived } or null
+//   findFeature(repoRoot, slugOrId) -> { feature, archived } or null   (sarm-s2a)
 //
 // The active file is searched first; the archive file is read only when the active file has no
 // match. A missing, empty, malformed or oddly shaped archive file, or an archive holding a bad
@@ -65,4 +66,64 @@ function findStory(repoRoot, storyIdOrSlug) {
   return null;
 }
 
-module.exports = { findStory };
+function loadArchive(repoRoot) {
+  try {
+    const data = readJson(path.join(repoRoot, '.github', 'pipeline-state-archive.json'));
+    return (data && typeof data === 'object' && Array.isArray(data.features)) ? data : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+// The placement rule of mergeState (scripts/archive-completed-features.js), applied to a copy of the
+// active file: an archive entry for a feature that is still active puts its archived stories back
+// (completedStories or stories, marked archived); an entry for a feature that is not active is
+// taken whole and put first. A throwing entry makes the caller treat the archive as a miss.
+function mergeArchive(activeData, archiveData) {
+  const merged = copy(activeData);
+  const activeSlugs = new Set((merged.features || []).map(f => f.slug));
+  for (const arch of archiveData.features) {
+    if (arch.completedStories && activeSlugs.has(arch.slug)) {
+      const target = merged.features.find(f => f.slug === arch.slug);
+      if (target) {
+        const back = (arch.completedStories || []).map(s => Object.assign({}, s, { archived: true }));
+        target.stories = [...back, ...(target.stories || [])];
+      }
+    } else if (arch.stories && activeSlugs.has(arch.slug)) {
+      const target = merged.features.find(f => f.slug === arch.slug);
+      if (target) {
+        const back = arch.stories.map(s => Object.assign({}, s, { archived: true }));
+        target.stories = [...back, ...(target.stories || [])];
+      }
+    } else if (!activeSlugs.has(arch.slug)) {
+      merged.features.unshift(arch);
+    }
+  }
+  return merged;
+}
+
+function featureMatches(feature, key) {
+  return !!feature && (feature.slug === key || feature.id === key);
+}
+
+// A feature in the active file is returned as it is, without the archive file being read. Otherwise
+// the archive is read once and the feature, if it is there, comes back from the merged view with
+// archived true. A missing, empty, malformed or oddly shaped archive is a miss, never an error.
+function findFeature(repoRoot, slugOrId) {
+  const active = readJson(path.join(repoRoot, '.github', 'pipeline-state.json'));
+  const hit = (active.features || []).find(f => featureMatches(f, slugOrId));
+  if (hit) return { feature: copy(hit), archived: false };
+  const archive = loadArchive(repoRoot);
+  if (!archive) return null;
+  const activeFeatureSlugs = new Set((active.features || []).map(f => f.slug));
+  let merged;
+  try {
+    merged = copy(mergeArchive(active, archive));
+  } catch (_) {
+    merged = copy(active);
+  }
+  const found = (merged.features || []).find(f => featureMatches(f, slugOrId));
+  return found ? { feature: found, archived: !activeFeatureSlugs.has(found.slug) } : null;
+}
+
+module.exports = { findStory, findFeature };
