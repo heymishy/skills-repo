@@ -55919,15 +55919,21 @@
               "slug": "rll-s1",
               "id": "rll-s1",
               "name": "Record an outcome for every review finding",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "red",
+              "reviewStatus": "has-findings",
+              "highFindings": 2,
+              "updatedAt": "2026-12-29T22:48:35.686Z"
             },
             {
               "slug": "rll-s2",
               "id": "rll-s2",
               "name": "Report missing outcomes and draw a blind sample of findings",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "red",
+              "reviewStatus": "has-findings",
+              "highFindings": 1,
+              "updatedAt": "2026-12-29T22:48:51.665Z"
             }
           ]
         }
@@ -55937,7 +55943,10 @@
           "id": "MC-SEC-01",
           "category": "mandatory-constraint",
           "label": "No user-supplied content in innerHTML without sanitisation",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "MC-SEC-02",
@@ -55949,7 +55958,10 @@
           "id": "MC-SEC-03",
           "category": "mandatory-constraint",
           "label": "Viz reads local JSON only — no external fetch calls",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "MC-CORRECT-01",
@@ -55967,19 +55979,28 @@
           "id": "MC-CORRECT-03",
           "category": "mandatory-constraint",
           "label": "Fields read by viz from pipeline-state.json must exist in schema",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "MC-SELF-01",
           "category": "mandatory-constraint",
           "label": "dashboards/pipeline-viz.html renders without build step, server, or network",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "MC-SELF-02",
           "category": "mandatory-constraint",
           "label": "No npm devDependencies in dashboards/pipeline-viz.html runtime",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "MC-CONSIST-01",
@@ -55997,19 +56018,28 @@
           "id": "MC-A11Y-01",
           "category": "mandatory-constraint",
           "label": "Interactive elements keyboard-accessible",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "MC-A11Y-02",
           "category": "mandatory-constraint",
           "label": "Colour not sole indicator of gate status (icons/labels present)",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "ADR-001",
           "category": "adr",
           "label": "Single-file viz, no build step",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "ADR-002",
@@ -56021,7 +56051,10 @@
           "id": "ADR-003",
           "category": "adr",
           "label": "Schema-first: fields defined before use",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found: outcomes are not new pipeline-state fields",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "ADR-004",
@@ -56057,13 +56090,19 @@
           "id": "PAT-01",
           "category": "pattern",
           "label": "Single-file HTML viz architecture",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "PAT-02",
           "category": "pattern",
           "label": "State access via parsed pipelineState global",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "PAT-03",
@@ -56111,7 +56150,10 @@
           "id": "AP-03",
           "category": "anti-pattern",
           "label": "External CDN dependencies in viz at runtime",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "AP-04",
@@ -56123,7 +56165,10 @@
           "id": "AP-05",
           "category": "anti-pattern",
           "label": "Committing viz changes without passing check-viz-syntax.js",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "AP-06",
@@ -56189,7 +56234,10 @@
           "id": "ADR-011",
           "category": "adr",
           "label": "Artefact-first: new SKILL.md files, src/ modules, governance check scripts, dashboard behavioural changes, copilot-instructions behavioural changes, and structural pipeline-state.json changes require a story artefact before or alongside the commit",
-          "status": "not-assessed"
+          "status": "met",
+          "evidence": "No violations found: both stories cite ADR-011",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         },
         {
           "id": "ADR-012",
@@ -56237,7 +56285,10 @@
           "id": "ADR-025",
           "category": "adr",
           "label": "Multi-tenancy is enforced at the application layer via tenant_id scoping (HTTP-layer guard + storage/session/DB namespacing) — not schema-per-tenant or database-per-tenant; delivered as 6 sequenced phases; retroactively formalises the decision previously mis-cited as ADR-030",
-          "status": "not-assessed"
+          "status": "na",
+          "evidence": "Not applicable to this feature scope",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-29T22:48:51.751Z"
         }
       ]
     }
