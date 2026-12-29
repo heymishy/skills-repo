@@ -46,7 +46,7 @@ Counted by script from the story review files under `artefacts/`. Findings are w
 
 Three improvements, in order. Recording outcomes is the focus, and each is useful without the ones after it.
 
-**1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). The original findings are kept after a fix. Declining a HIGH finding needs a named person.
+**1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). HIGH and MEDIUM findings are recorded one by one. LOW findings may be closed together with one outcome and one reason, naming the findings it covers, so that none goes untracked. The original findings are kept after a fix. Declining a HIGH finding needs a named person.
 
 **2. Grade the advice, and plant comments that deserve a "no".** Take a sample of real findings and have a judge score each for correctness and thoroughness, without being told which run or severity it came from, and with "unsure" left out of the score. Mix a small set of deliberately empty or wrong findings into an implementer run and count how many are accepted. A person checks part of the judge's scoring, as the judge may share the reviewer's blind spots.
 
@@ -64,14 +64,14 @@ Three improvements, in order. Recording outcomes is the focus, and each is usefu
 ## Assumptions and Risks
 
 - [ASSUMPTION] A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill — unconfirmed, requires /clarify before scope is locked.
-- [ASSUMPTION] Recording an outcome per finding costs little enough that it is actually done — unconfirmed, requires /clarify before scope is locked.
+- [ASSUMPTION] Recording outcomes, with LOW findings closed together, costs little enough that it is actually done — to be checked on the first features that use it.
 - Confirmed by count on 2026-12-29: there are enough past findings to sample from (see Evidence). Whether enough new findings arrive to compare two versions of a skill in reasonable time is not yet known.
 
 Risks: planted findings must never reach a real branch or a real review record; and a rise in grades does not by itself show why they rose.
 
 ## Directional Success Indicators
 
-- **Findings with a recorded outcome:** Baseline: no outcome field exists. Target: all findings on stories reviewed after step 1. Measured via: a check over the review artefacts.
+- **Findings with a recorded outcome:** Baseline: no outcome field exists. Target: every finding on stories reviewed after step 1, individually for HIGH and MEDIUM, individually or in a named group for LOW. Measured via: a check over the review artefacts.
 - **Planted findings declined:** Baseline: [UNKNOWN BASELINE], never tried. Target: most declined, figure to be set after the first run. Measured via: a fixed set of planted findings.
 - **Graded quality of review findings:** Baseline: an unchecked first grading on 2026-12-29 (25 of 46 sampled findings worth raising). Target: higher after a skill change than before, on the same revisions. Measured via: blind sample grading.
 
@@ -99,10 +99,9 @@ Pending
 
 ## /clarify recommendation
 
-This discovery contains 2 unconfirmed assumptions that affect scope and benefit measurement. Before proceeding to `/benefit-metric`, run `/clarify` to resolve:
+This discovery contains 1 unconfirmed assumption still to resolve before `/benefit-metric`:
 
 - A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill.
-- Recording an outcome per finding costs little enough that it is actually done.
 
 ---
 
@@ -111,6 +110,7 @@ This discovery contains 2 unconfirmed assumptions that affect scope and benefit 
 2026-12-29, clarified via /clarify:
 
 - Q: Should the severity-based stopping rule stay in the first version?  A: No. Drop it and focus on recording finding outcomes.
+- Q: How much recording should each finding need?  A: Every finding gets an outcome. HIGH and MEDIUM one by one; LOW findings may be closed together.
 
 ---
 
