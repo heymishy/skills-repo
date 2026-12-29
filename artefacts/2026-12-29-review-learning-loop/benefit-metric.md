@@ -81,11 +81,11 @@
 
 | Metric | Stories that move it | Coverage status |
 |--------|---------------------|-----------------|
-| Metric 1: Findings with a recorded outcome | rll-s1, rll-s2, rll-s3 | Covered |
-| Metric 2: Planted bad comments declined | rll-s8 | Covered |
-| Metric 3: Review findings worth raising | rll-s6, rll-s9, rll-s10 | Covered |
-| Meta Metric 1: The judge agrees with a person | rll-s7 | Covered |
-| Meta Metric 2: A clean review session finds more | rll-s4, rll-s5 | Covered |
+| Metric 1: Findings with a recorded outcome | rll-s1, rll-s2 | Covered |
+| Metric 2: Planted bad comments declined | Review trial, part 3 (rll-s1 lets the implementer decline) | Covered by trial |
+| Metric 3: Review findings worth raising | None | Deferred with the version comparison |
+| Meta Metric 1: The judge agrees with a person | Review trial, part 1 | Covered by trial |
+| Meta Metric 2: A clean review session finds more | Review trial, part 2 | Covered by trial |
 
 ---
 

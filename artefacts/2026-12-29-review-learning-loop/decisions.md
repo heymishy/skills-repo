@@ -50,3 +50,10 @@
 **Made by:** Claude (coding agent), proposed at /definition; open to the operator changing it
 **Revisit trigger:** A dashboard or gate needs outcomes without reading review files.
 ---
+**2026-12-29 | SCOPE | definition**
+**Decision:** The work is two stories and a one-off trial, replacing the ten stories first written; comparing skill versions and feeding the improvement agent are deferred.
+**Alternatives considered:** Keep all ten stories; build outcome recording alone and decide the rest later.
+**Rationale:** Ten stories was too much, and several parts only need doing once.
+**Made by:** Hamish King — Platform Owner
+**Revisit trigger:** Outcomes from the first 10 stories are in, or a reviewing skill is about to be changed.
+---

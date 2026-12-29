@@ -55849,7 +55849,7 @@
       "regulated": false,
       "complianceProfile": "standard",
       "discoveryStatus": "approved",
-      "updatedAt": "2026-12-29T20:31:07Z",
+      "updatedAt": "2026-12-29T20:50:15Z",
       "stories": [],
       "metrics": [
         {
@@ -55862,8 +55862,7 @@
           "evidence": null,
           "contributingStories": [
             "rll-s1",
-            "rll-s2",
-            "rll-s3"
+            "rll-s2"
           ]
         },
         {
@@ -55875,7 +55874,7 @@
           "lastMeasured": null,
           "evidence": null,
           "contributingStories": [
-            "rll-s8"
+            "rll-s1"
           ]
         },
         {
@@ -55886,11 +55885,7 @@
           "signal": "not-yet-measured",
           "lastMeasured": null,
           "evidence": null,
-          "contributingStories": [
-            "rll-s6",
-            "rll-s9",
-            "rll-s10"
-          ]
+          "contributingStories": []
         },
         {
           "id": "mm1",
@@ -55900,9 +55895,7 @@
           "signal": "not-yet-measured",
           "lastMeasured": null,
           "evidence": null,
-          "contributingStories": [
-            "rll-s7"
-          ]
+          "contributingStories": []
         },
         {
           "id": "mm2",
@@ -55912,107 +55905,27 @@
           "signal": "not-yet-measured",
           "lastMeasured": null,
           "evidence": null,
-          "contributingStories": [
-            "rll-s4",
-            "rll-s5"
-          ]
+          "contributingStories": []
         }
       ],
       "slicingStrategy": "vertical-slice",
       "epics": [
         {
           "slug": "rll-e1",
-          "name": "Every review finding ends with a recorded outcome",
+          "name": "Every review finding ends with a recorded outcome, and review advice can be sampled",
           "status": "not-started",
           "stories": [
             {
               "slug": "rll-s1",
               "id": "rll-s1",
-              "name": "Record an outcome for every /review finding",
+              "name": "Record an outcome for every review finding",
               "stage": "definition",
               "health": "green"
             },
             {
               "slug": "rll-s2",
               "id": "rll-s2",
-              "name": "Let the implementer decline an inner-loop finding and keep the original findings",
-              "stage": "definition",
-              "health": "green"
-            },
-            {
-              "slug": "rll-s3",
-              "id": "rll-s3",
-              "name": "Report review findings that have no recorded outcome",
-              "stage": "definition",
-              "health": "green"
-            }
-          ]
-        },
-        {
-          "slug": "rll-e2",
-          "name": "The operator knows whether a clean review session is worth it",
-          "status": "not-started",
-          "stories": [
-            {
-              "slug": "rll-s4",
-              "id": "rll-s4",
-              "name": "Record how each story review was run",
-              "stage": "definition",
-              "health": "green"
-            },
-            {
-              "slug": "rll-s5",
-              "id": "rll-s5",
-              "name": "Compare clean and same-session review on 10 stories",
-              "stage": "definition",
-              "health": "green"
-            }
-          ]
-        },
-        {
-          "slug": "rll-e3",
-          "name": "Review advice and the implementer response to it can be measured",
-          "status": "not-started",
-          "stories": [
-            {
-              "slug": "rll-s6",
-              "id": "rll-s6",
-              "name": "Grade a blind sample of review findings",
-              "stage": "definition",
-              "health": "green"
-            },
-            {
-              "slug": "rll-s7",
-              "id": "rll-s7",
-              "name": "Check the judge against a person on 20 findings",
-              "stage": "definition",
-              "health": "green"
-            },
-            {
-              "slug": "rll-s8",
-              "id": "rll-s8",
-              "name": "Test whether the implementer declines planted bad comments",
-              "stage": "definition",
-              "health": "green"
-            }
-          ]
-        },
-        {
-          "slug": "rll-e4",
-          "name": "A reviewing skill changes only when its advice does not get worse",
-          "status": "not-started",
-          "stories": [
-            {
-              "slug": "rll-s9",
-              "id": "rll-s9",
-              "name": "Compare old and new versions of a reviewing skill before approving a change",
-              "stage": "definition",
-              "health": "green"
-            },
-            {
-              "slug": "rll-s10",
-              "id": "rll-s10",
-              "name": "Give declined and low-graded findings to the improvement agent",
+              "name": "Report missing outcomes and draw a blind sample of findings",
               "stage": "definition",
               "health": "green"
             }

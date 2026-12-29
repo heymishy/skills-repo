@@ -7,11 +7,11 @@
 
 ## Performance
 
-The outcome coverage command finishes in under 30 seconds over the whole `artefacts/` folder (rll-s3). No other performance targets are defined.
+The outcome report script finishes in under 30 seconds over the whole `artefacts/` folder (rll-s2). No other performance targets are defined.
 
 ## Security
 
-No authentication or user input surface is added. Planted-finding runs have no push access (rll-s8). Finding text goes only to the model provider already configured (rll-s6).
+No authentication or user input surface is added. In the trial, planted-finding runs have no push access and finding text goes only to the model provider already configured.
 
 **Data classification:** Public (the repository is public).
 
@@ -29,7 +29,7 @@ No regulatory framework applies (non-regulated repository profile). No named sig
 
 ## Audit and cost
 
-Declined HIGH findings and proposal decisions name a person and date (rll-s1, rll-s2, rll-s10). Runs that call a model state their token cost (rll-s5, rll-s9).
+Declined HIGH and Critical findings name a person and date (rll-s1). The trial records its token cost.
 
 ## Gaps and open questions
 

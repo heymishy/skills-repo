@@ -45,18 +45,18 @@ Counted by script from the story review files under `artefacts/`. Findings are w
 
 ## MVP Scope
 
-Four improvements, in order. Recording outcomes is the focus, and each is useful without the ones after it.
+Narrowed on 2026-12-29 at /definition to two stories and a one-off trial.
 
-**1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). HIGH and MEDIUM findings are recorded one by one. LOW findings may be closed together with one outcome and one reason, naming the findings it covers, so that none goes untracked. The original findings are kept after a fix. Declining a HIGH finding needs a named person.
+**1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). HIGH and MEDIUM findings are recorded one by one; LOW findings may be closed together, naming the findings covered. The original findings are kept after a fix. Declining a HIGH finding needs a named person. Each story review says whether it ran in the authoring session or a clean one.
 
-**2. Review in a clean session.** Trial first: review about 10 stories both ways, in the authoring session and in a new session or agent that is given only the skill and the artefact files, and compare which findings each raises, their grades and the time and token cost. If the clean review is better enough to be worth its cost, `/review` requires it, with a stated fallback where no new session or agent is available. Every review record says which way it was run.
+**2. Read the records back.** One script lists findings with no outcome and draws a blind sample for grading.
 
-**3. Grade the advice, and plant comments that deserve a "no".** Take a sample of real findings and have a judge score each for correctness and thoroughness, without being told which run or severity it came from, and with "unsure" left out of the score. Mix a small set of deliberately empty or wrong findings into an implementer run and count how many are accepted. Before the judge's grades are used for anything, a person grades about 20 findings without seeing the judge's scores, and the two must agree on whether a finding is worth raising for at least 16 of them (a starting threshold, open to change).
-
-**4. Close the loop through the existing gate.** Before a proposed change to a reviewing skill is approved, run the old and new versions on the same revisions and compare the grades. Feed declined and low-graded findings to the improvement agent, write what it learns as habits to practise rather than bans, and clear the proposals already waiting.
+**3. One-off trial.** A person checks a model judge on 20 findings (at least 16 must agree); 10 stories are reviewed both in the authoring session and in a clean one; and 15 deliberately empty or wrong findings are given to the implementer.
 
 ## Out of Scope
 
+- **Comparing old and new versions of a reviewing skill** — deferred until recorded outcomes exist; until then a skill change is not shown to improve advice.
+- **Feeding declined or low-graded findings to the improvement agent** — deferred until recorded outcomes exist.
 - **Reviewers that edit their own instructions without approval** — every change to a skill, standard or policy file keeps its human review and merge.
 - **Using acceptance rate as the measure of review quality** — accepted comments include ones that changed nothing.
 - **Grading every finding** — sampling is enough to see direction and keeps the cost bounded.

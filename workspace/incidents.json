@@ -414,5 +414,39 @@
     "revisitCondition": null,
     "linkedFeature": "2026-12-29-review-learning-loop",
     "linkedStory": null
+  },
+  {
+    "id": "67ec7ecc-d6ad-4702-88cd-9445d4fe6f12",
+    "type": "deferred-item",
+    "trigger": "discovery Out of Scope: 2026-12-29-review-learning-loop",
+    "summary": "**Comparing old and new versions of a reviewing skill** — deferred until recorded outcomes exist; until then a skill change is not shown to improve advice.",
+    "tags": [],
+    "priorIncidentLinks": [],
+    "status": "open",
+    "triageSummary": null,
+    "confirmationStatus": null,
+    "createdAt": "2026-12-29T20:50:15.436Z",
+    "updatedAt": "2026-12-29T20:50:15.436Z",
+    "source": "discovery-out-of-scope",
+    "revisitCondition": null,
+    "linkedFeature": "2026-12-29-review-learning-loop",
+    "linkedStory": null
+  },
+  {
+    "id": "cfe052cb-9927-4edb-9a11-c12db2b9bc35",
+    "type": "deferred-item",
+    "trigger": "discovery Out of Scope: 2026-12-29-review-learning-loop",
+    "summary": "**Feeding declined or low-graded findings to the improvement agent** — deferred until recorded outcomes exist.",
+    "tags": [],
+    "priorIncidentLinks": [],
+    "status": "open",
+    "triageSummary": null,
+    "confirmationStatus": null,
+    "createdAt": "2026-12-29T20:50:15.439Z",
+    "updatedAt": "2026-12-29T20:50:15.439Z",
+    "source": "discovery-out-of-scope",
+    "revisitCondition": null,
+    "linkedFeature": "2026-12-29-review-learning-loop",
+    "linkedStory": null
   }
 ]
