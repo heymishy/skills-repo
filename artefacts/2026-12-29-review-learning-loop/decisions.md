@@ -57,3 +57,10 @@
 **Made by:** Hamish King — Platform Owner
 **Revisit trigger:** Outcomes from the first 10 stories are in, or a reviewing skill is about to be changed.
 ---
+**2026-12-29 | SCOPE | review**
+**Decision:** A named person can decline a HIGH finding as wrong, with a reason and date, and that closes it; a deferred HIGH finding still blocks.
+**Alternatives considered:** Record declines but keep every HIGH finding blocking until it is fixed or no longer raised.
+**Rationale:** A wrong finding should not force a change to a story.
+**Made by:** Hamish King — Platform Owner
+**Revisit trigger:** A declined HIGH finding turns out to have been right, or names appear that the person did not give.
+---

@@ -14,12 +14,13 @@ So that **I can read the outcome metric and grade findings without knowing where
 ## Benefit Linkage
 
 **Metric moved:** Findings with a recorded outcome
-**How:** It measures the share of findings with an outcome, and supplies the blind sample the review trial grades.
+**How:** It measures the share of findings with an outcome, and supplies the blind sample the review trial grades for Meta Metric 1 (the judge agrees with a person) and Meta Metric 2 (a clean review session finds more).
 
 ## Architecture Constraints
 
-- ADR-011 (artefact-first): the changed skills and new script ship under this story, with tests written first. Changes to skills, templates and `scripts/` merge only through a reviewed pull request.
-- The script reads files on disk and changes no review file. It reports and does not block a gate.
+- ADR-011 (artefact-first): the new script ships under this story, with tests written first, and merges only through a reviewed pull request.
+- The script is `scripts/review-findings.js`. It changes no review file and blocks no gate.
+- The sample is written to `workspace/review-sample/sample.md` and its key to `workspace/review-sample/key.json`, outside any folder the script or a gate reads.
 
 ## Dependencies
 
@@ -28,20 +29,25 @@ So that **I can read the outcome metric and grade findings without knowing where
 
 ## Acceptance Criteria
 
-**AC1:** Given review files that all carry outcomes, When the report runs, Then it prints 100% with separate counts for HIGH, MEDIUM and LOW, counting each ID named in a LOW group row.
+**AC1:** Given a start date, When the report runs, Then it covers only the review files of stories whose first review is dated on or after it, and an option limits it to the first 10 such stories.
 
-**AC2:** Given a finding missing from an outcomes table, When the report runs, Then it lists the file and finding ID.
+**AC2:** Given covered files where every finding has a valid outcome row, When the report runs, Then it prints 100%, with counts for HIGH, MEDIUM, LOW and HIGH plus MEDIUM together, counting each finding once per story and each ID named in a LOW group row.
 
-**AC3:** Given a review file it cannot parse, When the report runs, Then it lists the file as unread and leaves it out of the percentage.
+**AC3:** Given a covered finding with no row, or in a file with no outcomes table, When the report runs, Then it lists the file and finding ID as missing.
 
-**AC4:** Given a sample size and a seed, When the sample is drawn twice, Then the same findings are selected.
+**AC4:** Given a row with an outcome word other than fixed, declined or deferred, a declined or deferred row with no reason, or a declined HIGH with no name or date, When the report runs, Then it lists the row and does not count it as recorded.
 
-**AC5:** Given a drawn sample, When it is written, Then each item holds the finding and the story text it refers to, with severity, run number and review context removed, and the key is written to a separate file.
+**AC5:** Given a file whose findings are not in the `templates/review-report.md` format or the inner-loop format that rll-s1 sets, or that yields no findings without saying it has none, When the report runs, Then it lists the file as unread and leaves it out of the percentage.
+
+**AC6:** Given the same files, sample size and seed, When the sample is drawn twice, Then the same story review findings are selected.
+
+**AC7:** Given a drawn sample, When it is written, Then each item has a neutral number, the finding text and the story text it refers to; finding IDs, severity words, run number and review context are removed from it; and the key file maps each number back.
 
 ## Out of Scope
 
 - Calling a model: grading is done in the trial.
 - Back-filling old review files.
+- Sampling inner-loop findings: they concern code, not story text.
 
 ## NFRs
 

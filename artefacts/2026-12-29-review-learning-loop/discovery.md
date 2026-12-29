@@ -47,7 +47,7 @@ Counted by script from the story review files under `artefacts/`. Findings are w
 
 Narrowed on 2026-12-29 at /definition to two stories and a one-off trial.
 
-**1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). HIGH and MEDIUM findings are recorded one by one; LOW findings may be closed together, naming the findings covered. The original findings are kept after a fix. Declining a HIGH finding needs a named person. Each story review says whether it ran in the authoring session or a clean one.
+**1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). HIGH and MEDIUM findings are recorded one by one; LOW findings may be closed together, naming the findings covered. The original findings are kept after a fix. A HIGH finding closes only when it is fixed, or when a named person declines it as wrong with a reason and date; a deferred HIGH finding still blocks. Each story review says whether it ran in the authoring session or a clean one.
 
 **2. Read the records back.** One script lists findings with no outcome and draws a blind sample for grading.
 
@@ -61,7 +61,7 @@ Narrowed on 2026-12-29 at /definition to two stories and a one-off trial.
 - **Using acceptance rate as the measure of review quality** — accepted comments include ones that changed nothing.
 - **Grading every finding** — sampling is enough to see direction and keeps the cost bounded.
 - **A severity-based stopping rule for re-review** — on past runs it would have skipped under 4% of review runs and missed a new HIGH or MEDIUM in 3 of them; revisit once recorded outcomes show which findings mattered.
-- **Changing what blocks a gate** — HIGH findings block exactly as they do now.
+- **Other changes to what blocks a gate** — the one change is that a named person can decline a HIGH finding as wrong, with a reason and date; every other HIGH finding blocks as it does now.
 - **Missed-defect measurement** — these steps judge the findings reviewers raise, not what they fail to see; that needs planted defects and is a separate piece of work.
 
 ## Assumptions and Risks

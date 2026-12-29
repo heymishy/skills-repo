@@ -368,7 +368,7 @@
     "id": "82d2eeaa-e83a-4868-81c3-ab6d1b4da7b8",
     "type": "deferred-item",
     "trigger": "discovery Out of Scope: 2026-12-29-review-learning-loop",
-    "summary": "**Changing what blocks a gate** — HIGH findings block exactly as they do now.",
+    "summary": "**Other changes to what blocks a gate** — the one change is that a named person can decline a HIGH finding as wrong, with a reason and date; every other HIGH finding blocks as it does now.",
     "tags": [],
     "priorIncidentLinks": [],
     "status": "open",
