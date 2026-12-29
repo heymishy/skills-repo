@@ -64,3 +64,10 @@
 **Made by:** Hamish King — Platform Owner
 **Revisit trigger:** A declined HIGH finding turns out to have been right, or names appear that the person did not give.
 ---
+**2026-12-29 | SLICE | review**
+**Decision:** The change to definition-of-ready check H7 is its own short-track story (rll-s3), built before rll-s1.
+**Alternatives considered:** Keep it inside rll-s1.
+**Rationale:** The check has a present defect, and the gate change caused most of rll-s1's review findings.
+**Made by:** Hamish King — Platform Owner
+**Revisit trigger:** None.
+---

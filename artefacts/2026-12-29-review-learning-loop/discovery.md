@@ -49,6 +49,8 @@ Narrowed on 2026-12-29 at /definition to two stories and a one-off trial.
 
 **1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). HIGH and MEDIUM findings are recorded one by one; LOW findings may be closed together, naming the findings covered. The original findings are kept after a fix. A HIGH finding closes only when it is fixed, or when a named person declines it as wrong with a reason and date; a deferred HIGH finding still blocks. Each story review says whether it ran in the authoring session or a clean one.
 
+The definition-of-ready check that looks for open HIGH findings is fixed first, as its own short-track story: it misses findings written as bullets.
+
 **2. Read the records back.** One script lists findings with no outcome and draws a blind sample for grading.
 
 **3. One-off trial.** A person checks a model judge on 20 findings (at least 16 must agree); 10 stories are reviewed both in the authoring session and in a clean one; and 15 deliberately empty or wrong findings are given to the implementer.

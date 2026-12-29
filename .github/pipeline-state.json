@@ -55861,6 +55861,7 @@
           "lastMeasured": null,
           "evidence": null,
           "contributingStories": [
+            "rll-s3",
             "rll-s1",
             "rll-s2"
           ]
@@ -55915,6 +55916,14 @@
           "name": "Every review finding ends with a recorded outcome, and review advice can be sampled",
           "status": "not-started",
           "stories": [
+            {
+              "slug": "rll-s3",
+              "id": "rll-s3",
+              "name": "Make the definition-of-ready check see open HIGH review findings",
+              "stage": "definition",
+              "health": "green",
+              "track": "short"
+            },
             {
               "slug": "rll-s1",
               "id": "rll-s1",

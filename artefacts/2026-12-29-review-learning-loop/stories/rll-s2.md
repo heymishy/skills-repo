@@ -29,19 +29,19 @@ So that **I can read the outcome metric and grade findings without knowing where
 
 ## Acceptance Criteria
 
-**AC1:** Given a start date, When the report runs, Then it covers only the review files of stories whose first review is dated on or after it, and an option limits it to the first 10 such stories.
+**AC1:** Given a start date, When the report runs, Then it covers the story review and implementation review files of stories whose first review is dated on or after it, taking the date from the "**Date:**" line, listing undated files, and an option limits it to the first 10 such stories.
 
-**AC2:** Given covered files where every finding has a valid outcome row, When the report runs, Then it prints 100%, with counts for HIGH, MEDIUM, LOW and HIGH plus MEDIUM together, counting each finding once per story and each ID named in a LOW group row.
+**AC2:** Given covered files where every finding has a valid outcome row, When the report runs, Then it prints 100%, with counts for HIGH, MEDIUM, LOW and HIGH plus MEDIUM together, treating Critical, Important and Minor as HIGH, MEDIUM and LOW, and counting each finding once per story and each ID named in a LOW group row.
 
-**AC3:** Given a covered finding with no row, or in a file with no outcomes table, When the report runs, Then it lists the file and finding ID as missing.
+**AC3:** Given a covered finding with no row, or in a file with no outcome table, When the report runs, Then it lists the file and finding ID as missing.
 
 **AC4:** Given a row with an outcome word other than fixed, declined or deferred, a declined or deferred row with no reason, or a declined HIGH with no name or date, When the report runs, Then it lists the row and does not count it as recorded.
 
-**AC5:** Given a file whose findings are not in the `templates/review-report.md` format or the inner-loop format that rll-s1 sets, or that yields no findings without saying it has none, When the report runs, Then it lists the file as unread and leaves it out of the percentage.
+**AC5:** Given a file whose findings are not in either finding format set in rll-s1, or that yields no findings without saying it has none, When the report runs, Then it lists the file as unread and leaves it out of the percentage.
 
-**AC6:** Given the same files, sample size and seed, When the sample is drawn twice, Then the same story review findings are selected.
+**AC6:** Given the same files, sample size and seed, When the sample is drawn twice, Then the same findings are selected, drawn only from story review files in the covered set or in a file list given to the script.
 
-**AC7:** Given a drawn sample, When it is written, Then each item has a neutral number, the finding text and the story text it refers to; finding IDs, severity words, run number and review context are removed from it; and the key file maps each number back.
+**AC7:** Given a drawn sample, When it is written, Then each item has a neutral number, the finding text, and the story text as it was in the git commit that added the review file; finding IDs, run number and review context are removed, severity words in the finding text are replaced with "[severity]", and the key file maps each number back.
 
 ## Out of Scope
 
