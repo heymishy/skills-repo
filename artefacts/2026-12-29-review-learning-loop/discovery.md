@@ -32,6 +32,16 @@ The gaps, as seen in this repository:
 
 The article gives a small, cheap method for measuring review advice, with published cautions about what the measurements do not show. The platform already has the parts it needs (separate review steps, a model-judge setting in `.github/context.yml`, trace records, an improvement agent with a human gate), so the work is mostly joining them up.
 
+## Evidence from this repository's review records (2026-12-29)
+
+Counted by script from the story review files under `artefacts/`. Findings are written in several formats, so treat the counts as close rather than exact.
+
+- **Volume:** 924 story review files covering 723 stories, listing 1,916 findings (141 HIGH, 896 MEDIUM, 879 LOW), of which 1,685 are not carried over from an earlier run. Implementation reviews add about 100 more.
+- **Repeat runs:** 178 stories had more than one run. In 133 of them the later runs added nothing new, 16 gained a new HIGH, 16 a new MEDIUM and no HIGH, and 13 new LOW findings only.
+- **Stopping rule, tested on past runs:** 201 runs followed an earlier run. Of the 167 that followed a run with a HIGH or MEDIUM finding, 38 (23%) raised a new HIGH or MEDIUM. Of the 34 that followed a run with only LOW findings or none, 3 (9%) did, one of them HIGH. The proposed rule would have skipped those 34 runs, under 4% of all review runs.
+- **Recorded outcomes:** a text search found a trace of what happened (resolved in the file or a later run, or named in `decisions.md`) for 98 of 117 new HIGH findings, 467 of 781 MEDIUM and 162 of 787 LOW. A missing trace does not show a finding was ignored.
+- **Graded sample:** 46 findings, drawn evenly across severity and first or later run, graded by a coding agent with severity and run number removed. Worth raising: HIGH 13 of 14, MEDIUM 10 of 16, LOW 2 of 16. None graded wrong. Limits: the grader is likely the same kind of model as the reviewers, story text was shortened, claims about code were not re-checked, and no person has checked the grades.
+
 ## MVP Scope
 
 Four improvements, in order. Each is useful without the ones after it.
@@ -57,7 +67,7 @@ Four improvements, in order. Each is useful without the ones after it.
 - [ASSUMPTION] A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill — unconfirmed, requires /clarify before scope is locked.
 - [ASSUMPTION] Findings below HIGH and MEDIUM are rarely worth a further review run in this repository — unconfirmed, requires /clarify before scope is locked.
 - [ASSUMPTION] Recording an outcome per finding costs little enough that it is actually done — unconfirmed, requires /clarify before scope is locked.
-- Confirmed by count on 2026-12-29: there are enough past findings to sample from. 926 story review files and 48 implementation review files across 150 features; the story reviews hold about 2,400 numbered findings (242 HIGH, 1,210 MEDIUM, 973 LOW). Whether enough new findings arrive to compare two versions of a skill in reasonable time is not yet known.
+- Confirmed by count on 2026-12-29: there are enough past findings to sample from (see Evidence). Whether enough new findings arrive to compare two versions of a skill in reasonable time is not yet known.
 
 Risks: a severity-based stopping rule invites a reviewer to label findings higher, or lower, to steer the number of runs; planted findings must never reach a real branch or a real review record; and a rise in grades does not by itself show why they rose.
 
@@ -65,7 +75,7 @@ Risks: a severity-based stopping rule invites a reviewer to label findings highe
 
 - **Findings with a recorded outcome:** Baseline: no outcome field exists. Target: all findings on stories reviewed after step 1. Measured via: a check over the review artefacts.
 - **Planted findings declined:** Baseline: [UNKNOWN BASELINE], never tried. Target: most declined, figure to be set after the first run. Measured via: a fixed set of planted findings.
-- **Graded quality of review findings:** Baseline: [UNKNOWN BASELINE], never graded. Target: higher after a skill change than before, on the same revisions. Measured via: blind sample grading.
+- **Graded quality of review findings:** Baseline: an unchecked first grading on 2026-12-29 (25 of 46 sampled findings worth raising). Target: higher after a skill change than before, on the same revisions. Measured via: blind sample grading.
 - **Review runs per story:** Baseline (2026-12-29, counted from review file names): of 725 reviewed stories, 547 had one run, 159 two, 17 three and 2 five. Target: fewer, with no rise in defects found after merge. Measured via: review artefacts and definition-of-done records.
 
 ## Constraints
