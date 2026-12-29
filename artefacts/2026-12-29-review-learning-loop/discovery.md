@@ -57,7 +57,7 @@ Four improvements, in order. Each is useful without the ones after it.
 - [ASSUMPTION] A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill — unconfirmed, requires /clarify before scope is locked.
 - [ASSUMPTION] Findings below HIGH and MEDIUM are rarely worth a further review run in this repository — unconfirmed, requires /clarify before scope is locked.
 - [ASSUMPTION] Recording an outcome per finding costs little enough that it is actually done — unconfirmed, requires /clarify before scope is locked.
-- [ASSUMPTION] There are enough review findings to compare versions with some confidence — unconfirmed, requires /clarify before scope is locked.
+- Confirmed by count on 2026-12-29: there are enough past findings to sample from. 926 story review files and 48 implementation review files across 150 features; the story reviews hold about 2,400 numbered findings (242 HIGH, 1,210 MEDIUM, 973 LOW). Whether enough new findings arrive to compare two versions of a skill in reasonable time is not yet known.
 
 Risks: a severity-based stopping rule invites a reviewer to label findings higher, or lower, to steer the number of runs; planted findings must never reach a real branch or a real review record; and a rise in grades does not by itself show why they rose.
 
@@ -66,7 +66,7 @@ Risks: a severity-based stopping rule invites a reviewer to label findings highe
 - **Findings with a recorded outcome:** Baseline: no outcome field exists. Target: all findings on stories reviewed after step 1. Measured via: a check over the review artefacts.
 - **Planted findings declined:** Baseline: [UNKNOWN BASELINE], never tried. Target: most declined, figure to be set after the first run. Measured via: a fixed set of planted findings.
 - **Graded quality of review findings:** Baseline: [UNKNOWN BASELINE], never graded. Target: higher after a skill change than before, on the same revisions. Measured via: blind sample grading.
-- **Review runs per story:** Baseline: [UNKNOWN BASELINE], to be counted from the review artefacts. Target: fewer, with no rise in defects found after merge. Measured via: review artefacts and definition-of-done records.
+- **Review runs per story:** Baseline (2026-12-29, counted from review file names): of 725 reviewed stories, 547 had one run, 159 two, 17 three and 2 five. Target: fewer, with no rise in defects found after merge. Measured via: review artefacts and definition-of-done records.
 
 ## Constraints
 
@@ -92,12 +92,11 @@ Pending
 
 ## /clarify recommendation
 
-This discovery contains 4 unconfirmed assumptions that affect scope and benefit measurement. Before proceeding to `/benefit-metric`, run `/clarify` to resolve:
+This discovery contains 3 unconfirmed assumptions that affect scope and benefit measurement. Before proceeding to `/benefit-metric`, run `/clarify` to resolve:
 
 - A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill.
 - Findings below HIGH and MEDIUM are rarely worth a further review run in this repository.
 - Recording an outcome per finding costs little enough that it is actually done.
-- There are enough review findings to compare versions with some confidence.
 
 ---
 
