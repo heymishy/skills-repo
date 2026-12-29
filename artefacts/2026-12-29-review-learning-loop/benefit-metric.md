@@ -1,6 +1,6 @@
 ## Benefit Metric: A learning loop for the review steps
 
-**Status:** Draft — targets proposed by the coding agent, awaiting the metric owner's confirmation
+**Status:** Active — targets confirmed by the metric owner on 2026-12-29
 **Discovery reference:** `artefacts/2026-12-29-review-learning-loop/discovery.md`
 **Date defined:** 2026-12-29
 **Metric owner:** Hamish King — Platform Owner

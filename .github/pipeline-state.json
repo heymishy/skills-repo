@@ -55843,14 +55843,66 @@
       "id": "2026-12-29-review-learning-loop",
       "name": "A learning loop for the review steps",
       "track": "standard",
-      "stage": "discovery",
+      "stage": "benefit-metric",
       "health": "green",
       "releaseReady": false,
       "regulated": false,
       "complianceProfile": "standard",
       "discoveryStatus": "approved",
-      "updatedAt": "2026-12-29T20:19:40Z",
-      "stories": []
+      "updatedAt": "2026-12-29T20:27:17Z",
+      "stories": [],
+      "metrics": [
+        {
+          "id": "m1",
+          "name": "Findings with a recorded outcome",
+          "target": "100% on stories reviewed after outcome recording ships",
+          "baseline": "No outcome field; some trace found for 727 of 1,685 findings (43%)",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m2",
+          "name": "Planted bad comments declined",
+          "target": "At least 80% of a set of 15",
+          "baseline": "Not yet established",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m3",
+          "name": "Review findings worth raising",
+          "target": "10 percentage points above the re-established baseline",
+          "baseline": "25 of 46 (54%), unchecked grading",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "mm1",
+          "name": "The judge agrees with a person",
+          "target": "18 of 20",
+          "baseline": "Not yet established",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "mm2",
+          "name": "A clean review session finds more",
+          "target": "At least 25% more worth-raising HIGH and MEDIUM findings",
+          "baseline": "Authoring-session review of the same 10 stories",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
