@@ -55923,7 +55923,7 @@
               "health": "red",
               "reviewStatus": "has-findings",
               "highFindings": 2,
-              "updatedAt": "2026-12-29T22:48:35.686Z"
+              "updatedAt": "2026-12-29T23:24:22.018Z"
             },
             {
               "slug": "rll-s2",
@@ -55933,7 +55933,7 @@
               "health": "red",
               "reviewStatus": "has-findings",
               "highFindings": 1,
-              "updatedAt": "2026-12-29T22:48:51.665Z"
+              "updatedAt": "2026-12-29T23:24:22.109Z"
             }
           ]
         }
@@ -55946,7 +55946,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "MC-SEC-02",
@@ -55961,7 +55961,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "MC-CORRECT-01",
@@ -55982,7 +55982,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "MC-SELF-01",
@@ -55991,7 +55991,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "MC-SELF-02",
@@ -56000,7 +56000,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "MC-CONSIST-01",
@@ -56021,7 +56021,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "MC-A11Y-02",
@@ -56030,7 +56030,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "ADR-001",
@@ -56039,7 +56039,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "ADR-002",
@@ -56054,7 +56054,7 @@
           "status": "met",
           "evidence": "No violations found: outcomes are not new pipeline-state fields",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "ADR-004",
@@ -56093,7 +56093,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "PAT-02",
@@ -56102,7 +56102,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "PAT-03",
@@ -56153,7 +56153,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "AP-04",
@@ -56168,7 +56168,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "AP-06",
@@ -56235,9 +56235,9 @@
           "category": "adr",
           "label": "Artefact-first: new SKILL.md files, src/ modules, governance check scripts, dashboard behavioural changes, copilot-instructions behavioural changes, and structural pipeline-state.json changes require a story artefact before or alongside the commit",
           "status": "met",
-          "evidence": "No violations found: both stories cite ADR-011",
+          "evidence": "No violations found: both stories cite ADR-011 (run 2)",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         },
         {
           "id": "ADR-012",
@@ -56288,7 +56288,7 @@
           "status": "na",
           "evidence": "Not applicable to this feature scope",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T22:48:51.751Z"
+          "assessedAt": "2026-12-29T23:24:22.184Z"
         }
       ]
     }
