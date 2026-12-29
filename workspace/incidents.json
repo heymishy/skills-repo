@@ -397,5 +397,22 @@
     "revisitCondition": null,
     "linkedFeature": "2026-12-29-review-learning-loop",
     "linkedStory": null
+  },
+  {
+    "id": "530b0bf4-ddf8-4a9a-8cb9-e5a80d2f9145",
+    "type": "deferred-item",
+    "trigger": "discovery Out of Scope: 2026-12-29-review-learning-loop",
+    "summary": "**A severity-based stopping rule for re-review** — on past runs it would have skipped under 4% of review runs and missed a new HIGH or MEDIUM in 3 of them; revisit once recorded outcomes show which findings mattered.",
+    "tags": [],
+    "priorIncidentLinks": [],
+    "status": "open",
+    "triageSummary": null,
+    "confirmationStatus": null,
+    "createdAt": "2026-12-29T20:15:00.426Z",
+    "updatedAt": "2026-12-29T20:15:00.426Z",
+    "source": "discovery-out-of-scope",
+    "revisitCondition": null,
+    "linkedFeature": "2026-12-29-review-learning-loop",
+    "linkedStory": null
   }
 ]

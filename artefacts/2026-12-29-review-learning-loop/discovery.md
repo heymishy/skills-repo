@@ -18,7 +18,7 @@ The gaps, as seen in this repository:
 3. **Reviewers are not tested for accepting bad advice.** Nothing checks whether a plausible but wrong or pointless comment gets acted on. The article reports that comments deliberately saying nothing useful were still accepted 37% of the time, against 59% for ordinary comments, so acceptance alone is weak evidence of value.
 4. **Advice is not graded.** Sampled run records carry pass verdicts and no failure patterns, so they give the improvement steps little to learn from.
 5. **A changed reviewer is not compared with the old one** on the same work.
-6. **Re-review has no stopping rule below HIGH severity.** `/review` blocks on HIGH findings and supports numbered re-runs, but does not say when a further run is no longer worth its cost.
+6. **Re-review has no stopping rule below HIGH severity.** `/review` blocks on HIGH findings and supports numbered re-runs, but does not say when a further run is no longer worth its cost. (Out of scope for this feature; see below.)
 7. **Learning proposals wait.** Most files in `workspace/proposals/` that carry a status are still pending review, and no skill file refers to the review checklist in `REVIEW.md`.
 
 ## Who It Affects
@@ -44,39 +44,36 @@ Counted by script from the story review files under `artefacts/`. Findings are w
 
 ## MVP Scope
 
-Four improvements, in order. Each is useful without the ones after it.
+Three improvements, in order. Recording outcomes is the focus, and each is useful without the ones after it.
 
 **1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). The original findings are kept after a fix. Declining a HIGH finding needs a named person.
 
-**2. Stop re-reviewing when only minor findings are left.** Proposed rule for `/review`: run again only while the last run raised a HIGH or MEDIUM finding; fix or note LOW findings without another run; do not record a remark whose recommended action is "none". This is a rule to try and then check against the outcomes recorded in step 1, not a proven one.
+**2. Grade the advice, and plant comments that deserve a "no".** Take a sample of real findings and have a judge score each for correctness and thoroughness, without being told which run or severity it came from, and with "unsure" left out of the score. Mix a small set of deliberately empty or wrong findings into an implementer run and count how many are accepted. A person checks part of the judge's scoring, as the judge may share the reviewer's blind spots.
 
-**3. Grade the advice, and plant comments that deserve a "no".** Take a sample of real findings and have a judge score each for correctness and thoroughness, without being told which run or severity it came from, and with "unsure" left out of the score. Mix a small set of deliberately empty or wrong findings into an implementer run and count how many are accepted. A person checks part of the judge's scoring, as the judge may share the reviewer's blind spots.
-
-**4. Close the loop through the existing gate.** Before a proposed change to a reviewing skill is approved, run the old and new versions on the same revisions and compare the grades. Feed declined and low-graded findings to the improvement agent, write what it learns as habits to practise rather than bans, and clear the proposals already waiting.
+**3. Close the loop through the existing gate.** Before a proposed change to a reviewing skill is approved, run the old and new versions on the same revisions and compare the grades. Feed declined and low-graded findings to the improvement agent, write what it learns as habits to practise rather than bans, and clear the proposals already waiting.
 
 ## Out of Scope
 
 - **Reviewers that edit their own instructions without approval** — every change to a skill, standard or policy file keeps its human review and merge.
 - **Using acceptance rate as the measure of review quality** — accepted comments include ones that changed nothing.
 - **Grading every finding** — sampling is enough to see direction and keeps the cost bounded.
+- **A severity-based stopping rule for re-review** — on past runs it would have skipped under 4% of review runs and missed a new HIGH or MEDIUM in 3 of them; revisit once recorded outcomes show which findings mattered.
 - **Changing what blocks a gate** — HIGH findings block exactly as they do now.
 - **Missed-defect measurement** — these steps judge the findings reviewers raise, not what they fail to see; that needs planted defects and is a separate piece of work.
 
 ## Assumptions and Risks
 
 - [ASSUMPTION] A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill — unconfirmed, requires /clarify before scope is locked.
-- [ASSUMPTION] Findings below HIGH and MEDIUM are rarely worth a further review run in this repository — unconfirmed, requires /clarify before scope is locked.
 - [ASSUMPTION] Recording an outcome per finding costs little enough that it is actually done — unconfirmed, requires /clarify before scope is locked.
 - Confirmed by count on 2026-12-29: there are enough past findings to sample from (see Evidence). Whether enough new findings arrive to compare two versions of a skill in reasonable time is not yet known.
 
-Risks: a severity-based stopping rule invites a reviewer to label findings higher, or lower, to steer the number of runs; planted findings must never reach a real branch or a real review record; and a rise in grades does not by itself show why they rose.
+Risks: planted findings must never reach a real branch or a real review record; and a rise in grades does not by itself show why they rose.
 
 ## Directional Success Indicators
 
 - **Findings with a recorded outcome:** Baseline: no outcome field exists. Target: all findings on stories reviewed after step 1. Measured via: a check over the review artefacts.
 - **Planted findings declined:** Baseline: [UNKNOWN BASELINE], never tried. Target: most declined, figure to be set after the first run. Measured via: a fixed set of planted findings.
 - **Graded quality of review findings:** Baseline: an unchecked first grading on 2026-12-29 (25 of 46 sampled findings worth raising). Target: higher after a skill change than before, on the same revisions. Measured via: blind sample grading.
-- **Review runs per story:** Baseline (2026-12-29, counted from review file names): of 725 reviewed stories, 547 had one run, 159 two, 17 three and 2 five. Target: fewer, with no rise in defects found after merge. Measured via: review artefacts and definition-of-done records.
 
 ## Constraints
 
@@ -102,11 +99,18 @@ Pending
 
 ## /clarify recommendation
 
-This discovery contains 3 unconfirmed assumptions that affect scope and benefit measurement. Before proceeding to `/benefit-metric`, run `/clarify` to resolve:
+This discovery contains 2 unconfirmed assumptions that affect scope and benefit measurement. Before proceeding to `/benefit-metric`, run `/clarify` to resolve:
 
 - A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill.
-- Findings below HIGH and MEDIUM are rarely worth a further review run in this repository.
 - Recording an outcome per finding costs little enough that it is actually done.
+
+---
+
+## Clarification log
+
+2026-12-29, clarified via /clarify:
+
+- Q: Should the severity-based stopping rule stay in the first version?  A: No. Drop it and focus on recording finding outcomes.
 
 ---
 
