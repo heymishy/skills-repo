@@ -43,3 +43,10 @@
 **Made by:** Hamish King — Platform Owner
 **Revisit trigger:** The trial on about 10 stories shows no worthwhile difference, or a cost the operator will not accept.
 ---
+**2026-12-29 | DESIGN | definition**
+**Decision:** Finding outcomes are written as a table inside the review artefact, not as new fields in `pipeline-state.json`.
+**Alternatives considered:** Fields in pipeline state; a separate outcomes file per story.
+**Rationale:** The outcome sits beside the finding it answers, needs no schema change, and the artefact on disk is already what `/trace` reads.
+**Made by:** Claude (coding agent), proposed at /definition; open to the operator changing it
+**Revisit trigger:** A dashboard or gate needs outcomes without reading review files.
+---
