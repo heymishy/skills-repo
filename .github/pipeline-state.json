@@ -55837,6 +55837,20 @@
           }
         }
       ]
+    },
+    {
+      "slug": "2026-12-29-review-learning-loop",
+      "id": "2026-12-29-review-learning-loop",
+      "name": "A learning loop for the review steps",
+      "track": "standard",
+      "stage": "discovery",
+      "health": "green",
+      "releaseReady": false,
+      "regulated": false,
+      "complianceProfile": "standard",
+      "discoveryStatus": "clarified",
+      "updatedAt": "2026-12-29T20:17:28Z",
+      "stories": []
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

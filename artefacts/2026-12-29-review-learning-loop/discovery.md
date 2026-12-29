@@ -1,6 +1,6 @@
 # Discovery: A learning loop for the review steps
 
-**Status:** Draft — awaiting approval
+**Status:** Clarified — awaiting approval
 **Created:** 2026-12-29
 **Approved by:** Pending
 **Author:** Claude (coding agent), at the operator's request
@@ -20,6 +20,7 @@ The gaps, as seen in this repository:
 5. **A changed reviewer is not compared with the old one** on the same work.
 6. **Re-review has no stopping rule below HIGH severity.** `/review` blocks on HIGH findings and supports numbered re-runs, but does not say when a further run is no longer worth its cost. (Out of scope for this feature; see below.)
 7. **Learning proposals wait.** Most files in `workspace/proposals/` that carry a status are still pending review, and no skill file refers to the review checklist in `REVIEW.md`.
+8. **The story review may run in the same session that wrote the stories.** The inner loop already sends its reviews to fresh subagents (`skills/subagent-execution/SKILL.md`), but `skills/review/SKILL.md` does not say who reviews or with what context, so a reviewer can carry the author's reasoning with it.
 
 ## Who It Affects
 
@@ -44,13 +45,15 @@ Counted by script from the story review files under `artefacts/`. Findings are w
 
 ## MVP Scope
 
-Three improvements, in order. Recording outcomes is the focus, and each is useful without the ones after it.
+Four improvements, in order. Recording outcomes is the focus, and each is useful without the ones after it.
 
 **1. Record what happened to every finding.** Each finding from `/review` and from the inner-loop reviewers gets one outcome: fixed, declined (with a reason), or deferred (with a reason). HIGH and MEDIUM findings are recorded one by one. LOW findings may be closed together with one outcome and one reason, naming the findings it covers, so that none goes untracked. The original findings are kept after a fix. Declining a HIGH finding needs a named person.
 
-**2. Grade the advice, and plant comments that deserve a "no".** Take a sample of real findings and have a judge score each for correctness and thoroughness, without being told which run or severity it came from, and with "unsure" left out of the score. Mix a small set of deliberately empty or wrong findings into an implementer run and count how many are accepted. A person checks part of the judge's scoring, as the judge may share the reviewer's blind spots.
+**2. Review in a clean session.** Trial first: review about 10 stories both ways, in the authoring session and in a new session or agent that is given only the skill and the artefact files, and compare which findings each raises, their grades and the time and token cost. If the clean review is better enough to be worth its cost, `/review` requires it, with a stated fallback where no new session or agent is available. Every review record says which way it was run.
 
-**3. Close the loop through the existing gate.** Before a proposed change to a reviewing skill is approved, run the old and new versions on the same revisions and compare the grades. Feed declined and low-graded findings to the improvement agent, write what it learns as habits to practise rather than bans, and clear the proposals already waiting.
+**3. Grade the advice, and plant comments that deserve a "no".** Take a sample of real findings and have a judge score each for correctness and thoroughness, without being told which run or severity it came from, and with "unsure" left out of the score. Mix a small set of deliberately empty or wrong findings into an implementer run and count how many are accepted. Before the judge's grades are used for anything, a person grades about 20 findings without seeing the judge's scores, and the two must agree on whether a finding is worth raising for at least 16 of them (a starting threshold, open to change).
+
+**4. Close the loop through the existing gate.** Before a proposed change to a reviewing skill is approved, run the old and new versions on the same revisions and compare the grades. Feed declined and low-graded findings to the improvement agent, write what it learns as habits to practise rather than bans, and clear the proposals already waiting.
 
 ## Out of Scope
 
@@ -63,7 +66,8 @@ Three improvements, in order. Recording outcomes is the focus, and each is usefu
 
 ## Assumptions and Risks
 
-- [ASSUMPTION] A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill — unconfirmed, requires /clarify before scope is locked.
+- [ASSUMPTION] A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill — to be checked by the 20-finding comparison before the grades are used.
+- [ASSUMPTION] A review in a clean session finds more that is worth raising than one in the authoring session, by enough to justify re-reading the files — to be tested by the trial in step 2. The existing review records do not say consistently how each review was run, so they cannot answer this.
 - [ASSUMPTION] Recording outcomes, with LOW findings closed together, costs little enough that it is actually done — to be checked on the first features that use it.
 - Confirmed by count on 2026-12-29: there are enough past findings to sample from (see Evidence). Whether enough new findings arrive to compare two versions of a skill in reasonable time is not yet known.
 
@@ -71,6 +75,7 @@ Risks: planted findings must never reach a real branch or a real review record; 
 
 ## Directional Success Indicators
 
+- **Clean-session review:** Baseline: [UNKNOWN BASELINE], not recorded today. Target: more findings worth raising than the same-session review on the trial stories, at a cost the operator accepts. Measured via: blind grading of both sets, with time and token cost.
 - **Findings with a recorded outcome:** Baseline: no outcome field exists. Target: every finding on stories reviewed after step 1, individually for HIGH and MEDIUM, individually or in a named group for LOW. Measured via: a check over the review artefacts.
 - **Planted findings declined:** Baseline: [UNKNOWN BASELINE], never tried. Target: most declined, figure to be set after the first run. Measured via: a fixed set of planted findings.
 - **Graded quality of review findings:** Baseline: an unchecked first grading on 2026-12-29 (25 of 46 sampled findings worth raising). Target: higher after a skill change than before, on the same revisions. Measured via: blind sample grading.
@@ -97,20 +102,14 @@ Pending
 
 ---
 
-## /clarify recommendation
-
-This discovery contains 1 unconfirmed assumption still to resolve before `/benefit-metric`:
-
-- A model judge's grades agree with a person's often enough to compare two versions of a reviewing skill.
-
----
-
 ## Clarification log
 
 2026-12-29, clarified via /clarify:
 
 - Q: Should the severity-based stopping rule stay in the first version?  A: No. Drop it and focus on recording finding outcomes.
 - Q: How much recording should each finding need?  A: Every finding gets an outcome. HIGH and MEDIUM one by one; LOW findings may be closed together.
+- Q: How far should a model judge's grades be trusted?  A: A person checks the judge first, on 20 findings.
+- Raised by the operator: could review run in a clean, new session rather than in the same context?  Added as MVP step 2, trial first.
 
 ---
 
