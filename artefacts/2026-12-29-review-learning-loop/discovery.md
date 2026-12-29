@@ -1,8 +1,8 @@
 # Discovery: A learning loop for the review steps
 
-**Status:** Clarified — awaiting approval
+**Status:** Approved
 **Created:** 2026-12-29
-**Approved by:** Pending
+**Approved by:** Hamish King — Platform Owner — 2026-12-29
 **Author:** Claude (coding agent), at the operator's request
 
 ---
@@ -89,16 +89,16 @@ Risks: planted findings must never reach a real branch or a real review record; 
 
 ## Contributors
 
-- heymishy — operator, set the direction
+- Hamish King — Platform Owner, set the direction
 - Claude — coding agent, drafted this from a reading of the article and of this repository
 
 ## Reviewers
 
-- Pending
+- None recorded
 
 ## Approved By
 
-Pending
+Hamish King — Platform Owner — 2026-12-29
 
 ---
 
@@ -113,4 +113,4 @@ Pending
 
 ---
 
-**Next step:** Human review and approval → /benefit-metric
+**Next step:** /benefit-metric
