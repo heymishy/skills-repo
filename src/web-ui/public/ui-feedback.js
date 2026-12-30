@@ -26,9 +26,9 @@
     '.sw-fb-input{width:100%;box-sizing:border-box;padding:8px 10px;margin:0 0 16px;border:1px solid var(--line,#E4E7EB);border-radius:6px;background:var(--surface,#FFFFFF);color:var(--ink,#14171A);font:inherit;font-size:13px}',
     '.sw-fb-error{margin:-10px 0 14px;font-size:12px;color:var(--danger,#B91C1C)}',
     '.sw-fb-actions{display:flex;justify-content:flex-end;gap:8px}',
-    '.sw-fb-btn{padding:8px 14px;border-radius:6px;border:1px solid var(--line,#E4E7EB);background:var(--surface-2,#F2F3F5);color:var(--ink,#14171A);font:inherit;font-size:13px;font-weight:500;cursor:pointer}',
-    '.sw-fb-btn--primary{border-color:var(--accent,#2563EB);background:var(--accent,#2563EB);color:#FFFFFF}',
-    '.sw-fb-btn--danger{border-color:var(--danger,#B91C1C);background:var(--danger,#B91C1C);color:#FFFFFF}',
+    '.sw-fb-btn{padding:8px 14px;border-radius:7px;border:1px solid var(--line,#E4E7EB);background:var(--surface-2,#F2F3F5);color:var(--ink,#14171A);font:inherit;font-size:13px;font-weight:500;cursor:pointer}',
+    '.sw-fb-btn--primary{border-color:var(--accent,#2563EB);background:var(--accent,#2563EB);color:var(--bg,#FAFAFA)}',
+    '.sw-fb-btn--danger{border-color:var(--danger,#B91C1C);background:var(--danger-soft,#FEE2E2);color:var(--danger,#B91C1C)}',
     '.sw-fb-btn:focus-visible,.sw-fb-input:focus-visible,.sw-fb-toast-close:focus-visible{outline:2px solid var(--accent,#2563EB);outline-offset:2px}'
   ].join('\n');
 
@@ -202,7 +202,8 @@
         });
         input.focus();
       } else {
-        confirm.focus();
+        // A destructive dialog starts on Cancel, so Enter on arrival changes nothing.
+        (config.danger ? cancel : confirm).focus();
       }
     });
   }

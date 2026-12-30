@@ -207,6 +207,12 @@ function _escapeHtml(str) {
   return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
+// ihsi-s1: an argument for a double-quoted on*="" handler. The browser HTML-decodes
+// the attribute before reading it as script, so HTML escaping alone is not enough.
+function _jsArg(value) {
+  return _escapeHtml(JSON.stringify(String(value)));
+}
+
 // JSONB columns (health_counts, test_coverage, ac_coverage, taxonomy, dod_status_counts)
 // come back from `pg` already parsed into objects -- only parse if we actually got a string.
 function _parseJsonbField(value, fallback) {
@@ -452,14 +458,14 @@ function _renderPvcItemRow(item, includeCheckbox, preferFeatureName, sessionOrig
   // journeyId is resolvable -- the rename route mutates a journey, so a
   // pure-taxonomy item with no journey has nothing to rename yet.
   var renameLink = item.journeyId
-    ? ' <button type="button" class="pvc-rename-btn" onclick="pshRenameFeature(\'' + _escapeHtml(item.journeyId) + '\',\'' + _escapeHtml(displayName).replace(/'/g, '&#39;') + '\')" ' +
+    ? ' <button type="button" class="pvc-rename-btn" onclick="pshRenameFeature(' + _jsArg(item.journeyId) + ',' + _jsArg(displayName) + ')" ' +
         'aria-label="Rename ' + _escapeHtml(displayName) + '" ' +
         'style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 4px">✎ Rename</button>'
     : '';
   // ep4-s1 (AC1): "Assign pods" trigger, a sibling button after renameLink --
   // same reason renameLink is a sibling of the row's own <a>, not nested.
   var podsLink = item.journeyId
-    ? ' <button type="button" class="pvc-pods-btn" onclick="ep4s1OpenPodsModal(\'' + _escapeHtml(productId || '') + '\',\'' + _escapeHtml(item.journeyId) + '\',\'' + _escapeHtml(displayName).replace(/'/g, '&#39;') + '\')" ' +
+    ? ' <button type="button" class="pvc-pods-btn" onclick="ep4s1OpenPodsModal(' + _jsArg(productId || '') + ',' + _jsArg(item.journeyId) + ',' + _jsArg(displayName) + ')" ' +
         'aria-label="Assign pods to ' + _escapeHtml(displayName) + '" ' +
         'style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 4px">⚙ Pods</button>'
     : '';
@@ -1683,7 +1689,7 @@ function _renderProductView(productName, productId, features, login, rollupRow, 
       '});' +
     '}' +
     'async function pshRenameFeature(journeyId,currentName){' +
-      'var name=await swPrompt({title:"Rename feature",label:"Feature name",value:currentName||"",confirmLabel:"Save name"});' +
+      'var name=await swPrompt({title:"Rename feature",message:"Leave the name empty to go back to the default.",label:"Feature name",value:currentName||"",required:false,confirmLabel:"Save name"});' +
       'if(name===null)return;' +
       'try{' +
         'var r=await fetch(\'/api/journey/\'+journeyId+\'/display-name\',{method:\'PUT\',headers:{\'Content-Type\':\'application/json\'},body:JSON.stringify({displayName:name})});' +

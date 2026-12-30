@@ -112,3 +112,5 @@
 {"skill":"test-plan","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s7","stage":"test-plan","timestamp":"2026-12-17T05:59:19.965Z","startedAt":"2026-12-17T05:57:00Z","durationMs":139965}
 {"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s4","stage":"definition-of-ready","timestamp":"2026-12-17T06:00:06.547Z","startedAt":"2026-12-17T06:30:00Z"}
 {"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s7","stage":"definition-of-ready","timestamp":"2026-12-17T06:00:06.548Z","startedAt":"2026-12-17T06:30:00Z"}
+{"skill":"test-plan","featureSlug":"2026-12-30-inline-handler-script-injection","storySlug":"ihsi-s1","stage":"test-plan","timestamp":"2026-12-30T08:48:19.246Z","startedAt":"2026-12-30T08:48:19.220Z","durationMs":26}
+{"skill":"definition-of-done","featureSlug":"2026-12-30-inline-handler-script-injection","storySlug":"ihsi-s1","stage":"definition-of-done","timestamp":"2026-12-30T18:39:49.794Z","startedAt":"2026-12-30T18:39:49.794Z","durationMs":0}

@@ -7,7 +7,7 @@
 // artefacts/2026-10-05-customer-journey-as-first-class/design.md.
 
 var { renderShellWithNav } = require('./products');
-var { escHtml } = require('../utils/html-shell');
+var { escHtml, jsonForScript } = require('../utils/html-shell');
 var _csrf = require('../middleware/csrf'); // jcg-s1 -- CSRF guard, matching every other mutating form handler in this app
 var _repoRootAdapter = require('../adapters/repo-root'); // ep2-s1 -- reuses the existing local-disk repo-root pattern, already used by products.js
 var _personaScanner = require('../adapters/persona-scanner'); // jcx-s4 -- pure file-read scan of discovery.md's own "Who It Affects" sections
@@ -819,7 +819,7 @@ async function handleGetJourneyCanvas(req, res, _next, pool) {
   // Nothing currently writes this field (decisions.md D12) -- every feature
   // today falls through to the explicit "No metrics recorded" fallback,
   // forward-compatible once a future story defines the write path.
-  var featureMetricKeysJson = JSON.stringify(features.reduce(function(acc, f) {
+  var featureMetricKeysJson = jsonForScript(features.reduce(function(acc, f) {
     acc[f.slug] = Array.isArray(f.metricKeys) ? f.metricKeys : [];
     return acc;
   }, {}));
@@ -1437,11 +1437,11 @@ async function handleGetJourneyCanvas(req, res, _next, pool) {
 
   // Full stage data embedded for the side panel to populate from, keyed by
   // id, client-side -- avoids a second round-trip when the panel opens.
-  var stageDataJson = JSON.stringify(stages);
+  var stageDataJson = jsonForScript(stages);
 
   // jae-s3 -- same suggestion list applies to every stage in this journey
   // (scoped by product, not by stage); embedded once, consumed by openPanel.
-  var fieldSuggestionsJson = JSON.stringify(fieldSuggestions);
+  var fieldSuggestionsJson = jsonForScript(fieldSuggestions);
 
   // ep1-s3 -- side panel markup. No existing DESIGN.md layout pattern matches
   // a click-to-open side panel exactly; this reuses html-shell.js's own

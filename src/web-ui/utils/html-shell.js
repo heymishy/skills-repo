@@ -286,7 +286,10 @@ function renderCrumbs(crumbs) {
     const last = i === crumbs.length - 1;
     const sep  = i > 0 ? '<span class="sw-crumb-sep">›</span>' : '';
     const cls  = 'sw-crumb' + (last ? ' sw-crumb--last' : '');
-    return sep + '<span class="' + cls + '">' + escHtml(String(c)) + '</span>';
+    // A crumb is a string, or { label, href } for one that links somewhere.
+    const label = escHtml(String(c && typeof c === 'object' ? c.label : c));
+    if (c && c.href && !last) { return sep + '<a class="' + cls + '" href="' + escHtml(c.href) + '">' + label + '</a>'; }
+    return sep + '<span class="' + cls + '">' + label + '</span>';
   }).join('');
   return '<div class="sw-crumbs">' + parts + '</div>';
 }
@@ -705,7 +708,8 @@ a { color: inherit; }
   background: var(--surface); flex-shrink: 0;
 }
 .sw-crumbs { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex: 1; min-width: 0; overflow: hidden; }
-.sw-crumb { color: var(--muted); white-space: nowrap; }
+.sw-crumb { color: var(--muted); white-space: nowrap; text-decoration: none; }
+a.sw-crumb:hover { text-decoration: underline; }
 .sw-crumb--last { color: var(--ink); font-weight: 500; }
 .sw-crumb-sep { color: var(--muted-2); flex-shrink: 0; }
 .sw-topbar-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
@@ -1103,4 +1107,10 @@ function renderErrorPage(opts) {
     '</body>\n</html>';
 }
 
-module.exports = { renderShell, renderLoginPage, renderErrorPage, escHtml, NAV_ITEMS, renderThemeToggle };
+// ihsi-s1: a value placed inside a <script> block. JSON.stringify leaves "<" as
+// it is, so a stored "</script>" would end the block and start a new one.
+function jsonForScript(value) {
+  return String(JSON.stringify(value)).replace(/</g, '\\u003c');
+}
+
+module.exports = { renderShell, renderLoginPage, renderErrorPage, escHtml, jsonForScript, NAV_ITEMS, renderThemeToggle };
