@@ -55948,7 +55948,7 @@
       "releaseReady": false,
       "regulated": false,
       "discoveryStatus": "not-required",
-      "updatedAt": "2026-12-30T18:43:03.313Z",
+      "updatedAt": "2026-12-30T20:25:04.312Z",
       "stories": [
         {
           "id": "cgm-s1",
@@ -56139,6 +56139,19 @@
           "dorStatus": "signed-off",
           "prStatus": "draft",
           "prUrl": "https://github.com/heymishy/skills-repo/pull/1252"
+        },
+        {
+          "id": "cgm-s4",
+          "slug": "cgm-s4",
+          "name": "One master for each financial services scenario",
+          "stage": "definition",
+          "health": "green",
+          "acTotal": 8,
+          "updatedAt": "2026-12-30T20:25:04.312Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "hasDesignSystemTrack": false,
+          "reviewStatus": "not-required"
         }
       ]
     }
