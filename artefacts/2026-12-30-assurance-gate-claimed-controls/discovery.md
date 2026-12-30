@@ -29,7 +29,7 @@ A comparison spike on 2026-12-30 (`artefacts/2026-12-30-xirp-comparison-spike/`)
 2. **Scope check.** A DoR contract carries a machine-readable list of files the story may change. CI compares the pull request's changed files with that list, reading the signed-off contract from the base branch.
 3. **Instruction hash check.** CI records in the trace a hash of each instruction set (skill, standards and `POLICY.md` files) that applies to the story, and reports any that differ from the hash recorded at DoR sign-off. Per product constraint 5, a mismatch is an audit signal, not tamper prevention.
 4. **Floor check.** For each `POLICY.md` floor that a machine can decide, CI checks it. Each floor a machine cannot decide is listed by name as "not machine-checked", never shown as passed.
-5. **Report first, then block.** Each new check starts in report-only mode. The operator switches each one to blocking separately, by changing a setting read from the base branch.
+5. **Report first, then block.** Each new check starts in report-only mode. The operator switches the scope check and the floor check to blocking separately, by changing a setting read from the base branch. The hash check only ever reports.
 
 ## Out of Scope
 
@@ -42,7 +42,6 @@ A comparison spike on 2026-12-30 (`artefacts/2026-12-30-xirp-comparison-spike/`)
 
 ## Assumptions and Risks
 
-[ASSUMPTION] The operator wants all three checks to end up blocking, not stay report-only — unconfirmed, requires /clarify before scope is locked.
 [ASSUMPTION] A story's changed files can be predicted well enough at DoR for a file list not to fail honest work; directory patterns and a logged amendment may be needed — unconfirmed, requires /clarify before scope is locked.
 [ASSUMPTION] CI can tell which story a pull request belongs to reliably enough to block on it; today it falls back to guessing the feature — unconfirmed, requires /clarify before scope is locked.
 [ASSUMPTION] Only floors in the disciplines a story declares need checking, not all 16 `POLICY.md` files — unconfirmed, requires /clarify before scope is locked.
@@ -55,7 +54,7 @@ Risks:
 
 ## Directional Success Indicators
 
-- **Claimed controls that a seeded violation triggers in CI:** baseline 0 of 3; target 3 of 3 reported, then 3 of 3 blocked. Measured by one deliberate violating case per control, run through the gate's own entry point.
+- **Claimed controls that a seeded violation triggers in CI:** baseline 0 of 3; target 3 of 3 reported, then scope and floor violations blocked and hash differences reported. Measured by one deliberate violating case per control, run through the gate's own entry point.
 - **README assurance statements known to be untrue:** baseline 4 (the three controls and the trace location); target 0. Measured by checking each statement against the workflow that implements it.
 - **Honest pull requests wrongly flagged by the scope check while report-only:** baseline [UNKNOWN BASELINE]; target near zero before it is switched to blocking. Measured from the gate's reports on real pull requests.
 
@@ -84,9 +83,8 @@ Pending
 
 ## /clarify recommendation
 
-This discovery contains 4 unconfirmed assumptions that affect scope and benefit measurement. Before proceeding to `/benefit-metric`, run `/clarify` to resolve:
+This discovery contains 3 unconfirmed assumptions that affect scope and benefit measurement. Before proceeding to `/benefit-metric`, run `/clarify` to resolve:
 
-- The operator wants all three checks to end up blocking, not stay report-only.
 - A story's changed files can be predicted well enough at DoR for a file list not to fail honest work.
 - CI can tell which story a pull request belongs to reliably enough to block on it.
 - Only floors in the disciplines a story declares need checking.
