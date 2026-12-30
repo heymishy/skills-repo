@@ -220,7 +220,7 @@ function renderSidebar(active, login, isAdmin, products, activeProductId, noProd
       '<div class="sw-user">',
         '<div class="sw-avatar">' + escHtml(initial) + '</div>',
         '<span>' + escHtml(login || 'signed in') + '</span>',
-        '<a class="sw-signout" href="/auth/logout" title="Sign out" onclick="return confirm(\'Sign out of wuce?\')">' +
+        '<a class="sw-signout" href="/auth/logout" title="Sign out" onclick="return confirm(\'Sign out of Skills Platform?\')">' +
           '<span class="sw-signout-icon" aria-hidden="true">↗</span>' +
           '<span class="sw-signout-label">Sign out</span>' +
         '</a>',

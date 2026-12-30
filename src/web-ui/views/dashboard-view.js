@@ -21,20 +21,18 @@ const { csrfField } = require('../middleware/csrf'); // dssc-s1
 function renderDashboard(data) {
   const skills = (data.skills || []).slice(0, 6).map(function(s) {
     return [
-      '<a class="sw-skill-card" href="/api/skills/' + escHtml(s.name) + '/sessions" data-method="POST">',
-        '<form method="POST" action="/api/skills/' + escHtml(s.name) + '/sessions" style="all:unset;display:contents">',
-          csrfField(data.csrfToken),
-          '<div class="sw-skill-card__head">',
-            '<div class="sw-skill-card__name">' + escHtml(s.label) + '</div>',
-            pill('neutral', s.stage, { dot: false }),
-          '</div>',
-          '<p class="sw-skill-card__desc">' + escHtml(s.desc) + '</p>',
-          '<div class="sw-skill-card__foot">',
-            '<span class="sw-skill-card__est">~' + escHtml(s.est) + '</span>',
-            '<button class="sw-skill-card__cta" type="submit">Start →</button>',
-          '</div>',
-        '</form>',
-      '</a>'
+      '<form class="sw-skill-card" method="POST" action="/api/skills/' + escHtml(s.name) + '/sessions">',
+        csrfField(data.csrfToken),
+        '<div class="sw-skill-card__head">',
+          '<div class="sw-skill-card__name">' + escHtml(s.label) + '</div>',
+          pill('neutral', s.stage, { dot: false }),
+        '</div>',
+        '<p class="sw-skill-card__desc">' + escHtml(s.desc) + '</p>',
+        '<div class="sw-skill-card__foot">',
+          '<span class="sw-skill-card__est">~' + escHtml(s.est) + '</span>',
+          '<button class="sw-skill-card__cta" type="submit">Start →</button>',
+        '</div>',
+      '</form>'
     ].join('');
   }).join('');
 
@@ -46,7 +44,6 @@ function renderDashboard(data) {
           '<div class="sw-list-title">' + escHtml(a.what) + '</div>',
           '<div class="sw-list-sub">' + escHtml(a.feature) + ' · ' + escHtml(a.age) + '</div>',
         '</div>',
-        '<span class="sw-list-arrow">→</span>',
       '</li>'
     ].join('');
   }).join('');
@@ -73,7 +70,7 @@ function renderDashboard(data) {
       '.sw-skill-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }',
       '.sw-skill-card {',
         'background: var(--surface); border: 1px solid var(--line); border-radius: 8px;',
-        'padding: 16px; text-decoration: none; color: var(--ink);',
+        'padding: 16px; margin: 0; color: var(--ink);',
         'display: flex; flex-direction: column; gap: 8px; min-height: 132px;',
       '}',
       '.sw-skill-card:hover { border-color: var(--muted-2); }',
@@ -89,7 +86,6 @@ function renderDashboard(data) {
       '.sw-list-main { flex: 1; min-width: 0; }',
       '.sw-list-title { font-size: 14px; color: var(--ink); }',
       '.sw-list-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }',
-      '.sw-list-arrow { font-size: 12px; color: var(--muted); }',
       '.sw-section-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }',
       '@media (max-width: 768px) {',
         '.sw-skill-grid { grid-template-columns: 1fr; }',

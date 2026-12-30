@@ -1668,7 +1668,7 @@ function _renderProductView(productName, productId, features, login, rollupRow, 
     featuresSectionHtml +
     '<script>' +
     'function pshConfirmDeleteProduct(id){' +
-      'var ok=confirm("Delete this product? This permanently removes it from wuce, including its journeys. Your GitHub repository will NOT be deleted — this only removes the product from wuce, the repo and its history are untouched.");' +
+      'var ok=confirm("Delete this product? This permanently removes it from Skills Platform, including its journeys. Your GitHub repository will NOT be deleted — this only removes the product from Skills Platform, the repo and its history are untouched.");' +
       'if(!ok)return;' +
       'fetch(\'/products/\'+id,{method:\'DELETE\'}).then(function(r){' +
         'if(r.ok){window.location.href=\'/dashboard\';}' +

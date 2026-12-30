@@ -4,24 +4,61 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Welcome — Skills Platform</title>
+  <script>(function(){
+    var t=localStorage.getItem('sw-theme');
+    if(t){document.documentElement.setAttribute('data-theme',t);}
+    else if(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches){
+      document.documentElement.setAttribute('data-theme','dark');
+    }
+  })();</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0d1117; color: #e6edf3; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    :root {
+      --bg: #FAFAFA; --surface: #FFFFFF; --line: #E4E7EB;
+      --ink: #14171A; --muted: #6B7280;
+      --accent: #2563EB; --accent-ink: #1D4ED8;
+      --sans: 'Inter Tight', system-ui, -apple-system, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0B0D10; --surface: #0E1013; --line: #23272E;
+      --ink: #F5F6F7; --muted: #9AA1AB;
+      --accent: #2563EB; --accent-ink: #93C5FD;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]):not([data-theme="dark"]) {
+        --bg: #0B0D10; --surface: #0E1013; --line: #23272E;
+        --ink: #F5F6F7; --muted: #9AA1AB;
+        --accent: #2563EB; --accent-ink: #93C5FD;
+      }
+    }
+    html { color-scheme: light dark; }
+    body { font-family: var(--sans); background: var(--bg); color: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; -webkit-font-smoothing: antialiased; }
     .container { max-width: 720px; width: 100%; text-align: center; }
-    h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
-    .subtitle { font-size: 1.0625rem; color: #8b949e; margin-bottom: 2.5rem; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; margin-bottom: 1.75rem; }
+    .brand-mark { width: 28px; height: 28px; border-radius: 7px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 14px; }
+    .brand-name { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.35rem); font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+    .subtitle { font-size: 1.02rem; color: var(--muted); margin-bottom: 2.25rem; line-height: 1.5; }
     .plans { display: flex; gap: 1.25rem; justify-content: center; flex-wrap: wrap; }
-    .plan-card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 1.75rem 1.5rem; width: 280px; text-align: left; }
+    .plan-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1.75rem 1.5rem; width: 280px; text-align: left; }
     .plan-name { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; }
     .plan-card form { margin-top: 1.25rem; }
-    .plan-card button { width: 100%; background: #238636; color: #fff; font-size: 0.9375rem; font-weight: 600; border: none; border-radius: 6px; padding: 0.65rem 1rem; cursor: pointer; transition: background 0.15s; }
-    .plan-card button:hover { background: #2ea043; }
+    .plan-card button { width: 100%; background: var(--accent); color: #fff; font-family: inherit; font-size: 0.9375rem; font-weight: 600; border: none; border-radius: 7px; padding: 0.65rem 1rem; cursor: pointer; transition: opacity 0.15s; }
+    .plan-card button:hover { opacity: 0.9; }
+    .plan-card button:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
   </style>
 </head>
 <body>
   <main class="container">
-    <h1>Welcome to the platform</h1>
-    <p class="subtitle">Choose a plan to get started. You can change your plan at any time.</p>
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <span class="brand-name">Skills Platform</span>
+    </div>
+    <h1>Welcome to Skills Platform</h1>
+    <p class="subtitle">Choose a plan to get started. You can change or cancel your plan at any time.</p>
     <div class="plans">
       <!--PLAN_OPTIONS-->
     </div>

@@ -567,7 +567,13 @@ var _TAB_JS =
     'if(panel)panel.classList.add("sw-tab-panel--active");' +
     'var tab=document.getElementById("tab-"+name);' +
     'if(tab){tab.classList.add("sw-settings-tab--active");tab.setAttribute("aria-selected","true");}' +
-  '}</script>';
+  '}' +
+  '(function(){' +
+    'try{' +
+      'var m=location.search.match(/[?&]tab=([a-z]+)/);' +
+      'if(m&&document.getElementById("tab-"+m[1]))swShowSettingsTab(m[1]);' +
+    '}catch(_){}' +
+  '})();</script>';
 
 /**
  * Render the full Settings page (AC1: wrapped in the shared shell, not a

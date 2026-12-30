@@ -204,11 +204,11 @@ test.describe('bri-s3.3 multi-user within one tenant journey @mocked @multi-tena
     const productA = await createProduct(alice.ctx, 'Alice Product');
     const productB = await createProduct(bob.ctx, 'Bob Product');
 
-    // Verify each person sees both products (same tenant)
-    const aliceListRes = await alice.ctx.get('/api/dashboard');
+    // Verify each person can load the dashboard (same tenant)
+    const aliceListRes = await alice.ctx.get('/dashboard');
     expect(aliceListRes.status()).toBe(200);
 
-    const bobListRes = await bob.ctx.get('/api/dashboard');
+    const bobListRes = await bob.ctx.get('/dashboard');
     expect(bobListRes.status()).toBe(200);
 
     // Verify the products exist and are accessible
