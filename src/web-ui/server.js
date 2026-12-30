@@ -5388,6 +5388,14 @@ async function router(req, res) {
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
     res.end(require('fs').readFileSync(require('path').join(__dirname, 'public', 'approval-modal.js'), 'utf8'));
 
+  } else if (pathname === '/public/ui-feedback.js' && req.method === 'GET') {
+    // Shared toast/confirm/prompt primitives loaded by renderShell() and by
+    // standalone branded error pages. Literal-path registration matches every
+    // sibling /public/*.js asset above (this codebase has no generic static
+    // server). Static client-side source with no sensitive data, no auth gate.
+    res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+    res.end(require('fs').readFileSync(require('path').join(__dirname, 'public', 'ui-feedback.js'), 'utf8'));
+
   } else if (pathname === '/public/artefact-edit-merge.js' && req.method === 'GET') {
     // ep2-s4 post-merge live-check fix: routes/journey.js emits
     // '<script src="/public/artefact-edit-merge.js"></script>' on the
@@ -5413,18 +5421,14 @@ async function router(req, res) {
     res.end(await renderLoginPage(req));
 
   } else if (req.session && (req.session.accessToken || req.session.userId || req.session.login)) {
-    const { renderShell, escHtml } = require('./utils/html-shell');
+    const { renderErrorPage } = require('./utils/html-shell');
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end(renderShell({
-      title: 'Page not found — Skills Platform',
-      user: { login: req.session.login || '' },
-      crumbs: [{ label: 'Home', href: '/dashboard' }, { label: 'Not found' }],
-      bodyContent:
-        '<div style="max-width:520px;margin:64px auto;padding:24px;text-align:center">' +
-          '<h1 style="margin:0 0 8px;font-size:24px;font-weight:600">Page not found</h1>' +
-          '<p style="margin:0 0 20px;color:var(--muted);font-size:14px">No page exists at <code>' + escHtml(pathname) + '</code>.</p>' +
-          '<a class="sw-btn sw-btn--primary" href="/dashboard">Back to dashboard</a>' +
-        '</div>'
+    res.end(renderErrorPage({
+      status: 404,
+      title: 'Page not found',
+      message: 'No page exists at the requested address.',
+      detail: pathname,
+      session: req.session
     }));
 
   } else {

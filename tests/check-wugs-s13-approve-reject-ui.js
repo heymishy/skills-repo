@@ -148,7 +148,7 @@ await checkAsyncOrSync('AC5: approveAndRejectHandlers_failurePath_reEnableButton
     assert.ok(fnMatch, 'expected to find ' + fnName + '\'s own catch/failure branch');
     var fnSrc = fnMatch[0];
     assert.ok(/\.disabled\s*=\s*false/.test(fnSrc), fnName + ': expected the button to re-enable on failure');
-    assert.ok(/alert\(/.test(fnSrc), fnName + ': expected a clear error to be surfaced on failure');
+    assert.ok(/swToast\(/.test(fnSrc), fnName + ': expected a clear error to be surfaced via the shared toast on failure');
   });
 });
 
