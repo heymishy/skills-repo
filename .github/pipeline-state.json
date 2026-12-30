@@ -55837,6 +55837,15 @@
           }
         }
       ]
+    },
+    {
+      "slug": "2026-12-30-xirp-comparison-spike",
+      "name": "Spike: Spotify Xirp compared with the skills platform",
+      "track": "short",
+      "stage": "spike",
+      "health": "green",
+      "discoveryStatus": "not-required",
+      "updatedAt": "2026-12-30T00:00:00Z"
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
