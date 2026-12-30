@@ -26,7 +26,7 @@ const { buildArtefactTrace } = require('../adapters/artefact-trace');
 const { resolveLabel } = require('../utils/artefact-labels');
 const { labelFromPath } = require('../utils/plain-language-labels');
 
-const { escHtml } = require('../utils/html-shell');
+const { escHtml, jsonForScript } = require('../utils/html-shell');
 // pncg-s1: renderShell's direct import was removed here -- handleGetFeatureArtefacts
 // (its only caller in this file) now goes through renderShellWithNav below,
 // which wraps renderShell itself. Shared Products-nav sidebar wrapper -- see
@@ -952,10 +952,10 @@ async function handleGetFeatureArtefacts(req, res, featureSlug, pool) {
         'var errEl=document.getElementById("alrf-s10-delete-error");',
         'if(!btn)return;',
         'btn.addEventListener("click",function(){',
-          'if(!confirm(' + JSON.stringify('Delete "' + displayTitle + '"? This permanently removes its artefacts and journey record. This cannot be undone.') + '))return;',
-          'fetch(' + JSON.stringify('/api/journey/' + journeyForPage.journeyId) + ',{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({_csrf:' + JSON.stringify(await generateCsrfToken(req)) + '})})',
+          'if(!confirm(' + jsonForScript('Delete "' + displayTitle + '"? This permanently removes its artefacts and journey record. This cannot be undone.') + '))return;',
+          'fetch(' + jsonForScript('/api/journey/' + journeyForPage.journeyId) + ',{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({_csrf:' + jsonForScript(await generateCsrfToken(req)) + '})})',
             '.then(function(r){if(!r.ok){return r.json().then(function(j){throw new Error((j&&j.error)||("Request failed ("+r.status+")"));});}return r.json();})',
-            '.then(function(){window.location.href=' + JSON.stringify(deletePostRedirect) + ';})',
+            '.then(function(){window.location.href=' + jsonForScript(deletePostRedirect) + ';})',
             '.catch(function(e){if(errEl){errEl.textContent=e.message;errEl.style.display="inline";}});',
         '});',
       '})()<\/script>'
