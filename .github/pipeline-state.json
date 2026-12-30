@@ -55920,8 +55920,11 @@
               "slug": "rll-s3",
               "id": "rll-s3",
               "name": "Make the definition-of-ready check see open HIGH review findings",
-              "stage": "definition",
-              "health": "green"
+              "stage": "review",
+              "health": "red",
+              "reviewStatus": "has-findings",
+              "highFindings": 1,
+              "updatedAt": "2026-12-30T00:15:25Z"
             },
             {
               "slug": "rll-s1",
@@ -56243,9 +56246,9 @@
           "category": "adr",
           "label": "Artefact-first: new SKILL.md files, src/ modules, governance check scripts, dashboard behavioural changes, copilot-instructions behavioural changes, and structural pipeline-state.json changes require a story artefact before or alongside the commit",
           "status": "met",
-          "evidence": "No violations found: both stories cite ADR-011 (run 3)",
+          "evidence": "No violations found: all three stories cite ADR-011",
           "assessedBy": "/review",
-          "assessedAt": "2026-12-29T23:38:43.068Z"
+          "assessedAt": "2026-12-30T00:15:33Z"
         },
         {
           "id": "ADR-012",
@@ -56257,7 +56260,10 @@
           "id": "ADR-013",
           "category": "adr",
           "label": "Phase 4 enforcement architecture: shared 3-operation governance package is the contract all surface adapters call — no surface adapter reimplements governance logic independently",
-          "status": "not-assessed"
+          "status": "not-met",
+          "evidence": "rll-s3 1-M3: the story changes the shared validator and does not reference ADR-013 or say the web surface is affected",
+          "assessedBy": "/review",
+          "assessedAt": "2026-12-30T00:15:33Z"
         },
         {
           "id": "ADR-phase4-enforcement",

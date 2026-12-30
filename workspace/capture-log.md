@@ -3169,3 +3169,9 @@ Append-only. One entry per signal. Never truncate or overwrite prior entries.
   signal-type: gap
   signal-text: The web UI ships the same skills/ files as the coding-agent route, so a step released "for the coding agent only" reaches web users unless the skill text itself stands aside where its tools are missing.
   source: agent-auto
+
+- date: 2026-12-30
+  session-phase: review
+  signal-type: gap
+  signal-text: Review report file names often use a story's short ID while the story file has a longer slug (46 of 98 definition-of-ready files that name both, by script count), so anything that finds a story's reviews by story slug misses them.
+  source: agent-auto
