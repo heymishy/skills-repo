@@ -19,3 +19,13 @@
 **Context:** `tests/check-sarm-s2a-reader-merge.js` (T21) fails on any branch where `.github/pipeline-state.json` differs from master.
 **Decision:** The pull request leaves that file unchanged. The story's state is kept on the branch `chore/ihsi-s1-state` and applied to master after merge.
 **Rationale:** Avoids a red build without editing another story's test. The test itself needs a follow-up fix.
+
+## Correction: the baseline failure was this machine, not repository content (2026-12-30)
+**Context:** The accepted risk above says `check-p4-enf-second-line.js` failed because 21 artefact folders lack `discovery.md`. That was wrong. The temporary python3 had no PyYAML, so the script could not read tracks or reference folders.
+**Decision:** With PyYAML installed, `validate-trace.sh --ci` passes 6 of 6 and the test passes 22 of 22. No follow-up is needed for the 21 folders.
+**Rationale:** Found when the CI log showed those folders being skipped correctly.
+
+## Correction: the state update is included in the pull request (2026-12-30)
+**Context:** Holding `.github/pipeline-state.json` out left the artefact folder unregistered, which failed the CI trace check. The older test T21 skips itself in CI, where `origin/master` is not fetched.
+**Decision:** Include the state update. This replaces the "held out" decision above.
+**Rationale:** T21 fails only in a full local checkout. It still needs a follow-up fix.
