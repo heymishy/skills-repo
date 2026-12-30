@@ -14,3 +14,8 @@
 **Context:** the scope check needs a story; today the gate guesses a feature when it cannot identify one.
 **Decision:** such a pull request fails the scope check if it changes anything under `src/`, `scripts/`, `tests/`, `skills/`, `templates/`, `standards/` or `.github/`. Documentation and bookkeeping changes pass. `.github/pipeline-state.json` is bookkeeping (`CLAUDE.md`, "State and artefact updates") and counts as bookkeeping despite its folder.
 **Rationale:** the operator confirmed the recommendation. Passing with a notice would let a branch name skip the check.
+
+**2026-12-30 | SCOPE | The floor check covers software engineering, security engineering and quality assurance**
+**Context:** there are 16 floor files, and sign-offs rarely name which apply.
+**Decision:** the first version checks the nine floors in `standards/software-engineering/POLICY.md`, `standards/security-engineering/POLICY.md` and `standards/quality-assurance/POLICY.md`, on every pull request that changes code or governed files. A floor a machine cannot decide is listed as "not machine-checked".
+**Rationale:** the operator confirmed the recommendation. Declaring disciplines per story needs a new sign-off field and much more checking logic.
