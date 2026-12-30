@@ -1,8 +1,8 @@
 # Discovery: The assurance gate enforces the controls the platform says it does
 
-**Status:** Draft — awaiting approval
+**Status:** Approved
 **Created:** 2026-12-30
-**Approved by:** Pending
+**Approved by:** Hamish King (Platform Owner), 2026-12-30
 **Author:** Claude Code (agent), from a spike finding and the operator's choice of scope
 
 ---
@@ -72,11 +72,11 @@ Risks:
 
 ## Reviewers
 
-- Pending
+- Hamish King — Platform Owner — 2026-12-30
 
 ## Approved By
 
-Pending
+Hamish King — Platform Owner — 2026-12-30
 
 ---
 

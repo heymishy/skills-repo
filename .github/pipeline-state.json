@@ -55846,6 +55846,19 @@
       "health": "green",
       "discoveryStatus": "not-required",
       "updatedAt": "2026-12-30T00:00:00Z"
+    },
+    {
+      "slug": "2026-12-30-assurance-gate-claimed-controls",
+      "name": "Assurance gate enforces the controls the platform says it does",
+      "track": "standard",
+      "stage": "discovery",
+      "health": "green",
+      "discoveryStatus": "approved",
+      "regulated": false,
+      "complianceProfile": "standard",
+      "complianceFrameworks": [],
+      "sensitiveDataCategories": [],
+      "updatedAt": "2026-12-30T00:00:00Z"
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
