@@ -55911,7 +55911,7 @@
           "stage": "definition-of-ready",
           "health": "green",
           "acTotal": 8,
-          "updatedAt": "2026-12-30T18:43:09.766Z",
+          "updatedAt": "2026-12-30T18:51:45.194Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "hasDesignSystemTrack": false,
@@ -55994,7 +55994,8 @@
                 }
               ]
             }
-          }
+          },
+          "dorStatus": "signed-off"
         }
       ]
     }
