@@ -56152,6 +56152,112 @@
           "e2eToolingRequired": false,
           "hasDesignSystemTrack": false,
           "reviewStatus": "not-required"
+        },
+        {
+          "id": "cgm-s5",
+          "slug": "cgm-s5",
+          "name": "Hand-label sweep outputs",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 6,
+          "updatedAt": "2026-12-30T20:36:25.574Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "hasDesignSystemTrack": false,
+          "reviewStatus": "not-required",
+          "testPlan": {
+            "status": "written",
+            "totalTests": 5,
+            "passing": 5,
+            "artefact": "artefacts/2026-12-30-current-gen-model-eval/test-plans/cgm-s5-test-plan.md"
+          },
+          "verificationScriptArtefact": "artefacts/2026-12-30-current-gen-model-eval/verification-scripts/cgm-s5-verification.md",
+          "gateChecks": {
+            "test-plan-complete": {
+              "ranAt": "2026-12-30T20:36:25.201Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "story-reference",
+                  "result": "pass"
+                },
+                {
+                  "name": "story-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "ac-coverage",
+                  "result": "pass"
+                }
+              ]
+            },
+            "dor-signed-off": {
+              "ranAt": "2026-12-30T20:36:25.599Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "ruleFile": {
+                "source": "working-copy",
+                "hash": "none"
+              },
+              "checks": [
+                {
+                  "name": "H1",
+                  "result": "pass"
+                },
+                {
+                  "name": "H2",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H3",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H4",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H5",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H6",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H7",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H8",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H8-ext",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H9",
+                  "result": "not-run"
+                }
+              ]
+            }
+          },
+          "dorStatus": "signed-off"
+        },
+        {
+          "id": "cgm-s6",
+          "slug": "cgm-s6",
+          "name": "A quality benchmark from delivery history",
+          "stage": "definition",
+          "health": "green",
+          "acTotal": 0,
+          "updatedAt": "2026-12-30T20:36:24.836Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "hasDesignSystemTrack": false,
+          "reviewStatus": "not-required"
         }
       ]
     }

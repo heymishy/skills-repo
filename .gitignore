@@ -23,3 +23,6 @@ tests/e2e/local/
 test-results.json
 # lpw-s3: artefacts written by the board specs (seed-board-journey) when a stage is confirmed on the test server
 artefacts/e2e-board-seed/
+
+# cgm-s5: exported hand-labelling files (rebuilt from a sample)
+workspace/labelling/
