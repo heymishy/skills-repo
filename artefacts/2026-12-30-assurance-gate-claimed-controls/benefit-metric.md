@@ -1,6 +1,6 @@
 ## Benefit Metric: Assurance gate enforces the controls the platform says it does
 
-**Status:** Draft — targets proposed by the agent, awaiting the metric owner's agreement
+**Status:** Active — targets agreed by the metric owner, 2026-12-30
 **Discovery reference:** `artefacts/2026-12-30-assurance-gate-claimed-controls/discovery.md`
 **Date defined:** 2026-12-30
 **Metric owner:** Hamish King, Platform Owner

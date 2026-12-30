@@ -55851,14 +55851,46 @@
       "slug": "2026-12-30-assurance-gate-claimed-controls",
       "name": "Assurance gate enforces the controls the platform says it does",
       "track": "standard",
-      "stage": "discovery",
+      "stage": "benefit-metric",
       "health": "green",
       "discoveryStatus": "approved",
       "regulated": false,
       "complianceProfile": "standard",
       "complianceFrameworks": [],
       "sensitiveDataCategories": [],
-      "updatedAt": "2026-12-30T00:00:00Z"
+      "updatedAt": "2026-12-30T00:00:00Z",
+      "metrics": [
+        {
+          "id": "m1",
+          "name": "Claimed controls that act on a seeded violation",
+          "target": "3 of 3, scope and floor checks blocking",
+          "baseline": "0 of 3",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m2",
+          "name": "README assurance statements that are untrue",
+          "target": "0 among assurance gate and trace statements",
+          "baseline": "4 found; README not audited in full",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        },
+        {
+          "id": "m3",
+          "name": "Honest pull requests wrongly failed by a new check",
+          "target": "0 in the last 20 code-changing pull requests before blocking",
+          "baseline": "Not yet established",
+          "signal": "not-yet-measured",
+          "lastMeasured": null,
+          "evidence": null,
+          "contributingStories": []
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

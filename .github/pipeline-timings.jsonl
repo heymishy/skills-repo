@@ -113,3 +113,4 @@
 {"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s4","stage":"definition-of-ready","timestamp":"2026-12-17T06:00:06.547Z","startedAt":"2026-12-17T06:30:00Z"}
 {"skill":"definition-of-ready","featureSlug":"2026-12-14-gates-audit-configurable-checks","storySlug":"gac-s7","stage":"definition-of-ready","timestamp":"2026-12-17T06:00:06.548Z","startedAt":"2026-12-17T06:30:00Z"}
 {"skill":"discovery","featureSlug":"2026-12-30-assurance-gate-claimed-controls","storySlug":null,"stage":"discovery","timestamp":"2026-12-30T02:00:32.763Z","startedAt":"2026-12-30T01:57:32.761Z","durationMs":180002}
+{"skill":"benefit-metric","featureSlug":"2026-12-30-assurance-gate-claimed-controls","storySlug":null,"stage":"benefit-metric","timestamp":"2026-12-30T03:00:15.574Z","startedAt":"2026-12-30T02:58:15.572Z","durationMs":120002}
