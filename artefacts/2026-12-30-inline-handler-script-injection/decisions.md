@@ -29,3 +29,8 @@
 **Context:** Holding `.github/pipeline-state.json` out left the artefact folder unregistered, which failed the CI trace check. The older test T21 skips itself in CI, where `origin/master` is not fetched.
 **Decision:** Include the state update. This replaces the "held out" decision above.
 **Rationale:** T21 fails only in a full local checkout. It still needs a follow-up fix.
+
+## Correction: T21 does run in CI, and is now scoped to its own story (2026-12-30)
+**Context:** The entry above says T21 skips itself in CI. That was wrong. It failed the "Lint, typecheck, test, build" check on 95535b1. A test earlier in the suite runs `git fetch origin`, which makes `origin/master` available in CI's checkout, and T21 then reports `pipeline-state.json differs from master`.
+**Decision:** This pull request changes `tests/check-sarm-s2a-reader-merge.js` (outside this story's listed touch points): T21 skips once `origin/master` contains that test file, meaning sarm-s2a is merged. This replaces the earlier decision to leave the file unchanged.
+**Rationale:** T21 checks that sarm-s2a's own pull request left six files alone. After that merge it would fail every pull request that changes pipeline state. Checked against three base commits: it still fails on the pre-merge base and skips once merged.

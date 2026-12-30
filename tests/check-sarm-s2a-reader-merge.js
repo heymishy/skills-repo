@@ -463,6 +463,10 @@ function loadFresh(p) { delete require.cache[require.resolve(p)]; return require
   await test('T21: the six named files are identical to master', () => {
     const g = cp.spawnSync('git', ['rev-parse', '--verify', 'origin/master'], { cwd: ROOT, encoding: 'utf8' });
     if (g.status !== 0) { console.log('    SKIPPED: origin/master is not available here'); return; }
+    // This freeze is about sarm-s2a's own pull request. Once master has this test file, that story is merged
+    // and the six files are free to change; comparing them then would fail every later state update.
+    const merged = cp.spawnSync('git', ['cat-file', '-e', 'origin/master:tests/check-sarm-s2a-reader-merge.js'], { cwd: ROOT, encoding: 'utf8' });
+    if (merged.status === 0) { console.log('    SKIPPED: sarm-s2a is already on master'); return; }
     for (const f of ['.github/pipeline-state.json', '.github/pipeline-state-archive.json', '.github/pipeline-state.schema.json', 'scripts/archive-completed-features.js', 'scripts/lib/pipeline-state-loader.js', 'src/web-ui/modules/repo-work.js']) {
       const m = cp.spawnSync('git', ['show', 'origin/master:' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
       assertTrue(m.status === 0, f + ' not on master');
