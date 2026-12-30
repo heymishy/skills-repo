@@ -55837,32 +55837,6 @@
           }
         }
       ]
-    },
-    {
-      "slug": "2026-12-30-inline-handler-script-injection",
-      "name": "Keep user-typed names from running as script",
-      "track": "short",
-      "stage": "test-plan",
-      "health": "green",
-      "updatedAt": "2026-12-30T08:48:19.220Z",
-      "stories": [
-        {
-          "id": "ihsi-s1",
-          "stage": "test-plan",
-          "health": "green",
-          "dorStatus": "not-started",
-          "acTotal": 5,
-          "acVerified": 0,
-          "testPlan": {
-            "status": "written",
-            "totalTests": 15,
-            "passing": 0,
-            "artefact": "artefacts/2026-12-30-inline-handler-script-injection/test-plans/ihsi-s1-test-plan.md"
-          },
-          "updatedAt": "2026-12-30T08:48:19.220Z"
-        }
-      ],
-      "metrics": []
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

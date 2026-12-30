@@ -14,3 +14,8 @@
 **Context:** On untouched master (500d52731), with dependencies, npm and a temporary python3 with jsonschema supplied, 982 of 983 test files pass. `tests/check-p4-enf-second-line.js` fails because `scripts/validate-trace.sh --ci` reports 21 artefact folders without `discovery.md`.
 **Decision:** Proceed with this failure.
 **Rationale:** It is existing repository content, unrelated to this story. Approved by Hamish King, platform owner. Sorting the folders is separate work.
+
+## State update held out of the pull request (2026-12-30)
+**Context:** `tests/check-sarm-s2a-reader-merge.js` (T21) fails on any branch where `.github/pipeline-state.json` differs from master.
+**Decision:** The pull request leaves that file unchanged. The story's state is kept on the branch `chore/ihsi-s1-state` and applied to master after merge.
+**Rationale:** Avoids a red build without editing another story's test. The test itself needs a follow-up fix.
