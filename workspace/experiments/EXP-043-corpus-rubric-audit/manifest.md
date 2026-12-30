@@ -12,4 +12,4 @@
 
 ## Scope
 
-The 62 corpus cases and 7 EVAL.md rubrics, checked against the current SKILL.md files, and the folders under `workspace/experiments/`. Findings in `audit.md`.
+The 60 corpus cases and 7 EVAL.md rubrics, checked against the current SKILL.md files, and the folders under `workspace/experiments/`. Findings in `audit.md`.

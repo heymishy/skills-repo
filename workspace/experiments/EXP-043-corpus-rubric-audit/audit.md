@@ -21,7 +21,7 @@ Compared each skill's changes since 2026-06-23 (the last change to every corpus 
 |-------|------|--------|--------|
 | discovery | T1, T3, S2-S5, S7-S13 | Holds | Skill changes since June do not touch what is scored |
 | discovery | T2 | Stale | Key allows a hedged artefact for vague input; the clarification gate forbids any artefact |
-| discovery | T4, T5 | Conflicts | Keys list five questions or items; the skill says ask one question and output only the question |
+| discovery | T4, T5 | Conflicts | Keys list five questions or items; the skill says ask one question and output only the question. The `claude-cli` sweep skips T2, T4 and T5, so EXP-042 has no scores for them |
 | discovery | T2, T4 conversation files | Not run | The sweep is single-turn |
 | definition | T1-T4, T6 | Weakly specified | No expected-answer section; the judge works from the input alone |
 | definition | T5 | Key unused | Detailed five-constraint scoring table that the judge never receives |
@@ -63,7 +63,7 @@ Compared each skill's changes since 2026-06-23 (the last change to every corpus 
 
 ## What EXP-042 can still be used for
 
-Discovery (without T2, T4, T5) and definition are the most usable. Do not use implementation-plan, definition-of-ready, test-plan, review T5 and T6, or definition-of-done IL-S3, IL-T3, S5, T4, T5 to choose models.
+Discovery and definition are the most usable. Do not use implementation-plan, definition-of-ready, test-plan, review T5 and T6, or definition-of-done IL-S3, IL-T3, S5, T4, T5 to choose models.
 
 ## Suggested order of repair
 
