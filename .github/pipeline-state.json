@@ -56136,7 +56136,9 @@
               ]
             }
           },
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1252"
         }
       ]
     }
