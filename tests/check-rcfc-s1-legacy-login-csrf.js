@@ -170,14 +170,13 @@ queue.push(function() {
     // original anonymous `sid` (which no longer exists server-side).
     var rotatedSid = extractSessionId(signupRes._headers['Set-Cookie']) || sid;
 
-    // 3. Re-fetch the fallback shell on the rotated (now-authenticated) session (proves
+    // 3. Re-fetch the login form on the rotated (now-authenticated) session (proves
     //    the embedded token is still the real, currently-valid session token --
     //    generateCsrfToken caches/reuses it for the session's lifetime, per csrf.js's own
     //    contract) and extract the sign-in form's token for the actual round-trip
-    //    assertion. The fallback shell itself does not check authentication state, so it
-    //    renders normally even on this now-authenticated session.
-    var shellRes2 = await dispatch(getReqWithCookie(rotatedSid, '/this-route-does-not-exist-rcfc-s1-legacy'));
-    assert.strictEqual(shellRes2._status, 200, 'expected 200 from the fallback shell on the second fetch, got ' + shellRes2._status);
+    //    assertion. Authenticated requests to unknown routes return 404, so fetch /login.
+    var shellRes2 = await dispatch(getReqWithCookie(rotatedSid, '/login'));
+    assert.strictEqual(shellRes2._status, 200, 'expected 200 from /login on the second fetch, got ' + shellRes2._status);
     var loginToken = extractCsrfValue(shellRes2._body);
     assert.ok(loginToken, 'a _csrf token must be embedded in the rendered fallback-shell HTML on the second fetch');
 
