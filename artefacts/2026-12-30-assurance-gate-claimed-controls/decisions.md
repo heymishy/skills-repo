@@ -9,3 +9,8 @@
 **Context:** each check could end as blocking or report-only.
 **Decision:** the scope check and the floor check end up blocking merges, after a report-only period. The hash check reports and never blocks.
 **Rationale:** the operator confirmed the recommendation. Product constraint 5 describes a hash mismatch as an audit signal, not tamper prevention.
+
+**2026-12-30 | ARCH | A pull request with no identifiable story fails only if it changes code or governed files**
+**Context:** the scope check needs a story; today the gate guesses a feature when it cannot identify one.
+**Decision:** such a pull request fails the scope check if it changes anything under `src/`, `scripts/`, `tests/`, `skills/`, `templates/`, `standards/` or `.github/`. Documentation and bookkeeping changes pass. `.github/pipeline-state.json` is bookkeeping (`CLAUDE.md`, "State and artefact updates") and counts as bookkeeping despite its folder.
+**Rationale:** the operator confirmed the recommendation. Passing with a notice would let a branch name skip the check.
