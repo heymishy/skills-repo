@@ -1,5 +1,7 @@
 # Test plan cgm-s1
 
+**Story reference:** artefacts/2026-12-30-current-gen-model-eval/stories/cgm-s1.md
+
 Unit tests in `tests/check-cgm-s1-claude-cli-provider.js`, with a fake process spawner. No test calls a model.
 
 | Test | Covers |
