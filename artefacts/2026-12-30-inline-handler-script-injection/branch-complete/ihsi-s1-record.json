@@ -1,0 +1,9 @@
+{
+  "storyId": "ihsi-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1250",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2026-12-30-inline-handler-script-injection/plans/ihsi-s1-plan.md",
+    "review-record": "artefacts/2026-12-30-inline-handler-script-injection/review/ihsi-s1-implementation-review.md"
+  }
+}
