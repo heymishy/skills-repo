@@ -103,6 +103,11 @@ const tests = {
     const r = await callClaudeCli({ model: MODEL, system: 'SKILL', user: 'from case@example.com', env: {}, spawn: fakeSpawn(reply, {}) });
     assert.strictEqual(r.content, '[redacted-email] and case@example.com');
   },
+  async 'T11 an answer key with its own headings is kept whole'() {
+    const { caseAnswerKey } = require('../src/enforcement/eval-case-input');
+    const key = caseAnswerKey(read('skills/implementation-plan/corpus/IL-S3.md'));
+    assert.ok(key.includes('## Contract Proposal') && key.includes('NOT configurable'), 'the reference document reaches the judge');
+  },
 };
 
 (async () => {

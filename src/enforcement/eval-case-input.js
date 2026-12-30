@@ -34,9 +34,15 @@ function caseInput(text) {
     .join('\n').trim();
 }
 
+// The case metadata, then everything from the first answer-key heading after the input to the end of the file: a key
+// can hold further level-2 headings (an implementation-plan key is a whole reference document). "Known failure" is left out.
 function caseAnswerKey(text) {
-  return sections(text).filter((s) => KEY_HEADING.test(s.heading))
-    .map((s) => [s.heading, ...s.lines].join('\n')).join('\n').trim();
+  const all = sections(text);
+  const input = all.findIndex((s) => INPUT_HEADING.test(s.heading));
+  const start = all.findIndex((s, i) => i > input && KEY_HEADING.test(s.heading) && !/Case metadata/i.test(s.heading));
+  const before = all.slice(0, input + 1).filter((s) => KEY_HEADING.test(s.heading));
+  const after = start === -1 ? [] : all.slice(start).filter((s) => !/^##\s+Known failure/i.test(s.heading));
+  return before.concat(after).map((s) => [s.heading, ...s.lines].join('\n')).join('\n').trim();
 }
 
 // A case whose right answer is a question is scored on a different rubric (CL1-CL4), which the sweep does not apply.

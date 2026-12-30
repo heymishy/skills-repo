@@ -12,6 +12,10 @@ Route: `claude -p` on the Claude subscription. Judge: claude-opus-5-6. One trial
 | review (7) | 0.64, 2 | 0.65, 2 | 0.69, 3 |
 | definition-of-done (13) | 0.78, 5 | 0.83, 7 | 0.77, 4 |
 
+## Correction (EXP-043)
+
+Implementation-plan scores are invalid: the judge received a heading instead of the reference DoR (harness fault, since fixed; not rerun). Definition-of-ready, test-plan, review T5 and T6 and several definition-of-done cases also have corpus or rubric faults. See `../EXP-043-corpus-rubric-audit/audit.md` before using any number below.
+
 ## Findings
 
 - Haiku 5.5 is close to the other two on discovery, definition, definition-of-ready and test-plan.
