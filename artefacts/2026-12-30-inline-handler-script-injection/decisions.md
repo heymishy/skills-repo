@@ -1,0 +1,16 @@
+# Decisions: script injection fix (ihsi-s1)
+
+## Scope: cover script blocks as well as the two buttons (2026-12-30)
+**Context:** The reported defect was the Rename and Assign pods buttons; failing tests showed the feature page and journey canvas also let a stored value open its own script element.
+**Decision:** Fix all of them in this story.
+**Rationale:** Same defect (user text treated as code) with the same remedy. Subject to owner approval at sign-off.
+
+## Gap: no discovery artefact on the short track (2026-12-30)
+**Context:** Definition-of-ready check H-GOV reads a discovery approval, which short-track stories do not have.
+**Decision:** Treat as not applicable, as earlier short-track stories have.
+**Rationale:** Recurring, previously accepted gap in the definition-of-ready skill.
+
+## Risk accepted: one test file already failing at baseline (2026-12-30)
+**Context:** On untouched master (500d52731), with dependencies, npm and a temporary python3 with jsonschema supplied, 982 of 983 test files pass. `tests/check-p4-enf-second-line.js` fails because `scripts/validate-trace.sh --ci` reports 21 artefact folders without `discovery.md`.
+**Decision:** Proceed with this failure.
+**Rationale:** It is existing repository content, unrelated to this story. Approved by Hamish King, platform owner. Sorting the folders is separate work.
