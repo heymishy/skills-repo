@@ -55837,6 +55837,60 @@
           }
         }
       ]
+    },
+    {
+      "slug": "2026-12-30-inline-handler-script-injection",
+      "name": "Keep user-typed names from running as script",
+      "track": "short",
+      "stage": "test-plan",
+      "health": "green",
+      "updatedAt": "2026-12-30T08:48:19.220Z",
+      "stories": [
+        {
+          "id": "ihsi-s1",
+          "stage": "branch-complete",
+          "health": "green",
+          "dorStatus": "signed-off",
+          "acTotal": 5,
+          "acVerified": 5,
+          "testPlan": {
+            "status": "all-passing",
+            "totalTests": 15,
+            "passing": 15,
+            "artefact": "artefacts/2026-12-30-inline-handler-script-injection/test-plans/ihsi-s1-test-plan.md"
+          },
+          "updatedAt": "2026-12-30T09:36:03.402Z",
+          "verifyStatus": "passed",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1250",
+          "gateChecks": {
+            "branch-complete": {
+              "ranAt": "2026-12-30T09:36:03.426Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "metrics": []
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

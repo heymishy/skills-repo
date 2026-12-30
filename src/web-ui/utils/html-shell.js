@@ -1047,4 +1047,10 @@ async function renderLoginPage(req) {
     '</body>\n</html>';
 }
 
-module.exports = { renderShell, renderLoginPage, escHtml, NAV_ITEMS, renderThemeToggle };
+// ihsi-s1: a value placed inside a <script> block. JSON.stringify leaves "<" as
+// it is, so a stored "</script>" would end the block and start a new one.
+function jsonForScript(value) {
+  return String(JSON.stringify(value)).replace(/</g, '\\u003c');
+}
+
+module.exports = { renderShell, renderLoginPage, escHtml, jsonForScript, NAV_ITEMS, renderThemeToggle };
