@@ -25,7 +25,7 @@ The other measured metrics are read by the trial in `artefacts/2026-12-29-review
 
 ## Stories in This Epic
 
-- [ ] Make the definition-of-ready check see open HIGH review findings (short track, build first): `artefacts/2026-12-29-review-learning-loop/stories/rll-s3.md`
+- [ ] Make the definition-of-ready check see open HIGH review findings (build first): `artefacts/2026-12-29-review-learning-loop/stories/rll-s3.md`
 - [ ] Record an outcome for every review finding: `artefacts/2026-12-29-review-learning-loop/stories/rll-s1.md`
 - [ ] Report missing outcomes and draw a blind sample of findings: `artefacts/2026-12-29-review-learning-loop/stories/rll-s2.md`
 

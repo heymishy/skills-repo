@@ -21,10 +21,10 @@ So that **I can show which findings changed something and which were set aside, 
 - ADR-011 (artefact-first): the changed skills, templates and code ship under this story, with tests written first, and merge only through a reviewed pull request.
 - Outcomes are written in the review artefact on disk, which stays the record that `/trace` reads.
 - Outcome table, under the heading "## Finding outcomes", with the columns: Finding ID, Severity, Outcome, Reason, Decided by, Date.
-- Story review findings keep the `templates/review-report.md` format and IDs (`**[1-H1]**`). Inner-loop findings are written `- **[T2-Q-1-1]** Important — description`: task number, reviewer (S spec compliance, Q code quality, F final), round, sequence.
+- Story review findings keep the `templates/review-report.md` format and IDs (`**[1-H1]**`). Inner-loop findings are written `- **[T2-Q-1-1]** Important — description`: task number (T0 for the final review and for a manual `/implementation-review`), reviewer (S spec compliance, Q code quality, F final), round, sequence.
 - Severity words: Critical equals HIGH, Important equals MEDIUM, Minor equals LOW.
 - What closes a HIGH finding: fixed, or declined as wrong by a named person with a reason and date. Check H7 applies this rule in rll-s3.
-- Touched files: `skills/review/SKILL.md`, `skills/subagent-execution/SKILL.md`, `skills/implementation-review/SKILL.md`, `templates/review-report.md`, `templates/implementation-review.md`, `scripts/lib/review-outcome.js`.
+- Touched files: `skills/review/SKILL.md`, `skills/subagent-execution/SKILL.md`, `skills/implementation-review/SKILL.md`, `templates/review-report.md`, `templates/implementation-review.md`, `scripts/lib/review-outcome.js`, `skills/test-plan/SKILL.md`, `skills/definition-of-ready/SKILL.md`.
 - `scripts/lib/review-outcome.js` keeps its current results for pass and fix-required inputs.
 
 ## Dependencies
@@ -40,13 +40,13 @@ So that **I can show which findings changed something and which were set aside, 
 
 **AC3:** Given a HIGH or Critical finding is to be declined, When the person has not given their name, Then the session asks for it, and the finding stays open until the person supplies it.
 
-**AC4:** Given every HIGH story review finding is fixed or validly declined, When `/review` updates state, Then it sets `highFindings` to 0 and `reviewStatus` to "passed", and the earlier report keeps its findings and verdict as written.
+**AC4:** Given every HIGH story review finding is fixed or validly declined and no criterion score is below 3, When the session records the last of those outcomes, with or without a new review run, Then that session sets `highFindings` to 0 and `reviewStatus` to "passed", and `/test-plan` and `/definition-of-ready` accept the report although its written verdict is FAIL.
 
 **AC5:** Given two or more LOW findings, When they are closed together, Then one row names every finding ID it covers.
 
 **AC6:** Given the spec compliance, code quality or final reviewer reports a finding, When it returns, Then the finding is in the inner-loop format with an ID and a severity.
 
-**AC7:** Given an inner-loop finding below Critical that the implementer answers with declined or deferred and a reason, When no other finding needs a fix, Then the task is accepted without a code change and the task completion report shows the finding and the reason.
+**AC7:** Given an inner-loop finding below Critical that the implementer answers with declined or deferred and a reason, When no other finding needs a fix, Then the task is accepted without a code change and the message reporting the task complete shows the finding and the reason. This applies to final-review findings too.
 
 **AC8:** Given a Critical inner-loop finding, When it is deferred, or declined without a named person, date and reason, Then the task is not accepted.
 
@@ -54,12 +54,18 @@ So that **I can show which findings changed something and which were set aside, 
 
 **AC10:** Given a story review run from the command line, When the report is written, Then it states "Review context: clean session" if the reviewer was a new agent or session given only the review skill and file paths, and "Review context: authoring session" otherwise.
 
+**AC11:** Given a finding from an earlier run is found again, When `/review` writes the new report, Then it uses the original finding ID, including for a declined or deferred finding.
+
+**AC12:** Given a deferred finding is later fixed, When the outcome is recorded, Then its existing row is updated in place.
+
+**AC13:** Given a review report or implementation review is saved, When it is written, Then it has a "**Date:**" line, and a story review report also has a "Reviewed story hash:" line holding `git hash-object` of the story file it reviewed.
+
 ## Out of Scope
 
 - Adding outcomes to reviews written before this story.
 - Changing what any reviewer looks for.
 - Requiring a clean session for story review: the trial decides that.
-- Reviews run in the web UI, including its report splitter.
+- Reviews run in the web UI, including its report splitter; the new skill instructions say they apply to command-line runs only.
 - Changing check H7: that is rll-s3.
 - Proving that the named person made the decision: the check sees only that a name is recorded.
 

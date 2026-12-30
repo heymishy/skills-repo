@@ -33,7 +33,7 @@ So that **I can read the outcome metric and grade findings without knowing where
 
 **AC2:** Given covered files where every finding has a valid outcome row, When the report runs, Then it prints 100%, with counts for HIGH, MEDIUM, LOW and HIGH plus MEDIUM together, treating Critical, Important and Minor as HIGH, MEDIUM and LOW, and counting each finding once per story and each ID named in a LOW group row.
 
-**AC3:** Given a covered finding with no row, or in a file with no outcome table, When the report runs, Then it lists the file and finding ID as missing.
+**AC3:** Given a covered finding with no row for its ID in any of that story's review files, When the report runs, Then it lists the file and finding ID as missing.
 
 **AC4:** Given a row with an outcome word other than fixed, declined or deferred, a declined or deferred row with no reason, or a declined HIGH with no name or date, When the report runs, Then it lists the row and does not count it as recorded.
 
@@ -41,7 +41,9 @@ So that **I can read the outcome metric and grade findings without knowing where
 
 **AC6:** Given the same files, sample size and seed, When the sample is drawn twice, Then the same findings are selected, drawn only from story review files in the covered set or in a file list given to the script.
 
-**AC7:** Given a drawn sample, When it is written, Then each item has a neutral number, the finding text, and the story text as it was in the git commit that added the review file; finding IDs, run number and review context are removed, severity words in the finding text are replaced with "[severity]", and the key file maps each number back.
+**AC7:** Given a drawn sample, When it is written, Then each item has a neutral number, the finding text, and the story text matching the report's "Reviewed story hash:" line, or without that line the story as committed before the review file was added; finding IDs, run number and review context are removed, severity words in the finding text are replaced with "[severity]", and the key file maps each number back.
+
+**AC8:** Given no matching story text can be found for a selected finding, When the sample is written, Then the finding is left out, listed, and replaced by the next one in the seeded order.
 
 ## Out of Scope
 

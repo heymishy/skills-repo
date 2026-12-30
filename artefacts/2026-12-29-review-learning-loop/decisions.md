@@ -71,3 +71,10 @@
 **Made by:** Hamish King — Platform Owner
 **Revisit trigger:** None.
 ---
+**2026-12-30 | SLICE | review**
+**Decision:** rll-s3 goes through /review as a normal story instead of the short track; it stays separate and is built first.
+**Alternatives considered:** Keep it short-track in its own feature.
+**Rationale:** The gate skips the review requirement only for a whole short-track feature, so a short-track story inside this standard feature would be refused.
+**Made by:** Hamish King — Platform Owner
+**Revisit trigger:** None.
+---

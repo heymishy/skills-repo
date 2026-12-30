@@ -1,7 +1,6 @@
 ## Story: Make the definition-of-ready check see open HIGH review findings
 
 **Story ID:** rll-s3
-**Track:** short
 **Epic reference:** `artefacts/2026-12-29-review-learning-loop/epics/rll-e1.md`
 **Discovery reference:** `artefacts/2026-12-29-review-learning-loop/discovery.md`
 **Benefit-metric reference:** `artefacts/2026-12-29-review-learning-loop/benefit-metric.md`
@@ -25,26 +24,31 @@ So that **no story passes definition of ready with an open HIGH finding, and a c
 
 ## Dependencies
 
-- **Upstream:** None
+- **Upstream:** None. Matching by ID across runs relies on reports keeping original IDs, which rll-s1 requires; until then a renumbered finding in a story with an outcome table needs its own row.
 - **Downstream:** rll-s1
 
 ## Acceptance Criteria
 
-**AC1:** Given the latest review run lists a finding such as `**[1-H1]**` under its HIGH findings heading and no run has an outcome table, When H7 runs, Then H7 fails and names the finding.
+A story's runs are the files `[story-slug]-review-[N].md` in the folder of the review artefact the definition-of-ready names; the latest run is the one with the highest N. A HIGH finding is "listed" when it is a bullet with a bold ID under the HIGH findings heading, or a `| HIGH` table cell outside an outcome table.
 
-**AC2:** Given an earlier run lists a HIGH finding that the latest run no longer lists, and no run has an outcome table, When H7 runs, Then that earlier finding does not fail H7.
+**AC1:** Given no run of the story has an outcome table and the latest run lists a HIGH finding, When H7 runs, Then H7 fails and names each one.
 
-**AC3:** Given any run of the story has an outcome table, When H7 runs, Then every HIGH finding listed in any run needs a row marked fixed, or declined with a name, date and reason, and H7 names each one that has none.
+**AC2:** Given no run has an outcome table and only an earlier run lists a HIGH finding, When H7 runs, Then that finding does not fail H7.
 
-**AC4:** Given a HIGH finding that is deferred, or declined without a name, date or reason, When H7 runs, Then H7 fails.
+**AC3:** Given any run of the story has an outcome table, When H7 runs, Then every HIGH finding listed in any run needs a row for its ID, in any run, marked fixed, or declined with a name, date and reason, and H7 names each one that has none.
+
+**AC4:** Given a HIGH finding whose row says deferred, or declined without a name, date or reason, When H7 runs, Then H7 fails.
 
 **AC5:** Given a `| HIGH` table cell outside an outcome table, When H7 runs, Then H7 fails as it does today.
 
-**AC6:** Given a review with no HIGH finding, or whose HIGH section says none, When H7 runs, Then H7 passes.
+**AC6:** Given no run of the story lists a HIGH finding, or each HIGH section says none, When H7 runs, Then H7 passes.
+
+**AC7:** Given the definition-of-ready names a file that does not match `[story-slug]-review-[N].md`, When H7 runs, Then it judges that file alone.
 
 ## Out of Scope
 
 - HIGH findings written in formats other than the template bullet or a table cell.
+- Declining a HIGH finding written only as a table cell: it has no ID to match, so it fails until the report is corrected.
 - Re-checking stories that have already passed definition of ready.
 - Proving that the named person made the decision.
 
