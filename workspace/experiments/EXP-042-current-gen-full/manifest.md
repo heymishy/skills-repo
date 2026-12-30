@@ -38,3 +38,4 @@ No API spend. Draws on the Claude Pro usage limit.
 - The judge is also one of the candidates.
 - Not comparable with earlier API or Copilot experiments: different route, and the skill is always the system prompt.
 - Results: `results-summary.md`. No routing change made.
+- Low review and definition-of-done scores: see `low-score-analysis.md`.
