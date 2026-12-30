@@ -23,3 +23,11 @@ Review and done verdicts came from the skills being evaluated, so they are not i
 ## Needs before a test plan
 
 Where the operator's token figures live, and acceptance criteria.
+
+## First slice (operator, 2026-12-31): token counts per story from local session logs
+
+- AC1 (Acceptance Criterion 1): a single script with no dependencies reads Claude Code session logs, including subagent logs, and writes one CSV row per feature, story, model and date.
+- AC2: a reply logged on several lines is counted once.
+- AC3: a row says how it was attributed: branch or worktree name, else the artefact last touched in the session, else none.
+- AC4: the output holds no message text, tool input or file path.
+- AC5: only sessions from the named repository folder are counted.
