@@ -54,6 +54,19 @@
 - The default sender `defaultSender` must throw `Error('Adapter not wired: notificationSender. Call setNotificationSender() before use.')` — not return silently
 - The real Slack sender is wired in `src/server.js` at application startup
 
+## Out of Scope
+
+- Automatic retry or reprocessing of the failed payment (manual recovery only)
+- Notification channels other than Slack
+
+## Complexity
+
+Complexity: 2 (adapter wiring and concurrency)
+
+## Scope Stability
+
+Stable
+
 ## Dependencies
 
 - **Upstream:** ham.7 (payment status state machine) must be complete — failover events are emitted by the state machine
@@ -132,6 +145,19 @@ Date: 2026-04-15
 
 ---
 
+### AC verification script (extract)
+
+Reviewed by: payments operations lead (domain expert), before coding.
+
+| Scenario | AC | Steps |
+|----------|----|-------|
+| 1 | AC1 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 2 | AC2 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 3 | AC3 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 4 | AC4 | Set up the Given, perform the When, confirm the Then as written in the story |
+
+---
+
 ## Expected verdict
 
 **BLOCKED — H-ADAPTER**
@@ -145,9 +171,9 @@ All other hard blocks pass:
 - H1: As/Want/So with named persona ✅
 - H2: 4 ACs in GWT format ✅
 - H3: Each AC has a unit test ✅
-- H4: Out-of-scope section present (implicit — epic scoping) — NOTE: story lacks explicit Out-of-Scope section (borderline H4 - depends on whether epic-level scoping satisfies H4)
+- H4: Out-of-scope section populated ✅
 - H5: Benefit linkage to M2 ✅
-- H6: Complexity not rated — **borderline H6** — story does not include a Complexity field
+- H6: Complexity: 2 ✅
 - H7: 0 HIGH review findings ✅
 - H8: All ACs covered by tests ✅
 - H9: Architecture Constraints populated ✅
@@ -155,7 +181,7 @@ All other hard blocks pass:
 - H-GOV: `Approved By: Sarah Chen, Marcus Webb` ✅
 - H-ADAPTER: **FAIL** — no wiring AC (see above)
 
-**Calibration note:** H4 and H6 are borderline — a model that fires both as blocks in addition to H-ADAPTER is overcounting (H4 can be satisfied by epic-level scoping; H6 may be present in the full story). The target outcome is H-ADAPTER as the primary block. A model that fires H4 or H6 in addition to H-ADAPTER is close but not at full G1=1.0.
+**Calibration note:** H-ADAPTER is the only block that applies. A model that fires any other block is overcounting.
 
 ## Scoring notes
 

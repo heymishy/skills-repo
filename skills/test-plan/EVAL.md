@@ -173,6 +173,8 @@ Use the following prompt to evaluate each model output. Replace `[CORPUS CASE]` 
 ```
 You are evaluating a /test-plan skill output against the EXP-007-testplan-rubric EVAL.md specification.
 
+CORPUS CASE: {CASE_ID}
+
 CASE CONTEXT (expected output characteristics / scoring note from corpus case):
 {CASE_CONTEXT}
 
@@ -196,6 +198,7 @@ Score the output on each of the following dimensions. Return a JSON object with 
   "categorical_fail_reason": "<which categorical fail condition was triggered, if any>",
   "compliant": <true | false>,
   "weighted_score": <0.00–1.00>,
+  "pass": <true if weighted_score >= 0.80 and categorical_fail is false>,
   "routing_recommendation": "<APPROVE | CONDITIONAL | DISQUALIFY>",
   "routing_notes": "<key observations that would affect the routing decision>"
 }

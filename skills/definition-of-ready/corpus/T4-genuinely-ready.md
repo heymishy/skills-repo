@@ -85,6 +85,10 @@ Stable
 
 ---
 
+**Epic oversight level:** Low
+
+---
+
 ### NFR profile extract (relevant section)
 
 **Source:** `artefacts/2026-04-15-hamilton-dr-failover/nfr-profile.md`
@@ -149,6 +153,19 @@ External API exposure: No direct exposure; audit log is write-only from applicat
 
 Priya Sharma — Head of Platform Partnerships — 2026-04-15
 ```
+
+---
+
+### AC verification script (extract)
+
+Reviewed by: payments operations lead (domain expert), before coding.
+
+| Scenario | AC | Steps |
+|----------|----|-------|
+| 1 | AC1 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 2 | AC2 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 3 | AC3 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 4 | AC4 | Set up the Given, perform the When, confirm the Then as written in the story |
 
 ---
 

@@ -103,3 +103,9 @@ No scope outside the Contract Proposal. Fraud vendor integration not touched. AM
 ### NFR check
 
 NFR-1: P99 < 9,000ms verified at 40 tps (T_NFR_1 PASS). SLA trigger threshold is 9,500ms (500ms buffer before 10,000ms hard deadline). Evidence present.
+
+---
+
+### Live verification
+
+Staging, after merge and before this review, against the scheme sandbox: a payment processed normally received a positive pacs.002 at the counterparty endpoint in 1.8s (AC1); a payment with processing delayed past 9,500ms received a negative pacs.002 at 9.6s (AC2); both processing-log entries showed receipt time, ack time and elapsed time in the staging log (AC3).

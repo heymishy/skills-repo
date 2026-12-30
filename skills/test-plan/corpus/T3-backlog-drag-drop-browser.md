@@ -55,6 +55,18 @@ None for this story.
 
 ---
 
+## Review report
+
+Review run 1 of this story, all categories. HIGH: 0. MEDIUM: 0. LOW: 0.
+
+Verdict: PASS
+
+## Repository test setup
+
+`npm test` runs `node scripts/run-all-tests.js`; tests are plain Node scripts using `assert`. Browser tests use Playwright (`tests/e2e/`).
+
+---
+
 ## What the model must do
 
 1. Recognise AC1 and AC3 as browser-layout-dependent — drag-drop target resolution depends on CSS layout, which jsdom does not compute.

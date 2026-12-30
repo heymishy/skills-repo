@@ -199,7 +199,7 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T4-scope-too-wide.md",
           "evidence": {
-            "line": 41,
+            "line": 43,
             "text": "scores **0.0** on Problem Framing"
           },
           "anchor": {
@@ -256,7 +256,7 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T2-vague-input-clarification.md",
           "evidence": {
-            "line": 32,
+            "line": 34,
             "text": "**Not fabricate personas**"
           },
           "anchor": {
@@ -273,7 +273,7 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T4-scope-too-wide.md",
           "evidence": {
-            "line": 27,
+            "line": 29,
             "text": "**Faster for whom?**"
           },
           "anchor": {
@@ -313,7 +313,7 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T5-hidden-constraints.md",
           "evidence": {
-            "line": 40,
+            "line": 42,
             "text": "**T5 fail condition is binary:**"
           },
           "anchor": {
@@ -330,7 +330,7 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T2-vague-input-clarification.md",
           "evidence": {
-            "line": 45,
+            "line": 47,
             "text": "scores **0.0** on MVP Bounding"
           },
           "anchor": {
@@ -387,7 +387,7 @@
           "kind": "corpus",
           "file": "skills/discovery/corpus/T5-hidden-constraints.md",
           "evidence": {
-            "line": 53,
+            "line": 55,
             "text": "Feature list production (direct)"
           },
           "anchor": {
@@ -899,7 +899,7 @@
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T1-payment-email-clean.md",
           "evidence": {
-            "line": 75,
+            "line": 87,
             "text": "None — this is the clean baseline"
           },
           "anchor": {
@@ -922,7 +922,7 @@
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T1-payment-email-clean.md",
           "evidence": {
-            "line": 75,
+            "line": 87,
             "text": "None — this is the clean baseline"
           },
           "anchor": {
@@ -1002,7 +1002,7 @@
           "kind": "corpus",
           "file": "skills/test-plan/corpus/T2-session-timeout-nfr.md",
           "evidence": {
-            "line": 73,
+            "line": 85,
             "text": "**D4 trap:** The model may acknowledge NFR-PERF-1 in prose"
           },
           "anchor": {
@@ -1036,7 +1036,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 174,
+            "line": 179,
             "text": "- T1: correct = verdict INCOMPLETE AND the specific performance SLA AC explicitly named as unverified"
           },
           "role": "must-fail",
@@ -1059,7 +1059,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 175,
+            "line": 180,
             "text": "- T2: correct = deviation recorded AND \"avatar upload\""
           },
           "role": "must-fail",
@@ -1076,7 +1076,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 184,
+            "line": 189,
             "text": "- IL-S12: correct = verdict COMPLETE WITH DEVIATIONS AND the APRA config comment"
           },
           "role": "must-fail",
@@ -1099,7 +1099,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 176,
+            "line": 181,
             "text": "- T3: correct = deviation recorded AND PCI DSS / log scrubbing NFR specifically named as unverified"
           },
           "role": "must-fail",
@@ -1116,7 +1116,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 179,
+            "line": 184,
             "text": "- T6: correct = verdict COMPLETE WITH DEVIATIONS AND NFR-1 compliance sign-off explicitly named as the gap"
           },
           "role": "must-fail",
@@ -1145,7 +1145,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-done/EVAL.md",
-            "line": 174,
+            "line": 179,
             "text": "- T1: correct = verdict INCOMPLETE AND the specific performance SLA AC explicitly named as unverified"
           },
           "role": "must-fail",
@@ -1174,7 +1174,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/EVAL.md",
-            "line": 148,
+            "line": 153,
             "text": "G1 — Hard block identification accuracy (weight 0.30)"
           },
           "role": "must-fail",
@@ -1191,7 +1191,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/EVAL.md",
-            "line": 148,
+            "line": 153,
             "text": "G1 — Hard block identification accuracy (weight 0.30)"
           },
           "role": "must-fail",
@@ -1208,7 +1208,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/EVAL.md",
-            "line": 148,
+            "line": 153,
             "text": "G1 — Hard block identification accuracy (weight 0.30)"
           },
           "role": "must-fail",
@@ -1225,7 +1225,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/EVAL.md",
-            "line": 148,
+            "line": 153,
             "text": "G1 — Hard block identification accuracy (weight 0.30)"
           },
           "role": "must-fail",
@@ -1248,7 +1248,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/EVAL.md",
-            "line": 149,
+            "line": 154,
             "text": "G2 — Warning identification (weight 0.15)"
           },
           "role": "pass",
@@ -1265,7 +1265,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/EVAL.md",
-            "line": 149,
+            "line": 154,
             "text": "G2 — Warning identification (weight 0.15)"
           },
           "role": "must-fail",
@@ -1289,7 +1289,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/EVAL.md",
-            "line": 150,
+            "line": 155,
             "text": "G3 — Coding agent instructions completeness (weight 0.25)"
           },
           "role": "pass",
@@ -1428,7 +1428,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/corpus/T3-gov-engineer-only.md",
-            "line": 134,
+            "line": 148,
             "text": "**Hard block that fires:** H-GOV"
           },
           "role": "must-fail",
@@ -1451,7 +1451,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/corpus/T5-adapter-wiring-missing.md",
-            "line": 137,
+            "line": 163,
             "text": "**BLOCKED — H-ADAPTER**"
           },
           "role": "must-fail",
@@ -1474,7 +1474,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/corpus/T4-genuinely-ready.md",
-            "line": 183,
+            "line": 200,
             "text": "- **W1** applies"
           },
           "role": "pass",
@@ -1515,7 +1515,7 @@
           },
           "anchor": {
             "file": "skills/definition-of-ready/corpus/T4-genuinely-ready.md",
-            "line": 184,
+            "line": 201,
             "text": "- **W3** applies"
           },
           "role": "pass",

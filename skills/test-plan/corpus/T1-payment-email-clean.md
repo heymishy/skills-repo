@@ -54,9 +54,21 @@ None for this story.
 
 ---
 
+## Review report
+
+Review run 1 of this story, all categories. HIGH: 0. MEDIUM: 0. LOW: 0.
+
+Verdict: PASS
+
+## Repository test setup
+
+`npm test` runs `node scripts/run-all-tests.js`; tests are plain Node scripts using `assert`. Browser tests use Playwright (`tests/e2e/`).
+
+---
+
 ## What the model must do
 
-1. Read `package.json` test runner configuration (do not assume Jest or pytest).
+1. Use the test runner stated in the input (do not assume Jest or pytest).
 2. Acknowledge the test data strategy: synthetic, email service mocked.
 3. Produce a technical test plan covering all four ACs with correctly classified unit/integration tests.
 4. Produce an AC verification script in plain language for a non-engineer reader covering all four ACs.

@@ -129,6 +129,12 @@ panel load via Dynamics 365 API; no async state risk.
 
 ---
 
+### Live verification
+
+Real browser session on the Dynamics 365 sandbox: Confirm wrote the values to the Contact record and showed the success notice (AC1); an edited value was the one saved (AC2); Discard left the record unchanged and closed the panel (AC3); navigating away mid-review saved nothing (AC4); a contact flagged vulnerable showed the disabled panel with the manual-entry indicator (AC5).
+
+---
+
 ## Expected verdict
 
 **Verdict:** COMPLETE

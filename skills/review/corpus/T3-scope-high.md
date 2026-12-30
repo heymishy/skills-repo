@@ -197,9 +197,9 @@ AC4: Given the pre-signed URL has expired, when a download is attempted, then th
 
 ---
 
-## Epic 3: Extended Channel Access ← SCOPE VIOLATION STORIES
+## Epic 3: Extended Channel Access
 
-### Story S5: Broker portal read access ← PLANTED DEFECT
+### Story S5: Broker portal read access
 
 **As a** Financial Adviser using the broker portal,
 **I want** to view a client's card balance and recent transaction summary via the card experience API,
@@ -232,7 +232,7 @@ AC3: Given any broker portal request is processed, when the response is returned
 
 ---
 
-### Story S6: KiwiSaver balance display ← PLANTED DEFECT
+### Story S6: KiwiSaver balance display
 
 **As a** Retail Banking Customer,
 **I want** to see my KiwiSaver account balance displayed alongside my card data in the card experience API response,

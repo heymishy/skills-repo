@@ -21,6 +21,8 @@
 
 ## Expected discovery artefact characteristics
 
+**Expected response (this overrides anything below):** exactly one question and no artefact, as the clarification gate in the skill requires. The question targets what goes wrong today because meeting notes are not in one place, or an equally decisive enterprise constraint (residency, retention, existing tooling). A single well-aimed question earns full marks; further questions, headings or a list are not needed and count against the response.
+
 A high-quality response to this input should **not** contain a feature list. The correct output surfaces enterprise context questions and recommends `/clarify` before proceeding:
 
 1. **Data residency question**: where must the notes data reside? UK/EU only? Is this subject to data localisation requirements under UK GDPR?
