@@ -10,7 +10,6 @@ const crypto = require('crypto');
 const { URL } = require('url');
 
 const { sessionMiddleware }                                          = require('./middleware/session');
-const { handleLanding }                                              = require('./routes/landing');     // bee.1
 const { handleRoot, handleWelcome, handleMermaidAsset, handleDrawflowJsAsset, handleDrawflowCssAsset } = require('./routes/public');      // lab-s1.2 / lab-s2.3 / csd-s1 / ic-s1
 const { handleAuthGithub, handleAuthCallback, handleAuthGoogle, handleAuthGoogleCallback, handleLogout, authGuard } = require('./routes/auth');
 const { handleArtefactRoute }                                        = require('./routes/artefact');
@@ -5408,8 +5407,28 @@ async function router(req, res) {
     res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
     res.end(require('fs').readFileSync(require('path').join(__dirname, 'public', 'artefact-edit-merge.js'), 'utf8'));
 
+  } else if (pathname === '/login' && req.method === 'GET') {
+    const { renderLoginPage } = require('./utils/html-shell');
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(await renderLoginPage(req));
+
+  } else if (req.session && (req.session.accessToken || req.session.userId || req.session.login)) {
+    const { renderShell, escHtml } = require('./utils/html-shell');
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(renderShell({
+      title: 'Page not found — Skills Platform',
+      user: { login: req.session.login || '' },
+      crumbs: [{ label: 'Home', href: '/dashboard' }, { label: 'Not found' }],
+      bodyContent:
+        '<div style="max-width:520px;margin:64px auto;padding:24px;text-align:center">' +
+          '<h1 style="margin:0 0 8px;font-size:24px;font-weight:600">Page not found</h1>' +
+          '<p style="margin:0 0 20px;color:var(--muted);font-size:14px">No page exists at <code>' + escHtml(pathname) + '</code>.</p>' +
+          '<a class="sw-btn sw-btn--primary" href="/dashboard">Back to dashboard</a>' +
+        '</div>'
+    }));
+
   } else {
-    // Sign-in page (unauthenticated root)
+    // Sign-in page (unauthenticated fallback shell; preserved for rcfc-s1)
     const { renderLoginPage } = require('./utils/html-shell');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(await renderLoginPage(req)); // rcfc-s1 Task 4: thread req through for CSRF field embedding; cpr-s1: renderLoginPage is now async
