@@ -55911,7 +55911,7 @@
           "stage": "definition-of-ready",
           "health": "green",
           "acTotal": 8,
-          "updatedAt": "2026-12-30T18:51:45.194Z",
+          "updatedAt": "2026-12-30T18:51:55.136Z",
           "hasLayoutDependentGaps": false,
           "e2eToolingRequired": false,
           "hasDesignSystemTrack": false,
@@ -55995,7 +55995,9 @@
               ]
             }
           },
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1251"
         }
       ]
     }
