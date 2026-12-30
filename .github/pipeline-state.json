@@ -55851,7 +55851,7 @@
       "slug": "2026-12-30-assurance-gate-claimed-controls",
       "name": "Assurance gate enforces the controls the platform says it does",
       "track": "standard",
-      "stage": "benefit-metric",
+      "stage": "definition",
       "health": "green",
       "discoveryStatus": "approved",
       "regulated": false,
@@ -55868,7 +55868,13 @@
           "signal": "not-yet-measured",
           "lastMeasured": null,
           "evidence": null,
-          "contributingStories": []
+          "contributingStories": [
+            "acg-s2",
+            "acg-s3",
+            "acg-s4",
+            "acg-s5",
+            "acg-s6"
+          ]
         },
         {
           "id": "m2",
@@ -55878,7 +55884,10 @@
           "signal": "not-yet-measured",
           "lastMeasured": null,
           "evidence": null,
-          "contributingStories": []
+          "contributingStories": [
+            "acg-s1",
+            "acg-s6"
+          ]
         },
         {
           "id": "m3",
@@ -55888,7 +55897,58 @@
           "signal": "not-yet-measured",
           "lastMeasured": null,
           "evidence": null,
-          "contributingStories": []
+          "contributingStories": [
+            "acg-s3",
+            "acg-s4",
+            "acg-s6"
+          ]
+        }
+      ],
+      "slicingStrategy": "walking-skeleton",
+      "guardrails": [],
+      "epics": [
+        {
+          "slug": "acg-e1",
+          "name": "A merge is checked against what the platform says it checks",
+          "status": "not-started",
+          "stories": [
+            {
+              "slug": "acg-s1",
+              "name": "The README describes what the assurance gate does today",
+              "stage": "definition",
+              "health": "green"
+            },
+            {
+              "slug": "acg-s2",
+              "name": "CI identifies the story a pull request delivers, without guessing",
+              "stage": "definition",
+              "health": "green"
+            },
+            {
+              "slug": "acg-s3",
+              "name": "The gate reports files changed outside the signed-off list",
+              "stage": "definition",
+              "health": "green"
+            },
+            {
+              "slug": "acg-s4",
+              "name": "The gate reports policy floors a pull request does not meet",
+              "stage": "definition",
+              "health": "green"
+            },
+            {
+              "slug": "acg-s5",
+              "name": "The trace records instruction hashes and reports changes since sign-off",
+              "stage": "definition",
+              "health": "green"
+            },
+            {
+              "slug": "acg-s6",
+              "name": "The operator switches the scope and floor checks to blocking",
+              "stage": "definition",
+              "health": "green"
+            }
+          ]
         }
       ]
     }

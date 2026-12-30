@@ -55,9 +55,9 @@
 
 | Metric | Stories that move it | Coverage status |
 |--------|---------------------|-----------------|
-| M1 | Set at /definition | Gap |
-| M2 | Set at /definition | Gap |
-| M3 | Set at /definition | Gap |
+| M1 | acg-s2, acg-s3, acg-s4, acg-s5, acg-s6 | Covered |
+| M2 | acg-s1, acg-s6 | Covered |
+| M3 | acg-s3, acg-s4, acg-s6 | Covered |
 
 ---
 
