@@ -19,3 +19,9 @@
 **Context:** there are 16 floor files, and sign-offs rarely name which apply.
 **Decision:** the first version checks the nine floors in `standards/software-engineering/POLICY.md`, `standards/security-engineering/POLICY.md` and `standards/quality-assurance/POLICY.md`, on every pull request that changes code or governed files. A floor a machine cannot decide is listed as "not machine-checked".
 **Rationale:** the operator confirmed the recommendation. Declaring disciplines per story needs a new sign-off field and much more checking logic.
+
+**2026-12-30 | ARCH | A file list that proves wrong is amended on master first**
+**Context:** a build often needs a file that was not listed at sign-off.
+**Decision:** the list allows folder patterns. Going outside it needs a change to the contract merged to master, then the check re-run. The pull request cannot widen its own list.
+**Rationale:** the operator confirmed the recommendation. An in-pull-request amendment would be written by the agent under the operator's identity.
+**Known limit:** master requires a pull request but no approving review, so an agent able to merge could amend the list in a separate pull request. The control makes widening visible; it does not prevent it without a second identity (`gic-s1`).

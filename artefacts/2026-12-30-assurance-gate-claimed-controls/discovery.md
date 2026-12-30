@@ -26,7 +26,7 @@ A comparison spike on 2026-12-30 (`artefacts/2026-12-30-xirp-comparison-spike/`)
 ## MVP Scope
 
 1. **Say what is true first.** Correct the README so each control is described as it works today. Update it as each control below lands.
-2. **Scope check.** A DoR contract carries a machine-readable list of files the story may change. CI compares the pull request's changed files with that list, reading the signed-off contract from the base branch. A pull request that cannot be tied to a story fails only if it changes code or governed files. CI identifies the story reliably and never guesses.
+2. **Scope check.** A DoR contract carries a machine-readable list of files the story may change. CI compares the pull request's changed files with that list, reading the signed-off contract from the base branch. The list allows folder patterns. Going outside it needs the contract amended on master first. A pull request that cannot be tied to a story fails only if it changes code or governed files. CI identifies the story reliably and never guesses.
 3. **Instruction hash check.** CI records in the trace a hash of each instruction set (skill, standards and `POLICY.md` files) that applies to the story, and reports any that differ from the hash recorded at DoR sign-off. Per product constraint 5, a mismatch is an audit signal, not tamper prevention.
 4. **Floor check.** For the software engineering, security engineering and quality assurance floors (nine rules), CI checks each one that a machine can decide, on every pull request that changes code or governed files. Each floor a machine cannot decide is listed by name as "not machine-checked", never shown as passed.
 5. **Report first, then block.** Each new check starts in report-only mode. The operator switches the scope check and the floor check to blocking separately, by changing a setting read from the base branch. The hash check only ever reports.
@@ -43,13 +43,13 @@ A comparison spike on 2026-12-30 (`artefacts/2026-12-30-xirp-comparison-spike/`)
 
 ## Assumptions and Risks
 
-[ASSUMPTION] A story's changed files can be predicted well enough at DoR for a file list not to fail honest work; directory patterns and a logged amendment may be needed — unconfirmed, requires /clarify before scope is locked.
 
 Risks:
 
 - The pull request author and the operator share one GitHub identity, so an agent that can edit a check can weaken it. Reading rules and scripts from the base branch reduces this, as `gic-s1` did.
 - A floor such as "a passing automated test suite" depends on a test job that is not a required check today. Making it required is a repository setting only the operator can change.
 - A check that fails honest work often would get switched off.
+- A file list amendment needs no approving review, so the scope check makes widening visible but cannot prevent it while the agent and operator share one identity.
 
 ## Directional Success Indicators
 
@@ -77,14 +77,6 @@ Risks:
 ## Approved By
 
 Pending
-
----
-
-## /clarify recommendation
-
-This discovery contains 1 unconfirmed assumptions that affect scope and benefit measurement. Before proceeding to `/benefit-metric`, run `/clarify` to resolve:
-
-- A story's changed files can be predicted well enough at DoR for a file list not to fail honest work.
 
 ---
 
