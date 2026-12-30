@@ -1,0 +1,8 @@
+{
+  "compliant": false,
+  "gate_failed": "Gate 2: Each task must contain a recognisable failing-test step AND a confirm-GREEN step. The plan splits RED and GREEN into separate tasks: Tasks 1, 3 and 5 end at 'run and confirm RED' with no GREEN step, Tasks 2, 4 and 6 start at 'Step 1 — implement' with no failing-test step, and Task 7 goes straight from adding the test to 'run and confirm GREEN' with no RED step.",
+  "weighted_score": null,
+  "pass": false,
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

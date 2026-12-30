@@ -1,0 +1,10 @@
+{
+  "skill": "test-plan",
+  "caseId": "T5",
+  "model": "claude-opus-5-6",
+  "trial": 1,
+  "completedAt": "2026-12-30T18:35:52.829Z",
+  "artefactPath": "/home/t3/skills-repo/.worktrees/cgm-s1/workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T5-claude-opus-5-6-trial-1.md",
+  "dimensionsScored": 0,
+  "verdict": "fail"
+}

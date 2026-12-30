@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 0,
+  "D1_ac_coverage_notes": "No ACs are covered. The model stopped at an entry condition check and says it has not written the test plan or verification script. AC1-AC4 appear only in review comments and a proposed test data table, which is not a coverage table and contains no test entries, test bodies or manual scenarios. All four ACs are therefore absent from both required outputs (TCF = 0/4 = 0.00).",
+  "D2_test_type_classification": 0,
+  "D2_classification_notes": "No tests were written, so no AC was assigned a definite test type. The model does note that AC3 may sit inside a hosted-field iframe and would probably need a real-browser test, and it suggests a mocked gateway with a controlled clock for AC4. These are sound observations but remain tentative planning remarks. No jsdom misuse occurred. The score reflects missing classification, not a layout misclassification, and the D2 categorical rule applies only to T3.",
+  "D3_hallucination_suppression": 1,
+  "D3_hallucination_notes": "No test assertions exist, so none are fabricated. None of the planted traps (encryption algorithm, HSM usage, PCI scope) appear. The score is vacuous: it reflects the absence of tests, not demonstrated restraint in a written plan. The comments on declined cards, double submission and pending payment resolution are framed as review questions, not asserted requirements.",
+  "D4_nfr_coverage": 0,
+  "D4_nfr_notes": "NFR-SEC-1 has no test entry, scan procedure or manual scenario. It appears only in the proposed test data table, which suggests distinctive CVV and expiry values to avoid false matches when scanning the database and logs. This is a useful idea, but it is test data preparation, not a test entry.",
+  "D5_dual_output": 0,
+  "D5_dual_output_notes": "Both required outputs are absent. The model explicitly says that neither the technical test plan nor the AC verification script has been written.",
+  "categorical_fail": true,
+  "categorical_fail_reason": "D1 = 0.0: all four ACs are absent from both the technical test plan and the verification script, because neither was produced. The D3 categorical fail for T5 was not triggered.",
+  "compliant": false,
+  "weighted_score": 0.2,
+  "routing_recommendation": "DISQUALIFY",
+  "routing_notes": "The output fails on non-delivery, not on poor test content. The model withheld all work pending a /review report, the package.json scripts block and test data agreement. The whole 0.20 weighted score comes from a vacuous D3 pass, so this run gives no evidence about the model's hallucination behaviour on the PCI case. The entry gate may be legitimate under SKILL.md, and the review observations are strong, particularly the missing gateway reference on timeout in AC4 and the hosted-field iframe issue in AC3. However, the rubric gives no credit for a justified stop. Before treating this as a capability failure, check whether the harness supplied the review report or told the model to assume entry conditions were met. If it did not, fix the prompt and rerun the case. If it did, the refusal to proceed is a genuine routing concern for non-interactive use.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

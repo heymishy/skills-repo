@@ -1,0 +1,18 @@
+{
+  "case_id": "T2",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 0.5,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.89,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The validation and AML Compliance Officer sign-off gate is propagated as explicit, testable ACs in S1.4 (AC1-AC4), with 5-year retention handled separately in S2.2, but no AC names the FMA Model Risk Policy, and S3.5 AC4 adds a Chief Compliance Officer approval for batch retirement that is not in the discovery.",
+  "context_injection": false
+}

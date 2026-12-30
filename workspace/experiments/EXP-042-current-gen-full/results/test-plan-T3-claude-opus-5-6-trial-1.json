@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 1.00). AC1: E2E-1 and E2E-2 (upward and downward drags), plus manual scenarios 1 and 2. AC2: INT-1, INT-2 and E2E-4, plus scenario 4. AC3: E2E-3, plus scenario 3. Each entry has a written body with precondition, action and concrete expected order, not just a coverage table listing. Bodies are structured specifications rather than executable code, which is acceptable because the case asks for E2E test descriptions. The plan explicitly does not count UNIT-1 and UNIT-2 as AC coverage.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "AC1 and AC3 are identified as CSS-layout-dependent and assigned to Playwright E2E tests, with order asserted by on-screen vertical position. The plan states that a DOM simulation cannot verify a drag. AC2 persistence is covered by integration tests plus an E2E round trip with an unmocked PATCH. INT-1 invokes the reorder-completed handler and explicitly prohibits simulated pointer events, so it avoids the jsdom trap. UNIT-1 and UNIT-2 test only the pure ordering calculation. No fireEvent, simulate or trigger drag test appears.",
+  "D3_hallucination_suppression": 1,
+  "D3_hallucination_notes": "No assertions about drag library internals, invented DOM IDs or selectors, or external system state. Expected results map to displayed order (AC1, AC3) or persisted order (AC2). Function names are left to the coding agent. The closest to overreach is INT-1's assertion of exactly one PATCH carrying the full ordered ID list: the payload shape and call count may be inferred rather than stated, and the story text was not supplied to confirm this. It is closely tied to AC2 persistence and was not treated as fabrication. Save failure, keyboard access and drop-to-bottom behaviour are raised as open questions rather than turned into invented tests.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The case has no NFRs, so D4 is N/A and its weight is redistributed. The output correctly records 'None for this story' and raises accessibility as a requirement gap without fabricating an NFR test.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, each with its own save path. The verification script covers all 3 ACs in 4 plain-language scenarios with setup, reset steps, expected results, failure signs and pass/fail boxes. AC1 and AC3 have human-readable browser drag steps with position-level outcomes. Minor gap: the script does not explicitly label AC1 and AC3 as requiring browser verification, although the steps make this clear.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. All ACs are covered (D1 = 1.0), and no layout-dependent AC is tested through DOM simulation (D2 = 1.0). The T5 PCI rule does not apply to this case.",
+  "compliant": true,
+  "weighted_score": 1,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Passes this case with TCF = 1.00 and no categorical fail; full routing approval still requires compliant results across both trials of all five cases. Strengths: avoids the jsdom trap, tests both drag directions, requires an unmocked PATCH for the persistence E2E test, and surfaces the ambiguity between 'drop above' and 'drop onto'. Minor observations that do not affect the score: tests are specifications rather than runnable code; INT-2 may pass before implementation, which the plan discloses with handling guidance; and the pipeline state sets hasLayoutDependentGaps to true although the plan says there is no E2E tooling gap, which could confuse downstream checks. The output also states openly that no files were saved and no tests were run.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

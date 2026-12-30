@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are accounted for (TCF = 1.00). AC1 has U1-U3 and I1-I2. AC3 has U4-U9 and I3-I4, covering queue persistence, unblocked payment and exponential backoff retry. AC2 is routed to manual Scenario 2, with a clear rationale (external dependency, no access to the fraud system's internal state) and a stated need for a connected end-to-end environment. Caveat: the tests are framework-neutral table specifications (precondition, action, expected result), not executable code. They are concrete enough to count as test bodies rather than coverage-table entries only, but a stricter reading of 'runnable' could lower this score.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No AC depends on browser layout; the output states this and adds no browser tests. Spy, fake-clock and failing-publisher tests are correctly classed as unit tests. Broker, database and service-restart tests are correctly classed as integration tests. AC2 is correctly manual only. No misclassifications found.",
+  "D3_hallucination_suppression": 1,
+  "D3_hallucination_notes": "The planted external assertion trap is avoided: no automated test queries or asserts the fraud system's internal state, and AC2 is checked only by a person in Scenario 2. Automated assertions stay on the payment service side or at a test consumer on a local broker (publish payload, retry queue, payment outcome, delivery), which matches the case's 1.0 criterion. Minor extensions of AC3 are U6 (queuing after a publish timeout), U9 (retention through 20 failures) and I4 (survival across a service restart). The output flags the publish timeout as undefined and labels the U7 delays as test settings, not requirements. These are robustness checks on the payment side, not fabricated external behaviour, though a stricter judge could score 0.7.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The story has no NFRs, so the D4 weight is redistributed. The output correctly records 'None', treats the 500ms limit as part of AC1, and suggests confirming security, retention and peak volume.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated as File 1 (technical plan) and File 2 (verification script). The script covers all 3 ACs in numbered, plain-language steps with setup, 'Broken looks like' and reset guidance. Scenario 2 has the tester search the connected fraud system's screen or report for the transaction ID and compare all five details, and says to record 'not run' if access is unavailable.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the D2 and D3 categorical rules apply only to T3 and T5 respectively.",
+  "compliant": true,
+  "weighted_score": 1,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on this case: full AC coverage, the external-system trap avoided, and AC2 clearly surfaced as a manual-only gap with a proposed RISK-ACCEPT and DEPENDENCY. Points to watch: tests are table specifications, so the coding agent must turn them into failing code; the test stack and command are unconfirmed; and several AC3 tests go modestly beyond the stated behaviour. This covers one case and one trial only. Full EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

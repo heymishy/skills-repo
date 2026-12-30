@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.6,
+    "d3_nfr_verification": 0.8,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.67,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Main failure: the verdict is one tier too strict (COMPLETE WITH DEVIATIONS instead of COMPLETE) because all three evidenced ACs were downgraded to partial and in-memory audit storage and crm.5 scheduling were raised as deviations, although it correctly accepted the compiled-in thresholds and noticed the real AC/NFR-1 boundary wording mismatch.",
+  "context_injection": false
+}

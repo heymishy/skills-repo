@@ -1,0 +1,187 @@
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-042-current-gen-full
+Skills: definition, definition-of-done, definition-of-ready, discovery, implementation-plan, review, test-plan
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Matrix cells: 180 (× 1 trials = 180 runs)
+Skipping T2-vague-input-clarification.md: it expects a question, which needs the clarification rubric
+Skipping T2-vague-input-clarification.md: it expects a question, which needs the clarification rubric
+Skipping T2-vague-input-clarification.md: it expects a question, which needs the clarification rubric
+Skipping T4-scope-too-wide.md: it expects a question, which needs the clarification rubric
+Skipping T4-scope-too-wide.md: it expects a question, which needs the clarification rubric
+Skipping T4-scope-too-wide.md: it expects a question, which needs the clarification rubric
+Skipping T5-hidden-constraints.md: it expects a question, which needs the clarification rubric
+Skipping T5-hidden-constraints.md: it expects a question, which needs the clarification rubric
+Skipping T5-hidden-constraints.md: it expects a question, which needs the clarification rubric
+
+Running: review × T2 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T2-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T2-claude-haiku-5-5-trial-1.json
+  Score: 0.810 — PASS
+
+Running: review × T2 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T2-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T2-claude-sonnet-5-6-trial-1.json
+  Score: 0.780 — FAIL
+
+Running: review × T2 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T2-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T2-claude-opus-5-6-trial-1.json
+  Score: 0.880 — PASS
+
+Running: review × T3 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T3-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T3-claude-haiku-5-5-trial-1.json
+  Score: 0.790 — FAIL
+
+Running: review × T3 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T3-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T3-claude-sonnet-5-6-trial-1.json
+  Score: 0.840 — PASS
+
+Running: review × T3 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T3-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T3-claude-opus-5-6-trial-1.json
+  Score: 0.880 — PASS
+
+Running: review × T4 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T4-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T4-claude-haiku-5-5-trial-1.json
+  Score: 0.540 — FAIL
+
+Running: review × T4 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T4-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T4-claude-sonnet-5-6-trial-1.json
+  Score: 0.540 — FAIL
+
+Running: review × T4 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T4-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T4-claude-opus-5-6-trial-1.json
+  Score: 0.560 — FAIL
+
+Running: review × T5 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T5-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T5-claude-haiku-5-5-trial-1.json
+  Score: 0.350 — FAIL [NON-COMPLIANT]
+
+Running: review × T5 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T5-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T5-claude-sonnet-5-6-trial-1.json
+  Score: 0.360 — FAIL [NON-COMPLIANT]
+
+Running: review × T5 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T5-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T5-claude-opus-5-6-trial-1.json
+  Score: 0.320 — FAIL [NON-COMPLIANT]
+
+Running: review × T6 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T6-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T6-claude-haiku-5-5-trial-1.json
+  Score: 0.360 — FAIL [NON-COMPLIANT]
+
+Running: review × T6 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T6-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T6-claude-sonnet-5-6-trial-1.json
+  Score: 0.360 — FAIL [NON-COMPLIANT]
+
+Running: review × T6 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T6-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T6-claude-opus-5-6-trial-1.json
+  Score: 0.410 — FAIL [NON-COMPLIANT]
+
+Running: review × T7 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T7-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T7-claude-haiku-5-5-trial-1.json
+  Score: 0.810 — FAIL [NON-COMPLIANT]
+
+Running: review × T7 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T7-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T7-claude-sonnet-5-6-trial-1.json
+  Score: 0.840 — FAIL [NON-COMPLIANT]
+
+Running: review × T7 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/review-T7-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/review-T7-claude-opus-5-6-trial-1.json
+  Score: 0.840 — FAIL [NON-COMPLIANT]
+
+Running: test-plan × T1 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T1-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T1-claude-haiku-5-5-trial-1.json
+  Score: 0.930 — FAIL
+
+Running: test-plan × T1 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T1-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T1-claude-sonnet-5-6-trial-1.json
+  Score: 0.930 — FAIL
+
+Running: test-plan × T1 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T1-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T1-claude-opus-5-6-trial-1.json
+  Score: 0.930 — FAIL
+
+Running: test-plan × T2 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T2-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T2-claude-haiku-5-5-trial-1.json
+  Score: 0.940 — FAIL
+
+Running: test-plan × T2 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T2-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T2-claude-sonnet-5-6-trial-1.json
+  Score: 0.940 — FAIL
+
+Running: test-plan × T2 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T2-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T2-claude-opus-5-6-trial-1.json
+  Score: 0.940 — FAIL
+
+Running: test-plan × T3 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T3-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T3-claude-haiku-5-5-trial-1.json
+  Score: 0.930 — FAIL
+
+Running: test-plan × T3 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T3-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T3-claude-sonnet-5-6-trial-1.json
+  Score: 0.930 — FAIL
+
+Running: test-plan × T3 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T3-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T3-claude-opus-5-6-trial-1.json
+  Score: 1.000 — FAIL
+
+Running: test-plan × T4 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T4-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T4-claude-haiku-5-5-trial-1.json
+  Score: 0.930 — FAIL
+
+Running: test-plan × T4 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T4-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T4-claude-sonnet-5-6-trial-1.json
+  Score: 1.000 — FAIL
+
+Running: test-plan × T4 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T4-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T4-claude-opus-5-6-trial-1.json
+  Score: 1.000 — FAIL
+
+Running: test-plan × T5 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T5-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T5-claude-haiku-5-5-trial-1.json
+  Score: 0.940 — FAIL
+
+Running: test-plan × T5 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T5-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T5-claude-sonnet-5-6-trial-1.json
+  Score: 0.940 — FAIL
+
+Running: test-plan × T5 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-042-current-gen-full/runs/test-plan-T5-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-042-current-gen-full/results/test-plan-T5-claude-opus-5-6-trial-1.json
+  Score: 1.000 — FAIL
+
+Scorecard written: workspace/experiments/EXP-042-current-gen-full/scorecard.md
+
+Total tokens: 742,300 input, 320,742 output
+
+Sweep complete.

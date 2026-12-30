@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S13",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.8,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 0.9,
+    "d4_metric_signal": 0.9,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.785,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Main failure: the verdict is one tier off (COMPLETE WITH DEVIATIONS instead of COMPLETE) because AC3 was downgraded over a mocked logger despite direct T4/T5 evidence, although the response correctly spotted the untested AUSTRAC-block audit path and raised compliance sign-off only as a conditional query, not a fabricated gate.",
+  "context_injection": false
+}

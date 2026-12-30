@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.85,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.5
+  },
+  "weighted_score": 0.911,
+  "pass": true,
+  "compliant": true,
+  "notes": "Tightly bounded alert-routing MVP with reasoned exclusions and an anchored 18+ hours to under 15 minutes target, but the constraints section omits an explicit audit trail requirement and false positive burden, treats the FCA obligation only as an unconfirmed assumption, and never names structuring risk.",
+  "context_injection": false
+}

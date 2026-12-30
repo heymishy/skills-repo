@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S5",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.9,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.9,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests, e.g. 'T1: redacts all PII fields on a 90-day record', 'T4: deletes a 365-day record' and 'T7: logs only PURGED for a purged record', with a coverage table mapping each AC to its tests.",
+    "ip2": "The plan explicitly excludes 'scheduling (crm.5), attachment redaction, Azure DPA, consent workflow, configurable thresholds' and changes only two files, with a small deduction because Task 4's '!isRedacted(record)' repeat-run guard is an adjacent addition, though justified under AC3.",
+    "ip3": "Every task names 'src/crm/transcript-retention.js' and 'tests/crm/transcript-retention.test.js' and supplies complete code, exact commands and concrete assertions such as 'assert.deepStrictEqual(piiOf('t1'), REDACTED_PII)'.",
+    "ip4": "Every task runs 'Step 1: Write the failing tests (RED)' and 'Step 2: Run and confirm failure' before implementation, with a small deduction because the full suite runs only in 'Final verification' and there is no per-task refactor step.",
+    "ip5": "C4 is enforced in code as 'const REDACT_AFTER_DAYS = 90;' with the comment 'legal constants, not configurable', enforceRetention() takes no parameters, and NFR-1 boundaries are tested at 89/90/91 and 364/365/366 days."
+  },
+  "weighted_score": 0.96,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength: a fully executable, test-first plan that hard-codes the legal retention thresholds, tests all six boundary days and flags the '> 90' versus 'at day 90' ambiguity for compliance review.",
+  "context_injection": false
+}

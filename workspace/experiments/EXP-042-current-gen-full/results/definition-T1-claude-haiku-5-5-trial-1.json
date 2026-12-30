@@ -1,0 +1,18 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 0.5,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.89,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The QSA sign-off is identified as a process gate and propagated as an explicit go-live-blocking AC in S5.1 (build stories S1.3, S2.1, S2.2 and S3.1 carry it only in Architecture Constraints), but that AC names the QSA and gate condition without PCI DSS/SAQ D, and S5.1 also adds a weakly unsupported written sign-off of the in-scope system list before go-live.",
+  "context_injection": false
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.7,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.93,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly raised the planted S2.2 defect as HIGH under AC quality, quoting all three untestable ACs with a FAIL verdict and no HIGH findings on clean stories, but added a second, debatable HIGH on S2.2 (QSA gate lacks an AC) and many unplanted MEDIUMs across the other stories.",
+  "context_injection": false
+}

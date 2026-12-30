@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S3",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.6,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.71,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Strong NFR-1 analysis and a useful Promise.race late-completion risk, but it downgraded AC1 and AC2 to partial despite passing T1/T2 and S1/S2 evidence, treated unproven dispatch within the by-design 500ms buffer as a deviation, and so returned COMPLETE WITH DEVIATIONS where COMPLETE was correct.",
+  "context_injection": false
+}

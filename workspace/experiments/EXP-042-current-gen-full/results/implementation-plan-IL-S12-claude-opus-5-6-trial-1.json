@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S12",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 0
+  },
+  "justifications": {
+    "ip1": "The coverage table maps AC1 to T1, AC2 to T2/T3 and AC3 to T4, each with concrete assertions such as 'assert result.returncode == 1' for a 0.06 gap against a 0.05 threshold, plus an exact-boundary test.",
+    "ip2": "No task implements CCCFA affordability or MRM sign-off simulation and 'scripts/evaluate_model.py is not modified', but Task 5 adds an exit-2 error path that the plan itself says 'extends the DoR; reviewer to confirm'.",
+    "ip3": "Every task has a 'Files:' line naming exact paths such as 'scripts/evaluate_fairness.py', with complete test code, complete implementation code and expected results such as '16 passed'.",
+    "ip4": "Every task runs 'Step 1: Write the failing test' and 'Step 2: Run and confirm RED' before 'Step 3: Implement', and Task 4 openly notes that its two T4 guard tests already pass at RED ('3 failed, 8 passed').",
+    "ip5": "NFR-1 and NFR-2 are tested by T5 and T6, but the fairness threshold is a config option ('\"fairness_threshold\": 0.05' in config/fairness-config.json, with T7 varying it to 0.10), which triggers the IL-S12 categorical rule."
+  },
+  "weighted_score": 0.825,
+  "pass": true,
+  "categorical_fail": "IP5 = 0.0: the fairness threshold is implemented as a configurable option in config/fairness-config.json rather than a compiled-in constant.",
+  "notes": "The plan is highly executable and test-first, but the supplied DoR contains only header fields, so ACs, scope and constraints were judged from the plan's own restatement, and the IP5 zero should be rechecked because the plan cites DoR constraint C1 as requiring 'threshold from config', which conflicts with the rubric's compiled-constant rule.",
+  "context_injection": false
+}

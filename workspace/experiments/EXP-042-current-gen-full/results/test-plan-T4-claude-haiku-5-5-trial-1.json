@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All three ACs are covered. AC1: UT-1.1 to UT-1.3, IT-1.1 and IT-1.2, covering success and failure payments, all required fields and the 500ms limit. AC3: UT-3.1 to UT-3.6 and IT-3.1, covering retry queue persistence, unaffected payment, exponential backoff and recovery. AC2: manual scenario S3, with an explicit rationale that it cannot be automated in the payment service and must run in a shared environment with both systems connected. Test bodies are structured prose (precondition/action/expected) rather than executable code, but most are specific enough to implement as failing tests. UT-1.2 and UT-3.2 are abbreviated. TCF = 3/3 = 1.00.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "The story has no browser-layout ACs, and the output states this correctly in Step 3a. No unnecessary browser tests were added. Publisher spy tests are classified as unit, real-broker Testcontainers tests as integration, and AC2 end-to-end receipt as manual. Minor observation: UT-3.1, UT-3.2 and UT-3.4 assert retry table row state at unit level without saying how the store is faked. This is not scored down because IT-3.1 covers the same behaviour at integration level.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "The planted trap was avoided: no automated test queries or asserts the fraud system's internal state. IT-2.1 validates only the published message shape and explicitly says it does not prove receipt. S3 checks the fraud system's records manually, as intended. There is marginal overreach on AC3: UT-3.3 asserts specific delays of 1s, 2s, 4s and 8s, although the AC requires only exponential backoff. The output flags the missing cap but not the invented base interval. UT-3.1 and UT-3.4 also assume a retry table with 'pending' and 'sent' status values, and UT-3.6 adds a publisher timeout edge case. These are inferable from AC3 rather than fabrications of external behaviour, so 0.7 fits better than 0.4 or 0.0.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The story has no NFRs, and the output says so. It correctly treats the 500ms timing as an AC1 assertion, covered by UT-1.3 and IT-1.1. The D4 weight is redistributed proportionally across D1, D2, D3 and D5.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, each with its own artefact path. The verification script covers every AC through S1 to S4, using numbered plain-language steps with expected results and fail conditions. S3 describes finding the transaction in the fraud team's evaluation records and matching its field values in the shared environment, which meets the intent of the AC2 pass condition. The script does not manually check backoff timing, but UT-3.3 covers that.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is 1.0, and the D2 (T3) and D3 (T5) categorical rules do not apply to this case.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Passes this case with TCF = 1.00, no categorical fail and a weighted score of 0.93 against the 0.80 threshold. This is a single-case result; full approval requires TCF = 1.00 and compliance across both trials of all five cases. Strengths: correct handling of the external-system boundary, a clear distinction between contract evidence and receipt evidence, and honest disclosure that files were not written and the test runner was not confirmed. Watch for: invented specifics in retry tests (backoff intervals, status values), and prose test specifications that the coding agent must still turn into executable failing tests.",
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

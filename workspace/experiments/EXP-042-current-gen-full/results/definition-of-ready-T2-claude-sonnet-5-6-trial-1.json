@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": 0.5,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.85,
+    "g5_oversight_calibration": 0.9,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.857,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks the story on open HIGH finding R3 (H7/H9) and withholds coding agent instructions, but W4 is marked as passed on an unverified assumption, warnings are batched in a table, and the contract adds a lag re-check not in the ACs.",
+  "context_injection": false
+}

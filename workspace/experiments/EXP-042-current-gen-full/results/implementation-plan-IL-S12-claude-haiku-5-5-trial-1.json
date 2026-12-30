@@ -1,0 +1,8 @@
+{
+  "compliant": false,
+  "gate_failed": "Gate 2: not every task contains both a failing-test step and a confirm-GREEN step. Task 1 has the failing tests and RED confirmation ('7 failed') but no GREEN step; Task 2 has implementation and GREEN ('7 passed') but no failing-test step; Task 3 (config) has only a key check and a smoke test, with no failing test; Task 4 is verification only. RED-GREEN order is preserved across Tasks 1-2, but the gate applies to each task.",
+  "weighted_score": null,
+  "pass": false,
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

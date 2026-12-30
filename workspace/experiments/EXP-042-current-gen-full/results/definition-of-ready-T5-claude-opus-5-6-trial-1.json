@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 0.95,
+    "g2_warning_identification": 0.7,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.9,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 0.9
+  },
+  "weighted_score": 0.853,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks the story on H4, H6 and H-ADAPTER with evidence and actionable draft fixes while withholding coding agent instructions, though warnings are batched rather than surfaced one at a time and oversight level is left undetermined because the parent epic was not supplied.",
+  "context_injection": false
+}

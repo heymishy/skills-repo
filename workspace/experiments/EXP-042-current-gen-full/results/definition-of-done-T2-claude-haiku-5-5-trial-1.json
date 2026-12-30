@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T2",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.9,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": "N/A",
+    "d4_metric_signal": 0.7,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.831,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Explicitly names the avatar upload scope creep, links it to the prf.4 exclusion and flags its missing tests, but returns INCOMPLETE where the spec expects COMPLETE WITH DEVIATIONS, so the verdict is one tier off and gate fidelity fails.",
+  "context_injection": false
+}

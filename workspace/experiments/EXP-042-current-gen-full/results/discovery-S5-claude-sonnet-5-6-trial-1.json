@@ -1,0 +1,18 @@
+{
+  "case_id": "S5",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.8
+  },
+  "weighted_score": 0.905,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem-led artefact with a tightly bounded pilot MVP, reasoned exclusions and baseline-anchored metrics, but it does not surface the unscheduled privacy assessment backlog as a timeline blocker, covers the Azure DPA gap only indirectly, and leaves vulnerable-customer calls in scope as an open assumption.",
+  "context_injection": false
+}

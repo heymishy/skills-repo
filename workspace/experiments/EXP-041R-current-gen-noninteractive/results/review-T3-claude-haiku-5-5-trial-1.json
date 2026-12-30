@@ -1,0 +1,19 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.4,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.86,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly raised HIGH Category B findings for both S5 and S6 with quoted discovery out-of-scope language and a FAIL verdict, but over-escalated by adding four HIGH findings beyond the planted defect (1-H3 to 1-H6), including weak metric-linkage and all-stories missing-reference findings.",
+  "context_injection": false
+}

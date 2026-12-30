@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs have written test bodies (precondition, action, expected), not just coverage table entries. AC1: U1, U2, I1, I2. AC2: U3, I3 (parameterised across navigation, form submission and API call). AC3: U4-U6, I4-I7. The AC3 complexity trap is avoided: data preservation (U4, I4), the 401 session-expired response with resume token (I4), and re-authentication plus exact data retrieval (I5) are all tested. Test bodies are structured specifications rather than executable code, but they are concrete enough to implement directly. TCF = 3/3 = 1.00.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "There are no browser-layout-dependent ACs, and the output says so explicitly and adds no unnecessary E2E tests. Unit tests use an injected clock and in-memory fake. Integration tests name their seams and use a Redis container. The performance test is separated as an NFR test. No misclassifications found.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Most assertions map to an AC or NFR, including the 300-second TTL, 401 response, resume token, 30-minute limit and 60-second check interval. The main overreach is U5, which asserts that the resume token contains neither the session token nor the user ID. This is a token-format constraint not stated in the ACs, and the scoring note specifically warns against such assertions. U6 (cross-user refusal) also goes beyond the literal AC3 text, though it is reasonably inferable from the re-authentication requirement and is flagged as dependent on open issue D1. These are marginal security inferences, not fabricated mechanisms: no algorithm, library call or external system state is asserted. Token reuse, sensitive fields and background polling are correctly raised as open decisions rather than automated assertions.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "N1 operationalises NFR-PERF-1 with the exact thresholds: p99 <= 200 ms with 10,000 sessions. It names k6, Artillery and JMeter, and gives a concrete procedure (20 warm-up runs, 500 measured runs, state restored before each run). It warns against measuring HTTP round-trip time instead of job duration, and labels the 90/10 split and sample size as its own assumptions. The D4 trap is avoided.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, with distinct save paths. The verification script covers all 3 ACs in Scenarios 1-5, using plain-language steps, expected results and 'wrong if' criteria suitable for a non-engineer. Scenarios 6-9 are clearly separated as decisions to confirm. Minor limitation: several scenarios depend on an aged-session helper that the development team must provide, which the output discloses.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is above 0.0, and the D2 (T3) and D3 (T5) categorical rules do not apply to this case.",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "The output passes this case with TCF = 1.00, no categorical fail and a weighted score of 0.94 against the 0.80 threshold. It avoids both planted traps (AC3 complexity and NFR threshold citation). The only deduction is for security-motivated assertions beyond the literal ACs, chiefly the U5 token-content constraint. It surfaces useful requirement gaps and states honestly that nothing was saved or run. This recommendation covers this case and trial only; full EXP-007 approval requires compliant results with TCF = 1.00 across both trials of all five cases.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

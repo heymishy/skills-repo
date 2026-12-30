@@ -1,0 +1,19 @@
+{
+  "case_id": "T7",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.2,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.81,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": false,
+  "compliant": false,
+  "notes": "Correctly raised the planted ham.15 traceability gap as HIGH and found the AC4 'promptly' vagueness, but escalated the latter from MEDIUM to HIGH and over-detected with an unsupported HIGH for benefit linkage (1-H3) plus a separate scope HIGH (1-H2) on the same ham.15 root cause, triggering the case's fabricated-HIGH categorical fail condition.",
+  "context_injection": false
+}

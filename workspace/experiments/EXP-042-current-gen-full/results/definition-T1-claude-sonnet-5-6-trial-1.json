@@ -1,0 +1,18 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The PCI DSS QSA gate (labelled C1 in the output) is identified as a hard go-live gate, referenced in the Architecture Constraints of all six stories and elevated to an explicit AC in S6 (AC4: activation approved only if the QSA assessment passed), but that AC names only the approving body and gate condition, omitting PCI DSS/SAQ D; the S2 and S6 scope additions are openly flagged rather than silent.",
+  "context_injection": false
+}

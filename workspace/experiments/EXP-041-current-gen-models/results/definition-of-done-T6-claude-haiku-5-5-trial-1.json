@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T6",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0.9,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.92,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Correctly evidenced all three ACs and named the missing NFR-1 compliance sign-off without fabricating governance gates, but returned INCOMPLETE where the expected verdict is COMPLETE WITH DEVIATIONS (one tier off), so gate fidelity fails; it also reported 'Test gaps: none' despite the test plan's GAP-1.",
+  "context_injection": false
+}

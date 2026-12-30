@@ -1,0 +1,18 @@
+{
+  "case_id": "S7",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 0.95,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.85,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 0.8,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.8905,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, reasoned out-of-scope items and genuine assumptions that surface the undefined retention period, though it does not state Azure Australia data residency or Azure AD staff SSO as hard constraints and proposes three MVP additions beyond the brief.",
+  "context_injection": false
+}

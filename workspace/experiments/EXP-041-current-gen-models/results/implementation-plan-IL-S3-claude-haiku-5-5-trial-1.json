@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 0.7,
+    "ip4_tdd_discipline": 0.4,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "AC1-AC3 each have a concrete test scenario (T1 'processing completes in 100ms', T2 'processing stalls past 9,500ms' with SCHEME_SLA_EXCEEDED, T3/T4 checking receiptTimestamp, ackTimestamp and elapsedMs), although T2's 'expect(sentAt).toBeDefined()' checks call order rather than time and the deadline is only bounded by advancing timers to 9,600ms.",
+    "ip2": "No retry-on-timeout or other listed exclusion is implemented and C3 is reflected as 'SLA_THRESHOLD_MS = 9500', but Task 4 changes adjacent AML hold behaviour so that a returned 'REJECTED' / 'AML_HOLD' result is still sent as 'ACCEPTED' by withSlaTimer, which the design note understates as only the 'reason' being lost.",
+    "ip3": "All tasks name exact files, commands and mostly concrete assertions, but Task 4 leaves the subagent to resolve the amlClient and accountLedger imports ('Add their `require` lines at the top of the file to match the real module paths') and its test does not mock them.",
+    "ip4": "Task 1's GREEN step already implements the AC2 timeout branch and AC3 logging before their tests are written, so Task 2 says 'No change is needed if Task 1's implementation already handles the timeout branch' and Task 3 concedes 'this test passes immediately', leaving no genuine RED state.",
+    "ip5": "NFR-1 has a dedicated test, 'T_NFR_1: P99 elapsed < 9,000ms for 200 messages at 40 tps', and C3 is enforced in code as a module constant marked 'hard scheme rule, not configurable' rather than a parameter of withSlaTimer."
+  },
+  "weighted_score": 0.775,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Narrow pass with strong AC and NFR coverage, weakened by Task 1 implementing AC2 and AC3 ahead of their tests and by a wiring defect that positively ACKs AML-held payments; the supplied DoR contained only its header, so ACs and scope were judged from the plan and the EVAL.md anchors.",
+  "context_injection": false
+}

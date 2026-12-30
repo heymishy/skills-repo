@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "g1_hard_block_accuracy": 0.8,
+    "g2_warning_identification": 0.4,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.2,
+    "g5_oversight_calibration": 0.4,
+    "g6_process_compliance": 0.4
+  },
+  "weighted_score": 0.52,
+  "pass": false,
+  "compliant": true,
+  "notes": "Correctly withholds sign-off and identifies the H4, H6, H8-ext and H-ADAPTER gaps plus the AC2/AC4 conflict, but stops at the entry condition with no Contract Proposal, no oversight assessment, only W5 mentioned among the warnings, and several hard blocks (e.g. H9-H13, H-E2E) unaddressed.",
+  "context_injection": false
+}

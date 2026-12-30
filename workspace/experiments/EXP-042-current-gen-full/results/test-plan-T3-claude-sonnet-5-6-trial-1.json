@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 1.00). AC1: E2E-1, plus U2-U4 and I2. AC2: I1, I3 and E2E-3. AC3: E2E-2, plus U1. Each also has a verification script scenario. Tests are specified as table rows with concrete preconditions, actions and exact expected orders rather than as executable code. This is acceptable because the case asks for E2E test descriptions, and the entries go beyond a bare coverage-table listing. No AC is missing.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "AC1 and AC3 are identified as CSS-layout-dependent and assigned to Playwright E2E tests using real drag interaction (page.dragAndDrop with a target position, or page.mouse as fallback). AC2 persistence is covered by integration tests I1 and I3, with E2E-3 covering the drag and return flow. There is no fireEvent or jsdom drag simulation. The unit and integration tests for AC1 and AC3 cover only ordering logic and state, and the plan states that they 'don't verify dragging or on-screen position. Only the E2E tests do.' The jsdom trap is avoided.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Core assertions map to AC outcomes (displayed order, persistence, position 3 to 1), and there are no assertions about drag library internals or DOM element IDs. There is marginal overreach: the tests depend on invented seams (reorder(ids, draggedId, targetId), moveStory()), and I1 asserts an exact PATCH body of a bare full-order ID array, which the plan itself lists as unconfirmed. U4 (self-drop leaves order unchanged) is an inferred edge case not stated in any AC. Most of these assumptions are disclosed for confirmation, although moveStory() is not listed among the proposed seams. Failed-save, accessibility and concurrency concerns are correctly raised as story gaps rather than turned into tests.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The case has no NFRs. The output correctly states that the story specifies none and does not invent any NFR tests. The D4 weight is redistributed proportionally to D1, D2, D3 and D5.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, each with its own save path. The verification script covers all 3 ACs in plain language, with setup steps, exact drag interactions, expected visual order and 'Broken if' cues. The AC1, AC2 and AC3 scenarios are marked 🔴 and describe hands-on browser interaction. Two extra scenarios cover downward moves and self-drop.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the T3 jsdom drag-drop condition was not triggered because AC1 and AC3 are verified through Playwright E2E tests.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "This case meets the bar: TCF = 1.00, no categorical fail, and a weighted score above 0.80. Strengths are the explicit separation of ordering logic from layout verification, the full-order assertions, and the honest flagging of the unconfirmed test backend, test runner and API contract. Weaknesses are that tests are tabular specifications rather than written code, so the coding agent must translate them into failing tests; that some tests rely on proposed function names and an assumed PATCH payload; and that I3 may pass before implementation, which the plan discloses. The suggested pipeline state also reports health as 'green' while the summary says the story is not ready for definition-of-ready. This recommendation covers this case output only; full EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

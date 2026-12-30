@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 0.9,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 0.8,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.89,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Extracted the clause 7.3 FastPay certification gate from the Background narrative and propagated it to testable ACs that refuse live activation or rule publication without a valid certification record (fp-6 AC1, re-3 AC4), but those gate ACs leave clause 7.3 and FastPay's certifying role to other ACs and Architecture Constraints, and fp-6 AC2 adds a minor go-live owner approval not in the discovery.",
+  "context_injection": false
+}

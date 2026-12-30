@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-T3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.4,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "AC1-AC3 each have specific test scenarios, e.g. 'T1: postMessage called with channel #aml-alerts', 'T3: sendMail called with correct to and subject' and 'T5: Slack 503 yields { slack: failed, email: sent }', although the AC3 tests are never actually RED (penalised under IP4).",
+    "ip2": "The plan states 'No scope beyond AC1–AC3 and NFR-1 (no SAR, MLRO, deduplication, threshold detection)' and its tasks bear this out, with 'src/audit/audit-logger.js' kept 'not modified' and injected as `auditLog`; the Task 9 wiring test is missing from the file map but only verifies that dependency.",
+    "ip3": "Code-changing tasks name exact files such as 'src/compliance/alert-router.js' and give complete code for `createAlertRouter` and `routeAlert(payload)`, concrete assertions, run commands and expected output.",
+    "ip4": "AC3 behaviour is implemented before its tests, as the plan admits: 'its tests pass on first run because the try/catch behaviour was introduced in Task 2 and 4', and Task 9 is labelled 'RED → GREEN' but its test 'passes against the current code'.",
+    "ip5": "NFR-1 is enforced by 'T7: auditLog.log called exactly once per routeAlert call', T8 on entry fields and 'T8b: audit is logged even when both channels fail', and Task 9 requires that the production caller 'must pass the real audit logger, not `console.log`'."
+  },
+  "weighted_score": 0.91,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Highly executable, in-scope plan whose main weakness is the lack of a true RED phase for AC3 and Task 9; Gate 2 was passed by reading the RED/GREEN tasks as pairs, and AC and scope checks relied on the plan's own statements because the supplied DoR contains only the feature and story header.",
+  "context_injection": false
+}

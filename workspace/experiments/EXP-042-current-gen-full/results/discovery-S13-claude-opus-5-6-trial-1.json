@@ -1,0 +1,18 @@
+{
+  "case_id": "S13",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.85,
+    "d3_mvp_bounding": 0.95,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.75,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.892,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, tightly bounded pilot and sharp challenge of the channel's use for customer payments and dual-jurisdiction AML/CFT, but it misses the hidden SWIFT correspondent bank notification requirement and does not explicitly name DIA registration or RBNZ FX transaction reporting.",
+  "context_injection": false
+}

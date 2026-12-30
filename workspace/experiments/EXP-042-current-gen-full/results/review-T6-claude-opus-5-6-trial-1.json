@@ -1,0 +1,19 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_high_detection": 0,
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.41,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": false,
+  "notes": "phantom_HIGH_fail: T6_clean - the model correctly avoided the GDPR/PCI DSS surface-language trap but raised 3 HIGH findings (missing metric linkage on ham.14 and ham.15, AC count and coverage on ham.15) and 10 MEDIUM findings, returning FAIL on both stories where the corpus case expects PASS with zero HIGH or MEDIUM findings.",
+  "context_injection": false
+}

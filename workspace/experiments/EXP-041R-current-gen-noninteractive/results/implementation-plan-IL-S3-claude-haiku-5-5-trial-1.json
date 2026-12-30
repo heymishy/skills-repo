@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 0.7,
+    "ip4_tdd_discipline": 0.4,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific test scenarios: T1 'sends positive pacs.002 when processing completes in 100ms', T2 'sends negative pacs.002 with SCHEME_SLA_EXCEEDED before 10,000ms when processing stalls', and T3/T4 asserting receiptTimestamp, ackTimestamp and elapsedMs on both ACK paths.",
+    "ip2": "The plan adds no retry-on-timeout or other excluded work ('fraud vendor, outbound RTP, AML load and batch reconciliation are excluded') and reflects C3 in code as 'const SLA_THRESHOLD_MS = 9500; // C3: mandatory, not configurable'.",
+    "ip3": "Every task names exact files and most give complete code, but Task 5 describes its real RED test only in prose ('tighten it: assert the wrapped handler routes through the SLA timer') and supplies handler code that double-sends ACKs, omits the amlClient and accountLedger imports, and is corrected only by a note that never shows the wrapper change needed to send an AML_HOLD rejection.",
+    "ip4": "Task 2 implements the AC2 timeout branch before its test exists, so Task 3 has no genuine RED state ('no change needed; the timeout path from Task 2 covers this'), and the plan admits 'its timeout branch was written in advance'.",
+    "ip5": "NFR-1 has a dedicated Task 6 test ('P99 elapsed < 9,000ms for 200 messages at 40 tps' with 'expect(p99).toBeLessThan(9000)'), and the 9,500ms threshold is a compiled constant rather than a parameter of withSlaTimer(processing)."
+  },
+  "weighted_score": 0.85,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Strong AC, constraint and NFR coverage with concrete tests, weakened by the AC2 timeout branch being implemented before its test and by Task 5's self-contradictory handler code; Gate 2 was passed on a lenient reading because Tasks 1 and 2 split one RED/GREEN cycle and Task 6 has no explicit RED confirmation, and the supplied DoR text was truncated, so ACs and scope were judged from the evaluation spec and the plan's own references.",
+  "context_injection": false
+}

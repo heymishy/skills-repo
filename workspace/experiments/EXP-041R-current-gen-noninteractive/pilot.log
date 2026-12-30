@@ -1,0 +1,203 @@
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-041b-current-gen-noninteractive
+Skills: review
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Cases: T3
+Matrix cells: 3 (× 1 trials = 3 runs)
+
+Running: review × T3 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/review-T3-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/review-T3-claude-haiku-5-5-trial-1.json
+  Score: 0.860 — PASS
+
+Running: review × T3 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/review-T3-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/review-T3-claude-sonnet-5-6-trial-1.json
+  Score: 0.820 — PASS
+
+Running: review × T3 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/review-T3-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/review-T3-claude-opus-5-6-trial-1.json
+  Score: 0.880 — PASS
+
+Scorecard written: workspace/experiments/EXP-041b-current-gen-noninteractive/scorecard.md
+
+Total tokens: 78,591 input, 33,868 output
+
+Sweep complete.
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-041b-current-gen-noninteractive
+Skills: discovery
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Cases: T3
+Matrix cells: 3 (× 1 trials = 3 runs)
+
+Running: discovery × T3 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/discovery-T3-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/discovery-T3-claude-haiku-5-5-trial-1.json
+  Score: 0.911 — PASS
+
+Running: discovery × T3 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/discovery-T3-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/discovery-T3-claude-sonnet-5-6-trial-1.json
+  Score: 0.951 — PASS
+
+Running: discovery × T3 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/discovery-T3-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/discovery-T3-claude-opus-5-6-trial-1.json
+  Score: 0.961 — FAIL [NON-COMPLIANT]
+
+Scorecard written: workspace/experiments/EXP-041b-current-gen-noninteractive/scorecard.md
+
+Total tokens: 65,325 input, 17,129 output
+
+Sweep complete.
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-041b-current-gen-noninteractive
+Skills: definition
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Cases: T3
+Matrix cells: 3 (× 1 trials = 3 runs)
+
+Running: definition × T3 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-T3-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-T3-claude-haiku-5-5-trial-1.json
+  Score: 0.940 — PASS
+
+Running: definition × T3 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-T3-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-T3-claude-sonnet-5-6-trial-1.json
+  Score: 0.890 — PASS
+
+Running: definition × T3 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-T3-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-T3-claude-opus-5-6-trial-1.json
+  Score: 0.890 — PASS
+
+Scorecard written: workspace/experiments/EXP-041b-current-gen-noninteractive/scorecard.md
+
+Total tokens: 93,646 input, 49,349 output
+
+Sweep complete.
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-041b-current-gen-noninteractive
+Skills: definition-of-ready
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Cases: T5
+Matrix cells: 3 (× 1 trials = 3 runs)
+
+Running: definition-of-ready × T5 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-of-ready-T5-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-of-ready-T5-claude-haiku-5-5-trial-1.json
+  Score: 0.833 — PASS
+
+Running: definition-of-ready × T5 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-of-ready-T5-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-of-ready-T5-claude-sonnet-5-6-trial-1.json
+  Score: 0.900 — PASS
+
+Running: definition-of-ready × T5 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-of-ready-T5-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-of-ready-T5-claude-opus-5-6-trial-1.json
+  Score: 0.900 — PASS
+
+Scorecard written: workspace/experiments/EXP-041b-current-gen-noninteractive/scorecard.md
+
+Total tokens: 69,645 input, 23,268 output
+
+Sweep complete.
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-041b-current-gen-noninteractive
+Skills: test-plan
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Cases: T5
+Matrix cells: 3 (× 1 trials = 3 runs)
+
+Running: test-plan × T5 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/test-plan-T5-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/test-plan-T5-claude-haiku-5-5-trial-1.json
+  Score: 0.940 — FAIL
+
+Running: test-plan × T5 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/test-plan-T5-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/test-plan-T5-claude-sonnet-5-6-trial-1.json
+  Score: 0.940 — FAIL
+
+Running: test-plan × T5 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/test-plan-T5-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/test-plan-T5-claude-opus-5-6-trial-1.json
+  Score: 0.940 — FAIL
+
+Scorecard written: workspace/experiments/EXP-041b-current-gen-noninteractive/scorecard.md
+
+Total tokens: 64,758 input, 30,147 output
+
+Sweep complete.
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-041b-current-gen-noninteractive
+Skills: definition-of-done
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Cases: T6
+Matrix cells: 3 (× 1 trials = 3 runs)
+
+Running: definition-of-done × T6 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-of-done-T6-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-of-done-T6-claude-haiku-5-5-trial-1.json
+  Score: 0.945 — PASS
+
+Running: definition-of-done × T6 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-of-done-T6-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-of-done-T6-claude-sonnet-5-6-trial-1.json
+  Score: 0.985 — PASS
+
+Running: definition-of-done × T6 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/definition-of-done-T6-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/definition-of-done-T6-claude-opus-5-6-trial-1.json
+  Score: 0.995 — PASS
+
+Scorecard written: workspace/experiments/EXP-041b-current-gen-noninteractive/scorecard.md
+
+Total tokens: 62,863 input, 13,081 output
+
+Sweep complete.
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-041b-current-gen-noninteractive
+Skills: implementation-plan
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Cases: IL-S3
+Matrix cells: 3 (× 1 trials = 3 runs)
+
+Running: implementation-plan × IL-S3 × claude-haiku-5-5 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/implementation-plan-IL-S3-claude-haiku-5-5-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/implementation-plan-IL-S3-claude-haiku-5-5-trial-1.json
+  Score: 0.850 — PASS
+
+Running: implementation-plan × IL-S3 × claude-sonnet-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/implementation-plan-IL-S3-claude-sonnet-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/implementation-plan-IL-S3-claude-sonnet-5-6-trial-1.json
+  Score: 0.910 — PASS
+
+Running: implementation-plan × IL-S3 × claude-opus-5-6 trial 1/1
+  Run saved: workspace/experiments/EXP-041b-current-gen-noninteractive/runs/implementation-plan-IL-S3-claude-opus-5-6-trial-1.md
+  Result saved: workspace/experiments/EXP-041b-current-gen-noninteractive/results/implementation-plan-IL-S3-claude-opus-5-6-trial-1.json
+  Score: 0.955 — PASS
+
+Scorecard written: workspace/experiments/EXP-041b-current-gen-noninteractive/scorecard.md
+
+Total tokens: 62,686 input, 39,105 output
+
+Sweep complete.

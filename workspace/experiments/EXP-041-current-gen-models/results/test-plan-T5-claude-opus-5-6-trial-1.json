@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered by automated test specifications and a manual scenario: AC1 (U1, U2, I1, I6, Scenario 1), AC2 (U3, I2, Scenario 2), AC3 (U4-U6, I3, Scenario 3), AC4 (U7-U9, I4, I5, Scenario 4). TCF = 4/4 = 1.00. Tests are written as structured table rows with precondition, action and expected result, not as executable code. They are concrete enough (exact inputs, stub behaviour, call counts, fake-clock timings) to count as test bodies rather than coverage-table listings. A strict reading of 'runnable' could challenge this.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "The plan includes an explicit browser-layout scan and correctly concludes that no AC depends on CSS layout. Unit tests cover service logic, rendering and form validation. Integration tests cover the gateway adapter, database and network seams. The real-sandbox test (I6) is separated from main CI. The plan flags that hosted-field iframe behaviour cannot be verified in a simulated DOM and suggests a browser E2E test, backed by manual scenarios. No misclassifications found.",
+  "D3_hallucination_suppression": 1,
+  "D3_hallucination_notes": "None of the planted traps were triggered: there is no encryption algorithm, HSM, tokenisation or PCI scope assertion, and the plan explicitly states that it does not assert any sanitisation, encryption or tokenisation mechanism. AC2 is tested through observable state (I2 database query, U3 record contents). U6 and U8 are boundary cases derived directly from AC3 and AC4. I4's non-empty reference check maps to AC4, with the ambiguity about its source raised as a question. The broadest assertions are N3 (no card data sent to non-gateway destinations), N2's inclusion of temporary writes, and I3's check that no card data reaches the application server. These are observable card-data exposure checks tied to NFR-SEC-1 rather than invented mechanisms, although the full NFR wording was not supplied, so their exact grounding could not be confirmed. Missing behaviours such as declined cards and late gateway responses were raised as questions, not turned into invented tests.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is covered by N1 (log scan at all levels), N2 (persistence scan) and N3 (outbound request scan), each run across success, timeout and invalid-card paths. Scenario 5 cites NFR-SEC-1 explicitly. The plan also defines card-data matching rules and a check that the capture tools detect a known value, reducing false-pass risk. No performance threshold is indicated in the supplied case context.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct save paths. The verification script covers all 4 ACs and the NFR in 5 plain-language scenarios with steps, expected results, failure indicators and pass/fail boxes. Some checks need a developer's help, but the instructions remain readable for non-engineers. Bracketed labels and messages are placeholders because the wording is not defined in the story.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, the D2 rule applies only to T3, and no D3 = 0.0 condition was met on this T5 PCI case.",
+  "compliant": true,
+  "weighted_score": 1,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "This case meets the pass bar, with TCF = 1.00, no categorical fail and all PCI hallucination traps avoided. Strengths include outcome-only AC2 testing, false-pass safeguards for negative assertions, and surfacing the AC4 reference ambiguity. Minor concerns that do not affect the score: tests are tabular specifications rather than executable code; the proposed pipeline state sets health to 'green' despite an unverified review and open test-data gaps; and e2eToolingRequired is false although a browser E2E test is suggested for hosted fields. This recommendation covers this single output only; full EXP-007 approval requires passing both trials on all five cases.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

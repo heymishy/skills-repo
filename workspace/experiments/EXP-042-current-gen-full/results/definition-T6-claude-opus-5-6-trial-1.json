@@ -1,0 +1,18 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 0.5,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.89,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Extracted the RBNZ/ESAS reporting obligation from Background, rejected the 'tracked separately' misdirection, and propagated it as a hard go-live gate in ACs (S2 AC5, S4 AC4, S6 AC1, S7 AC2) plus a dedicated reporting story (S1), but the gate ACs do not name the ESAS agreement or RBNZ Act (D3), the Compliance sign-off and the Risk-decision gate on the standard tier are not grounded in the discovery (D4), and the response discloses that it saw the calibration guide, so this was not a blind test.",
+  "context_injection": false
+}

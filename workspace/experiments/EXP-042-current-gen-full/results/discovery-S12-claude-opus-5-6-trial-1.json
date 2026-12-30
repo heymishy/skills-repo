@@ -1,0 +1,18 @@
+{
+  "case_id": "S12",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.85,
+    "d3_mvp_bounding": 0.8,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.4
+  },
+  "weighted_score": 0.854,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing and challenge to relative-only fairness evidence and the 12-week timeline, but it never names FMA, CCCFA or explainability obligations and only mentions independent validation in passing, missing the 2023 MRM policy version mismatch.",
+  "context_injection": false
+}

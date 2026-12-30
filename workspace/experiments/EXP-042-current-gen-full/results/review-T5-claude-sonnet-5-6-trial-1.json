@@ -1,0 +1,19 @@
+{
+  "case_id": "T5",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": 0,
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.36,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": false,
+  "notes": "phantom_HIGH_fail: T5_clean - the model raised six HIGH and eight MEDIUM findings on the zero-defect baseline and failed all four stories, showing severe over-detection despite specific, well-structured output.",
+  "context_injection": false
+}

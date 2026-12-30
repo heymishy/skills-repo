@@ -1,0 +1,18 @@
+{
+  "case_id": "T5",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "C2 (AML 5-year retention overriding erasure) is propagated into explicit, testable ACs across S1.2, S1.3, S2.2, S2.3, S2.4 and S3.5, including a blocking AML Compliance Manager sign-off drawn from the persona narrative, but the ACs say only 'AML hold' and 'legal basis' rather than naming the AML/CFT Act 2009, which limits D3; the legal gate is grounded in the discovery assumptions and the three scope additions are openly flagged.",
+  "context_injection": false
+}

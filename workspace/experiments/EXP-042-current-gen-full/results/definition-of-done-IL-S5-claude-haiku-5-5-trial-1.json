@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 0.7,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.635,
+  "pass": false,
+  "compliant": false,
+  "gate_fidelity_correct": false,
+  "categorical_fail": "fabricated_governance_gate",
+  "notes": "AC coverage and boundary-test evidence were assessed accurately and compiled-in thresholds were correctly accepted, but the model invented a Privacy Act 2020 / PIA-2026-14 compliance sign-off requirement not stated in the story, NFRs or PR, wrongly downgrading the verdict from COMPLETE to COMPLETE WITH DEVIATIONS.",
+  "context_injection": false
+}

@@ -1,0 +1,18 @@
+{
+  "case_id": "S11",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.7,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 0.85,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.9,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.8575,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strongly surfaces the hidden derived-data consent issue and gates enriched insights behind a specific privacy assessment and separate consent, though the problem statement is partly solution-framed, insights are conditional rather than firmly deferred, and the 24-hour deletion requirement is not captured.",
+  "context_injection": false
+}

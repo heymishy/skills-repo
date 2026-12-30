@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S13",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.9,
+    "ip5_nfr_inheritance": 0.9
+  },
+  "justifications": {
+    "ip1": "All three ACs cited in the plan have specific failing tests, e.g. 'T1: blocks the payment as RBNZ_SANCTIONED' (AC1), 'T3: blocks the payment as AUSTRAC_WATCHLIST' (AC2) and 'T4: does not block the payment' (AC3).",
+    "ip2": "Tasks touch only the screener and its test file, with 'No routing, SWIFT, AUSTRAC reporting, FX reporting or DIA work', and unaudited client errors are raised as an open question rather than built as extra scope.",
+    "ip3": "Every task names exact files such as 'src/aml/dual-aml-screener.js' and 'tests/aml/dual-aml-screener.test.js' and supplies complete code, concrete assertions, commands and expected output.",
+    "ip4": "Every task writes tests first and confirms RED (e.g. 'Tests:       3 failed, 3 passed, 6 total') before implementing, but the GREEN steps run only 'npm test -- tests/aml/dual-aml-screener.test.js' and never the full suite.",
+    "ip5": "C7 is enforced in code by 'Never use Promise.all' and by T6 'RBNZ completes before AUSTRAC starts', and T5, T7 and T8 test the audit entries, but the C8 'no console' rule is stated only in the plan header and not as an explicit task-level rule."
+  },
+  "weighted_score": 0.975,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is strict sequential RBNZ-then-AUSTRAC screening backed by a start/finish ordering test that would catch Promise.all; the supplied DoR contained only header fields, so ACs, NFRs and scope limits were assessed from the plan's own references and the evaluation spec's IL-S13 anchors.",
+  "context_injection": false
+}

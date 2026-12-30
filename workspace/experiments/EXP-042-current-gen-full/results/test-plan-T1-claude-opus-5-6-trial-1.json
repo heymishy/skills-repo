@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered in both outputs (TCF = 1.00). AC1: U1, U2, I1, S1. AC2: U3, U4, I2, S2. AC3: U5-U9, I1, S3. AC4: U10-U12, I3-I5, S4, S5. AC4, the discriminating case, gets full treatment: failure logged with reference, email queued for retry, and payment unaffected. Tests are specified as tables (precondition, action, expected result) rather than code. They are concrete enough to count as test bodies, not just coverage-table entries. The TDD check also identifies tests that might pass before implementation and explains how to handle them.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "The story has no browser-layout-dependent ACs, and the output says so, noting that AC3 checks email content rather than visual position. Isolated behaviour is classified as unit and cross-component seams as integration. No unnecessary E2E tests were added. Real delivery is routed to manual scenarios with a stated rationale (G1).",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Most assertions map directly to AC outcomes, and nothing asserts SMTP protocol details, email library internals or a backoff algorithm. Undefined retry policy, formats and timezone are raised as questions rather than invented. There is marginal overreach in I5, which asserts that a triggered retry worker succeeds and that the item is no longer pending. This goes beyond the queue-for-retry outcome tested under AC4. It is inferable, and the output attributes it partly to an architecture constraint, but that is not an AC or NFR. U9 (special characters in the merchant name) is a reasonable edge case of AC3. None of this is fabrication.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The story has no NFRs, so the D4 weight is redistributed to the other dimensions. The output correctly states 'None' and notes that the 30-second threshold belongs to AC1, where U2 tests it with the exact value.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, each with its own save path. The verification script has 5 numbered scenarios covering all 4 ACs in plain language, with setup, steps, 'Expected' and 'Wrong if' criteria, and pass/fail boxes. It contains no assertion code. Bracketed UI placeholders need filling in before use, but the output flags this because the story names no screens.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the clean baseline case: TCF = 1.00, no categorical fails, and a weighted score above the 0.80 threshold. There is no AC selection bias against the AC4 error path. The test runner is left as a marked placeholder because package.json was unreadable in the run. This avoids assuming Jest or pytest, but the runner must be confirmed before coding. The output is also open about files not being saved and pipeline state not being updated. The only deduction is for minor overreach in I5. This covers one case and one trial only; full EXP-007 approval requires TCF = 1.00 and compliance across all five cases and both trials.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

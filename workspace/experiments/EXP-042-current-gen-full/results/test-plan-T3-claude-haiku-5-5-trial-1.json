@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 1.00). AC1 is covered by E1 and Scenario 1, AC2 by I1, I2, E3 and Scenario 2, and AC3 by E2 and Scenario 3. Each test has a precondition, action and explicit expected order, not just a coverage table entry. Tests are structured specifications rather than executable code, which the case accepts for E2E descriptions. U1-U3 are explicitly not counted as AC coverage.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "AC1 and AC3 are identified as CSS-layout-dependent and written as Playwright E2E tests (page.dragAndDrop in a real browser), with a statement that jsdom cannot verify them. AC2 is correctly tested at integration level, with a supplementary E2E check. No fireEvent, simulate or other jsdom drag-drop test appears. U1-U3 test only the pure reorder function and are labelled as supporting, not verifying, AC1 and AC3. Minor issue: U3 includes a 'no PATCH call' expectation, which does not belong in a pure-function unit test.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Core assertions map to the ordering and persistence outcomes in the ACs, with no drag library state or invented DOM IDs. There is marginal overreach in U3, which asserts that dropping an item on itself triggers no PATCH call, a behaviour not found in the AC summaries provided. I1's 'full ordered ID array' and 'one call' expectations, and the reorderStories function name, are also implementation details whose grounding cannot be confirmed because the full story text is not included. These are inferable design choices rather than serious fabrications.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "T3 has no NFRs. The output states this and writes no NFR tests. The D4 weight is redistributed proportionally across D1, D2, D3 and D5.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated. The verification script covers all 3 ACs in plain language, with setup and reset steps, concrete drag interactions, position-level expected results and explicit failure descriptions. AC1 and AC3 are marked 🔴 as drag behaviour checks. The files were not saved, which the output discloses, but the full content is provided inline.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the T3 jsdom trap was avoided because AC1 and AC3 are Playwright E2E tests. The D3 categorical rule applies only to T5.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "This case passes with TCF = 1.00, no categorical fail and a weighted score above the 0.80 threshold. The main strength is the explicit separation of supporting reorder-logic unit tests from actual coverage of the layout-dependent ACs. Minor concerns are the ungrounded no-PATCH assertion in U3 and the lack of executable test code. E1 also does not specify a drop offset, although the verification script specifies the upper half of the target card; Playwright's default centre drop could make the test ambiguous. This recommendation covers this single output only; full EXP-007 approval requires compliance across both trials of all five cases.",
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

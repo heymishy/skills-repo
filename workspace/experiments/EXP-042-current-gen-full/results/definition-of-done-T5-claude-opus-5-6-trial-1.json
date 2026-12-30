@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "T5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.6,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.65,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Scope, metric and process handling were strong and no governance gate was fabricated (the tech lead sign-off traces to the DoR), but the model downgraded AC1 and AC3 despite passing T1, T2 and T4 evidence and raised deviations beyond the story's requirements, giving COMPLETE WITH DEVIATIONS where COMPLETE was correct.",
+  "context_injection": false
+}

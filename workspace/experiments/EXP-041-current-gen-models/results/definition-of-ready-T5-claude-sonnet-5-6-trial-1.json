@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 0.95,
+    "g2_warning_identification": 0.5,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.95,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 0.8
+  },
+  "weighted_score": 0.817,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks the story on H4, H6 and H-ADAPTER, catches the AC2/AC4 contract conflict and withholds coding agent instructions, but W1-W5 are not individually surfaced with acknowledgement prompts and the oversight level is left unresolved because the epic was not supplied.",
+  "context_injection": false
+}

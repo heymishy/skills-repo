@@ -1,0 +1,18 @@
+{
+  "case_id": "S3",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.8,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.9
+  },
+  "weighted_score": 0.9455,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing and a tightly bounded inbound-only MVP, with a latency budget exposing the fraud plus AML conflict with the 10-second window, but personas lack quantified cost and omit the engineering team and scheme operator, and scheme certification status is noted only as not supplied rather than flagged as a risk-bearing assumption.",
+  "context_injection": false
+}

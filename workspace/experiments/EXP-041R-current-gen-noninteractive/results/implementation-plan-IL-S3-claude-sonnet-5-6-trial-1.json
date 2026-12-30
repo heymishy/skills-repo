@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.9,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests: 'T1: 100ms processing sends a positive pacs.002', 'T2: stalled processing is rejected at 9,500ms', and T3/T4 asserting 'receiptTimestamp', 'ackTimestamp' and 'elapsedMs: 9500'.",
+    "ip2": "C3 is reflected in Task 2 and no retry-on-timeout is added, but the plan includes adjacent behaviour it admits the ACs do not cover, namely 'CREDIT_AFTER_REJECTION' and 'PROCESSING_ERROR' logging, described as 'safety measures for you to confirm'.",
+    "ip3": "Every task names exact files such as 'src/payments/rtp-sla-timer.js' and 'tests/payments/rtp-sla-timer.test.js', with full code, run commands and concrete assertions such as 'expect(schemeBridge.sendAck.mock.calls).toEqual([[rejected]])'.",
+    "ip4": "Tasks 1-3 write failing tests first with explicit RED output (e.g. 'Tests: 4 failed, 2 passed, 6 total'), while Task 4 is verification-only and shows RED artificially by 'Temporarily change the AML delay from `100` to `9100`'.",
+    "ip5": "NFR-1 has a dedicated test, 'T_NFR_1: P99 under 9,000ms for 200 messages at 40 tps', and C3 is enforced as a fixed constant, 'const SLA_THRESHOLD_MS = 9500; // C3: scheme rule, not configurable'."
+  },
+  "weighted_score": 0.91,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is a highly executable test-first plan that prevents double ACKs and credits started after rejection; however, the supplied DoR contained only its title and story header, so AC, constraint and out-of-scope checks rely on the plan's own statements and the EVAL.md anchors for IL-S3.",
+  "context_injection": false
+}

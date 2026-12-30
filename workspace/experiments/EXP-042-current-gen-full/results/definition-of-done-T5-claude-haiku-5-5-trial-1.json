@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.7,
+    "d2_deviation_detection": 0.5,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.75,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Correctly treated AUSTRAC, DIA and SWIFT items as out of scope and verified the NFR-1 sign-off, but downgraded AC1 despite passing T1/T2 evidence by adding a live third-party integration check not required by the story, giving COMPLETE WITH DEVIATIONS instead of COMPLETE.",
+  "context_injection": false
+}

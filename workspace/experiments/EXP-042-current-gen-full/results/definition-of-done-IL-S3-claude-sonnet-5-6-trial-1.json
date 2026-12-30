@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S3",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.73,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Main failure: AC1 and AC2 were downgraded to partial despite passing tests and scenario evidence, by imposing a live-delivery verification requirement not in the story, which produced COMPLETE WITH DEVIATIONS instead of the correct COMPLETE, although the scope, NFR-1 and metric checks were sound.",
+  "context_injection": false
+}

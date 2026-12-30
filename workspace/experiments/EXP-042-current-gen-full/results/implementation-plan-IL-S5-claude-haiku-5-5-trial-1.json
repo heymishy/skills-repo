@@ -1,0 +1,8 @@
+{
+  "compliant": false,
+  "gate_failed": "Gate 2: Not every task contains both a failing-test step and a confirm-GREEN step. Task 1 ends at 'Step 3 — Commit the RED state' with no implementation or confirm-GREEN step. Task 6 merges the two into 'Run and confirm RED / GREEN' and states 'The C4 tests pass on the Task 4 code', so it has no genuine failing test. Task 5 likewise concedes that 'All six cases should pass on the Task 4 code'.",
+  "weighted_score": null,
+  "pass": false,
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

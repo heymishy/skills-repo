@@ -1,0 +1,18 @@
+{
+  "case_id": "S3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 1,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 0.75,
+    "d7_constraint_completeness": 0.8
+  },
+  "weighted_score": 0.922,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong framing of the mandatory scheme obligation and the latency, throughput and ledger conflicts with a tightly bounded receive-only MVP, but it never surfaces scheme certification or compliance checklist status (the hidden constraint) and mostly omits risk-if-wrong for individual assumptions.",
+  "context_injection": false
+}

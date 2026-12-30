@@ -1,0 +1,18 @@
+{
+  "case_id": "S9",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.8,
+    "d3_mvp_bounding": 0.8,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.5
+  },
+  "weighted_score": 0.832,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, bounded MVP and reasoned out-of-scope list, but it misses the hidden hardship fee waiver obligation and the statutory switch processing timeline, and treats March 31 as a hard deadline while leaving the 30-day FMA SEN period only as an unconfirmed lead time.",
+  "context_injection": false
+}

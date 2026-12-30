@@ -1,0 +1,18 @@
+{
+  "case_id": "S7",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.914,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong scope discipline with explicit deferrals, and it surfaces the hidden retention-period gap, but assumptions lack individual risk-if-wrong statements, and Azure data residency and staff SSO appear only as unconfirmed assumptions rather than constraints.",
+  "context_injection": false
+}

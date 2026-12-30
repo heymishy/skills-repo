@@ -1,0 +1,18 @@
+{
+  "case_id": "T5",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "C2 (AML/CFT Act s.26 five-year retention) is propagated into explicit ACs for hold detection, hold exclusion, AML Compliance Manager sign-off, deletion and customer notice (S1.2, S1.3, S2.4, S3.1, S4.1), but no single AC names the regulation, approving role and gate condition together, and S2.4 limits sign-off to cases with AML-held records rather than all transaction-touching cases.",
+  "context_injection": false
+}

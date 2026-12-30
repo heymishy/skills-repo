@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-T1",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.9,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All 3 ACs have distinct failing tests with specific conditions, including AC3's unknown code asserted as `status: 'permanent'` and `expect(warnSpy).toHaveBeenCalledWith('SOMETHING_NEW')`.",
+    "ip2": "Tasks only create or modify `failure-classifier.js` and its test file, `queue.js` is marked 'Read only', and no task implements the listed exclusions such as 'retry scheduling, exponential backoff, circuit breakers'.",
+    "ip3": "Every task names exact files (e.g. 'Create `src/payments/failure-classifier.js`') and supplies complete test code, implementation code, run commands and expected output such as 'Tests: 5 passed, 5 total'.",
+    "ip4": "Every task runs 'Step 1: Write the failing test' and 'Step 2: Run the test and confirm it fails (RED)' before implementation, but the full suite ('Then run the full suite: `npm test`') is run only in Task 3 and there is no explicit refactor step.",
+    "ip5": "The plan states 'Arch constraints: none (pure synchronous function, no external dependencies)', its implementation stays synchronous, and the failure codes are module-level constants rather than configurable parameters."
+  },
+  "weighted_score": 0.985,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is complete, test-first tasks tracing all 3 ACs to T1-T7, though the supplied DoR contained only header fields, so AC, scope and NFR checks rely on the plan's own restatement and the EVAL.md anchors.",
+  "context_injection": false
+}

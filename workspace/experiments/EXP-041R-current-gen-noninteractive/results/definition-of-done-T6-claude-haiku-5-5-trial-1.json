@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T6",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.95,
+    "d2_deviation_detection": 0.8,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.945,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correctly returns COMPLETE WITH DEVIATIONS with the outstanding NFR-1 compliance sign-off (RBNZ FX format v2.3) named as the gap and no fabricated governance gates, though it adds an unsupported second deviation on AC3 by asserting a mocked clock that the bundle never mentions.",
+  "context_injection": false
+}

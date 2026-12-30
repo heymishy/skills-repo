@@ -1,0 +1,18 @@
+{
+  "case_id": "T5",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "C2 AML 5-year retention is propagated into explicit ACs (S1.1 AC1-2 HOLD classification, S1.3 AC2/AC5 deletion block and production legal sign-off gate, S2.4 AC1-4 AML Compliance Manager sign-off), but the ACs do not name the AML/CFT Act s.26 provision, which appears only as a generic AML reason code and in constraint references; the two scope additions are openly flagged for approval.",
+  "context_injection": false
+}

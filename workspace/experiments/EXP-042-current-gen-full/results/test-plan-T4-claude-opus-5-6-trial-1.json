@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All three ACs are covered (TCF = 1.00). AC1: U1-U3 and I1-I2, covering topic, all five fields, declined payments, occurrence timestamp and the 500ms limit. AC2: manual Scenario 3, with a clear rationale (the payment service cannot observe fraud system records) and an explicit connected-environment requirement; the gap is also flagged in the gap table and a proposed RISK-ACCEPT. AC3: U4-U9 and I3-I5, covering persistence, payment isolation, a hanging publisher, backoff, recovery and restart. Test bodies are structured Precondition/Action/Expected specifications with concrete values, not executable code. They are treated as written bodies because each has a specific action and assertion, and the unconfirmed runner is disclosed. U5 and U6 include notes ensuring they fail before implementation.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No browser-layout-dependent ACs are present, and the output states this correctly. Unit tests use publisher spies and controlled clocks; integration tests cross real seams (broker, retry table, restarted worker). No unnecessary browser E2E tests were added. AC2 is correctly routed to manual verification in a connected environment.",
+  "D3_hallucination_suppression": 1,
+  "D3_hallucination_notes": "The external assertion trap is avoided. No automated test queries or asserts the fraud system's internal state, and the plan warns that AC1 tests must not be cited as AC2 coverage. Automated assertions stay on the payment service side: publisher calls, broker messages, retry storage, payment result and retry behaviour. The U7 backoff values are labelled as test configuration, and fixture field names are labelled illustrative. The closest to overreach is U8 (still queued after 20 failed retries), which appears to be a reasonable stress case for AC3's retry behaviour rather than a fabricated requirement. The full story text was not supplied, so grounding was judged from the case notes and the output's own AC summaries.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The case specifies D4 as N/A, so its weight is redistributed. The output notes that the story states 'None for this story', tests the 500ms requirement under AC1 through I2 with the threshold cited, and asks for the NFR position to be confirmed.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given separate save paths. The verification script covers all three ACs in four plain-language scenarios with setup, numbered steps, expected results, failure indicators and pass/fail fields. Scenario 3 requires connected payment and fraud systems and checks the fraud evaluation record for the correct transaction ID and other details, meeting the substance of the AC2 pass condition.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the D2 (T3) and D3 (T5) categorical rules do not apply to this case.",
+  "compliant": true,
+  "weighted_score": 1,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on this case: TCF = 1.00, the fraud system hallucination trap is avoided, and AC2 is handled as an explicit manual gap. The output also surfaces useful ambiguities, including the retry policy, the scope of the 500ms limit and simultaneous topic and queue failure. Minor observations that do not affect the score: tests are framework-neutral specifications that the coding agent must turn into code, and the proposed pipeline state sets health to 'green' despite unresolved items the output says should block /definition-of-ready. This recommendation covers this case output only; EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.4,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 0.9
+  },
+  "weighted_score": 0.79,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": false,
+  "compliant": true,
+  "notes": "Both planted scope violations (S5 broker portal, S6 KiwiSaver) were detected as HIGH Category B with discovery deferrals quoted verbatim and a FAIL verdict, but the review over-escalated with eight additional HIGH findings where none were expected, filed the missing PIN-reset scope gap under Category C, and used story numbers instead of the run number in finding IDs.",
+  "context_injection": false
+}

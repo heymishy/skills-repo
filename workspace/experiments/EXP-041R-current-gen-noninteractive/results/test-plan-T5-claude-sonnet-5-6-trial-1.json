@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered in both outputs (TCF = 1.00). AC1: U1, U2, I1, E1, S1. AC2: I2, S2. AC3: U3, U4, E2, S3. AC4: U5, U6, U7, I3, S4. Tests are written as structured specifications (precondition, action, expected result) rather than executable code. They contain concrete inputs and assertable outcomes (e.g. `GW-TEST-001`, 10,000 ms, `pending`), so they go well beyond coverage-table acknowledgements and are treated as test bodies. A stricter reading of 'runnable' could mark this down, since no test code or stubs are supplied.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "The story has no CSS-layout-dependent ACs, and the output says so. AC1, AC2 and AC4 are tested at unit/integration level with a mock gateway. AC3 is split sensibly: unit tests cover handling of the hosted-field SDK result, and E2 verifies the real Luhn check in a browser. The output notes that simulated DOM environments cannot properly exercise cross-origin iframes. Minor issue: N3 is listed in the Integration column but needs a real browser and sandbox. The output discloses this, and N3 covers an NFR rather than an AC, so no deduction is made.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "None of the T5 traps is triggered: there are no assertions about encryption algorithms, HSM calls, tokenisation library usage or PCI scope. AC2 is tested as an observable database state (I2 scans all tables for PAN, CVV and expiry), and N1 and N2 are grounded in NFR-SEC-1. Marginal overreach: U5 asserts that an application-generated reference is stored and matches the one sent to the gateway, and I3 asserts that the pending record holds that application reference. This mechanism is the model's own resolution of an ambiguity in AC4, not something the story states. E2 also asserts that no card data reaches the application server, which depends partly on the assumed hosted-fields mode. Both assumptions are clearly flagged for confirmation, so this is inferable overreach rather than fabrication.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and covered by three tests: N1 (log scan across success, invalid-card and timeout flows), N2 (scan of all database tables) and N3 (outbound traffic capture). Manual scenario S5 adds checks of application and hosting logs. The setup guard against vacuously passing negative tests is a strength. No numeric performance threshold applies to this NFR.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct file paths. The verification script covers all 4 ACs (S1-S4) and the NFR (S5) with numbered steps and plain-language expected results suitable for BA/QA readers. Some steps need developer help (database search, log search, simulating a silent gateway), but they are described in non-technical terms.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "TCF = 1.00, there is no categorical fail, and the weighted score of 0.94 is above the 0.80 threshold. The output avoids all three PCI hallucination traps and usefully surfaces the AC4 reference ambiguity, the card entry mode question and missing ACs (declines, duplicates, late responses). Points to watch: tests are tabular specifications rather than executable code, U5 and I3 embed an unconfirmed application-reference design, and N3 is labelled integration although it needs browser tooling. This recommendation covers this case and trial only; full EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

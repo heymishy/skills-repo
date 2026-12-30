@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-T3",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 0.7
+  },
+  "weighted_score": 0.715,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "NFR-1 and M1 were assessed accurately with no fabricated regulatory gate, but the model downgraded AC1 and AC2 to partial despite passing T1-T4 evidence by imposing a live-delivery requirement not in the story, giving COMPLETE WITH DEVIATIONS where COMPLETE was correct.",
+  "context_injection": false
+}
