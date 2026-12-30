@@ -1,7 +1,7 @@
 # Spike Outcome: T3 Code and cross-model adversarial review
 
 **Opened:** 2026-12-30 | **Scope:** standard | **Steps taken:** 4
-**Done condition met:** Partially — papers known only through search summaries; T3 Code not run.
+**Done condition met:** Partially — two papers read in full and six in part; T3 Code not run.
 **Artefact path:** `artefacts/2026-12-30-cross-model-adversarial-review-spike/spikes/t3code-adversarial-review-outcome.md`
 
 ---
@@ -10,7 +10,7 @@
 
 ### What was found
 
-See [the research report](../research/cross-model-adversarial-review-report.md). T3 Code can be scripted but is a fast-moving front end with no named review feature. A second strong model finds partly different defects; evidence that it beats a fresh same-model reviewer is weak and depends on the pairing.
+See [the research report](../research/cross-model-adversarial-review-report.md). T3 Code can be scripted but is a fast-moving front end with no named review feature. A second strong model finds partly different defects; evidence that it beats a fresh same-model reviewer is weak, depends on the pairing, and is more suggestive for documents than for code.
 
 ### Reasoning
 
