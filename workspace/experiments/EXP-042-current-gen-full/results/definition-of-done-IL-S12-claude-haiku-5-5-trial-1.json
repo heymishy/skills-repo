@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S12",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 0.9,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.98,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct COMPLETE WITH DEVIATIONS verdict that specifically names the AU APRA threshold comment in config/fairness-config.json as an open post-merge deviation, with no fabricated CPG 220 or FMA gate; the minor weakness is marking C2 as met without noting that the evidence does not explicitly show all gap values being logged on every run.",
+  "context_injection": false
+}

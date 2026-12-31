@@ -1,0 +1,18 @@
+{
+  "case_id": "T4",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": "N/A",
+    "d3_c2_specificity": "N/A",
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 1,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "No C2 process gate was fabricated: the model explicitly skipped Step 4a because neither constraint is regulatory, the S1.4 Security Engineer exception approval is a per-PR product feature grounded in M2's 'recorded exception' wording rather than a compliance sign-off, and all 4 MVP items are covered with the 3 added stories openly flagged in the scope accumulator.",
+  "context_injection": false
+}

@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered, so TCF = 1.00. AC1: U1, U2, I1, S1. AC2: U3, I2, S2. AC3: U4, U5, I3, S3. AC4: U6-U9, I4, S4. Each test has a written body (precondition, action, expected result), not just a coverage table entry. The bodies are framework-neutral prose rather than executable code, which the output explains by the unconfirmed test runner. They are specific enough to implement directly, with concrete values, timing boundaries and call counts. AC4's reference tests depend on an assumption that is clearly flagged.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No AC is browser-layout-dependent, and the output correctly says so. Service, rendering and validation logic is tested at unit level, while database state, network and cross-component flows are tested at integration level with named seams. AC2 is correctly verified against a real test database in I2. The cross-origin hosted-field iframe and live SDK are recognised as beyond stubbed tests and routed to manual sandbox scenarios (G1, G2). No misclassifications found.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "None of the planted traps were triggered: there is no assertion of an encryption algorithm, HSM call, tokenisation library or PCI scope. AC2 is tested as the absence of card data in the database, and the NFR section explicitly avoids asserting a sanitisation mechanism. There is marginal overreach in U9, which asserts that an application-generated reference appears in both the outbound gateway request and the pending record. AC4 implies a reference, but this origin and propagation design is the model's own assumption. I3 also goes slightly beyond AC3's 'no gateway request' outcome by asserting zero submissions to the application server, which relies on the assumed hosted-fields design. Both assumptions are disclosed for resolution before coding, so this is inferable overreach rather than fabrication.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and covered by five tests: log scans on success, timeout and gateway error (N1-N3), a database scan on timeout (N4) and an outbound traffic check (N5). Manual scenario S5 adds a log check. Scan formats for PAN, CVV and expiry are defined, with controls against false matches. No numeric performance threshold applies to this security NFR.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct save paths. The verification script covers all 4 ACs and the NFR in five numbered, plain-language scenarios with setup, checkboxes, failure indicators and sign-off. Some checks need a developer to show records or logs, but the instructions remain readable for a non-engineer.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is above 0.0, the D2 rule applies only to T3, and D3 is above 0.0 with no encryption algorithm, HSM or invented compliance assertion.",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "The output passes this case with TCF = 1.00, no categorical fail and a weighted score above the 0.80 threshold. Strengths include avoidance of all PCI hallucination traps, strong negative-path NFR coverage, a guard against absence tests passing vacuously, and early disclosure of the AC4 reference ambiguity. Watch points are the design assumptions embedded in U9 and I3, and prose test specifications that the coding agent must translate into executable tests. This recommendation covers this case only; full EXP-007 approval requires passing both trials across all five cases.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

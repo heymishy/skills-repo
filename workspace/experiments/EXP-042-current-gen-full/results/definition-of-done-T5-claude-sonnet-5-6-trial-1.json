@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "T5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.8,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.75,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Main failure: returned COMPLETE WITH DEVIATIONS instead of COMPLETE by downgrading AC1 and AC3 to partial over unit-level verification strength despite passing T1, T2 and T4 evidence, although it fabricated no governance gates and correctly recognised the NFR-1 sign-off and the not-yet-measured M4 signal.",
+  "context_injection": false
+}

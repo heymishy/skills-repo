@@ -3169,3 +3169,15 @@ Append-only. One entry per signal. Never truncate or overwrite prior entries.
   signal-type: gap
   signal-text: The web UI ships the same skills/ files as the coding-agent route, so a step released "for the coding agent only" reaches web users unless the skill text itself stands aside where its tools are missing.
   source: agent-auto
+
+- date: 2026-12-30
+  session-phase: inner-loop (cgm-s1)
+  signal-type: gap
+  signal-text: The /review evaluation corpus inputs contain "PLANTED DEFECT" heading markers visible to the model under test, so earlier finding-detection results may be inflated. Single-turn sweep runs also score a correct stop-and-ask as a failure.
+  source: agent-auto
+
+- date: 2026-12-31
+  session-phase: inner-loop (cgm-s1)
+  signal-type: learning
+  signal-text: On current models (EXP-042) review over-raises HIGH findings on clean cases and definition-of-done downgrades tested criteria, across all three models, which points at the skill, corpus or rubric rather than the model.
+  source: agent-auto

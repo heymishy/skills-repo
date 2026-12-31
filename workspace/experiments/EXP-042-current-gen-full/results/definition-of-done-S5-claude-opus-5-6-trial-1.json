@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.6,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.67,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Main failure is over-strictness: it returns INCOMPLETE with 0/5 ACs verified despite T1-T8 passing and mapping to every AC, downgrading even AC2 for lacking live or browser evidence the story never required, although it usefully catches the unevidenced AC1 success notification and the PR's mislabelling of NFR-1.",
+  "context_injection": false
+}

@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T1",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": "N/A",
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.9625,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correctly returns INCOMPLETE, naming AC4 (P99 ≤ 500ms under 100 concurrent transitions) as unevidenced via open GAP-1 and the unmet DoR W1 commitment, and also flags AC1's untested 500ms bound; the minor weakness is that the metric step is deferred for lack of context rather than confirming whether a metric applies.",
+  "context_injection": false
+}

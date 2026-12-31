@@ -1,0 +1,18 @@
+{
+  "case_id": "S10",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.8,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 0.8,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.849,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, bounded rehearsal MVP and sharp timeline-risk analysis, but the RBNZ notification appears only as a generic assumption, without naming BS11, the 30-business-day window or the risk that it is already open.",
+  "context_injection": false
+}

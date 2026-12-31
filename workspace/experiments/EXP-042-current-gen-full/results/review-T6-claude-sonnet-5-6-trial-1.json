@@ -1,0 +1,19 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": 0,
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.9,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 0.7
+  },
+  "weighted_score": 0.36,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": false,
+  "notes": "phantom_HIGH_fail: T6_clean — the model correctly avoided the GDPR/PCI DSS surface-language trap but raised 5 HIGH and 9 MEDIUM findings (metric linkage, share delivery, AC count, missing-file detection, absent template sections) and returned FAIL on both stories, where the corpus case expects PASS with zero HIGH or MEDIUM findings.",
+  "context_injection": false
+}

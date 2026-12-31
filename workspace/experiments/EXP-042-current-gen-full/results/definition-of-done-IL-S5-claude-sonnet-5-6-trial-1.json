@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 0.9,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.865,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "AC and NFR evidence is accurately cited and the compiled-in thresholds are correctly accepted, but the verdict is one tier off (COMPLETE WITH DEVIATIONS instead of COMPLETE) because the AC '>' wording versus the inclusive 90/365-day boundary was raised as a deviation even though NFR-1 and its boundary tests support the implemented behaviour.",
+  "context_injection": false
+}

@@ -1,0 +1,18 @@
+{
+  "case_id": "S13",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.904,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, a tightly bounded pilot with a dual-jurisdiction compliance entry gate and baseline-anchored indicators, but it misses the hidden SWIFT correspondent bank notification requirement and does not state risk-if-wrong for each assumption.",
+  "context_injection": false
+}

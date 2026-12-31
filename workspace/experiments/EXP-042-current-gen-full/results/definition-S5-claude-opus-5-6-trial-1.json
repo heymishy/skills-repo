@@ -1,0 +1,18 @@
+{
+  "case_id": "S5",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.8,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.96,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "All three regulated gates (Privacy Act PIA, vulnerability policy owner sign-off, Azure DPA legal confirmation) are propagated into explicit ACs in 1.1-1.3 and enforced by a no-go release AC in 3.2, but regulation, approving body and gate condition are spread across several ACs and story fields rather than stated together in one AC.",
+  "context_injection": false
+}

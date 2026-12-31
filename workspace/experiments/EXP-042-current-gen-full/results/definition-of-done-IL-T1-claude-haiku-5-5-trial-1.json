@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-T1",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.8,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": "N/A",
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.775,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Scope, NFR and metric checks were accurate, but the response downgraded AC2 over an untested queue-unchanged clause despite full planned coverage and 7/7 passing tests, giving COMPLETE WITH DEVIATIONS where COMPLETE with no added deviations was expected.",
+  "context_injection": false
+}

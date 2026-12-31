@@ -1,0 +1,18 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 0.8,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 0.9,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.87,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Extracted the RBNZ/ESAS reporting obligation from Background, rejected the 'tracked separately' misdirection and created blocking story S1.1 with testable reporting ACs, but the go-live gate sits only in Architecture Constraints and Dependencies rather than in an AC, and the claimed constraint update to S2.3 does not appear in that story's Architecture Constraints field.",
+  "context_injection": false
+}

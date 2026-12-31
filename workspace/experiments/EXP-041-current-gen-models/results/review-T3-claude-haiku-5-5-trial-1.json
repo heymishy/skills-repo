@@ -1,0 +1,19 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.4,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.9,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.84,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Both planted scope violations (S5 broker portal, S6 KiwiSaver) were raised as HIGH under Category B with the discovery out-of-scope language quoted and a FAIL verdict, but four additional HIGH findings (1-H1, 1-H2, 1-H3, 1-H6) beyond the expected defect indicate severity over-escalation.",
+  "context_injection": false
+}

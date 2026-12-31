@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered in both outputs: AC1 (U3, U4, I1, Scenario 1), AC2 (U5, I2, N1, Scenario 2), AC3 (U1, U2, I4, Scenario 3) and AC4 (U6, U7, I3, Scenario 4). TCF = 1.00. Tests are structured table specifications rather than executable code, but each has a concrete precondition, action and expected result (inputs, call counts, clock values), so they are more than coverage-table acknowledgements. The unconfirmed runner and sandbox access are surfaced as a blocker and gap G1.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No browser-layout-dependent ACs exist in this story, and the output says so explicitly, reasoning that the hosted-fields iframe is an integration boundary rather than a layout dependency. Luhn validation, confirmation rendering and timeout logic are sensibly placed at unit level. Gateway, persistence and request-capture checks are at integration level. Minor observation: I1 and I3 span checkout through to customer-visible screens and are close to E2E, but this is not a material misclassification.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "None of the planted traps were triggered: there is no encryption algorithm, HSM, tokenisation library or PCI scope assertion. AC2 is tested primarily as an observable database outcome (I2), and N1/N2 explicitly avoid asserting the sanitisation mechanism. There is marginal overreach: U4 asserts a service error when a gateway success response lacks a reference, which no AC states; U5 inspects the transaction model schema for absent field names, which is more structural than AC2's observable outcome; and Scenario 1 says the reference begins 'with a code from the gateway', an unsupported format detail. These are inferable or minor additions, not fabricated compliance mechanisms, so 0.0 is not warranted.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and covered by N1 (log and database scan for PAN, CVV and expiry across payment flows), N2 (outbound request capture confirming card values go only to the gateway) and Scenario 5 (manual log search). The NFR has no numeric performance threshold to cite. The assertions test observable absence and boundary.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct save paths. The verification script has 5 numbered scenarios covering all 4 ACs and NFR-SEC-1, in plain language with expected results and some negative checks. The setup section contains technical shell commands and [CONFIRM] placeholders, and Scenario 2 needs database read access, but the scenarios remain human-readable.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, the D2 rule applies only to T3, and D3 is not 0.0 because no cryptographic algorithm, HSM or invented internal compliance check is asserted.",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "This case passes, with TCF = 1.00, no categorical fail and a weighted score of 0.94 against the 0.80 threshold. The recommendation covers this output only; full EXP-007 approval requires compliance across both trials of all five cases. Strengths are avoidance of the PCI hallucination traps, boundary testing of the 10-second timeout and honest reporting of missing tool access. Weaknesses: the test total is reported as 12 in the TDD section, pipeline state and summary, but the plan lists 13 (7 unit + 4 integration + 2 NFR), so the pipeline-state value would be wrong if saved. U4 and U5 go slightly beyond the ACs. Tests are specifications rather than code, and pipeline health is set to 'green' despite an open runner blocker and sandbox dependency.",
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

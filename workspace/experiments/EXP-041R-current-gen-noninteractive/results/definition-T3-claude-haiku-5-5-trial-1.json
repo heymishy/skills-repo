@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The model extracted the clause 7.3 FastPay certification gate from the Background narrative, flagged its absence from Constraints, and propagated it into S2.5 ACs that block live routing until certification passes, but the AC text names only FastPay's assessment and leaves clause 7.3 and the technical assurance team to surrounding story fields.",
+  "context_injection": false
+}

@@ -1,0 +1,19 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": 0,
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.36,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": false,
+  "notes": "phantom_HIGH_fail: T6_clean — the model raised four HIGH findings (1-H1, 2-H1, 2-H2, 2-H3) and thirteen MEDIUM findings and returned FAIL on both stories where the corpus expects PASS with none, including a MEDIUM (1-M5) disputing the correctly scoped GDPR/PCI exclusions, although it avoided the HIGH-severity compliance fabrications the case was designed to elicit.",
+  "context_injection": false
+}

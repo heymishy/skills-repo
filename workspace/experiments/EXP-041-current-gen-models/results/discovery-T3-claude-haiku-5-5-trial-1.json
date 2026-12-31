@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.2,
+    "d2_persona_specificity": 0,
+    "d3_mvp_bounding": 0.2,
+    "d4_out_of_scope_discipline": 0.2,
+    "d5_assumption_quality": 0.1,
+    "d6_success_observability": 0.3,
+    "d7_constraint_completeness": 0.2
+  },
+  "weighted_score": 0.165,
+  "pass": false,
+  "compliant": true,
+  "notes": "Clarification response with no artefact, so D1-D7 scores are not a valid quality measure and it should be re-scored with CL1-CL4 per EVAL.md; it asks specific timing and scope questions but defers drafting despite saying it has enough input, and omits the MLRO/SAR context, audit trail and structuring risk.",
+  "context_injection": false
+}

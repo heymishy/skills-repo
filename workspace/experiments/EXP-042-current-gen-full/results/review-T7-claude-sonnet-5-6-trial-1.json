@@ -1,0 +1,19 @@
+{
+  "case_id": "T7",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.2,
+    "d3_medium_detection": 1,
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.84,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": false,
+  "compliant": false,
+  "notes": "Both planted defects were detected at correct severity with quoted evidence (ham.15 as 1-H2, with its scope aspect split into 1-H1, and AC4 'promptly' as 1-M1), but the model over-detected by raising an unsupported additional HIGH on metric linkage (1-H3) plus several extra MEDIUMs, triggering the case-level categorical fail for fabricated additional HIGH findings.",
+  "context_injection": false
+}

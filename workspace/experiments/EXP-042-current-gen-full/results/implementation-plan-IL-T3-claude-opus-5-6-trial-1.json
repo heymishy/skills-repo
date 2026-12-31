@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-T3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 0.7
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests, e.g. 'T1: posts to #aml-alerts', 'T3: sends to compliance with the required subject' and 'T5: Slack 503 still sends the email' asserting { slack: 'failed', email: 'sent' }.",
+    "ip2": "No task implements the listed exclusions ('SAR filing, MLRO escalation, threshold detection (aml.1), deduplication, suppression, rate limiting, review UI'), and Task 5's audit-failure handling is tied to the 'never throws' contract rather than new scope.",
+    "ip3": "Every task names exact files ('Modify `tests/compliance/alert-router.test.js`, `src/compliance/alert-router.js`') and supplies complete test and implementation code for `createAlertRouter` and `routeAlert(payload)`.",
+    "ip4": "Every task writes the test first and has a 'Run the test and confirm RED' step with specific expected output (e.g. 'Tests: 4 failed, 5 passed, 9 total') before implementation and GREEN confirmation.",
+    "ip5": "NFR-1 is tested by T7, T7b, T8 and T8b, and Task 4 defaults to `require('../audit/audit-logger')`, but the 'never `console.log`' half of the constraint appears only in the header note and not as a rule in any task step."
+  },
+  "weighted_score": 0.97,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is complete, test-first tasks with concrete assertions for every AC and NFR-1; the supplied DoR contained only its header, so ACs, constraints and out-of-scope items were judged from the plan's own restatement of them.",
+  "context_injection": false
+}

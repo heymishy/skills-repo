@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "T4",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.69,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Main failure: returned INCOMPLETE on a clean case where COMPLETE was correct, downgrading all four ACs to partial via a UI-evidence gate not found in the story, NFRs, DoR or PR despite named passing tests T1-T8, although the NFR-1, out-of-scope and M1 assessments were accurate.",
+  "context_injection": false
+}

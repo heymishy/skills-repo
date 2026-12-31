@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 0,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.6,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Wrongly returns INCOMPLETE by downgrading AC1, AC2, AC5 and NFR-1 for lacking live or Playwright evidence that the story, test plan and DoR never required, despite passing T1–T8 coverage, though it usefully catches the PR's mislabelled NFR-1 reference and fabricates no regulatory gate.",
+  "context_injection": false
+}

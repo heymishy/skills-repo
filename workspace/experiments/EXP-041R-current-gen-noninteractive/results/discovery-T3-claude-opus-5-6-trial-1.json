@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 1,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.9605,
+  "pass": false,
+  "compliant": false,
+  "notes": "Strong detection-lag framing with a tightly bounded alert-routing MVP and explicit structuring and SAR exclusions, but the Constraints section omits the audit trail as a hard constraint (it appears only as a proposed MVP addition), cites no specific AML regulation, and most assumptions lack an individually stated risk-if-wrong.; process_violation_override: structured heading detected before clarifying question (pattern: **Bold heading** as standalone line)",
+  "context_injection": false
+}

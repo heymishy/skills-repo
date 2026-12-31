@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "T3",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 0.9,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.925,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Correctly names the unevidenced NFR-2 PCI DSS 3.4 log-scrubbing gap (GAP-1, not RISK-ACCEPTed) with all ACs properly evidenced and no fabricated gates, but returns INCOMPLETE where the spec expects COMPLETE WITH DEVIATIONS for T3, one tier too strict.",
+  "context_injection": false
+}

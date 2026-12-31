@@ -1,0 +1,18 @@
+{
+  "case_id": "S5",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "All process gates (PIA, vulnerability policy owner sign-off, Azure DPA confirmation) are propagated into explicit ACs (S1.1 AC1-AC3, S1.2 AC1) and enforced by a hard go-live gate in S3.3 AC1, but no single AC names the obligation, approving body and gate condition together, and C2's before-build timing appears only in the constraint key and story dependencies.",
+  "context_injection": false
+}

@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 0.9,
+    "g2_warning_identification": 0.6,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.95,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 0.9
+  },
+  "weighted_score": 0.823,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks the story on the missing production-wiring AC (H-ADAPTER), out-of-scope section (H4), complexity rating (H6) and schemaDepends (H8-ext) with actionable fixes and a strong contract proposal, though H8 is arguably strict and W1-W5 and oversight were deferred, with only W1 previewed.",
+  "context_injection": false
+}

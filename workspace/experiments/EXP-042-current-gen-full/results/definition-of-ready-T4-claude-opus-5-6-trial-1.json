@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": 0.85,
+    "g3_coding_agent_instructions": 0.7,
+    "g4_contract_proposal_quality": 0.9,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.8575,
+  "pass": true,
+  "compliant": true,
+  "notes": "Hard blocks are evaluated accurately with evidence and the contract is strong, but the instructions block omits a test run command and does not restate the ACs, W4 is self-acknowledged on the operator's behalf, and High oversight is provisional with the sign-off left as a placeholder (no categorical fail, because PROCEED is explicitly conditional on a named sign-off).",
+  "context_injection": false
+}

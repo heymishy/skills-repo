@@ -1,0 +1,19 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.4,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.8,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.82,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly raised the planted S2.2 defect as HIGH under AC quality (1-H4), quoting all three non-GWT ACs and flagging the vague RTO NFR (1-H5) with a FAIL verdict, but over-escalated by raising HIGH findings on clean stories S1.2 (two) and S2.1 (one) plus a batch-level scope HIGH.",
+  "context_injection": false
+}

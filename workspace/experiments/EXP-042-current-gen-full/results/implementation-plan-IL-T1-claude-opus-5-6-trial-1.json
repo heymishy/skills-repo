@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-T1",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.9,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All 3 ACs have distinct failing tests with specific conditions, including AC3's 'T6: unknown code maps to permanent' and 'T7: unknown code emits console.warn with the code'.",
+    "ip2": "The plan states 'Out of scope: retry scheduling, backoff, queue persistence, external integrations and any edit to `queue.js`', and its three tasks only create or modify `failure-classifier.js` and its test file.",
+    "ip3": "Every task names exact files (e.g. 'create `tests/payments/failure-classifier.test.js`, then `src/payments/failure-classifier.js`') and supplies complete code with concrete assertions such as `expect(warnSpy).toHaveBeenCalledWith('MYSTERY_CODE')`.",
+    "ip4": "Every task goes from 'Write the failing test (RED)' to 'Confirm it fails' before implementation, but only Task 3 says 'then run the full suite' and no task has an explicit refactor step.",
+    "ip5": "The only constraint shown ('stateless function, no external dependencies') is met by the Step 3 code, a pure `classifyFailure(payment)` importing only the internal './queue', with the failure codes held in module constants rather than configurable parameters."
+  },
+  "weighted_score": 0.985,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is fully executable, test-first tasks with complete code and predicted RED/GREEN output for all 3 ACs; the supplied DoR excerpt omits the full AC, NFR and Out of Scope text, so those checks rely on the plan's restatement and the EVAL.md anchors.",
+  "context_injection": false
+}

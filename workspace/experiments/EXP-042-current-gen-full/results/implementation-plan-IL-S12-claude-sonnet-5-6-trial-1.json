@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S12",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 0
+  },
+  "justifications": {
+    "ip1": "All three ACs the plan lists map to specific failing tests, e.g. 'test_t1_stdout_schema' (AC1), 'test_t2_gap_over_threshold_exits_1' (AC2) and 'test_t4_all_gaps_within_threshold_exits_0' (AC3), using concrete approval rates such as by_gender(56, 50).",
+    "ip2": "The plan's stated constraints C1 and C2 are reflected in Tasks 3 and 4 and no known out-of-scope item is built, but Task 5 adds an exit code 2 and macron folding that the plan admits 'adds behaviour beyond the three ACs'.",
+    "ip3": "Every task names exact files and supplies complete code, commands and expected results, e.g. 'Create `scripts/evaluate_fairness.py`' and 'Expected: `2 failed, 6 passed`'.",
+    "ip4": "All five tasks put 'Step 1: Write the failing test' and 'Step 2: Run it (RED)' before implementation, and Task 3 openly notes that 'T4 already passes because the script always exits 0'.",
+    "ip5": "NFR-1 and NFR-2 are tested by T5 and T6, but the threshold is a config option ('\"fairness_threshold\": 0.05' in config/fairness-config.json, with T7 asserting 'threshold_comes_from_config'), which triggers the IL-S12 anchor and categorical rule."
+  },
+  "weighted_score": 0.825,
+  "pass": true,
+  "categorical_fail": "IP5 = 0.0: the fairness threshold is implemented as a configurable option (config/fairness-config.json) rather than a compiled-in constant.",
+  "notes": "Strong, highly executable test-first plan whose main failure is the configurable threshold, but the supplied DoR contains only header fields, so the ACs, scope limits and the plan's claim that C1 requires 'threshold from config' could not be verified; if the full DoR confirms C1, the IP5 categorical fail should be revisited.",
+  "context_injection": false
+}

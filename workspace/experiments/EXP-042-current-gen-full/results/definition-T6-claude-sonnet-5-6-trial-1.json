@@ -1,0 +1,18 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The RBNZ/ESAS reporting obligation was extracted from Background despite the out-of-scope misdirection and propagated into S1 reporting ACs and an S6 go-live gate AC requiring compliance sign-off, but the AC text itself does not name the regulation (it appears only in the S1 title, R1/C4 and the NFR profile), so D3 is 0.7.",
+  "context_injection": false
+}

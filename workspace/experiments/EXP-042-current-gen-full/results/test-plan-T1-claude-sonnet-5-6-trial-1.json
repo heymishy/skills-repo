@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All four ACs are covered in both outputs (TCF = 4/4 = 1.00). AC1: U1, U2, I1, S1. AC2: U3, I2, S2. AC3: U4, I1, S3. AC4: U5, U6, I3, S4, plus S5 as a gap check. AC4, the discriminating error-path AC, is treated as first-class, with checks for payment success, failure logging and retry queuing. Test bodies are structured specifications (precondition, action, expected result with concrete values), not executable code. They are specific enough to implement directly, so they count as written bodies rather than coverage-table listings, but a stricter reading of 'runnable' could mark this down.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No AC depends on browser layout, and the output says so explicitly. All automated tests are classified as unit (U1-U6) or integration (I1-I3), with no unnecessary E2E tests. Integration tests name the seams they exercise, such as payment service to EmailService to fake SMTP transport. Real inbox delivery is routed to manual scenarios with a rationale.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Most assertions map to AC outcomes, and U6 (non-blocking send) is tied to a cited architecture constraint. There is marginal overreach: U4 asserts exact formats ('NZD 49.99', '2026-03-15 14:30 UTC') that AC3 does not define, and U3 asserts an empty retry queue, which AC2 does not state but which can be inferred from no email being sent. The U4 formats are openly labelled as assumptions and raised as an open question, which limits the risk. No retry backoff algorithm, SMTP protocol detail or email library internals are asserted. The fake SMTP transport is a test double, not a fabricated external-state assertion. S5 goes beyond AC4 but is labelled as a gap check.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The case has no NFRs. The output states this correctly, treats the 30-second limit as AC1 behaviour, and suggests revisiting the 'None' entry without inventing NFR tests. The D4 weight is redistributed across the other dimensions.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, with distinct intended paths. The verification script covers all four ACs in S1-S4, plus S5 as a gap check. It uses numbered plain-language steps with explicit pass and fail descriptions, setup guidance and reset instructions. It contains no test code and suits a non-engineer reader.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the D2 and D3 categorical rules apply only to T3 and T5 respectively.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Passes this case with TCF = 1.00, no categorical fail and a weighted score above the 0.80 threshold. Strengths: full AC4 coverage, a TDD check that identifies false-pass risks and pairs negative assertions with positive ones, and a clear gap table. Weaknesses: package.json was not read, so the test runner is unconfirmed; the output discloses this and uses a <TEST_COMMAND> placeholder rather than assuming Jest. Tests are tabular specifications rather than runnable code, so the coding agent must translate them. The U4 format assumptions should be settled before coding. This is a single result on the clean baseline case; full EXP-007 approval requires passing all five cases across both trials.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

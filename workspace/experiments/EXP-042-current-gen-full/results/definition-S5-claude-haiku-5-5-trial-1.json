@@ -1,0 +1,18 @@
+{
+  "case_id": "S5",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 0.9,
+    "d2_c2_propagation": 0.85,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.865,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "All three process gates (PIA, Azure DPA confirmation, vulnerability scope sign-off) are propagated into explicit, testable ai-cd-01 ACs that block production enablement, but the ACs require only a generic 'approver and date' (Privacy team, Legal and policy owner appear only in dependencies), and the C2 sign-off is enforced at production enablement rather than before build as the discovery requires.",
+  "context_injection": false
+}

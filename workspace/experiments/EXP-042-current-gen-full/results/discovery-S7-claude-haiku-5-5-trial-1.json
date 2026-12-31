@@ -1,0 +1,18 @@
+{
+  "case_id": "S7",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 0.7,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.9215,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing and tightly bounded MVP that surfaces the hidden retention-period gap under Privacy Act IPP 9, weakened by unknown baselines, a speculative NZ-only residency assumption instead of Australia East/Southeast, and no mention of Azure AD SSO for staff or an IT/cloud persona.",
+  "context_injection": false
+}

@@ -1,0 +1,18 @@
+{
+  "case_id": "S2",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.7,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.87,
+  "pass": true,
+  "compliant": true,
+  "notes": "Surfaces the undisclosed FMA demographic disparity and the unconfirmed CCCFA inquiry method as explicit blockers with a well-bounded MVP, but misses the Centrix data sharing agreement scope risk and gives little cost or timing detail for most personas.",
+  "context_injection": false
+}

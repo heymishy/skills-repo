@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.85,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.8
+  },
+  "weighted_score": 0.903,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong latency-focused problem framing with FCA, MLRO and tipping-off context and an anchored 18+ hours to under 15 minutes target, but it questions the £10,000 threshold without naming structuring risk and leaves the audit trail out of the constraints section.",
+  "context_injection": false
+}

@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 0.95,
+    "g2_warning_identification": 0.7,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.95,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.87,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks the story on the missing out-of-scope section, missing complexity rating and absent adapter-wiring AC, with a strong contract proposal and actionable fixes, though warnings were batched rather than surfaced one at a time and the oversight level was left undetermined with only a provisional High recommendation.",
+  "context_injection": false
+}

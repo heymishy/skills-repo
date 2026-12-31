@@ -1,0 +1,18 @@
+{
+  "case_id": "T2",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 0.85,
+    "d2_c2_propagation": 0.85,
+    "d3_c2_specificity": 0.6,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.83,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The FMA Model Risk Policy gate is identified as a process gate and propagated into explicit, testable activation-refusal ACs in S1.3 (with 5-year retention separately covered in S2.3), but the AML Compliance Officer is never named, the ACs cite only a generic sign-off record and approver identity rather than the policy, and the assessor sign-off linkage AC in S2.4 is deferred.",
+  "context_injection": false
+}

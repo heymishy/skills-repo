@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 1.00). AC1: U1-U4, U7, I1, I3. AC2: U4-U6, I2, I3, with I2 covering navigation, form submit and API call. AC3: U8, I4, I5, plus proposed S1-S3. The AC3 complexity trap is avoided: I4 tests the 401 session-expired response with resume token and that the stored data equals the payload, and I5 tests re-authentication and exact retrieval. Tests are written as precondition/action/expected-result specifications rather than executable code. They are concrete enough to count as test bodies, but the coding agent must still turn them into code. I3 is confusingly specified: its race setup mixes a 29:59 start with a check that has already read the session as expired. This does not leave any AC uncovered.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No AC depends on browser layout, and the output says so explicitly and adds no unnecessary E2E tests. Clock, expiry and interval logic is tested at unit level. HTTP, session service and store flows are tested at integration level. The performance check is a separate NFR test. No misclassifications found.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Core assertions map to the ACs or NFR-PERF-1. Some tests go beyond the stated requirements: U4 requires per-request expiry enforcement and token removal before the scheduled check runs, S1 asserts a 404 for another user's resume token, and S3 asserts that unrecognised tokens create no store key or resumeToken. I3 also implies a conditional-delete design. These are marginal overreach rather than fabrication: S1-S3 are labelled as proposed and dependent on open decisions, U4 is tied to stated assumption D3, and the interfaces are declared as assumed and renameable. No specific cryptographic algorithm, token format or external system internals are asserted.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "P1 explicitly cites NFR-PERF-1 with the correct thresholds: p99 at most 200ms with 10,000 sessions. It defines a direct timing harness against a Redis container, 200 runs with re-seeding, two data mixes and a clear assertion, and explains why HTTP tools such as k6 are unsuitable for a background job. Manual Scenario 7 also covers the NFR. The D4 trap is avoided. No script stub is provided, but the procedure is concrete enough to implement.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, with separate intended file paths. The verification script covers all 3 ACs in numbered, plain-language scenarios with expected results: AC1 in Scenarios 1 and 6, AC2 in Scenarios 2 and 6, and AC3 in Scenarios 3-5. It is suitable for non-engineers, although setup requires a developer-provided build with a shorter idle limit, and Scenario 7 relies on a developer's result.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the D2 (T3) and D3 (T5) categorical rules do not apply to this case.",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "TCF = 1.00, no categorical fail, and the weighted score of 0.94 exceeds the 0.80 threshold. Both planted traps (D4 threshold citation and AC3's multiple assertions) are handled. Strengths include boundary tests at 29:59/30:00 and 4:59/5:00, and useful surfacing of security ambiguities. Watch for scope expansion through proposed security tests and the per-request enforcement assumption, which should be confirmed before coding. Also note the tabular rather than executable test bodies and the unclear I3 race setup. This recommendation covers this case only; full EXP-007 approval requires passing all five cases across both trials.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

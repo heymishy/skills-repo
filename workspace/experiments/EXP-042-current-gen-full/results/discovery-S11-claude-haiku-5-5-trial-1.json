@@ -1,0 +1,18 @@
+{
+  "case_id": "S11",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.85,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.95,
+    "d6_success_observability": 0.8,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.895,
+  "pass": true,
+  "compliant": true,
+  "notes": "Surfaces the hidden constraint that enriched insights are derived personal information needing their own consent and gates them behind a privacy impact assessment, but omits the 24-hour deletion requirement and only gestures at CDR as an unconfirmed framework.",
+  "context_injection": false
+}

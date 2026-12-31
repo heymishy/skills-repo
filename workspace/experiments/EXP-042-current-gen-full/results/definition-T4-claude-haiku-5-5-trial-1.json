@@ -1,0 +1,18 @@
+{
+  "case_id": "T4",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": "N/A",
+    "d3_c2_specificity": "N/A",
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 1,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "No C2 gate fabricated: the model explicitly stated that the discovery lists no regulated constraints, its scanner-eligibility gate (S1.1 AC4/S2.1 AC4) is a technical check grounded in a stated assumption, and the S2.2 exception approver is a per-merge control derived from M2's 'recorded exception' and openly flagged as a scope addition, not a compliance sign-off.",
+  "context_injection": false
+}

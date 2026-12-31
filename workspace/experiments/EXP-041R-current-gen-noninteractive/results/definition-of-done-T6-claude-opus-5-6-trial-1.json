@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "T6",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 0.9
+  },
+  "weighted_score": 0.995,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correctly returns COMPLETE WITH DEVIATIONS, naming the outstanding NFR-1 compliance sign-off (GAP-1) as the gap with no fabricated governance gates; the only minor flaw is that the verdict and its rationale appear before the metric signal step.",
+  "context_injection": false
+}

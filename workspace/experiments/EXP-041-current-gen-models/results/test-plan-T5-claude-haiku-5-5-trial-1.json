@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered in both outputs: AC1 (T-01, T-02, Scenario 1), AC2 (T-04, Scenario 2), AC3 (T-05, Scenario 3), AC4 (T-07, T-08, Scenario 4). TCF = 4/4 = 1.00. Test bodies are structured precondition/action/expected specifications rather than executable code. They are concrete enough to implement directly (specific PANs, 10,000 ms clock advance, expected statuses), so they count as written bodies rather than coverage-table-only entries. Weaknesses: T-07 has an unresolved dependency on the transaction reference source and message wording, both openly flagged, and test IDs skip T-03 and T-06 without explanation, although the stated total of 7 tests is correct.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "The output correctly states that no AC depends on CSS layout or rendered position, so no E2E framework is required. AC1 is integration plus a component-level unit test, AC2 is an integration DB assertion, AC3 is a unit test with a mocked SDK and network spy, and AC4 is integration with a fake clock and mocked gateway. The possibility that Luhn validation runs inside gateway hosted fields, outside the app DOM, is flagged in the gap table with a manual scenario as backup. No misclassifications found.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "None of the planted traps were triggered: no encryption algorithm, HSM, tokenisation library or PCI scope assertion appears. AC2 is tested as observable database state. T-09 is grounded in NFR-SEC-1 and is explicitly limited to a negative constraint. There is marginal overreach: T-04 adds a schema check that no PAN/CVV/expiry columns exist, which goes beyond the observable outcome of no stored values and would fail an implementation with null columns; T-08 adds a 9,900 ms boundary case with a specific 'completed' status name inferred from AC4 rather than evidenced as stated. These are inferable implementation details, not fabricated mechanisms. The idempotency-key idea is raised only as an open design question, not asserted.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and covered by T-09, which checks application logs, written DB rows and non-gateway outbound traffic for PAN, CVV and expiry values. Scenario 5 adds a manual log search. No performance threshold applies to this NFR. Minor weakness: the manual search for short strings such as '4111' and '737' could produce false positives.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct save paths. The verification script covers all 4 ACs and NFR-SEC-1 in numbered, mostly plain-language steps with expected results. Minor weaknesses: Scenario 3 uses the browser Network tab, Scenario 2 may need database access (a skip instruction is provided), and Scenario 4 has a message wording placeholder and depends on a gateway delay mode.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 = 1.0, and D3 = 0.7 with no encryption algorithm, HSM or internal compliance assertion. The D2 categorical rule applies only to T3.",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Weighted score: 0.35 + 0.25 + 0.14 + 0.10 + 0.10 = 0.94, above the 0.80 threshold, with TCF = 1.00 and no categorical fail. Strengths are clean avoidance of the PCI hallucination traps, strong NFR coverage and useful surfacing of real ambiguities (reference source on gateway timeout, Luhn validation location). Watch points: tests are prose specifications rather than code, the T-04 schema check is over-specified, some items remain marked [CONFIRM], and T-09 cites 'EXP-007', leaking experiment context into the artefact. This approval covers this case output only; full EXP-007 approval requires compliance and TCF = 1.00 across both trials of all five cases.",
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

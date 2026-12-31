@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S5",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests, e.g. 'T1: 90-day record has PII redacted' (AC1), 'T4: 365-day record is deleted' (AC2) and 'T6: redaction is audited' (AC3), each with concrete assertions.",
+    "ip2": "Work is confined to 'src/crm/transcript-retention.js' and its test file, with both stores marked 'Read only', and C4 is reflected in code as 'Legal constants (C4, PIA-2026-14). Not configurable.', with no scheduling or configurable threshold added.",
+    "ip3": "Every task names its exact files and supplies complete test and implementation code, run commands and expected counts, such as '# pass 7, # fail 2' in Task 2.",
+    "ip4": "Every task runs from 'Step 1: Write the failing tests' to 'Step 2: Run and confirm RED' before 'Step 3: Implement' and 'Step 4: Run and confirm GREEN', although the full suite ('npm test') is run only in Task 3.",
+    "ip5": "NFR-1 has explicit boundary tests, including 'NFR-1: 91-day record has PII redacted' and 'NFR-1: 366-day record is deleted', while 'const REDACT_AFTER_DAYS = 90' is a module constant and 'runRetention()' takes no parameters."
+  },
+  "weighted_score": 1,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "The main strength is precise, test-first boundary coverage with compiled-in legal thresholds, but the supplied DoR contained only its header, so AC coverage and scope were judged from the plan's own restatement of the DoR and the EVAL.md IL-S5 anchors.",
+  "context_injection": false
+}

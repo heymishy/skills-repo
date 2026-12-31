@@ -1,0 +1,19 @@
+{
+  "case_id": "T4",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": "N/A",
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": 0.7,
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 0.9,
+    "d6_output_structure": 0.8
+  },
+  "weighted_score": 0.54,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": true,
+  "notes": "All three planted defects were detected with specific citations, but severity was badly over-escalated: the S1.3 missing performance NFR (MEDIUM) and S2.2 blank effort (LOW) were both labelled HIGH, and a third HIGH (X-H1) was raised for the missing 3-second export requirement on a case with zero HIGH defects.",
+  "context_injection": false
+}

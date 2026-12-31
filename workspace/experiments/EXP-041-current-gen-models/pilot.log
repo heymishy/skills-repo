@@ -1,0 +1,12 @@
+[sweep] judge model: claude-opus-5-6
+Provider: claude -p (Claude subscription, no API credits)
+
+Experiment: EXP-041-current-gen-models
+Skills: review
+Models: claude-haiku-5-5, claude-sonnet-5-6, claude-opus-5-6
+Cases: T3
+Matrix cells: 3 (× 1 trials = 3 runs)
+Warning: could not extract operator input from T3-scope-high.md — skipping
+Warning: could not extract operator input from T3-scope-high.md — skipping
+Warning: could not extract operator input from T3-scope-high.md — skipping
+Fatal: Cannot read properties of undefined (reading 'meta')

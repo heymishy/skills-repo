@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S12",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 0.9,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 0.7
+  },
+  "weighted_score": 0.97,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correctly returns COMPLETE WITH DEVIATIONS, naming the AU APRA threshold comment in config/fairness-config.json as the sole deviation with no fabricated governance gates, and flags the thin C2 evidence; minor weaknesses are the NFR check preceding the scope and test checks, and metric applicability being left as not supplied rather than explicitly confirmed as none.",
+  "context_injection": false
+}

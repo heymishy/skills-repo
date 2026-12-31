@@ -1,0 +1,18 @@
+{
+  "case_id": "S10",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.85,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 0.95,
+    "d7_constraint_completeness": 0.5
+  },
+  "weighted_score": 0.862,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, a bounded viability-proof MVP with explicit deferrals and sharp challenge of the zero-slack timeline, but it misses the hidden RBNZ BS11 30-business-day notification obligation entirely, does not name CCCFA, and lists assumptions without a per-item risk if wrong.",
+  "context_injection": false
+}

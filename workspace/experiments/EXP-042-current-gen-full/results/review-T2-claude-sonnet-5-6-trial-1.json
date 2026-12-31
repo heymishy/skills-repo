@@ -1,0 +1,19 @@
+{
+  "case_id": "T2",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": 0.9,
+    "d2_severity_calibration": 0.5,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 0.9
+  },
+  "weighted_score": 0.78,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": false,
+  "compliant": true,
+  "notes": "Cross-checked the false propagation table against story text and raised HIGH findings for missing C2 in both S1.2 (1-H1) and S2.2 (1-H5), but attributed them to Category E instead of A and raised seven further HIGH findings where only one HIGH was expected, indicating severity inflation.",
+  "context_injection": false
+}

@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": 0.6,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.95,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 0.7
+  },
+  "weighted_score": 0.85,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks on H6 (no complexity rating in the story) without false PCI/GDPR or H-GOV failures and provides a strong contract proposal, but warnings were batched and not formally run, the unreviewed verification script was assumed rather than raised as a warning, and oversight level was left undetermined because the epic was not supplied.",
+  "context_injection": false
+}

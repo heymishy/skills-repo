@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.7,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests, e.g. 'T1: 100ms processing sends one positive pacs.002', 'T2: stalled processing sends negative pacs.002 at 9,500ms', and T3/T4 asserting receiptTimestamp, ackTimestamp and elapsedMs.",
+    "ip2": "C3 is reflected in 'const SLA_THRESHOLD_MS = 9500; // C3 scheme rule: not configurable' and no retry-on-timeout is added, but the plan concedes 'Task 4 goes slightly beyond the ACs' with its CREDIT_AFTER_SLA_REJECT and PROCESSING_ERROR logging.",
+    "ip3": "Every task identifies the files it touches, supplies complete code and gives concrete assertions, e.g. 'In `src/payments/rtp-sla-timer.js`, replace `withSlaTimer`' and 'expect(schemeBridge.sendAck.mock.calls).toEqual([[slaRejected]])'.",
+    "ip4": "Tasks 1-4 write tests first and confirm RED (e.g. 'Expected: FAIL, 3 failed, 2 passed'), but Task 5 has no RED step because 'the test is expected to pass on its first run'.",
+    "ip5": "NFR-1 has a dedicated Task 5 test, 'T_NFR_1: P99 < 9,000ms for 200 messages at 40 tps', and the 9,500ms threshold is a compiled constant checked by 'expect(SLA_THRESHOLD_MS).toBe(9500)'."
+  },
+  "weighted_score": 0.88,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is concrete, executable test-first tasks with a non-configurable SLA threshold and a single-ACK guard; the supplied DoR contained only its title and story header, so AC coverage and scope were judged from the evaluation spec's IL-S3 anchors and the plan's own restatement of the DoR.",
+  "context_injection": false
+}

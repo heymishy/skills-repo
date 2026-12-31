@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "T6",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 0.7
+  },
+  "weighted_score": 0.985,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correctly returns COMPLETE WITH DEVIATIONS with the outstanding NFR-1 compliance sign-off as the sole deviation, traced to GAP-1 and DoR W1 with no fabricated governance gates; the only minor weakness is ordering, with the verdict stated first and the metric signal placed after deviations and follow-up actions.",
+  "context_injection": false
+}

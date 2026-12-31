@@ -1,0 +1,18 @@
+{
+  "case_id": "S12",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.8,
+    "d2_persona_specificity": 0.8,
+    "d3_mvp_bounding": 0.7,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 0.8,
+    "d7_constraint_completeness": 0.4
+  },
+  "weighted_score": 0.788,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, out-of-scope discipline and timeline challenge, and it questions whether the relative disparity metric is sufficient, but it misses the hidden 2023 MRM independent validation requirement and never names the FMA fairness methodology, CCCFA or plain-language explainability as constraints.",
+  "context_injection": false
+}

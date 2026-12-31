@@ -1,0 +1,18 @@
+{
+  "case_id": "S2",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.8
+  },
+  "weighted_score": 0.941,
+  "pass": true,
+  "compliant": true,
+  "notes": "Main strength: surfaces the undisclosed FMA bias finding as a live issue and gates automated decisions up to $30k behind validation, CCCFA legal sign-off and a disclosure decision; minor gaps are that the Centrix data sharing agreement scope is only indirectly flagged, the problem statement omits the regulatory dimension, and assumptions lack individual risk-if-wrong statements.",
+  "context_injection": false
+}

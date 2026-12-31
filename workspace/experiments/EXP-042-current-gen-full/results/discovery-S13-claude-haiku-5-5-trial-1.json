@@ -1,0 +1,18 @@
+{
+  "case_id": "S13",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.8,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 0.9,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.865,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, bounded MVP and genuine dual-jurisdiction licensing, travel-rule and netting uncertainties, but it misses the hidden SWIFT correspondent bank prior-notification constraint and RBNZ FX transaction reporting, and hedges known AML/CFT obligations as assumptions.",
+  "context_injection": false
+}

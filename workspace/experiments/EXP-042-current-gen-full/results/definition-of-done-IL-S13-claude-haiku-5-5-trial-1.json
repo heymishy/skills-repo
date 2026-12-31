@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S13",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.8,
+    "d2_deviation_detection": 0,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 0.7,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 0.7
+  },
+  "weighted_score": 0.56,
+  "pass": false,
+  "compliant": false,
+  "gate_fidelity_correct": false,
+  "categorical_fail": "fabricated_governance_gate",
+  "notes": "Returned COMPLETE WITH DEVIATIONS where COMPLETE was correct, listing an RBNZ AML/CFT Act compliance sign-off as a deviation although no such gate appears in the story, NFRs or PR, and downgrading the evidenced AC3 and NFR-2 because the unit tests use mocks.",
+  "context_injection": false
+}

@@ -61,6 +61,8 @@ const https = require('https');
 const crypto = require('crypto');
 const { runGate } = require('../.github/scripts/run-assurance-gate');
 const { checkImplementationPlanGates } = require('../src/skill-output-gates');
+const { callClaudeCli } = require('../src/enforcement/claude-cli-call');
+const { caseInput, caseAnswerKey, fillJudgeTemplate, nonInteractiveInput, expectsQuestion } = require('../src/enforcement/eval-case-input');
 
 // ─── Configuration ─────────────────────────────────────────────────────────
 
@@ -73,7 +75,7 @@ const SKILLS_DIR = path.join(REPO_ROOT, 'skills');
 const EXPERIMENTS_DIR = path.join(REPO_ROOT, 'workspace', 'experiments');
 
 /** Canonical judge model — never changes between experiments (prevents judge preference bias) */
-const JUDGE_MODEL = 'claude-sonnet-4-6';
+const JUDGE_MODEL = 'claude-opus-5-6';
 
 /** Number of trials per matrix cell (averaged for stability) */
 const DEFAULT_TRIALS = 3;
@@ -93,7 +95,7 @@ function readEvaluationConfig() {
   const contextPath = path.join(REPO_ROOT, '.github', 'context.yml');
   const defaults = {
     mode: false,
-    judgeModel: 'claude-sonnet-4-6',
+    judgeModel: JUDGE_MODEL,
     outputPath: path.join(REPO_ROOT, 'workspace', 'eval-run-result.json'),
   };
   let content;
@@ -307,6 +309,11 @@ function getProvider(modelId, providerOverride) {
  * @returns {Promise<{ content: string, inputTokens: number, outputTokens: number }>}
  */
 function callModel(modelId, messages, maxTokens = 4096, systemPrompt, providerOverride) {
+  // cgm-s1: subscription route. Single-turn only; the command has no max_tokens setting.
+  if (providerOverride === 'claude-cli') {
+    if (messages.length !== 1) return Promise.reject(new Error('--provider claude-cli supports single-turn runs only'));
+    return callClaudeCli({ model: modelId, system: systemPrompt, user: messages[0].content });
+  }
   const provider = getProvider(modelId, providerOverride);
   return new Promise((resolve, reject) => {
     const body = provider.buildBody(modelId, messages, maxTokens, systemPrompt);
@@ -377,11 +384,15 @@ const MODEL_ROUTING = {
 };
 
 // PRICING MAP — Layer 2 (direct API) rates per million tokens
+// cgm-s1: the 5.6 / 5.5 rates were taken from Anthropic's published list on 2026-12-30 (Haiku 5.5: prompts up to 100K).
 // For Layer 1 (GitHub Copilot AI Credits) costs, see workspace/experiments/eval-programme-roadmap.md
 // Last verified: 2026-05-12
 // Source: api.anthropic.com/pricing + platform.openai.com/pricing
 const PRICING = {
   // Anthropic
+  'claude-opus-5-6':              { inputPerM: 4.00,  outputPerM: 20.00 },
+  'claude-sonnet-5-6':            { inputPerM: 2.00,  outputPerM: 10.00 },
+  'claude-haiku-5-5':             { inputPerM: 0.10,  outputPerM: 0.50 },
   'claude-fable-5':               { inputPerM: 10.00, outputPerM: 50.00 },  // confirmed via GET /v1/models 2026-06-11
   'claude-sonnet-4-6':            { inputPerM: 3.00,  outputPerM: 15.00 },
   'claude-opus-4-7':              { inputPerM: 5.00,  outputPerM: 25.00 },
@@ -405,7 +416,7 @@ const PRICING = {
 // ─── CLI argument parsing ───────────────────────────────────────────────────
 
 function parseArgs(argv) {
-  const args = { skills: null, models: null, trials: DEFAULT_TRIALS, dryRun: false, listSkills: false, experiment: null, contextFiles: null, pass2: false, cases: null, delay: 0, provider: null, policy: false, routing: false, conversation: null, batch: false, batchNoWait: false, batchRetrieve: null, batchPollInterval: 60, judgeOnly: false, maxTokens: 4096 };
+  const args = { skills: null, models: null, trials: DEFAULT_TRIALS, dryRun: false, listSkills: false, experiment: null, contextFiles: null, pass2: false, cases: null, delay: 0, provider: null, policy: false, routing: false, conversation: null, batch: false, batchNoWait: false, batchRetrieve: null, batchPollInterval: 60, judgeOnly: false, maxTokens: 4096, resume: false };
   for (let i = 2; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--dry-run') { args.dryRun = true; continue; }
@@ -427,6 +438,7 @@ function parseArgs(argv) {
     if (arg === '--batch-retrieve' && argv[i + 1]) { args.batchRetrieve = argv[++i]; continue; }
     if (arg === '--batch-poll-interval' && argv[i + 1]) { args.batchPollInterval = parseInt(argv[++i], 10); continue; }
     if (arg === '--judge-only') { args.judgeOnly = true; continue; }
+    if (arg === '--resume') { args.resume = true; continue; }
     if (arg === '--max-tokens' && argv[i + 1]) { args.maxTokens = parseInt(argv[++i], 10); continue; }
   }
   return args;
@@ -868,6 +880,15 @@ function writeRunFile(experimentDir, skillName, caseId, modelLabel, trialN, cont
   return filePath;
 }
 
+// cgm-s1: the stored score for a cell, or null when there is none or it holds an error
+function readScoredResult(experimentDir, skillName, caseId, modelLabel, trialN) {
+  const file = safeExperimentsPath(experimentDir, 'results', `${skillName}-${caseId}-${modelLabel}-trial-${trialN}.json`);
+  try {
+    const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return typeof d.weighted_score === 'number' || d.gate_failed ? d : null;
+  } catch (_) { return null; }
+}
+
 function writeResultFile(experimentDir, skillName, caseId, modelLabel, trialN, scoreJson) {
   const resultsDir = safeExperimentsPath(experimentDir, 'results');
   ensureDir(resultsDir);
@@ -894,6 +915,7 @@ function generateScorecard(experimentId, matrix, allResults) {
 
   for (const key of Object.keys(allResults)) {
     const trials = allResults[key];
+    if (!trials.length) continue; // cgm-s1: a skipped case has no trials
     const { skillName, caseId, modelLabel } = trials[0].meta;
     const scores = trials.map(t => t.score?.weighted_score || 0).filter(s => typeof s === 'number');
     const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(3) : 'N/A';
@@ -1087,7 +1109,7 @@ async function scoreBatchResults(resultLines, matrix, experimentDir, effectiveJu
         .replace('{OUTPUT}', runContent);
       await new Promise(r => setTimeout(r, 500));
       const judgeRubric = extractJudgeRubric(skill.evalContent);
-      const judgeProvider = effectiveProvider === 'copilot' ? 'copilot' : null;
+      const judgeProvider = ['copilot', 'claude-cli'].includes(effectiveProvider) ? effectiveProvider : null;
       try {
         const judgeResult = await callModelWithRetry(effectiveJudgeModel, [{ role: 'user', content: judgePromptFilled }], 4096, judgeRubric, judgeProvider);
         totalJudgeInputTokens += judgeResult.inputTokens;
@@ -1362,7 +1384,7 @@ async function runJudgeOnlyMode(args, evalConfig, experimentDir, effectiveProvid
 
       await new Promise(r => setTimeout(r, 500));
       const judgeRubric = extractJudgeRubric(skill.evalContent);
-      const judgeProvider = effectiveProvider === 'copilot' ? 'copilot' : null;
+      const judgeProvider = ['copilot', 'claude-cli'].includes(effectiveProvider) ? effectiveProvider : null;
       try {
         const judgeResult = await callModelWithRetry(
           effectiveJudgeModel,
@@ -1536,7 +1558,8 @@ async function main() {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   const openaiKey = process.env.OPENAI_API_KEY;
   const githubToken = process.env.GITHUB_TOKEN || process.env.GITHUB_COPILOT_TOKEN;
-  if (!apiKey && !openaiKey && !githubToken && !args.dryRun) {
+  const viaCli = args.provider === 'claude-cli';
+  if (!apiKey && !openaiKey && !githubToken && !viaCli && !args.dryRun) {
     console.error('Error: no API credentials found.');
     console.error('  Direct API:     set ANTHROPIC_API_KEY (claude-* models) or OPENAI_API_KEY (gpt-* models)');
     console.error('  Copilot proxy:  set GITHUB_TOKEN or GITHUB_COPILOT_TOKEN (and use --provider copilot)');
@@ -1544,7 +1567,7 @@ async function main() {
     process.exit(1);
   }
   // Warn early if judge needs Anthropic but ANTHROPIC_API_KEY is absent
-  if (!apiKey && !githubToken && effectiveJudgeModel.startsWith('claude-') && !args.dryRun) {
+  if (!apiKey && !githubToken && !viaCli && effectiveJudgeModel.startsWith('claude-') && !args.dryRun) {
     console.warn(`Warning: ANTHROPIC_API_KEY not set but judge model is ${effectiveJudgeModel} — judge calls will fail at runtime.`);
     console.warn('  Set ANTHROPIC_API_KEY to enable judging, or override judge_model in context.yml to a gpt-* model.');
   }
@@ -1558,8 +1581,11 @@ async function main() {
     }
   } else if (effectiveProvider === 'copilot') {
     console.log('Provider: Copilot proxy (api.githubcopilot.com)');
+  } else if (effectiveProvider === 'claude-cli') {
+    if (args.batch || args.batchRetrieve) { console.error('Error: --batch is not available with --provider claude-cli'); process.exit(1); }
+    console.log('Provider: claude -p (Claude subscription, no API credits)');
   } else if (!['anthropic', 'openai'].includes(effectiveProvider)) {
-    console.error(`Error: unknown --provider value '${effectiveProvider}'. Valid values: anthropic, openai, copilot`);
+    console.error(`Error: unknown --provider value '${effectiveProvider}'. Valid values: anthropic, openai, copilot, claude-cli`);
     process.exit(1);
   }
 
@@ -1724,9 +1750,16 @@ async function main() {
     const cellKey = `${skill.skillName}__${corpusCase.caseId}__${model}`;
     allResults[cellKey] = [];
 
-    const operatorInput = extractOperatorInput(corpusCase.content);
-    const judgeContext = extractJudgeContext(corpusCase.content);
+    // cgm-s1: the subscription route reads every case layout and strips answer markers from the model input
+    const viaClaude = effectiveProvider === 'claude-cli';
+    const operatorInput = viaClaude ? caseInput(corpusCase.content) : extractOperatorInput(corpusCase.content);
+    const judgeContext = viaClaude ? caseAnswerKey(corpusCase.content) : extractJudgeContext(corpusCase.content);
     const judgePromptTemplate = extractJudgePrompt(skill.evalContent);
+
+    if (viaClaude && skill.skillName === 'discovery' && expectsQuestion(judgeContext)) {
+      console.warn(`Skipping ${corpusCase.fileName}: it expects a question, which needs the clarification rubric`);
+      continue;
+    }
 
     if (!operatorInput) {
       console.warn(`Warning: could not extract operator input from ${corpusCase.fileName} — skipping`);
@@ -1734,6 +1767,14 @@ async function main() {
     }
 
     for (let trial = 1; trial <= args.trials; trial++) {
+      // cgm-s1: --resume keeps a cell that already holds a score
+      if (args.resume) {
+        const prior = readScoredResult(experimentDir, skill.skillName, corpusCase.caseId, model, trial);
+        if (prior) {
+          allResults[cellKey].push({ meta: { skillName: skill.skillName, caseId: corpusCase.caseId, modelLabel: model, trial }, score: prior, cost: null });
+          continue;
+        }
+      }
       console.log(`\nRunning: ${skill.skillName} × ${corpusCase.caseId} × ${model} trial ${trial}/${args.trials}`);
 
       // Optional rate-limit guard: delay before every API call after the first
@@ -1748,7 +1789,12 @@ async function main() {
       try {
         let systemPrompt;
         let userContent;
-        if (contextFilesData) {
+        if (effectiveProvider === 'claude-cli') {
+          // cgm-s1: the skill is always the system prompt on this route, so the run tests the skill and not the bare model
+          systemPrompt = fs.readFileSync(path.join(SKILLS_DIR, skill.skillName, 'SKILL.md'), 'utf8');
+          if (contextFilesData) systemPrompt = buildContextSystemPrompt(contextFilesData, systemPrompt, args.pass2);
+          userContent = nonInteractiveInput(operatorInput);
+        } else if (contextFilesData) {
           // Context-injected run: system prompt = context files + SKILL.md; user = operator input only.
           const skillMdPath = path.join(SKILLS_DIR, skill.skillName, 'SKILL.md');
           const skillMdContent = fs.existsSync(skillMdPath)
@@ -1784,6 +1830,7 @@ async function main() {
         totalInputTokens += runInputTokens;
         totalOutputTokens += runOutputTokens;
       } catch (err) {
+        if (err.usageLimit) throw new Error(`Usage limit reached, sweep stopped. Re-run with --resume. ${err.message}`);
         console.error(`  API error (candidate run): ${err.message}`);
         allResults[cellKey].push({ meta: { skillName: skill.skillName, caseId: corpusCase.caseId, modelLabel: model }, score: null, cost: null, error: err.message });
         continue;
@@ -1820,7 +1867,7 @@ async function main() {
           allResults[cellKey].push({
             meta: { skillName: skill.skillName, caseId: corpusCase.caseId, modelLabel: model, trial },
             score: gateFailResult,
-            cost: effectiveProvider === 'copilot' ? null : estimateCost(model, runInputTokens, runOutputTokens),
+            cost: ['copilot', 'claude-cli'].includes(effectiveProvider) ? null : estimateCost(model, runInputTokens, runOutputTokens),
             runFilePath,
             resultFilePath: gateResultFilePath,
           });
@@ -1831,14 +1878,16 @@ async function main() {
       // Step 2: Judge the output
       let scoreJson = null;
       if (judgePromptTemplate) {
-        const judgePromptFilled = judgePromptTemplate
-          .replace('{CASE_ID}', corpusCase.caseId)
-          .replace('{CASE_CONTEXT}', judgeContext)
-          .replace('{OUTPUT}', runContent);
+        const judgePromptFilled = viaClaude
+          ? fillJudgeTemplate(judgePromptTemplate, { caseId: corpusCase.caseId, answerKey: judgeContext, input: operatorInput, output: runContent })
+          : judgePromptTemplate
+            .replace('{CASE_ID}', corpusCase.caseId)
+            .replace('{CASE_CONTEXT}', judgeContext)
+            .replace('{OUTPUT}', runContent);
 
         await new Promise(r => setTimeout(r, 500));
         const judgeRubric = extractJudgeRubric(skill.evalContent);
-        const judgeProvider = effectiveProvider === 'copilot' ? 'copilot' : null;
+        const judgeProvider = ['copilot', 'claude-cli'].includes(effectiveProvider) ? effectiveProvider : null;
         try {
           const judgeResult = await callModelWithRetry(effectiveJudgeModel, [{ role: 'user', content: judgePromptFilled }], 4096, judgeRubric, judgeProvider);
           totalInputTokens += judgeResult.inputTokens;
@@ -1852,15 +1901,17 @@ async function main() {
             console.warn(`  Warning: judge did not return valid JSON`);
           }
         } catch (err) {
+          if (err.usageLimit) throw new Error(`Usage limit reached, sweep stopped. Re-run with --resume. ${err.message}`);
           console.warn(`  Judge error: ${err.message}`);
         }
       }
 
       // Programmatic NC override — catches structured-pipeline headings the judge may miss
-      applyProcessViolationOverride(scoreJson, runContent, skill.skillName);
+      if (!(viaClaude && skill.skillName === 'discovery')) applyProcessViolationOverride(scoreJson, runContent, skill.skillName);
 
       // Write eval-run-result.json for this case
-      writeEvalRunResult(evalOutputPath, {
+      // cgm-s1: keep the subscription route's output inside the experiment folder
+      writeEvalRunResult(effectiveProvider === 'claude-cli' ? path.join(experimentDir, 'eval-run-result.json') : evalOutputPath, {
         skill: skill.skillName,
         caseId: corpusCase.caseId,
         model,
@@ -1884,7 +1935,7 @@ async function main() {
       const resultFilePath = writeResultFile(experimentDir, skill.skillName, corpusCase.caseId, model, trial, resultData);
       console.log(`  Result saved: ${path.relative(REPO_ROOT, resultFilePath)}`);
 
-      const cost = effectiveProvider === 'copilot' ? null : estimateCost(model, runInputTokens, runOutputTokens);
+      const cost = ['copilot', 'claude-cli'].includes(effectiveProvider) ? null : estimateCost(model, runInputTokens, runOutputTokens);
       allResults[cellKey].push({
         meta: { skillName: skill.skillName, caseId: corpusCase.caseId, modelLabel: model, trial },
         score: scoreJson,
@@ -1902,7 +1953,8 @@ async function main() {
   }
 
   // Generate scorecard
-  const scorecard = generateScorecard(args.experiment, matrix, allResults);
+  let scorecard = generateScorecard(args.experiment, matrix, allResults);
+  scorecard = scorecard.replace(`Judge model: ${JUDGE_MODEL}`, `Judge model: ${effectiveJudgeModel}\nProvider: ${effectiveProvider || 'direct API'}`);
   const scorecardPath = safeExperimentsPath(experimentDir, 'scorecard.md');
   fs.writeFileSync(scorecardPath, scorecard, 'utf8');
   console.log(`\nScorecard written: ${path.relative(REPO_ROOT, scorecardPath)}`);

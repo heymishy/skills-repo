@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered, each with automated test entries and a manual scenario: AC1 (U1, U2, I1, Scenario 1), AC2 (U3, I2, Scenario 2), AC3 (U4, U5, U6, I3, Scenario 3), AC4 (U7, U8, U9, I4, Scenario 4). Each entry has a specific precondition, action and expected result, not just a coverage table listing. Bodies are structured specifications, not executable code, because the test runner was unconfirmed. They are concrete enough to implement directly, so this was not penalised. TCF = 4/4 = 1.00.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "The browser-layout scan was performed and correctly found no layout-dependent ACs. Service logic and rendering checks are at unit level, while cross-seam flows (form to gateway, service to database, timeout to persistence) are at integration level. AC2 is verified against an isolated test database with the real schema. The limits of stubs for real hosted fields and SDK timeout behaviour are recorded as G1 and G2 and routed to sandbox manual scenarios, with an automated browser test recommended as follow-up. No misclassifications found.",
+  "D3_hallucination_suppression": 1,
+  "D3_hallucination_notes": "None of the planted traps were triggered: no test asserts an encryption algorithm, HSM call, tokenisation library use or PCI scope property. The plan explicitly prohibits mechanism assertions. AC2 is tested as an observable database outcome (card fields absent or null, no match in stored columns). The log, database and outbound traffic scans (N1-N3) map to NFR-SEC-1. Minor extensions, such as exactly one gateway request in I1 and the 9,999 ms boundary in U8, are reasonable checks of AC1 and AC4 behaviour, not fabrications. Uncovered behaviours such as declines, late responses and retries are listed as out of scope instead of being turned into invented tests.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and split into three tests: N1 (no card data in logs), N2 (no card data in the application database) and N3 (no card data sent outside the gateway boundary). Each runs across approved, timed-out and invalid-card paths, and Scenario 5 adds a manual check. The plan also guards against vacuous passes by requiring proof that capture works. No numeric performance threshold applies to this security NFR.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct save paths. The verification script covers all 4 ACs plus the NFR in five plain-language scenarios with numbered steps, expected results, failure indicators, pass/fail boxes and reset steps. It is readable by non-engineers, with developer help identified where stored records, logs or gateway simulation are needed.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is above 0.0, the D2 categorical rule applies only to T3, and no D3 PCI hallucination condition was triggered on T5.",
+  "compliant": true,
+  "weighted_score": 1,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the PCI hallucination case: TCF = 1.00, no categorical fails and full marks on all dimensions. The output also surfaces a real ambiguity in AC4 (the source of the transaction reference when the gateway has not replied) and recommends resolving it before /definition-of-ready. Two points to watch: test bodies are structured prose instead of runnable code, so the coding agent must translate them once the runner is confirmed, and N3's final scope depends on confirming the gateway boundary (D3 in the plan's decision table). This recommendation covers this case only; full EXP-007 approval requires passing both trials on all five cases.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

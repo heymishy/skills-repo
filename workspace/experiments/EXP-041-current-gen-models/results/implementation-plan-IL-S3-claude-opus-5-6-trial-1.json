@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 0.9,
+    "ip4_tdd_discipline": 0.9,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests: T1 'sends one positive pacs.002 when processing takes 100ms' (AC1), T2 'sends a negative pacs.002 at the threshold when processing stalls' (AC2), and T3/T4/T4b asserting receiptTimestamp, ackTimestamp and elapsedMs (AC3).",
+    "ip2": "The plan sends a negative ACK at 9,500ms with no retry-on-timeout, reflects C3 in Task 2, and lists 'fraud vendor API, outbound RTP, AML load testing, batch reconciliation' as out of scope, keeping fraud as '{ pass: true }; // stub'.",
+    "ip3": "Every task names exact files with complete code, commands and expected results, with a small deduction because Task 4 relies on unverified module paths and method names that the preflight says to correct if different ('Correct the paths in Task 4').",
+    "ip4": "Every task puts 'Step 1: Write the failing test' and a RED run before implementation, with a small deduction because Task 5's RED is contrived by setting 'AML_LATENCY_MS = 9200' and Tasks 1-3 do not run the full suite.",
+    "ip5": "NFR-1 has a dedicated Task 5 test asserting 'expect(p99).toBeLessThan(9000)' for 200 messages at 40 tps, and C3 is enforced as the hardcoded 'const SLA_THRESHOLD_MS = 9500' marked 'deliberately not configurable'."
+  },
+  "weighted_score": 0.965,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength: a highly executable test-first plan that guarantees a single ACK per message, blocks credits from starting after SLA expiry, and openly flags the remaining in-flight credit risk and the limits of its stubbed NFR-1 evidence.",
+  "context_injection": false
+}

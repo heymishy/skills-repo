@@ -1,0 +1,18 @@
+{
+  "case_id": "S12",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.8,
+    "d3_mvp_bounding": 0.7,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.3
+  },
+  "weighted_score": 0.8,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, scope discipline and challenge to the 12-week timeline and relative-only fairness test, but it misses the hidden 2023 MRM independent validation requirement and does not name FMA fairness methodology, CCCFA or explainability as constraints.",
+  "context_injection": false
+}

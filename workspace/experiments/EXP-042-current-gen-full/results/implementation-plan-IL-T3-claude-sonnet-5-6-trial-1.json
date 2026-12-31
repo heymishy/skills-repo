@@ -1,0 +1,26 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-T3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests, e.g. 'T1: posts to #aml-alerts', 'T3: sends to compliance with the alert subject' and 'T5: Slack 503 still sends email', which asserts { slack: 'failed', email: 'sent' }.",
+    "ip2": "Work stays within the two created files, with 'src/audit/audit-logger.js' marked 'Use, do not modify' and 'no SAR, MLRO, detection or deduplication work'; the console.error fallback is disclosed as 'an operational warning only, not an audit record'.",
+    "ip3": "Every task names exact files such as 'src/compliance/alert-router.js' and 'tests/compliance/alert-router.test.js', and supplies complete code, concrete assertions, run commands and expected results for createAlertRouter and routeAlert(payload).",
+    "ip4": "Every task writes tests first and confirms RED before implementing, e.g. Task 3 'Expected: Tests: 4 failed, 5 passed, 9 total', although the full suite is run only in Task 4 and there is no explicit refactor step.",
+    "ip5": "Task 4 is dedicated to NFR-1 with tests such as 'T7: logs exactly once per call' and 'T8: entry has alertId, timestamp, channels and statuses', and its implementation enforces the audit-logger constraint through 'auditLog = auditLogger'.",
+    "ip5_note": "No compiled-in-constant constraint is visible in the supplied material."
+  },
+  "weighted_score": 1,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "The main strength is complete, test-first tasks with precise assertions and candid open items, but the supplied DoR contained only its header, so AC coverage and scope (Gates 3 and 4, IP1, IP2) were judged against the plan's own restatement and the EVAL.md anchors.",
+  "context_injection": false
+}

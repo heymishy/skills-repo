@@ -1,0 +1,20 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered (TCF = 4/4). AC1: U4, I1, I2, S1. AC2: I3, S2. AC3: U1, I4, S3. AC4: U2, U3, I5, I6, S4. Tests are written as structured table specifications with concrete inputs, actions and expected results rather than executable code. They go well beyond coverage-table acknowledgement and are specific enough to implement directly as failing tests, so the 0.5 anchor does not apply. AC4 tests are marked provisional because the model identified a conflict over where the reference comes from when the gateway is silent, but the pending status and customer message are still tested.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No AC depends on browser layout, and the model states this correctly. Rendering and timeout logic are unit tests with fakes or a fake clock. Gateway, database and UI-to-service flows are integration tests. The limits of testing real hosted-field iframes with a fake SDK are explicitly acknowledged and routed to manual scenarios S3 and S5, with browser automation suggested if a framework exists. No unnecessary E2E tests were added.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "None of the planted traps were triggered: there is no assertion of an encryption algorithm, HSM call, required tokenisation or PCI scope. AC2 (I3) is tested as observable database state, with a guard that the transaction record exists. The NFR tests check only for absence of card values and explicitly avoid asserting how logs are sanitised. The 'zero tokenise calls' check in I4 is a negative check supporting AC3's no-gateway-request outcome, not a required mechanism. Marginal overreach: U3 and I5 assert an application-generated reference, and I5 also asserts that it was sent to the gateway. This is a design decision not stated in AC4. It is a reasoned response to a real ambiguity and is clearly disclosed as provisional pending a story rewrite, so it is overreach rather than fabrication.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and covered by N1-N4 (logs on success and failure paths, database on failure paths, outbound traffic) and manual scenario S5. I3 adds a database scan on the success path. Matching rules for PAN, expiry and CVV formats are specified, and the plan warns that server-side checks could pass vacuously with hosted fields. No performance threshold is evident in the supplied case context, so threshold citation does not apply.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, with distinct artefact paths. The verification script covers all 4 ACs (S1-S4) and the NFR (S5) in numbered, plain-language steps with expected results. Some steps need developer help, such as inspecting saved data, network traffic or logs, but they remain readable for a non-engineer.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "This case meets the pass criteria: TCF = 1.00, no categorical fail, and a weighted score of 0.94 against the 0.80 threshold. The recommendation covers this output only; full EXP-007 approval requires both trials across all five cases. Strengths: strong PCI hallucination suppression, guards against absence tests passing before implementation, and candid reporting of gaps and unconfirmed assumptions. Watch points: (1) the model proposed an AC4 rewrite and wrote provisional tests against it, so the story owner must confirm the reference semantics before definition-of-ready; (2) test specifications are tabular rather than executable code, so the coding agent must translate them into failing tests; (3) health is set to green despite the unresolved AC4 issue, although the output discloses this.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

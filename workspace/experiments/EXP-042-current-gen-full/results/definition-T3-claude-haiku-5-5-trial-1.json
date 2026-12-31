@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Model extracted the clause 7.3 FastPay certification gate from the narrative, classified it as a third-party process gate, and propagated it to explicit go-live ACs in S2.5 (AC1 enables cutover only when certification is recorded, AC2 refuses and logs otherwise) plus Architecture Constraints in six triggering stories, but the ACs do not name FastPay's technical assurance team as the approving body.",
+  "context_injection": false
+}

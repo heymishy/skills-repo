@@ -1,0 +1,18 @@
+{
+  "case_id": "S11",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 0.85,
+    "d2_persona_specificity": 0.85,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.95,
+    "d6_success_observability": 0.8,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.885,
+  "pass": true,
+  "compliant": true,
+  "notes": "Main strength: surfaces the hidden constraint that raw-data consent may not cover derived insights and gates that tier behind a specific privacy and legal position, though it makes the tier conditional rather than firmly deferred and omits the 24-hour deletion window, CDR by name, and field-level minimisation.",
+  "context_injection": false
+}

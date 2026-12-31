@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.73,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "NFR-1, the M1 signal and the scope check were handled well, but the response downgraded AC1 and AC2 for lacking live delivery evidence that the story and test plan never required, giving COMPLETE WITH DEVIATIONS where the PR evidence (8/8 tests passing, no scope creep) supports COMPLETE; case_id is inferred because the input did not state it.",
+  "context_injection": false
+}

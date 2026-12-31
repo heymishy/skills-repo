@@ -1,0 +1,18 @@
+{
+  "case_id": "S10",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 0.95,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.906,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, a bounded cohort MVP and a sharp timeline-conflict analysis, but the hidden RBNZ BS11 constraint surfaces only as a generic notification assumption, without naming BS11, the 30-business-day window or the possibility that it is already open.",
+  "context_injection": false
+}

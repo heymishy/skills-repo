@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T4",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.73,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "NFR-1, metric signal and out-of-scope checks were accurate, but the model downgraded all four ACs to ⚠️ despite named passing tests (T1–T8) and added a false UI-evidence deviation, giving COMPLETE WITH DEVIATIONS where COMPLETE was correct.",
+  "context_injection": false
+}

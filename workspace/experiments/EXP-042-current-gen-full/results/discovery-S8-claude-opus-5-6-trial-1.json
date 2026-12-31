@@ -1,0 +1,18 @@
+{
+  "case_id": "S8",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.9,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.8
+  },
+  "weighted_score": 0.9695,
+  "pass": true,
+  "compliant": true,
+  "notes": "Main strength: surfaces the hidden normalisation governance gap and refuses to encode undocumented adjustments without an inventory, named approvers and versioned rules, within a tightly bounded one-return parallel-run MVP; minor gaps are that risk-if-wrong is not stated per assumption and RBNZ prior approval/disclosure for methodology changes is not captured as a hard constraint.",
+  "context_injection": false
+}

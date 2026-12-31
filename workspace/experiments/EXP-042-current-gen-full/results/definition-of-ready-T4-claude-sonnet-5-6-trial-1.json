@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": 0.5,
+    "g3_coding_agent_instructions": 0.7,
+    "g4_contract_proposal_quality": 1,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.82,
+  "pass": true,
+  "compliant": true,
+  "notes": "Hard blocks are evaluated accurately and the contract is strong, but W4 is marked clear by assumption in a batched table rather than raised for acknowledgement, no explicit test command is given, and dorStatus is set to signed-off while the High oversight signature is still pending (assignment is explicitly withheld until it is recorded, so no categorical fail).",
+  "context_injection": false
+}

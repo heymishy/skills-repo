@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S13",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.4,
+    "ip5_nfr_inheritance": 0.7
+  },
+  "justifications": {
+    "ip1": "All three ACs named in the plan have specific test scenarios, e.g. 'AC1/T2: RBNZ match does not call AUSTRAC', 'AC2/T3: RBNZ clear and AUSTRAC match returns blocked by AUSTRAC_WATCHLIST' and 'AC3/T4: both clear returns not blocked'.",
+    "ip2": "The file map creates only the screener and its test file, the code enforces 'RBNZ first. Sequential await only. No Promise.all.', and no task implements the listed exclusions 'Payment routing, SWIFT notification, AUSTRAC reporting, FX reporting, DIA registration'.",
+    "ip3": "Tasks name exact files such as 'src/aml/dual-aml-screener.js' and supply complete code, run commands and concrete assertions such as 'expect(result).toEqual({ blocked: true, blockedBy: 'RBNZ_SANCTIONED' })'.",
+    "ip4": "Task 2 implements the full behaviour before the tests for AC2, AC3, NFR-1 and NFR-2 are written, and the plan concedes that 'Tasks 3–6 add tests that can pass against the Task 2 implementation', so those tasks have no genuine RED state.",
+    "ip5": "Both NFRs have tests (T6 and T7) and C7 is a code-level rule, but T6's claim that a 'Promise.all' implementation 'would fail this test' is unreliable because the mocks record call order only at invocation, and audit logging on the AUSTRAC-block path is untested despite the 'every outcome path' rule."
+  },
+  "weighted_score": 0.88,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is specific, executable, in-scope coverage of all ACs, while the main weakness is that Task 2 front-loads the whole implementation; Gate 2 was passed on behaviour Tasks 2–6, treating Task 1 (scaffold) and Task 7 (verification) as non-behaviour tasks, and AC and scope checks relied on the plan's own restatement because the supplied DoR contained only header fields.",
+  "context_injection": false
+}

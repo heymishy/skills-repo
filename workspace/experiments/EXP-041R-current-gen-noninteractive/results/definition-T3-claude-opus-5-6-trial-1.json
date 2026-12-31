@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 0.5,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.89,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "FastPay certification was extracted from the Background narrative as a contractual go-live gate (clause 7.3) and propagated to explicit blocking ACs (S1.3 AC2, S2.1 AC4, S2.3 AC4, S3.5 AC3, S3.6 AC1/AC4), but no single AC names the obligation, FastPay's technical assurance team and the gate condition together, and S1.2 AC3 assumes a security review not in the discovery.",
+  "context_injection": false
+}

@@ -55937,6 +55937,115 @@
         }
       ],
       "metrics": []
+    },
+    {
+      "slug": "2026-12-30-current-gen-model-eval",
+      "id": "2026-12-30-current-gen-model-eval",
+      "name": "Model evaluations on current models through the Claude subscription",
+      "track": "short",
+      "stage": "test-plan",
+      "health": "green",
+      "releaseReady": false,
+      "regulated": false,
+      "discoveryStatus": "not-required",
+      "updatedAt": "2026-12-30T18:43:03.313Z",
+      "stories": [
+        {
+          "id": "cgm-s1",
+          "slug": "cgm-s1",
+          "name": "Run model evaluations on current models through the Claude subscription",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 8,
+          "updatedAt": "2026-12-30T18:51:55.136Z",
+          "hasLayoutDependentGaps": false,
+          "e2eToolingRequired": false,
+          "hasDesignSystemTrack": false,
+          "reviewStatus": "not-required",
+          "testPlan": {
+            "status": "written",
+            "artefact": "artefacts/2026-12-30-current-gen-model-eval/test-plans/cgm-s1-test-plan.md",
+            "totalTests": 10,
+            "passing": 10
+          },
+          "verificationScriptArtefact": "artefacts/2026-12-30-current-gen-model-eval/verification-scripts/cgm-s1-verification.md",
+          "gateChecks": {
+            "dor-signed-off": {
+              "ranAt": "2026-12-30T18:43:09.803Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "ruleFile": {
+                "source": "working-copy",
+                "hash": "none"
+              },
+              "checks": [
+                {
+                  "name": "H1",
+                  "result": "pass"
+                },
+                {
+                  "name": "H2",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H3",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H4",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H5",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H6",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H7",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H8",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H8-ext",
+                  "result": "not-run"
+                },
+                {
+                  "name": "H9",
+                  "result": "not-run"
+                }
+              ]
+            },
+            "test-plan-complete": {
+              "ranAt": "2026-12-30T18:43:09.365Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "story-reference",
+                  "result": "pass"
+                },
+                {
+                  "name": "story-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "ac-coverage",
+                  "result": "pass"
+                }
+              ]
+            }
+          },
+          "dorStatus": "signed-off",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1251"
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
