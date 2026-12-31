@@ -69,3 +69,7 @@ Whether our judge agrees with a person. Whether any skill beats no skill. Which 
 7. Search summary: https://arxiv.org/pdf/2607.00711
 8. Search summary: https://arxiv.org/pdf/2405.12063
 9. Search summary: https://www.alphaxiv.org/abs/2605.25240
+
+## Addendum: delivery history as a benchmark
+
+Raised after close. The repo holds about 950 stories with artefact chains and outcomes, which could give real reference examples and a test of which spec properties predict rework (story cgm-s6). This answers part of "what remains unknown". Token counts per story were not found in the repo.

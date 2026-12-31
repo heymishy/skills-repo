@@ -6,6 +6,7 @@
 //   node scripts/judge-labels.js sample --refresh <refreshId> --seed <n>
 //   node scripts/judge-labels.js label --sample <sampleId> --labeller <name> [--item <n>]
 //   node scripts/judge-labels.js agreement --sample <sampleId>
+// cgm-s5, for model sweeps: sample --experiment <EXP-id>, then export --sample <id> and import --sample <id> --labeller <name>.
 // All rules live in src/enforcement/judge-labels.js (ADR-013). No model call, no network, no key. The labelling
 // output never shows the judge's verdict or any score; only `agreement` uses the verdicts, and prints counts.
 
@@ -16,7 +17,10 @@ const USAGE = [
   'Usage:',
   '  node scripts/judge-labels.js sample --refresh <refreshId> --seed <n>',
   '  node scripts/judge-labels.js label --sample <sampleId> --labeller <name> [--item <n>]',
-  '  node scripts/judge-labels.js agreement --sample <sampleId>'
+  '  node scripts/judge-labels.js agreement --sample <sampleId>',
+  '  node scripts/judge-labels.js sample --experiment <EXP-id> --seed <n>',
+  '  node scripts/judge-labels.js export --sample <sampleId>',
+  '  node scripts/judge-labels.js import --sample <sampleId> --labeller <name>'
 ].join('\n');
 const PROMPT = 'Type pass, fail or skip (or quit to stop): ';
 
@@ -94,10 +98,22 @@ async function main(argv, io) {
   try {
     if (cmd === 'sample') {
       const seed = f.seed === undefined || !/^\d+$/.test(String(f.seed)) ? NaN : Number(f.seed);
-      const r = lib.appendSample({ root: io.root, refreshId: f.refresh, seed, now: io.now });
+      const r = lib.appendSample({ root: io.root, refreshId: f.experiment || f.refresh, seed, now: io.now });
       if (!r.ok) { io.error(lib.sanitize(r.message)); return 1; }
       const skills = new Set(r.sample.items.map((i) => i.skill)).size;
-      io.print('Saved ' + lib.sanitize(r.sample.sampleId) + ': ' + r.sample.items.length + ' items over ' + skills + ' skills. Label them with: label --sample ' + lib.sanitize(r.sample.sampleId) + ' --labeller <name>');
+      io.print('Saved ' + lib.sanitize(r.sample.sampleId) + ': ' + r.sample.items.length + ' items over ' + skills + ' skills. Label them with: label --sample ' + lib.sanitize(r.sample.sampleId) + ' --labeller <name>, or export --sample ' + lib.sanitize(r.sample.sampleId));
+      return 0;
+    }
+    if (cmd === 'export') {
+      const r = lib.exportSample(io.root, f.sample);
+      if (!r.ok) { io.error(lib.sanitize(r.message)); return 1; }
+      io.print('Wrote ' + r.count + ' item files and labels.md to ' + r.dir);
+      return 0;
+    }
+    if (cmd === 'import') {
+      const r = lib.importSheet({ root: io.root, sampleId: f.sample, labeller: f.labeller, now: io.now });
+      if (!r.ok) { io.error(lib.sanitize(r.message)); return 1; }
+      io.print('Recorded ' + r.saved + ' new label(s); ' + r.total + ' of ' + r.size + ' done.');
       return 0;
     }
     if (cmd === 'label') return await labelSession(f, io);
@@ -106,6 +122,7 @@ async function main(argv, io) {
       const r = lib.appendAgreement({ root: io.root, sampleId: f.sample, now: io.now });
       if (!r.ok) { io.error(lib.sanitize(r.message)); return 1; }
       io.print('Saved agreement for ' + lib.sanitize(r.line.sampleId) + ': ' + r.line.agreed + ' of ' + r.line.sampleSize + ' labels matched the judge (' + r.line.agreement + '), over ' + r.line.skills.length + ' skills, labelled by ' + lib.sanitize(r.line.labellers.join(', ')) + '.');
+      io.print('Of the ' + r.line.humanFail + ' outputs you failed, the judge failed ' + r.line.judgeFailedThose + '. Of the ' + r.line.humanPass + ' you passed, the judge passed ' + r.line.judgePassedThose + '.');
       return 0;
     }
   } catch (err) {

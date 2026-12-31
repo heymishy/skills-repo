@@ -10,11 +10,40 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const evalStore = require('./eval-store');
+const { caseInput, caseAnswerKey } = require('./eval-case-input');
 
 const LABELS_PATH = 'governance/judge-labels.jsonl';
 const SAMPLE_SIZE = 30;
 const MIN_SKILLS = 5;
 const NAME_MAX = 60;
+const NOTE_MAX = 500;
+const EXPORT_DIR = 'workspace/labelling';
+// cgm-s5: a refresh id of this shape names a model sweep folder under workspace/experiments.
+const EXPERIMENT_ID = /^EXP-[A-Za-z0-9._-]+$/;
+const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+const listDir = (dir) => { try { return fs.readdirSync(dir).sort(); } catch (_) { return []; } };
+
+// The judged outputs of one sweep, in the shape of eval-refresh run lines.
+function experimentRuns(root, id) {
+  const base = 'workspace/experiments/' + id;
+  const skills = listDir(path.join(root, 'skills')).sort((a, b) => b.length - a.length);
+  const runs = [];
+  listDir(path.join(root, base, 'results')).forEach((file) => {
+    const skill = skills.find((n) => file.startsWith(n + '-') && /^[A-Z]/.test(file.slice(n.length + 1)));
+    const m = skill && file.slice(skill.length + 1).match(/^(.+?)-((?:claude|gpt|local)-.+)-trial-(\d+)\.json$/);
+    if (!m) return;
+    let score;
+    let bytes;
+    const outputFile = base + '/runs/' + file.replace(/\.json$/, '.md');
+    try { score = JSON.parse(fs.readFileSync(path.join(root, base, 'results', file), 'utf8')); bytes = fs.readFileSync(path.join(root, outputFile)); } catch (_) { return; }
+    const judgePass = typeof score.pass === 'boolean' ? score.pass : (score.gate_failed ? false : null);
+    const corpus = 'skills/' + skill + '/corpus/';
+    const caseName = listDir(path.join(root, corpus)).find((f) => f === m[1] + '.md' || (f.startsWith(m[1] + '-') && f.endsWith('.md')));
+    if (judgePass === null || !caseName) return;
+    runs.push({ kind: 'run', refreshId: id, skill, caseId: m[1], model: m[2], trial: Number(m[3]), judgePass, outputFile, outputHash: sha256(bytes), caseFile: corpus + caseName });
+  });
+  return runs;
+}
 
 const REQUIRED = {
   sample: ['sampleId', 'refreshId', 'seed', 'date', 'items'],
@@ -60,7 +89,8 @@ function insideRoot(root, rel) {
 }
 
 function eligibleRuns(root, refreshId) {
-  return evalStore.readStore(root).entries.filter((e) => {
+  const entries = EXPERIMENT_ID.test(refreshId) ? experimentRuns(root, refreshId) : evalStore.readStore(root).entries;
+  return entries.filter((e) => {
     if (e.kind !== 'run' || e.refreshId !== refreshId) return false;
     if (typeof e.judgePass !== 'boolean') return false;
     if (typeof e.caseFile !== 'string' || !e.caseFile.startsWith('skills/')) return false;
@@ -90,6 +120,15 @@ function buildSample(opts) {
     const list = bySkill.get(n).sort(order);
     for (let i = list.length - 1; i > 0; i -= 1) { const j = Math.floor(rand() * (i + 1)); const t = list[i]; list[i] = list[j]; list[j] = t; }
   });
+  // cgm-s5: within each skill, alternate judge fails and passes so a sweep sample holds enough fails to measure.
+  if (EXPERIMENT_ID.test(refreshId)) {
+    names.forEach((n, k) => {
+      const groups = [false, true].map((v) => bySkill.get(n).filter((r) => r.judgePass === v));
+      const mixed = [];
+      for (let i = 0; i < Math.max(groups[0].length, groups[1].length); i += 1) [k % 2, 1 - (k % 2)].forEach((g) => { if (groups[g][i]) mixed.push(groups[g][i]); });
+      bySkill.set(n, mixed);
+    });
+  }
   const chosen = [];
   for (let round = 0; chosen.length < SAMPLE_SIZE; round += 1) {
     for (const n of names) {
@@ -97,7 +136,8 @@ function buildSample(opts) {
       if (r && chosen.length < SAMPLE_SIZE) chosen.push(r);
     }
   }
-  const items = chosen.map((r, i) => ({ item: i + 1, skill: r.skill, caseId: r.caseId, runRef: { refreshId: r.refreshId, skill: r.skill, caseId: r.caseId, model: r.model, trial: r.trial } }));
+  const items = chosen.map((r, i) => ({ item: i + 1, skill: r.skill, caseId: r.caseId, runRef: { refreshId: r.refreshId, skill: r.skill, caseId: r.caseId, model: r.model, trial: r.trial }, ...(EXPERIMENT_ID.test(refreshId) ? { outputHash: r.outputHash } : {}) }));
+  items.forEach((it) => { if (it.outputHash) { it.runRef.outputHash = it.outputHash; delete it.outputHash; } });
   return { ok: true, items, eligible: runs.length, skills: bySkill.size };
 }
 
@@ -188,7 +228,11 @@ function checkLabelsFile(text, baseText) {
 
 // ---- finding runs and their output ----
 function findRun(root, runRef) {
-  return evalStore.readStore(root).entries.find((e) => e.kind === 'run' && runKeyOf(e) === runKeyOf(runRef)) || null;
+  const experiment = EXPERIMENT_ID.test(String(runRef.refreshId));
+  const entries = experiment ? experimentRuns(root, runRef.refreshId) : evalStore.readStore(root).entries;
+  const run = entries.find((e) => e.kind === 'run' && runKeyOf(e) === runKeyOf(runRef)) || null;
+  // the hash taken when the sample was drawn, so a later change to the output is refused
+  return run && experiment ? Object.assign({}, run, { outputHash: runRef.outputHash }) : run;
 }
 
 // Reads the output file of a run if its SHA-256 matches the run line. Returns { ok, text } or { ok: false, message }.
@@ -240,7 +284,8 @@ function addLabel(opts) {
   if (!run) return { ok: false, message: 'item ' + item + ' has no run line in the results store' };
   const v = verifyOutput(root, run);
   if (!v.ok) return { ok: false, message: 'item ' + item + ': ' + v.message };
-  const line = { kind: 'label', sampleId, item, label, labeller: who.name, date: now.toISOString(), outputHash: v.hash };
+  const note = sanitize(opts.note).trim().slice(0, NOTE_MAX);
+  const line = { kind: 'label', sampleId, item, label, labeller: who.name, date: now.toISOString(), outputHash: v.hash, ...(note ? { note } : {}) };
   appendLine(root, line);
   return { ok: true, line };
 }
@@ -259,15 +304,19 @@ function computeAgreement(root, sampleId) {
   if (skills.length < MIN_SKILLS) missing.push('labelled items cover only ' + skills.length + ' skills, ' + MIN_SKILLS + ' needed');
   if (missing.length) return { ok: false, message: 'cannot compute agreement for ' + sampleId + ': ' + missing.join('; ') };
   let agreed = 0;
+  const split = { humanFail: 0, judgeFailedThose: 0, humanPass: 0, judgePassedThose: 0 };
   for (const it of sample.items) {
     const run = findRun(root, it.runRef);
     if (!run) return { ok: false, message: 'item ' + it.item + ' has no run line in the results store' };
-    if ((mine.get(it.item).label === 'pass') === run.judgePass) agreed += 1;
+    const passed = mine.get(it.item).label === 'pass';
+    if (passed === run.judgePass) agreed += 1;
+    split[passed ? 'humanPass' : 'humanFail'] += 1;
+    if (passed === run.judgePass) split[passed ? 'judgePassedThose' : 'judgeFailedThose'] += 1;
   }
   return {
     ok: true,
     line: {
-      kind: 'agreement', sampleId, refreshId: sample.refreshId, sampleSize: sample.items.length, skills, agreed, agreement: agreed / sample.items.length,
+      kind: 'agreement', sampleId, refreshId: sample.refreshId, sampleSize: sample.items.length, skills, agreed, agreement: agreed / sample.items.length, ...split,
       labellers: Array.from(new Set(Array.from(mine.values()).map((l) => l.labeller))).sort(), date: null
     }
   };
@@ -281,7 +330,73 @@ function appendAgreement(opts) {
   return r;
 }
 
+// ---- cgm-s5: labelling from files instead of the terminal ----
+const exportDir = (root, sampleId) => (/^[A-Za-z0-9._-]+$/.test(String(sampleId)) ? path.join(root, EXPORT_DIR, sampleId) : null);
+
+// One file per item (case input, expected answer, output; never a verdict or score) and a sheet to fill in.
+function exportSample(root, sampleId) {
+  const sample = readLabels(root).samples.get(sampleId);
+  const dir = exportDir(root, sampleId);
+  if (!sample || !dir) return { ok: false, message: 'there is no sample ' + sampleId };
+  const files = [];
+  for (const it of sample.items) {
+    const run = findRun(root, it.runRef);
+    const v = run ? verifyOutput(root, run) : { ok: false, message: 'it has no run' };
+    const caseFile = run && insideRoot(root, run.caseFile);
+    if (!v.ok || !caseFile) return { ok: false, message: 'item ' + it.item + ' refused: ' + (v.message || 'its case file is unknown') };
+    const text = fs.readFileSync(caseFile, 'utf8');
+    const name = 'item-' + String(it.item).padStart(2, '0') + '.md';
+    files.push([name, sanitize([
+      '# Item ' + it.item + ' of ' + sample.items.length + ': ' + it.skill + ' ' + it.caseId,
+      'Pass means the output does what this case requires and you would accept it from the skill. If the case itself is wrong, say so in the note.',
+      '## What a correct response does', caseAnswerKey(text) || '(no expected answer recorded)',
+      '## What the model was given', caseInput(text) || '(see ' + run.caseFile + ')',
+      '## Model output', v.text,
+    ].join('\n\n')) + '\n']);
+  }
+  fs.mkdirSync(dir, { recursive: true });
+  files.forEach(([name, body]) => fs.writeFileSync(path.join(dir, name), body));
+  const done = new Map(readLabels(root).labels.filter((l) => l.sampleId === sampleId).map((l) => [l.item, l]));
+  const rows = files.map(([name], i) => '| ' + (i + 1) + ' | [' + name + '](' + name + ') | ' + (done.has(i + 1) ? done.get(i + 1).label : '') + ' |  |');
+  fs.writeFileSync(path.join(dir, 'labels.md'), ['# Labels for ' + sampleId, '', 'Type pass or fail in the Label column. A note is optional (no | characters). Leave a row blank to do it later.', '', '| Item | File | Label | Note |', '|------|------|-------|------|', ...rows, ''].join('\n'));
+  return { ok: true, dir, count: files.length };
+}
+
+// Records the filled rows of the sheet. Every new row is checked before any is written; existing labels are left alone.
+function importSheet(opts) {
+  const { root, sampleId, labeller, now } = opts;
+  const dir = exportDir(root, sampleId);
+  let sheet;
+  try { sheet = fs.readFileSync(path.join(dir, 'labels.md'), 'utf8'); } catch (_) { return { ok: false, message: 'no label sheet for ' + sampleId + '; run export first' }; }
+  const who = validateLabeller(labeller);
+  if (!who.ok) return who;
+  const data = readLabels(root);
+  const sample = data.samples.get(sampleId);
+  if (!sample) return { ok: false, message: 'there is no sample ' + sampleId };
+  const done = new Set(data.labels.filter((l) => l.sampleId === sampleId).map((l) => l.item));
+  const rows = [];
+  for (const line of sheet.split(/\r?\n/)) {
+    const cells = line.split('|').map((c) => c.trim());
+    if (!/^\d+$/.test(cells[1] || '') || !cells[3]) continue;
+    const item = Number(cells[1]);
+    const label = cells[3].toLowerCase();
+    const it = sample.items.find((x) => x.item === item);
+    if (!it || (label !== 'pass' && label !== 'fail')) return { ok: false, message: 'row ' + cells[1] + ': the label must be pass or fail; nothing was recorded' };
+    if (done.has(item) || rows.some((r) => r.item === item)) continue;
+    const run = findRun(root, it.runRef);
+    const v = run ? verifyOutput(root, run) : { ok: false, message: 'it has no run' };
+    if (!v.ok) return { ok: false, message: 'item ' + item + ': ' + v.message + '; nothing was recorded' };
+    rows.push({ item, label, note: cells.slice(4, -1).join(' ') });
+  }
+  for (const r of rows) {
+    const added = addLabel({ root, sampleId, item: r.item, label: r.label, note: r.note, labeller: who.name, now });
+    if (!added.ok) return added;
+  }
+  return { ok: true, saved: rows.length, total: done.size + rows.length, size: sample.items.length };
+}
+
 module.exports = {
+  exportSample, importSheet,
   LABELS_PATH, SAMPLE_SIZE, MIN_SKILLS, sanitize, validateLabeller, sampleIdFor, buildSample, appendSample, readLabels, validateLabelsText, checkLabelsFile,
   findRun, verifyOutput, nextItem, addLabel, computeAgreement, appendAgreement
 };
