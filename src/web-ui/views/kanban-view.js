@@ -552,7 +552,7 @@ function _renderKanbanColumns(data) {
       // On success: reload so the card re-renders in its new stage's column
       // (matches this file's other fetch-then-reload actions, e.g.
       // products.js's pshTriggerSync). On failure: surface the REAL reason
-      // from the response body (AC5) via an alert -- never a generic message.
+      // from the response body (AC5) via a toast -- never a generic message.
       'function kbAdvanceCard(btn, event) {',
       // s3.4 -- the button now sits inside the card's own wrapping <a> (AC1);
       // stop the click from also triggering the card's navigation.
@@ -565,10 +565,10 @@ function _renderKanbanColumns(data) {
       '  _kbTriggerAdvance(journeyId).then(function(result) {',
       '    if (result.ok) { _kbAfterAdvance(result.body, btn); return; }',
       '    btn.disabled = false; btn.textContent = origText;',
-      '    alert(_kbAdvanceErrorMessage(result.body));',
+      '    swToast(_kbAdvanceErrorMessage(result.body), "error");',
       '  }, function(e) {',
       '    btn.disabled = false; btn.textContent = origText;',
-      '    alert("Advance failed: " + e.message);',
+      '    swToast("Advance failed: " + e.message, "error");',
       '  });',
       '}',
       // s3.1 -- the real advance call, shared between the click button
@@ -747,7 +747,7 @@ function _renderKanbanColumns(data) {
       // visually "reverts" to its original column with zero extra code --
       // the browser\'s own native drag ghost simply disappears on an
       // uncommitted drop.
-      '    alert("Can\'t move here — the next stage for this card is " + (validNextStage || "not available") + ".");',
+      '    swToast("Can\'t move here — the next stage for this card is " + (validNextStage || "not available") + ".", "error");',
       '    return;',
       '  }',
       '  _kbTriggerAdvance(data.journeyId).then(function(result) {',
@@ -756,9 +756,9 @@ function _renderKanbanColumns(data) {
       // WAS attempted (unlike AC2\'s client-side rejection above), and the
       // real reason is surfaced, matching S1.1\'s AC5 error surfacing exactly
       // -- never a generic "drop failed" message.
-      '    alert(_kbAdvanceErrorMessage(result.body));',
+      '    swToast(_kbAdvanceErrorMessage(result.body), "error");',
       '  }, function(e) {',
-      '    alert("Advance failed: " + e.message);',
+      '    swToast("Advance failed: " + e.message, "error");',
       '  });',
       '}',
       // s3.2 (AC2) -- apply any previously-saved within-column order before

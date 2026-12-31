@@ -220,7 +220,7 @@ function renderSidebar(active, login, isAdmin, products, activeProductId, noProd
       '<div class="sw-user">',
         '<div class="sw-avatar">' + escHtml(initial) + '</div>',
         '<span>' + escHtml(login || 'signed in') + '</span>',
-        '<a class="sw-signout" href="/auth/logout" title="Sign out" onclick="return confirm(\'Sign out of Skills Platform?\')">' +
+        '<a class="sw-signout" href="/auth/logout" title="Sign out" onclick="return swSignOutConfirm(event)">' +
           '<span class="sw-signout-icon" aria-hidden="true">↗</span>' +
           '<span class="sw-signout-label">Sign out</span>' +
         '</a>',
@@ -286,7 +286,10 @@ function renderCrumbs(crumbs) {
     const last = i === crumbs.length - 1;
     const sep  = i > 0 ? '<span class="sw-crumb-sep">›</span>' : '';
     const cls  = 'sw-crumb' + (last ? ' sw-crumb--last' : '');
-    return sep + '<span class="' + cls + '">' + escHtml(String(c)) + '</span>';
+    // A crumb is a string, or { label, href } for one that links somewhere.
+    const label = escHtml(String(c && typeof c === 'object' ? c.label : c));
+    if (c && c.href && !last) { return sep + '<a class="' + cls + '" href="' + escHtml(c.href) + '">' + label + '</a>'; }
+    return sep + '<span class="' + cls + '">' + label + '</span>';
   }).join('');
   return '<div class="sw-crumbs">' + parts + '</div>';
 }
@@ -357,6 +360,16 @@ const SHELL_JS =
         'if(btn)btn.textContent=\'▸\';' +
       '}' +
     '})();' +
+    // Shared accessible confirmation for sign-out (replaces native confirm()).
+    // Always returns false so the anchor never navigates until confirmed.
+    'window.swSignOutConfirm=function(ev){' +
+      'if(ev)ev.preventDefault();' +
+      'if(typeof window.swConfirm==="function"){' +
+        'window.swConfirm({title:"Sign out of Skills Platform?",message:"You will need to sign in again to continue.",confirmLabel:"Sign out",danger:true})' +
+          '.then(function(ok){if(ok){window.location.href="/auth/logout";}});' +
+      '}else{window.location.href="/auth/logout";}' +
+      'return false;' +
+    '};' +
     // d2 (AC4): Exit impersonation -- intercepts the banner form's submit so a
     // successful exit can force a full page reload (reflecting the restored
     // real-admin permissions/nav everywhere, not just this one page).
@@ -367,9 +380,9 @@ const SHELL_JS =
       'fetch(form.action,{method:"POST",body:fd,headers:{"Content-Type":"application/x-www-form-urlencoded"}})' +
         '.then(function(r){' +
           'if(r.ok){window.location.href="/dashboard";}' +
-          'else{alert("Failed to exit impersonation");}' +
+          'else if(typeof window.swToast==="function"){window.swToast("Failed to exit impersonation","error");}' +
         '})' +
-        '.catch(function(){alert("Failed to exit impersonation");});' +
+        '.catch(function(){if(typeof window.swToast==="function"){window.swToast("Failed to exit impersonation","error");}});' +
       'return false;' +
     '};' +
     // OS preference change listener (only when no manual override in localStorage)
@@ -437,6 +450,7 @@ function renderShell(opts) {
     '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
     '<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">\n' +
     '<style>' + DESIGN_SYSTEM_CSS + '</style>\n' +
+    '<script src="/public/ui-feedback.js"></script>\n' +
     '</head>\n<body>\n' +
     bannerHtml +
     '<div class="sw-app">' +
@@ -694,7 +708,8 @@ a { color: inherit; }
   background: var(--surface); flex-shrink: 0;
 }
 .sw-crumbs { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex: 1; min-width: 0; overflow: hidden; }
-.sw-crumb { color: var(--muted); white-space: nowrap; }
+.sw-crumb { color: var(--muted); white-space: nowrap; text-decoration: none; }
+a.sw-crumb:hover { text-decoration: underline; }
 .sw-crumb--last { color: var(--ink); font-weight: 500; }
 .sw-crumb-sep { color: var(--muted-2); flex-shrink: 0; }
 .sw-topbar-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
@@ -1047,10 +1062,55 @@ async function renderLoginPage(req) {
     '</body>\n</html>';
 }
 
+/**
+ * Shared branded error page for browser routes (replaces raw text/plain and
+ * bare "<p>Not found.</p>" responses). When `session` is supplied the page is
+ * rendered inside renderShell so the signed-in navigation stays intact;
+ * otherwise a standalone styled page using the same design tokens is returned.
+ * No raw error or path string is ever interpolated unescaped.
+ * @param {{status?:number, title?:string, message?:string, detail?:string,
+ *          ctaLabel?:string, ctaHref?:string, session?:object}} opts
+ * @returns {string}
+ */
+function renderErrorPage(opts) {
+  opts = opts || {};
+  const status = Number(opts.status) || 404;
+  const title = opts.title || (status === 404 ? 'Page not found' : 'Something went wrong');
+  const message = opts.message || (status === 404
+    ? 'We could not find the page you were looking for.'
+    : 'An error occurred while loading this page. Please try again.');
+  const ctaLabel = opts.ctaLabel || (opts.session ? 'Back to dashboard' : 'Go to sign in');
+  const ctaHref = opts.ctaHref || (opts.session ? '/dashboard' : '/login');
+  const content =
+    '<div style="max-width:520px;margin:64px auto;padding:24px;text-align:center">' +
+      '<div style="font-family:var(--mono,monospace);font-size:12px;color:var(--muted,#6B7280);margin-bottom:10px">HTTP ' + status + '</div>' +
+      '<h1 style="margin:0 0 8px;font-size:24px;font-weight:600">' + escHtml(title) + '</h1>' +
+      '<p style="margin:0 0 8px;color:var(--muted,#6B7280);font-size:14px">' + escHtml(message) + '</p>' +
+      (opts.detail ? '<p style="margin:0 0 20px;color:var(--muted,#6B7280);font-size:12px">Requested path: <code>' + escHtml(opts.detail) + '</code></p>' : '<div style="height:12px"></div>') +
+      '<a class="sw-btn sw-btn--primary" href="' + escHtml(ctaHref) + '">' + escHtml(ctaLabel) + '</a>' +
+    '</div>';
+  if (opts.session) {
+    return renderShell({
+      title: escHtml(title) + ' — Skills Platform',
+      user: { login: opts.session.login || '' },
+      crumbs: [{ label: 'Home', href: '/dashboard' }, { label: title }],
+      bodyContent: content
+    });
+  }
+  return '<!doctype html>\n<html lang="en">\n<head>\n' +
+    '<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+    '<title>' + escHtml(title) + ' — Skills Platform</title>\n' +
+    ANTI_FLASH_SCRIPT + '\n' +
+    '<style>' + DESIGN_SYSTEM_CSS + '</style>\n' +
+    '</head>\n<body>\n<main>' + content + '</main>\n' +
+    '<script src="/public/ui-feedback.js"></script>\n' +
+    '</body>\n</html>';
+}
+
 // ihsi-s1: a value placed inside a <script> block. JSON.stringify leaves "<" as
 // it is, so a stored "</script>" would end the block and start a new one.
 function jsonForScript(value) {
   return String(JSON.stringify(value)).replace(/</g, '\\u003c');
 }
 
-module.exports = { renderShell, renderLoginPage, escHtml, jsonForScript, NAV_ITEMS, renderThemeToggle };
+module.exports = { renderShell, renderLoginPage, renderErrorPage, escHtml, jsonForScript, NAV_ITEMS, renderThemeToggle };

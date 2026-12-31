@@ -933,8 +933,8 @@ async function handleGetFeatureArtefacts(req, res, featureSlug, pool) {
     // artefacts were mis-recorded under another feature's slug before
     // alrf-s8's fix). Only rendered when a real journey was resolved for
     // this slug -- nothing to delete otherwise. Hard delete, wuce-side data
-    // only; confirm() before the destructive fetch, same pattern as
-    // products.js's module-delete button.
+    // only; accessible swConfirm() modal before the destructive fetch,
+    // same pattern as products.js's module-delete button.
     // dfr-s1: redirect back to the feature's own product page after a
     // successful delete, not the generic /journey list -- falls back to
     // /journey only when productId is genuinely unresolvable (AC3), never
@@ -952,11 +952,17 @@ async function handleGetFeatureArtefacts(req, res, featureSlug, pool) {
         'var errEl=document.getElementById("alrf-s10-delete-error");',
         'if(!btn)return;',
         'btn.addEventListener("click",function(){',
-          'if(!confirm(' + jsonForScript('Delete "' + displayTitle + '"? This permanently removes its artefacts and journey record. This cannot be undone.') + '))return;',
-          'fetch(' + jsonForScript('/api/journey/' + journeyForPage.journeyId) + ',{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({_csrf:' + jsonForScript(await generateCsrfToken(req)) + '})})',
-            '.then(function(r){if(!r.ok){return r.json().then(function(j){throw new Error((j&&j.error)||("Request failed ("+r.status+")"));});}return r.json();})',
-            '.then(function(){window.location.href=' + jsonForScript(deletePostRedirect) + ';})',
-            '.catch(function(e){if(errEl){errEl.textContent=e.message;errEl.style.display="inline";}});',
+          'swConfirm({' +
+            'title:"Delete this feature?",' +
+            'message:' + jsonForScript('Delete "' + displayTitle + '"? This permanently removes its artefacts and journey record. This cannot be undone.') + ',' +
+            'confirmLabel:"Delete feature",danger:true' +
+          '}).then(function(ok){',
+            'if(!ok)return;',
+            'fetch(' + jsonForScript('/api/journey/' + journeyForPage.journeyId) + ',{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({_csrf:' + jsonForScript(await generateCsrfToken(req)) + '})})',
+              '.then(function(r){if(!r.ok){return r.json().then(function(j){throw new Error((j&&j.error)||("Request failed ("+r.status+")"));});}return r.json();})',
+              '.then(function(){window.location.href=' + jsonForScript(deletePostRedirect) + ';})',
+              '.catch(function(e){if(errEl){errEl.textContent=e.message;errEl.style.display="inline";}});',
+          '});',
         '});',
       '})()<\/script>'
     ].join('') : '';

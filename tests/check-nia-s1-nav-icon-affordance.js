@@ -4,7 +4,8 @@
 // story artefacts/2026-08-16-nav-icon-affordance/stories/nia-s1-fix-nav-icon-affordance.md
 //
 // AC1: .sw-signout has a visible "Sign out" text label, href unchanged
-// AC2: .sw-signout's onclick gates navigation behind confirm()
+// AC2: .sw-signout's onclick gates navigation behind the shared swConfirm()
+//      modal (ux trust-killer batch 2 replaced native confirm() dialogs)
 // AC3: theme toggle no longer renders the ambiguous ◑ glyph; renders a
 //      CSS-gated sun/moon icon pair keyed off [data-theme]
 // AC4: theme toggle's class/onclick/aria-label unchanged; swToggleTheme()
@@ -75,12 +76,14 @@ function main() {
   });
 
   // ── AC2 ──────────────────────────────────────────────────────────────────
-  test('AC2: .sw-signout onclick gates navigation behind confirm()', function() {
+  test('AC2: .sw-signout onclick gates navigation behind swConfirm()', function() {
     var m = /<a class="sw-signout"([^>]*)>/.exec(sidebarHtml);
     assert.ok(m, 'expected a .sw-signout anchor');
     var attrs = m[1];
-    assert.ok(/onclick="return confirm\(/.test(attrs), 'expected onclick="return confirm(...)" gating navigation, got attrs: ' + attrs);
-    assert.ok(/confirm\('[^']+'\)/.test(attrs) || /confirm\("[^"]+"\)/.test(attrs), 'expected a non-empty confirm() message');
+    assert.ok(/onclick="return swSignOutConfirm\(event\)"/.test(attrs), 'expected onclick="return swSignOutConfirm(event)" gating navigation, got attrs: ' + attrs);
+    assert.ok(sidebarHtml.indexOf('window.swSignOutConfirm=function') !== -1, 'expected SHELL_JS to define swSignOutConfirm');
+    assert.ok(sidebarHtml.indexOf('window.swConfirm({title:"Sign out of Skills Platform?"') !== -1, 'expected swSignOutConfirm to gate on a non-empty swConfirm() message');
+    assert.ok(sidebarHtml.indexOf('<script src="/public/ui-feedback.js"></script>') !== -1, 'expected renderShell to load the shared feedback helper');
   });
 
   // ── AC3 ──────────────────────────────────────────────────────────────────

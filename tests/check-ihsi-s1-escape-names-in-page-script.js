@@ -119,7 +119,7 @@ function literalAfter(doc, marker) {
   await test('AC3: feature page delete prompt cannot be broken out of by the feature name', async () => {
     const doc = parse(await featurePage(BREAKOUT));
     assertNoInjectedScript(doc);
-    const message = literalAfter(doc, 'confirm(');
+    const message = literalAfter(doc, 'title:"Delete this feature?",message:');
     assert.ok(message.indexOf(BREAKOUT) !== -1, 'the prompt should show the name exactly as typed');
   });
 

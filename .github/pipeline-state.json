@@ -55848,7 +55848,7 @@
       "stories": [
         {
           "id": "ihsi-s1",
-          "stage": "branch-complete",
+          "stage": "definition-of-done",
           "health": "green",
           "dorStatus": "signed-off",
           "acTotal": 5,
@@ -55859,9 +55859,9 @@
             "passing": 15,
             "artefact": "artefacts/2026-12-30-inline-handler-script-injection/test-plans/ihsi-s1-test-plan.md"
           },
-          "updatedAt": "2026-12-30T09:36:03.402Z",
+          "updatedAt": "2026-12-30T18:39:53.747Z",
           "verifyStatus": "passed",
-          "prStatus": "draft",
+          "prStatus": "merged",
           "prUrl": "https://github.com/heymishy/skills-repo/pull/1250",
           "gateChecks": {
             "branch-complete": {
@@ -55886,8 +55886,54 @@
                   "result": "pass"
                 }
               ]
+            },
+            "definition-of-done": {
+              "ranAt": "2026-12-30T18:39:53.773Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "ac-coverage-section",
+                  "result": "pass"
+                },
+                {
+                  "name": "ac-rows-satisfied",
+                  "result": "pass"
+                }
+              ]
             }
-          }
+          },
+          "dodStatus": "complete",
+          "releaseReady": true
+        }
+      ],
+      "metrics": []
+    },
+    {
+      "slug": "2026-12-30-ux-trust-killer-batch-2",
+      "name": "Shared in-page dialogs and branded error page",
+      "track": "short",
+      "stage": "test-plan",
+      "health": "amber",
+      "updatedAt": "2026-12-30T18:39:49.638Z",
+      "stories": [
+        {
+          "id": "r-utk-batch-2",
+          "stage": "definition-of-ready",
+          "health": "amber",
+          "hasDesignSystemTrack": true,
+          "acTotal": 6,
+          "acVerified": 6,
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1249",
+          "testPlan": {
+            "status": "all-passing",
+            "totalTests": 16,
+            "passing": 16,
+            "artefact": "artefacts/2026-12-30-ux-trust-killer-batch-2/test-plans/r-utk-batch-2-test-plan.md"
+          },
+          "updatedAt": "2026-12-30T18:39:53.985Z",
+          "verifyStatus": "passed"
         }
       ],
       "metrics": []

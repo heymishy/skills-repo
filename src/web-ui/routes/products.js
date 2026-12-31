@@ -322,7 +322,7 @@ function _renderProductNew(login, error, isAdmin, csrfToken, navProducts, noProd
       'var btn=document.getElementById(\'psh-draft-btn\');' +
       'var name=document.getElementById(\'psh-name\').value.trim();' +
       'var desc=document.getElementById(\'psh-description\').value.trim();' +
-      'if(!name){alert(\'Product name is required\');return;}' +
+      'if(!name){swToast(\'Product name is required\',\'error\');document.getElementById(\'psh-name\').focus();return;}' +
       'btn.disabled=true;btn.textContent=\'Generating…\';' +
       'try{' +
         'var r=await fetch(\'/products/new\',{method:\'POST\',headers:{\'Content-Type\':\'application/json\'},body:JSON.stringify({name:name,description:desc})});' +
@@ -337,7 +337,7 @@ function _renderProductNew(login, error, isAdmin, csrfToken, navProducts, noProd
         'document.getElementById(\'psh-draft-architectureGuardrails\').value=d.architectureGuardrails||\'\';' +
         'document.getElementById(\'psh-drafts\').style.display=\'block\';' +
         'document.getElementById(\'psh-drafts\').scrollIntoView({behavior:\'smooth\'});' +
-      '}catch(e){alert(\'Failed to generate draft: \'+e.message);}' +
+      '}catch(e){swToast(\'Failed to generate draft. Please try again.\',\'error\');}' +
       'finally{btn.disabled=false;btn.textContent=\'Generate context files →\';}' +
     '}' +
     '<\/script>' +
@@ -1184,7 +1184,7 @@ function _renderConsolidatedFeaturesSection(items, modules, taxonomy, productId,
           '})' +
           '.catch(function(){' +
             'btn.disabled=false;btn.textContent=origText;' +
-            'alert("Failed to assign the selected features to that module. Please try again.");' +
+            'swToast("Failed to assign the selected features to that module. Please try again.","error");' +
           '});' +
       '}' +
     '<\/script>' +
@@ -1324,10 +1324,12 @@ function _renderModulesManagement(productId, modules, csrfToken) {
         'btn.addEventListener("click",function(){' +
           'var moduleId=btn.getAttribute("data-module-id");' +
           'var name=btn.getAttribute("data-module-name");' +
-          'if(!confirm("Delete module \\"" + name + "\\"? Its epics will be moved out of this module, not deleted."))return;' +
-          'submitJson("/products/"+pid+"/modules/"+moduleId,"DELETE",{_csrf:csrfToken})' +
-            '.then(function(){window.location.reload();})' +
-            '.catch(function(e){showErr(e.message);});' +
+          'swConfirm({title:"Delete module \\"" + name + "\\"?",message:"Its epics will be moved out of this module, not deleted.",confirmLabel:"Delete module",danger:true}).then(function(ok){' +
+            'if(!ok)return;' +
+            'submitJson("/products/"+pid+"/modules/"+moduleId,"DELETE",{_csrf:csrfToken})' +
+              '.then(function(){window.location.reload();})' +
+              '.catch(function(e){showErr(e.message);});' +
+          '});' +
         '});' +
       '});' +
     '})()<\/script>'
@@ -1674,28 +1676,33 @@ function _renderProductView(productName, productId, features, login, rollupRow, 
     featuresSectionHtml +
     '<script>' +
     'function pshConfirmDeleteProduct(id){' +
-      'var ok=confirm("Delete this product? This permanently removes it from Skills Platform, including its journeys. Your GitHub repository will NOT be deleted — this only removes the product from Skills Platform, the repo and its history are untouched.");' +
-      'if(!ok)return;' +
-      'fetch(\'/products/\'+id,{method:\'DELETE\'}).then(function(r){' +
-        'if(r.ok){window.location.href=\'/dashboard\';}' +
-        'else{alert(\'Failed to delete product\');}' +
-      '}).catch(function(e){alert(\'Failed to delete product: \'+e.message);});' +
+      'swConfirm({' +
+        'title:"Delete this product?",' +
+        'message:"This permanently removes it from Skills Platform, including its journeys. Your GitHub repository will NOT be deleted — this only removes the product from Skills Platform, the repo and its history are untouched.",' +
+        'confirmLabel:"Delete product",danger:true' +
+      '}).then(function(ok){' +
+        'if(!ok)return;' +
+        'fetch(\'/products/\'+id,{method:\'DELETE\'}).then(function(r){' +
+          'if(r.ok){window.location.href=\'/dashboard\';}' +
+          'else{swToast(\'Failed to delete product\',\'error\');}' +
+        '}).catch(function(){swToast(\'Failed to delete product. Please try again.\',\'error\');});' +
+      '});' +
     '}' +
     'async function pshRenameFeature(journeyId,currentName){' +
-      'var name=prompt(\'Rename feature:\',currentName||\'\');' +
+      'var name=await swPrompt({title:"Rename feature",message:"Leave the name empty to go back to the default.",label:"Feature name",value:currentName||"",required:false,confirmLabel:"Save name"});' +
       'if(name===null)return;' +
       'try{' +
-        'var r=await fetch(\'/api/journey/\'+journeyId+\'/display-name\',{method:\'PUT\',headers:{\'Content-Type\':\'application/json\'},body:JSON.stringify({displayName:name.trim()})});' +
+        'var r=await fetch(\'/api/journey/\'+journeyId+\'/display-name\',{method:\'PUT\',headers:{\'Content-Type\':\'application/json\'},body:JSON.stringify({displayName:name})});' +
         'if(r.ok){window.location.reload();}' +
-        'else{alert(\'Failed to rename feature\');}' +
-      '}catch(e){alert(\'Failed to rename feature: \'+e.message);}' +
+        'else{swToast(\'Failed to rename feature\',\'error\');}' +
+      '}catch(e){swToast(\'Failed to rename feature. Please try again.\',\'error\');}' +
     '}' +
     'async function pshTriggerSync(id){' +
       'var btn=document.getElementById(\'psh-refresh-btn\');' +
       'btn.disabled=true;btn.textContent=\'Syncing…\';' +
       'try{' +
         'var r=await fetch(\'/products/\'+id+\'/sync\',{method:\'POST\'});' +
-        'if(!r.ok){var j=await r.json();alert(j.error||\'Sync failed\');btn.disabled=false;btn.textContent=\'Refresh\';return;}' +
+        'if(!r.ok){var j=await r.json().catch(function(){return {};});swToast(j.error||\'Sync failed\',\'error\');btn.disabled=false;btn.textContent=\'Refresh\';return;}' +
         'var pshPoll=function(){' +
           'fetch(\'/products/\'+id+\'/sync/status\').then(function(sr){return sr.json();}).then(function(sj){' +
             'if(sj.inProgress){setTimeout(pshPoll,3000);}' +
@@ -1703,15 +1710,15 @@ function _renderProductView(productName, productId, features, login, rollupRow, 
           '}).catch(function(){setTimeout(pshPoll,3000);});' +
         '};' +
         'setTimeout(pshPoll,3000);' +
-      '}catch(e){alert(\'Sync failed: \'+e.message);btn.disabled=false;btn.textContent=\'Refresh\';}' +
+      '}catch(e){swToast(\'Sync failed. Please try again.\',\'error\');btn.disabled=false;btn.textContent=\'Refresh\';}' +
     '}' +
     'function pshToggleNewFeaturePanel(){var p=document.getElementById("psh-new-feature-panel");p.style.display=(p.style.display==="none"||!p.style.display)?"block":"none";}' +
     'function rpcShowCreateForm(){document.getElementById("rpc-create-panel").style.display="block";document.getElementById("rpc-connect-panel").style.display="none";var pp=document.getElementById("rpc-picker-panel");if(pp){pp.style.display="none";}}' +
     'function rpcShowConnectForm(){document.getElementById("rpc-connect-panel").style.display="block";document.getElementById("rpc-create-panel").style.display="none";}' +
-    'async function rpcSubmitCreate(productId){var name=document.getElementById("rpc-create-name").value.trim();if(!name){alert("Repo name required");return;}try{var r=await fetch("/products/"+productId+"/repo/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name})});if(r.ok){window.location.reload();}else{var j=await r.json();alert("Error: "+(j.error||"Failed"));}}catch(e){alert("Error: "+e.message);}}' +
-    'async function rpcSubmitConnect(productId){var owner=document.getElementById("rpc-connect-owner").value.trim();var repo=document.getElementById("rpc-connect-repo").value.trim();if(!owner||!repo){alert("Owner and repo required");return;}try{var r=await fetch("/products/"+productId,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({owner:owner,repo:repo})});if(r.ok){window.location.reload();}else{var j=await r.json();alert("Error: "+(j.error||"Failed"));}}catch(e){alert("Error: "+e.message);}}' +
+    'async function rpcSubmitCreate(productId){var name=document.getElementById("rpc-create-name").value.trim();if(!name){swToast("Repo name required","error");return;}try{var r=await fetch("/products/"+productId+"/repo/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name})});if(r.ok){window.location.reload();}else{var j=await r.json().catch(function(){return {};});swToast(j.error||"Could not create repository","error");}}catch(e){swToast("Could not create repository. Please try again.","error");}}' +
+    'async function rpcSubmitConnect(productId){var owner=document.getElementById("rpc-connect-owner").value.trim();var repo=document.getElementById("rpc-connect-repo").value.trim();if(!owner||!repo){swToast("Owner and repo required","error");return;}try{var r=await fetch("/products/"+productId,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({owner:owner,repo:repo})});if(r.ok){window.location.reload();}else{var j=await r.json().catch(function(){return {};});swToast(j.error||"Could not connect repository","error");}}catch(e){swToast("Could not connect repository. Please try again.","error");}}' +
     'function rpcFilterRepoPicker(){var q=document.getElementById("rpc-picker-search").value.trim().toLowerCase();var items=document.querySelectorAll("#rpc-picker-list .rpc-repo-item");var anyVisible=false;items.forEach(function(li){var match=!q||li.getAttribute("data-fullname").indexOf(q)!==-1;li.style.display=match?"flex":"none";if(match){anyVisible=true;}});var empty=document.getElementById("rpc-picker-empty");if(empty){empty.style.display=anyVisible?"none":"block";}}' +
-    'async function rpcSelectRepo(productId,owner,repo){try{var r=await fetch("/products/"+productId,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({owner:owner,repo:repo})});if(r.ok){window.location.reload();}else{var j=await r.json();alert("Error: "+(j.error||"Failed"));}}catch(e){alert("Error: "+e.message);}}' +
+    'async function rpcSelectRepo(productId,owner,repo){try{var r=await fetch("/products/"+productId,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({owner:owner,repo:repo})});if(r.ok){window.location.reload();}else{var j=await r.json().catch(function(){return {};});swToast(j.error||"Could not select repository","error");}}catch(e){swToast("Could not select repository. Please try again.","error");}}' +
     '<\/script>' +
     podScriptHtml +
   '</div>';
@@ -2679,7 +2686,7 @@ function _wugsClientScript() {
     '      var row = document.getElementById(\'promo-row-\' + requestId);\n' +
     '      if (row) { row.outerHTML = \' <span style="font-size:12px;color:var(--accent);margin-left:8px">Approved</span>\'; }\n' +
     '    })\n' +
-    '    .catch(function() { btn.disabled = false; alert(\'Failed to approve this request. Please try again.\'); });\n' +
+    '    .catch(function() { btn.disabled = false; swToast(\'Failed to approve this request. Please try again.\', \'error\'); });\n' +
     '}\n' +
     'function wugsReject(btn, requestId, csrfToken) {\n' +
     '  btn.disabled = true;\n' +
@@ -2693,7 +2700,7 @@ function _wugsClientScript() {
     '      var row = document.getElementById(\'promo-row-\' + requestId);\n' +
     '      if (row) { row.outerHTML = \' <span style="font-size:12px;color:var(--muted);margin-left:8px">Rejected</span>\'; }\n' +
     '    })\n' +
-    '    .catch(function() { btn.disabled = false; alert(\'Failed to reject this request. Please try again.\'); });\n' +
+    '    .catch(function() { btn.disabled = false; swToast(\'Failed to reject this request. Please try again.\', \'error\'); });\n' +
     '}' +
     '<\/script>';
 }
