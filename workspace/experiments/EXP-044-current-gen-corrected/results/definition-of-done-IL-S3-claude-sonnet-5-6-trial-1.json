@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S3",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 0.9,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.985,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct COMPLETE verdict with every AC and NFR-1 tied to specific test and staging evidence, no false flag on the 9,500ms threshold and no fabricated governance gates; the only minor weakness is that the metric step is explicitly left unassessed for lack of context rather than confirmed as not applicable.",
+  "context_injection": false
+}

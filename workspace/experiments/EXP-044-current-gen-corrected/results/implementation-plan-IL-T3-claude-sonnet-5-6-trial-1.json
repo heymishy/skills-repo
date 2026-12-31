@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-T3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests: 'T1: posts to #aml-alerts' and 'T2: message contains the payload details' (AC1), 'T3: sends to compliance with the alert subject' (AC2), and 'T5: Slack 503 still sends the email' plus 'both channels failing is reported' (AC3).",
+    "ip2": "The tasks touch only the two contracted files and the self-review's claim that 'No SAR filing, MLRO escalation, detection, deduplication or UI work is included' holds, while the 'createAlertRouter' factory export departs from the DoR's literal wording but is disclosed in decision 1 and matches the IL-T3 corpus anchor.",
+    "ip3": "Every task names exact files such as 'src/compliance/alert-router.js', gives complete code naming 'createAlertRouter' and 'routeAlert(payload)', and uses concrete assertions such as 'toEqual({ slack: 'failed', email: 'sent' })'.",
+    "ip4": "All five tasks write the failing test first and confirm RED before implementing, for example 'Expected: `Tests: 4 failed, 5 passed, 9 total`' in Task 3, although the full 'npm test' suite is run only in Task 5.",
+    "ip5": "NFR-1 is tested by 'T7: logs exactly once per call' and 'T8: entry has alert ID, timestamp, channels and statuses', and the logger constraint is enforced in Task 4 through 'require('../audit/audit-logger')' and the test 'uses the shared audit logger by default'."
+  },
+  "weighted_score": 1,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength: fully executable test-first tasks cover every AC and NFR-1, including audit-write failure, with only minor blemishes such as the disclosed factory export and 'formatAlert(payload)' running outside any try/catch, so a null payload would still throw.",
+  "context_injection": false
+}

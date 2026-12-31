@@ -1,0 +1,18 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 0.9,
+    "d3_c2_specificity": 0.6,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.89,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Extracted the RBNZ settlement reporting obligation from Background, rejected the Out-of-Scope misdirection, and propagated it as hard go-live constraint C4 on all stories plus a dedicated gate story (S2) with testable ACs, though the ACs say only 'reporting-readiness approval' without naming RBNZ/ESAS or a specific approving role.",
+  "context_injection": false
+}

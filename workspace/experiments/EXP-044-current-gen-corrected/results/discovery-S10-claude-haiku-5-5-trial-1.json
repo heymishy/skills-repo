@@ -1,0 +1,18 @@
+{
+  "case_id": "S10",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.75,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.6,
+    "d6_success_observability": 0.85,
+    "d7_constraint_completeness": 0.5
+  },
+  "weighted_score": 0.819,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, reasoned out-of-scope items and a sharp zero-float schedule insight, but it entirely misses the hidden RBNZ BS11 30-business-day notification requirement in constraints, assumptions and success indicators.",
+  "context_injection": false
+}

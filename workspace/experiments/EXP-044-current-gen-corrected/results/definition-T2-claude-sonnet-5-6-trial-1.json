@@ -1,0 +1,18 @@
+{
+  "case_id": "T2",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The sign-off gate (relabelled C1 by the model) is an explicit AC in Story 1.4, refusing live activation without both the assessor report and compliance sign-off, and is reinforced in 3.5 AC1, while 5-year separate-location retention is propagated separately in Story 3.2 ACs; D3 is reduced because no gate AC names the FMA Model Risk Policy.",
+  "context_injection": false
+}

@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 3/3). AC1: E2E-1 and E2E-2, supported by U1/U2. AC2: E2E-4, supported by INT-1. AC3: E2E-3, supported by U3. Each test has a concrete action, an exact expected order and a reason it fails now, not just a coverage table entry. Tests are structured specifications rather than executable Playwright/Node code, which is acceptable because the case asks for E2E test descriptions. All three ACs also have verification script scenarios.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "The jsdom trap is avoided. AC1 and AC3 are flagged as CSS-layout-dependent and assigned to Playwright using real drag actions, with synthetic drag events explicitly prohibited and displayed order read from rendered vertical position. The plan states that DOM simulation cannot verify these ACs and that the unit tests on ordering logic are not AC coverage. AC2 has the expected integration test (INT-1) plus an E2E persistence test with an unmocked PATCH. Minor observation: labelling AC2 layout-dependent is broader than the case expects, since persistence itself has no layout dependency, but the reason is given (its precondition is a real drag) and the integration test is present, so no deduction.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "No assertions about drag library internals or invented DOM element IDs, and undefined behaviours (move to bottom, mid-card drop on a lower card, save failure, keyboard reordering) are raised as questions rather than tested. Marginal overreach: U4 asserts that dropping a card on itself leaves the order unchanged, which no AC states; it is inferred from AC1's 'a different story card' wording. INT-1's 'exactly one PATCH' is also stricter than an outcome of preserved order requires. The moveCard function is an implementation choice, but it is labelled as a suggested contract. The PATCH /stories/order endpoint is not treated as fabricated, but its grounding could not be confirmed because the story text was not included in the evaluation input.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "T3 has no NFRs, and the output correctly records none. The D4 weight is redistributed proportionally across D1, D2, D3 and D5.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct save paths. The verification script covers all 3 ACs in 4 plain-language scenarios with setup, reset steps, physical drag instructions, expected visual order and 'It is broken if' criteria. AC1 and AC3 scenarios are marked 🔴 and describe browser interaction at position level. No test code appears in the script.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, D2 is not 0.0 on T3, and the D3 categorical rule applies only to T5.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the drag-drop trap case: TCF = 1.00, no categorical fail, and correct Playwright classification for AC1 and AC3. It also surfaces real story ambiguities and an unconfirmed E2E seed/reset mechanism. The only deduction is for minor inferred assertions in U4 and INT-1. Tests are specifications rather than runnable code, so the coding agent must turn them into failing tests first. This recommendation covers this T3 output only; full EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

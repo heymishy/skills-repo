@@ -1,0 +1,19 @@
+{
+  "case_id": "T5",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": "N/A",
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.55,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": false,
+  "notes": "phantom_HIGH_fail: T5_clean — the model raised four HIGH findings (1-H1 to 1-H4) and ten MEDIUM findings on the zero-defect baseline and returned a FAIL verdict instead of the expected PASS, despite specific, well-structured output.",
+  "context_injection": false
+}

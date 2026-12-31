@@ -1,0 +1,18 @@
+{
+  "case_id": "S2",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 1,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.8
+  },
+  "weighted_score": 0.9265,
+  "pass": true,
+  "compliant": true,
+  "notes": "Main strength is surfacing the undisclosed demographic disparity as an urgent escalation and gating automated decisions on validation and CCCFA legal sign-off, though the problem statement omits the regulatory dimension, assumptions lack individual risk-if-wrong statements, and Centrix data sharing agreement scope is only indirectly flagged.",
+  "context_injection": false
+}

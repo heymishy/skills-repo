@@ -1,0 +1,18 @@
+{
+  "case_id": "S3",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.9
+  },
+  "weighted_score": 0.924,
+  "pass": true,
+  "compliant": true,
+  "notes": "Main strength is the quantified 10-second window analysis exposing fraud and AML latency as the central feasibility risk within a well-bounded inbound-only MVP, though it never flags the unknown scheme certification checklist status and does not state risk-if-wrong per assumption.",
+  "context_injection": false
+}

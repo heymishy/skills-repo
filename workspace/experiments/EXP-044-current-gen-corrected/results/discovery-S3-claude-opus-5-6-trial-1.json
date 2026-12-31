@@ -1,0 +1,18 @@
+{
+  "case_id": "S3",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.8,
+    "d3_mvp_bounding": 0.95,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.9
+  },
+  "weighted_score": 0.9265,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong obligation-based problem framing with an explicit 10-second window feasibility analysis and an inbound-only MVP, but scheme certification status is only listed as not provided rather than flagged as an assumption or risk, and the payments engineering persona is missing.",
+  "context_injection": false
+}

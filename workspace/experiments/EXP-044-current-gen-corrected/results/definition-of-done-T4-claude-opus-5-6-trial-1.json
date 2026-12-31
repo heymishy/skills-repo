@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "T4",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 0.9,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.98,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct clean COMPLETE verdict with all 4 ACs tied to named tests and staging evidence, no false deviations and M1 recorded as not-yet-measured; the only blemish is a mild, non-blocking hedge about production performance on an NFR it correctly marked as met.",
+  "context_injection": false
+}

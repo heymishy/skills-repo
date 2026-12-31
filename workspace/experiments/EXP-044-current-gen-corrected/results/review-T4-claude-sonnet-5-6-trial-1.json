@@ -1,0 +1,19 @@
+{
+  "case_id": "T4",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": "N/A",
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": 0.7,
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 0.7
+  },
+  "weighted_score": 0.61,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": true,
+  "notes": "All three planted defects were detected with specific citations and correct categories, but severity was heavily over-escalated: the S1.3 missing performance NFR (MEDIUM) and S2.1 vague AC2 (LOW) were raised to HIGH, the S2.2 blank effort (LOW) was raised to MEDIUM, and 10 HIGH findings were reported on a case expecting zero.",
+  "context_injection": false
+}

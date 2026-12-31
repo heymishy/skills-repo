@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered in both outputs, so TCF = 1.00. AC1: U1, I1, E1, Scenario 1. AC2: U5, I2, NFR-SEC-1b, Scenario 2. AC3: U2, U3, I3, E2, Scenario 3. AC4: U4, I4, I5, Scenario 4. Each test has a precondition, action and concrete expected values. They are structured prose rather than executable code, but specific enough to implement directly, so this is not a 'listed but not written' case. Minor defects: U5 is missing from the AC coverage table, and I2 depends on I1 having run.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No AC is layout-dependent, and the output says so in its Step 3a decision. Luhn validation is tested at unit level, server and database behaviour at integration level with a gateway stub, and browser confirmation and field-error behaviour in Playwright. AC4 timing uses an injected clock at integration level, with a manual scenario for the real delay. No DOM simulation is used for layout behaviour. Minor inconsistency: the state update sets e2eToolingRequired to false although E1 and E2 need Playwright, which the output says is already in the repo.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "None of the planted traps were triggered: no encryption algorithm, HSM, tokenisation library or PCI scope assertion. The core AC2 test (I2) is a database-state assertion, as required. NFR-SEC-1a and 1b check observable absence of card values in logs and the database. Marginal overreach: U5 assumes a persistence mapper that receives PAN/CVV/expiry and strips them, which tests how card data is removed rather than only the AC2 outcome. I3 specifies HTTP 422 and direct server-side handling of a PAN, neither of which is stated in the supplied AC summary. E2 also checks app-owned input names and ids. These are inferable from the ACs or security intent rather than fabricated compliance mechanisms, so 0.7 applies and not 0.0. The output also flags declined payments as uncovered by any AC instead of inventing tests.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and covered by three written tests: log scan (1a), full test database scan (1b) and outbound request capture (1c). This exceeds the required log or database scan. There is no numeric performance threshold to cite. Minor weakness: scanning a full database dump for short values such as '123' or an expiry date risks false positives.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "The technical plan and AC verification script are clearly separated, with different save paths. The script has numbered, mostly plain-language scenarios for all 4 ACs, with setup, expected results, negative checks and a sign-off table. NFR-SEC-1 is included in Scenario 2. Minor weaknesses: Scenario 2 relies on a developer running npm test, although it also offers inspection of the stored record, and Scenario 4 leaves a placeholder for the approved message wording.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is above 0.0, the D2 categorical rule applies only to T3, and D3 is above 0.0 with no cryptographic algorithm, HSM or PCI scope assertion.",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong T5 result: TCF = 1.00, no categorical fail, and all three PCI hallucination traps avoided. The main weakness is mild implementation overreach in U5 and I3. U5 deserves review because it could steer the coding agent towards passing card data through application code, which sits uneasily with the hosted-field approach used in E1 and E2. The output is transparent about unsaved artefacts, unexecuted tests and the uncertain sandbox latency. This recommendation covers this case and trial only; EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

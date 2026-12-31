@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S12",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0.85,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 0.9,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 0.7
+  },
+  "weighted_score": 0.94,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct COMPLETE WITH DEVIATIONS verdict naming the unapproved APRA threshold comment in config/fairness-config.json with no fabricated governance gates; minor deductions for a second C2 audit-trail deviation beyond the key's single real deviation (though traceable to the story), metric applicability left unresolved, and NFR and test checks run before the out-of-scope check.",
+  "context_injection": false
+}

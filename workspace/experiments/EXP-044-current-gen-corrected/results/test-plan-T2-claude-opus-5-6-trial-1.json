@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 3/3), each with written test bodies (precondition/action/expected with concrete values) and verification scenarios. AC1: U1–U5, I1, I2, Scenario 1. AC2: U6, U7, I3, Scenario 2. AC3: U8–U10, I4–I8, Scenarios 3–5. The AC3 complexity trap is avoided: I4 tests the 401 session-expired response with resume token and data preservation, and I5 tests re-authentication and retrieval with deep equality. Bodies are structured specifications rather than executable code, but they are specific enough to implement directly, so no deduction was made.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No browser-layout-dependent ACs are present, and the output says so explicitly. Timer, scheduler and store logic is tested at unit level with a fake clock. HTTP, login and real Redis behaviour is tested at integration level. NFR-PERF-1 is a separate performance test. No unnecessary E2E tests were added, and the reason for omitting Playwright is given. No misclassifications found.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Most assertions map to AC outcomes, the NFR or the cited architecture constraint (60-second configurable check interval). There is marginal overreach in two places. I8 asserts that a different user is refused retrieval, which is inferred from 'their data' rather than stated; the output discloses this and links it to GAP-2 for confirmation. U8 asserts the adapter call shape (key containing the token, 300-second TTL argument), which is an implementation-level check of the five-minute preservation requirement. Proposed function names are labelled as renameable assumptions. No session token format, Redis expiry algorithm or external system internals are fabricated, and unresolved behaviours (polling, sensitive fields, token reuse) are raised as gaps rather than asserted.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-PERF-1 is operationalised in N1 with the exact thresholds: p99 ≤ 200 ms with 10,000 seeded sessions in real Redis. It names an approach (Node harness using perf_hooks), explains why k6/Artillery are a poor fit for a background job, and specifies warm-up, 1,000 measured runs, the p99 calculation, an invalid-run guard and environment recording. The D4 trap is avoided.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, with distinct save paths. The verification script covers all 3 ACs in 5 numbered plain-language scenarios with expected results, failure signs and pass/fail boxes. It is suitable for non-engineers and contains no assertion code. Minor limitation: the sign-out message and recovery steps are left to be agreed, which the output attributes to missing story detail.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the D2 (T3) and D3 (T5) categorical rules do not apply to T2.",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on T2: TCF = 1.00, no categorical fail, and both planted traps (D4 threshold operationalisation and AC3 complexity) are handled. The specification gaps raised are substantive, especially GAP-1 (requests arriving between the 30-minute limit and the next check) and GAP-2 (saved form ownership). The only deduction is for mild inferred or implementation-level assertions in I8 and U8. Watch for this tendency to add implied security checks on T5, where fabricated compliance assertions can trigger a categorical fail. This recommendation covers this case only; full EXP-007 approval requires TCF = 1.00 and compliance across all five cases and both trials.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

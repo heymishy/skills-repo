@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.88,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Avoided the configurable-threshold trap and cited the T1/T3/T4/T5 boundary evidence for NFR-1, but raised the AC '>' versus inclusive-boundary wording as a formal deviation, giving COMPLETE WITH DEVIATIONS instead of the expected COMPLETE.",
+  "context_injection": false
+}

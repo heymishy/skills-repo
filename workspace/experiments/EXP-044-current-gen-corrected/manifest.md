@@ -8,7 +8,7 @@
 | experiment_type | model-sweep |
 | created | 2026-12-31 |
 | operator | Hamish King |
-| status | in-progress |
+| status | complete |
 
 ## Sweep configuration
 
@@ -28,6 +28,6 @@ With judge inputs and cases corrected (cgm-s2), most of the low review and defin
 
 ## Deviations from template
 
-- One trial first; to be extended to three with `--resume` once remaining case faults are checked.
+- One trial. Not extended to three: further case faults were found, see `results-summary.md`.
 - Discovery T2, T4, T5, the conversation cases and definition S5 are left out.
 - Not comparable with EXP-042: cases and judge prompts changed.

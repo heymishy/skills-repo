@@ -1,0 +1,19 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.5,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.83,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Both planted scope violations (S5 broker portal, S6 KiwiSaver) were raised at HIGH with quoted discovery out-of-scope language and FAIL verdicts, but seven additional HIGH findings beyond the answer key, including missing 401/403 ACs rated HIGH by the model's own judgement, indicate severity inflation, and findings lack explicit category labels.",
+  "context_injection": false
+}

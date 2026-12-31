@@ -1,0 +1,8 @@
+{
+  "compliant": false,
+  "gate_failed": "Gate 2: Each task must contain both a failing-test step and a confirm-GREEN step. Task 1 'Write failing tests (RED)' has only Step 1.1 (create tests) and Step 1.2 (confirm RED), with no GREEN step. Task 2 'Implement the screener (GREEN)' has only implementation, Step 2.2 (confirm GREEN) and a git status check, with no failing-test step. One RED-GREEN cycle is split across two tasks, which the plan acknowledges as a 'Deviation from the per-task granularity rule'.",
+  "weighted_score": null,
+  "pass": false,
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

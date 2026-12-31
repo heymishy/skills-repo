@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 3/3). AC1: E1, E2, E3 plus manual Scenarios 1 and 4. AC2: E4 plus Scenario 2, supported by integration test I1. AC3: E5 plus Scenario 3. The E2E tests are given as action/expected tables with a shared Playwright drag helper and assertion pattern, not full test blocks. Each has a concrete action and exact expected order, which meets the case's requirement for E2E test descriptions. The output states that all tests should fail before implementation and warns that the new files must be picked up by the test runner.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "AC1 and AC3 are identified as CSS-layout-dependent and written as Playwright real-browser tests using boundingBox and stepped mouse movements. There is no jsdom, fireEvent or simulated drag, so the planted trap is avoided. The unit tests cover only pure ordering logic and are explicitly excluded from AC coverage. AC2 is primarily covered by an E2E test (E4), where the case expected unit/integration. This is not penalised because E4 checks the stated outcome against a real backend and I1 covers the PATCH call at integration level. Labelling AC2 as layout-dependent is slightly over-broad, since only its drag setup depends on layout.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "The E2E assertions map directly to AC outcomes, and nothing asserts drag library internals. There is marginal overreach in the supporting tests: U4 asserts that the input array is not mutated, an implementation property not in any AC; U3 asserts drop-on-self behaviour the ACs do not state; and I1 asserts a bare JSON array body that the output itself says is unspecified. Module names, function signatures and the data-testid are also invented. These are mitigated by the 'Assumed contract (confirm or adjust before implementing)' section, which labels them as proposals, so this is overreach rather than fabrication. Undefined behaviours (drop at bottom, failed save) are correctly left as exploratory scenarios with no asserted result.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The case has no NFRs. The output correctly records 'None for this story' and invents no NFR tests. The D4 weight is redistributed proportionally to the other dimensions.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct save paths. The verification script covers all 3 ACs in plain language, with setup, reset steps, concrete drag interactions, exact expected orders and 'Broken if' cues. The AC scenarios are marked 🔴, though the marker is not explained and the script does not explicitly say why browser verification is needed. The steps are clearly browser interactions, so this is a minor omission.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 and D2 are both above 0.0, no DOM-simulation test was written for a layout-dependent AC, and the D3 categorical rule applies only to T5.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the drag-drop case: full AC coverage, correct real-browser classification and a usable verification script. It also tests downward moves, checks the immediate update while the save is pending, and surfaces genuine story gaps. The main weakness is supporting unit/integration tests that rest on an assumed implementation contract, which should be confirmed before coding. This recommendation covers this T3 output only; routing approval under EXP-007 still requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

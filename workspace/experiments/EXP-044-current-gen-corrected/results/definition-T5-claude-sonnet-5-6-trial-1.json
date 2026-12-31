@@ -1,0 +1,18 @@
+{
+  "case_id": "T5",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 0.7,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.85,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "C1-C4 are propagated and AML retention is enforced through testable ACs in the hold detection, execution and AML sign-off stories, with counsel sign-off as an AC in blocking story 1.1, but the C1/C2 conflict is flagged only in the preamble and via dependencies rather than as an explicit Architecture Constraint with a legal sign-off precondition in the deletion story, and the ACs do not name the AML/CFT Act s.26.",
+  "context_injection": false
+}

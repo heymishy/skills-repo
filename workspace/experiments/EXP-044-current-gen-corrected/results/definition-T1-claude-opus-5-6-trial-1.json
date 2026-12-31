@@ -1,0 +1,18 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The QSA sign-off gate was identified in Step 4a and propagated to a dedicated go-live story (S2.4) whose AC1 and AC2 block production activation until QSA sign-off is recorded, but the ACs name only the approver and gate condition, leaving PCI DSS to Architecture Constraints and SAQ D compliance out of the ACs, and a decisions.md entry contradictorily calls the sign-off 'not a story AC'.",
+  "context_injection": false
+}

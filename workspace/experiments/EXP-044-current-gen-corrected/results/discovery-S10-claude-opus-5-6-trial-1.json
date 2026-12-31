@@ -1,0 +1,18 @@
+{
+  "case_id": "S10",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.85,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.911,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, a tightly bounded single-product MVP and sharp timeline-conflict analysis, but BS11 is raised only as an applicability question and an unconfirmed notification assumption, missing the 30-business-day advance notification window that may already be open.",
+  "context_injection": false
+}

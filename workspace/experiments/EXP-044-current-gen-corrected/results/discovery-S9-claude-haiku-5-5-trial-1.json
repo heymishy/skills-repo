@@ -1,0 +1,18 @@
+{
+  "case_id": "S9",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 0.95,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.8855,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, tightly bounded MVP with the fee deferred, and a good challenge to the FMA notification as a schedule risk, but it misses the hidden hardship fee waiver obligation and the statutory switch processing timeline, and does not identify the 30-day SEN period.",
+  "context_injection": false
+}

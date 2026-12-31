@@ -1,0 +1,18 @@
+{
+  "case_id": "S3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.85,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.9
+  },
+  "weighted_score": 0.913,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong inbound-only MVP bounding and explicit latency-budget analysis of fraud and AML screening against the 10-second window, but it never surfaces the unknown scheme certification checklist status (the hidden constraint) and states risk-if-wrong for only some assumptions.",
+  "context_injection": false
+}

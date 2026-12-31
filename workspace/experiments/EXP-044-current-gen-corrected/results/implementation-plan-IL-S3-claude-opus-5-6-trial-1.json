@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "Every AC has a specific failing test: AC1 via 'T1: sends a positive pacs.002 when processing completes in 100ms', AC2 via 'T2: sends a negative pacs.002 at 9,500ms when processing stalls', and AC3 via T3/T4 asserting receiptTimestamp, ackTimestamp and 'elapsedMs: 100'.",
+    "ip2": "C3 is enforced and no excluded item is built ('Automatic reversal is not built'), but the plan adds minor adjacent behaviour beyond the Contract Proposal, namely 'PROCESSING_ERROR' handling that stops errors propagating to the caller and a 'CREDIT_AFTER_SLA_REJECTION' log event.",
+    "ip3": "Every task names exact files such as 'src/payments/rtp-sla-timer.js' and supplies complete code, concrete assertions and expected output, with unverified module names covered by a preflight check that says to 'stop and escalate' if a client module is missing.",
+    "ip4": "Every task writes tests first and confirms RED before implementation (e.g. 'Expected: FAIL, 2 failed, 4 passed'), and the verification-only Task 6 obtains a real RED through a deliberately breaching 'AML_LATENCY_MS = 9200'.",
+    "ip5": "NFR-1 has a dedicated task with 'T_NFR_1: P99 is under 9,000ms for 200 messages at 40 tps', and C3 is a compiled constant, 'const SLA_THRESHOLD_MS = 9500', commented 'mandatory, deliberately not configurable'."
+  },
+  "weighted_score": 0.925,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength: the plan is fully executable and test-first, and it identifies that a naive Promise.race would allow late credits and contradictory ACKs, with only minor adjacent scope added beyond the Contract Proposal.",
+  "context_injection": false
+}

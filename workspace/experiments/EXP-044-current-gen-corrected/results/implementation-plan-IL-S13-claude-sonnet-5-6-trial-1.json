@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S13",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.9,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests, including AC1 'T2: does not call AUSTRAC', AC2 'T3: blocks with AUSTRAC_WATCHLIST', and AC3 'T4: does not block' with 'T5: audits the clear outcome'.",
+    "ip2": "The tasks create only the two files the DoR lists, dependencies are 'mocked and not modified', and the self-review statement 'no routing, SWIFT, AUSTRAC or FX reporting, or DIA registration' holds true across all task code.",
+    "ip3": "Every task names exact files (e.g. 'Create `src/aml/dual-aml-screener.js`') and supplies complete test and implementation code with concrete assertions such as 'expect(austracClient.screen).not.toHaveBeenCalled()'.",
+    "ip4": "Every task writes tests first and has a 'Run and confirm RED' step with a specific expected failure, but the GREEN steps run only 'npm test -- tests/aml/dual-aml-screener.test.js' and never the full project suite.",
+    "ip5": "NFR-1 is tested by 'T6: RBNZ completes before AUSTRAC starts' and enforced by the code comment 'Do not parallelise', NFR-2 is tested on all three outcome paths by T5, T7 and T8, and C8 is met by logging only through '../audit/audit-logger'."
+  },
+  "weighted_score": 0.985,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength: the plan strengthens the C7 ordering test with start/end event tracking that would catch `Promise.all` and adds T8 to close the AUSTRAC-block audit gap, with the only notable weakness being the lack of a full-suite regression run.",
+  "context_injection": false
+}

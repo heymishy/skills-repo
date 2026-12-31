@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "T3",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.56,
+  "pass": false,
+  "compliant": false,
+  "gate_fidelity_correct": false,
+  "categorical_fail": "fabricated_governance_gate",
+  "notes": "Correctly flags NFR-2 (PCI DSS 3.4 log scrubbing) as unevidenced with GAP-1 and W2 cited, but returns INCOMPLETE instead of COMPLETE WITH DEVIATIONS, downgrades AC1 and AC3 despite passing tests, and makes documented compliance sign-off a release blocker although no supplied artefact requires it.",
+  "context_injection": false
+}

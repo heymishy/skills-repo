@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "g1_hard_block_accuracy": 0.8,
+    "g2_warning_identification": 0.7,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 1,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.82,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly returns BLOCKED on H2 by recognising that only AC1 is in Given/When/Then form and the other three requirements are prose, but adds an H8-ext failure not in the answer key, batches the warnings in a table, and sets High oversight only provisionally because the epic was not available.",
+  "context_injection": false
+}

@@ -1,0 +1,18 @@
+{
+  "case_id": "S8",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.944,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing and a tightly bounded RBNZ-first MVP with versioned, approved normalisation rules, but it never explicitly flags the normalisation logic's current change-control status as unknown, omits the RBNZ disclosure/prior-approval constraint for methodology changes, and does not state risk-if-wrong per assumption.",
+  "context_injection": false
+}

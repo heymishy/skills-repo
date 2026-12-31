@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": "N/A",
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": "N/A",
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.933,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks solely on H-ADAPTER with a precise wiring AC fix and no false block failures, withholding instructions as required; the main gap is that the oversight level was deferred pending the parent epic rather than derived as High (G2, G3 and G4 are N/A per the answer key because the story is BLOCKED).",
+  "context_injection": false
+}

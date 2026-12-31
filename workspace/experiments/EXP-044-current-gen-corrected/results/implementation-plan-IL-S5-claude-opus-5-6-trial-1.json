@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S5",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests, e.g. 'T1: redacts all PII fields on a 90-day record', 'T4: deletes a 365-day record' and 'T6: logs one REDACTED entry for a redacted record', the last asserting all four audit fields.",
+    "ip2": "No excluded item is implemented and C4 is reflected in code, but Task 4 'Skip already-redacted records on repeat runs' adds an idempotency guard ('!isRedacted(record)') that the Contract Proposal does not name, making it one minor adjacent element.",
+    "ip3": "Every task names its files and supplies complete code with concrete assertions, e.g. 'create `tests/crm/transcript-retention.test.js`, then `src/crm/transcript-retention.js`' and 'assert.strictEqual(transcriptStore.findById('t4'), null)'.",
+    "ip4": "Every task writes tests first and confirms RED before implementation, e.g. Task 2 'Expected: 5 passing, 2 failing. T4 and T10 fail because the redacted record is returned instead of `null`', although the full suite is only run at the end of Task 4.",
+    "ip5": "All six NFR-1 boundaries are tested ('T3 / T1 / T9' and 'T5 / T4 / T10'), and C4 is enforced in the task code with 'const REDACT_AFTER_DAYS = 90;', 'const PURGE_AFTER_DAYS = 365;' and 'Do not make configurable'."
+  },
+  "weighted_score": 0.925,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength: complete, test-first tasks with full boundary coverage and hard-coded legal constants; the only deduction is for the unrequested repeat-run guard in Task 4, which the plan openly flags for the reviewer.",
+  "context_injection": false
+}

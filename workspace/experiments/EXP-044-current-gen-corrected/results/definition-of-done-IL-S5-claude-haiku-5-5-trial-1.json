@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.7,
+    "d2_deviation_detection": 0,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 0.7,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.545,
+  "pass": false,
+  "compliant": false,
+  "gate_fidelity_correct": false,
+  "categorical_fail": "fabricated_governance_gate",
+  "notes": "Correctly accepted the compiled-in thresholds under C4 and cited the T3/T5 boundary evidence, but returned COMPLETE WITH DEVIATIONS instead of COMPLETE by treating the >90/>365 wording as AC deviations and by requiring a Privacy Act compliance sign-off that the story never states.",
+  "context_injection": false
+}

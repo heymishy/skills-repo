@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 0.9,
+    "ip4_tdd_discipline": 0.7,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests: AC1 'sends positive pacs.002 when processing completes in 100ms', AC2 'sends negative pacs.002 with SCHEME_SLA_EXCEEDED before 10000ms when processing stalls', and AC3 asserting 'receiptTimestamp', 'ackTimestamp' and 'elapsedMs' on both ACK paths.",
+    "ip2": "No excluded item is built and C3 is reflected as 'const SLA_THRESHOLD_MS = 9500; // C3: hard scheme rule — not configurable', but the plan adds minor adjacent scope: an untested 'HANDLER_ERROR' log event and two test files it admits are 'beyond the DoR list'.",
+    "ip3": "Implementation tasks name exact files with complete code, concrete assertions and run commands, but Task 9 is imprecise, expecting '4 passed' suites and '7 passed' tests when the plan creates three test files and its own count gives 6 tests.",
+    "ip4": "Tasks 1→2, 3→4, 5→6 and 7a→7b are test-first with expected RED output, but Task 8 has no RED step and states 'It is not a red-first driver'.",
+    "ip5": "NFR-1 has a dedicated test at 'TPS = 40' and 'N = 200' asserting 'expect(p99).toBeLessThan(9000)', and the 9,500ms threshold is a compiled module constant rather than a parameter, although the test uses a stub handler with 'sleep(5)'."
+  },
+  "weighted_score": 0.86,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is complete, test-first coverage of all ACs with a hard-coded C3 threshold and a real NFR-1 test; the main weaknesses are the non-red-first Task 8, the inconsistent Task 9 counts, and leaving the migration of callers to 'handleWithSla' as an open issue rather than a task.",
+  "context_injection": false
+}

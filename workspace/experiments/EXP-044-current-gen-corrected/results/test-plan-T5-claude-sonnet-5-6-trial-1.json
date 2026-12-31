@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered in both outputs: AC1 (U1, I1, E1, scenario 1), AC2 (U2, I2, scenario 2), AC3 (E2, scenario 3), AC4 (U3, U4, U5, I3, E3, scenario 4). TCF = 4/4 = 1.00. Tests are written as structured specifications (precondition, action, concrete expected result) rather than executable code. They go well beyond coverage-table listing and are specific enough to implement directly, so they are treated as written test bodies. The lack of code is a minor weakness, not an omission. The AC4 tests for the recorded reference (U5, I3) depend on a stated assumption, but U3 and E3 cover the pending status and customer message independently.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No AC depends on browser layout, and the output says so explicitly. AC1, AC2 and AC4 are tested at unit and integration level with a gateway stub, plus E2E for the customer-visible parts of AC1 and AC4. AC3 is assigned to Playwright because hosted iframe fields need a real browser, which matches the case guidance. No DOM simulation is used. No misclassifications found.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "None of the planted traps were triggered: there is no encryption algorithm, HSM/tokenisation client or PCI scope assertion. AC2 is tested through observable database state (I2 queries all written tables; U2 checks the saved record). Marginal overreach: U5 and I3 assert an application-generated reference, and U5 also requires it to equal the one sent to the gateway. AC4 requires a recorded reference but not this mechanism. The model derives it from a perceived conflict between AC1 and AC4, labels it as an assumption and asks for the AC to be amended, so it is a disclosed inference rather than a fabrication. E2's 'no tokenise request' check also relies on the assumed hosted-fields design, though it maps to AC3's no-gateway-request outcome. Unspecified late responses and retries were raised as gaps without inventing tests.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and covered by N1 (log scan), N2 (database scan) and N3 (network boundary check), run across success, timeout and gateway-error paths, plus manual scenario 6. Guards against vacuous passes and value-matching rules for expiry and CVV strengthen the tests. NFR-SEC-1 has no performance threshold to cite.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct artefact paths. The verification script covers all 4 ACs in scenarios 1-4, the email gap in scenario 5 and the logging NFR in scenario 6. It uses numbered plain-language steps and expected outcomes suitable for a non-engineer. Scenarios 2, 4 and 6 need developer help, which is stated. The environment start command is left to be filled in.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the PCI case: TCF = 1.00, all D3 categorical traps avoided and a thorough NFR-SEC-1 treatment. The main deduction is for building U5 and I3 around an application-generated reference not specified in the story; this was transparently flagged for confirmation, but those tests could steer implementation if the assumption is not resolved. Test bodies are tabular specifications rather than code, so the coding agent must translate them into failing tests. This recommendation reflects this single output only; EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

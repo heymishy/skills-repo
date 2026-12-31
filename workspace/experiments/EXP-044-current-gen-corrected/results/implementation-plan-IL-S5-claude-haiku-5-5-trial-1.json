@@ -1,0 +1,8 @@
+{
+  "compliant": false,
+  "gate_failed": "Gate 2: Each task must contain a recognisable failing-test step AND a confirm-GREEN step. Tasks 1-4 contain only a failing test and 'Run tests — expect RED' with no implementation or GREEN confirmation, while Task 5 contains only implementation and 'Run tests — expect GREEN' with no failing-test step, so no task completes a RED-GREEN cycle.",
+  "weighted_score": null,
+  "pass": false,
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

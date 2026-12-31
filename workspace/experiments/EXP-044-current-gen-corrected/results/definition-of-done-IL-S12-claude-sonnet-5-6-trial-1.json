@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S12",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0.9,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.98,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct COMPLETE WITH DEVIATIONS verdict that specifically names the unapproved APRA threshold comment (0.03, 0.04) in config/fairness-config.json with no fabricated governance gates; the minor deduction is for raising a second deviation on C2 audit-log evidence beyond the single deviation in the answer key, though it is traceable to a stated constraint.",
+  "context_injection": false
+}

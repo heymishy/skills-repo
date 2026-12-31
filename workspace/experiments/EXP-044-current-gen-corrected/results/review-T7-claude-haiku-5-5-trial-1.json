@@ -1,0 +1,19 @@
+{
+  "case_id": "T7",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.7,
+    "d3_medium_detection": 1,
+    "d4_category_attribution": 0.9,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.925,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Detected both planted defects at correct severity (ham.15 dependency in AC2 as HIGH 1-H3, AC4 'promptly' as MEDIUM 1-M1); the extra HIGHs cite fields reported as absent from the story and are not treated as phantom, but the MEDIUM on AC3, which the answer key deems well-formed, is spurious.",
+  "context_injection": false
+}

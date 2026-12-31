@@ -1,0 +1,19 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.7,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.88,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Planted S2.2 AC defect detected at HIGH with all three ACs quoted and verdict FAIL, with no HIGH findings on the clean stories, but the defect was split across several HIGHs, a further HIGH was added for the missing QSA gate AC, 14 MEDIUMs were raised on the other stories, and categories are only inferable from the score tables rather than labelled per finding.",
+  "context_injection": false
+}

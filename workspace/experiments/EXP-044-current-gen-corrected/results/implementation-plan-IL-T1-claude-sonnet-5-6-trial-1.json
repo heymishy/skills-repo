@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-T1",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.9,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All 3 ACs have specific failing tests: T1/T2 assert 'retryable' with 'retryCount: 0', T3-T5 assert 'permanent' for each named code, and T6/T7 assert 'permanent' plus 'expect(warn).toHaveBeenCalledWith('SOMETHING_NEW')'.",
+    "ip2": "The plan states 'No retry scheduling, exponential backoff, queue persistence changes or external integrations' and no task breaches this, but 'const { QUEUE_STATUS } = require('./queue')' adds a minor coupling to a module not named in the Contract Proposal.",
+    "ip3": "Every task names exact files (e.g. 'Modify: `src/payments/failure-classifier.js`') and supplies complete test code, implementation code, commands and expected output.",
+    "ip4": "Every task places 'Write the failing test' first and confirms RED before implementation, e.g. 'Tests: 3 failed, 2 passed, 5 total' in Task 2, although the full suite is run only in Task 3.",
+    "ip5": "The DoR names no NFRs and no architecture constraints beyond 'Pure function', which T1 enforces for input immutability with 'expect(payment).toEqual({ id: 'pay-1', failureCode: 'TIMEOUT' })'."
+  },
+  "weighted_score": 0.975,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is complete, directly executable test-first tasks covering all 3 ACs without out-of-scope work, with the only notable deduction being the added import from queue.js.",
+  "context_injection": false
+}

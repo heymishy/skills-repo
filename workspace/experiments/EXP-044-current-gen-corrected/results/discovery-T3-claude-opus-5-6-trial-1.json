@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.9,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.957,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem-led discovery with a tightly bounded MVP, explicit structuring and SAR automation deferrals, and an anchored 18+ hours to under 15 minutes target; main weakness is that the audit trail appears only as an MVP scope item and an unknown retention question rather than as a hard regulatory constraint.",
+  "context_injection": false
+}

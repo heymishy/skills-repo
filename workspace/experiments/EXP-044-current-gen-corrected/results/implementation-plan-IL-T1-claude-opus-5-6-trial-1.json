@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-T1",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.9,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 0.9,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests, including AC3's 'T6: unknown code maps to permanent' and 'T7: unknown code emits console.warn with the code'.",
+    "ip2": "No task implements excluded scope and the plan states 'Do not add retry scheduling, exponential backoff... queue persistence changes', but it adds a minor dependency absent from the DoR via 'const { QUEUE_STATUS } = require('./queue')'.",
+    "ip3": "Every task names exact files ('create `tests/payments/failure-classifier.test.js`, then `src/payments/failure-classifier.js`') and supplies complete code, concrete 'toEqual' assertions and runnable commands.",
+    "ip4": "Every task writes tests first and includes 'Run the tests and confirm they fail' before implementation, but 'Run the full suite' appears only in Task 3 and no task has an explicit refactor step.",
+    "ip5": "The DoR names no NFRs and no architecture constraints beyond a pure function, which the plan reflects with 'Return a copy using `{ ...payment }`, and do not mutate the input', and the code sets are module-level constants rather than parameters."
+  },
+  "weighted_score": 0.96,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is complete, directly executable test-first tasks covering all three ACs with specific assertions; the minor weaknesses are the `./queue` import not named in the DoR and the full-suite run being limited to the final task.",
+  "context_injection": false
+}

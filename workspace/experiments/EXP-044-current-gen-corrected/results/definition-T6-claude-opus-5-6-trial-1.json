@@ -1,0 +1,18 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 0.5,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.89,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Extracted the buried RBNZ/ESAS reporting obligation from Background, rejected the Out-of-Scope misdirection, and propagated it as RC1 into a dedicated reporting story (S1) and hard go-live block ACs in S6/S7, though those gate ACs do not name the RBNZ/ESAS obligation directly and add a Compliance sign-off not stated in the discovery.",
+  "context_injection": false
+}

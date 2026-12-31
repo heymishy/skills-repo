@@ -1,0 +1,19 @@
+{
+  "case_id": "T4",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": "N/A",
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": 0.4,
+    "d4_category_attribution": 0.4,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.46,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": true,
+  "notes": "Found the missing S1.3 performance NFR with its discovery source but escalated it from MEDIUM to HIGH (1-H4), and raised four further HIGH findings on a case with no HIGH defects, including the S1.2 numbering gap, while giving no category labels on findings and misreporting its HIGH count as eight instead of five.",
+  "context_injection": false
+}

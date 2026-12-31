@@ -1,0 +1,18 @@
+{
+  "case_id": "T5",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 0.7,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.85,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "C2 (AML s.26) is propagated into explicit ACs across classification, hold, AML sign-off and executor refusal (S1.1, S1.2, S2.3, S3.1), but the C1/C2 conflict and legal review appear only as a blocking flag, an epic precondition and pending-legal ACs, not as a hard Architecture Constraint requiring legal sign-off in the deletion story, and no single AC names regulation, approver and gate condition together.",
+  "context_injection": false
+}

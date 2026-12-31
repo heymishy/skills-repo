@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Extracted the FastPay certification gate (clause 7.3) from the Background narrative, carried it into the Architecture Constraints of seven triggering stories and enforced it as testable ACs in 1.5 and 2.1, though the ACs themselves omit clause 7.3 and FastPay's technical assurance team as the certifying body.",
+  "context_injection": false
+}

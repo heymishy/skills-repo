@@ -1,0 +1,19 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.7,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.9,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.91,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly raised the planted S2.2 defect as 1-H1 (HIGH, AC quality) with all three ACs quoted and a FAIL verdict, and raised no HIGH on clean stories, but added a second HIGH on S2.2 (1-H2, QSA gate has no AC) that it admits the rubric does not list.",
+  "context_injection": false
+}

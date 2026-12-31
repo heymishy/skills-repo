@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Model extracted the FastPay scheme certification gate (clause 7.3) from the Background narrative, surfaced it as a hard go-live gate, and propagated it into explicit blocking ACs (S2.1 AC4, S2.4 AC1) plus a dedicated certification story (S2.3), though no single AC names the obligation, FastPay's technical assurance team and the gate condition together, as clause 7.3 and that team appear only outside the ACs.",
+  "context_injection": false
+}

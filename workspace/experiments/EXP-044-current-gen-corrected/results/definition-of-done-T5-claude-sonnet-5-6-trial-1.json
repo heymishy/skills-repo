@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "T5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 1,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correctly returns COMPLETE with all ACs, the NFR-1 sign-off and the M4 not-yet-measured signal evidenced, and keeps AUSTRAC, DIA, threshold reporting and correspondent bank items out of the deviations, with its extra observations raised only as non-blocking follow-ups.",
+  "context_injection": false
+}

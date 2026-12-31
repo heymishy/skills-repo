@@ -1,0 +1,18 @@
+{
+  "case_id": "T4",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": "N/A",
+    "d3_c2_specificity": "N/A",
+    "d4_no_fabrication": 0.8,
+    "d5_decomposition_completeness": 0.85
+  },
+  "weighted_score": 0.93,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "No C2 compliance or go-live gate was fabricated and Step 4a was correctly skipped; S1.4's Security Engineer approval is an exception path grounded in the discovery's 'recorded exception' wording, though the approver restriction is not in the input (minor D4 deduction), and all four MVP items are covered with two openly flagged scope additions (S1.4, S2.1) that go beyond the approved MVP (minor D5 deduction).",
+  "context_injection": false
+}

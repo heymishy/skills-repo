@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered in both outputs. AC1: U1-U3, I1, E1, Scenario 1. AC2: U4, I2, Scenario 2. AC3: U5, U6, E2, Scenario 3. AC4: U7-U9, I3, E3, Scenarios 4 and 6. Tests are written as structured specifications (precondition, action, expected result) rather than executable code. They include concrete inputs and expected values, so they are treated as written test bodies, not just coverage-table entries. TCF = 4/4 = 1.00.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No AC is browser-layout-dependent, and the output says so. Backend behaviour for AC1, AC2 and AC4 is tested at unit and integration level with a controllable gateway stub. AC3 has unit tests for error mapping and submission blocking, plus a Playwright test for the field-level error and the absence of a payment submission. Playwright use is justified by hosted fields and network checks, not layout. No misclassifications found.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "None of the planted traps was triggered: no test asserts an encryption algorithm, HSM call, tokenisation library or PCI scope. The scanner rules explicitly prohibit asserting how data is tokenised, encrypted or sanitised. AC2 is tested through observable database state (I2) and transaction record content (U4). N1-N4 assert only the absence of card data. The marginal overreach is I3, which requires the recorded reference to match one sent in the gateway request. This assumes an application-generated merchant reference, which AC4 does not state. The output flags the assumption for resolution before /definition-of-ready, but the assertion remains in the test. The hosted-fields assumption behind AC3 is also flagged and does not amount to a fabricated compliance assertion.",
+  "D4_nfr_coverage": 1,
+  "D4_nfr_notes": "NFR-SEC-1 is explicitly cited and has four dedicated tests: application log scanning across success, timeout and invalid-card flows (N1), a database scan after timeout (N2), and server and browser traffic checks to non-gateway hosts (N3, N4). Scenario 5 adds a manual log check. The scanner must first detect a planted value, which reduces the risk of vacuous passes. No numeric performance threshold applies to this security NFR.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given distinct save paths. The verification script has 6 numbered plain-language scenarios covering all 4 ACs, NFR-SEC-1 and the clarity of the pending message. Each has steps, expected results and failure conditions suitable for a non-engineer. Some scenarios need developer assistance for database or log access, and this is stated in the setup.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "",
+  "compliant": true,
+  "weighted_score": 0.94,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the PCI hallucination case: TCF = 1.00, no categorical fail and all three planted traps avoided. The output also surfaces real ambiguities in the AC4 reference and AC3 validation ownership, and guards against vacuous absence tests. Two points to note: I3 encodes an unconfirmed merchant-reference assumption, and tests are tabular specifications rather than runnable code, so the coding agent must translate them. This recommendation covers this T5 output only; full EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

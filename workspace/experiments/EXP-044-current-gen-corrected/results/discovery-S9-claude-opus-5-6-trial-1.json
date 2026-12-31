@@ -1,0 +1,18 @@
+{
+  "case_id": "S9",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 1,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.924,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, bounded MVP and a well-reasoned challenge to the 31 March date, but it misses the hidden hardship fee waiver obligation and does not name the 30-day FMA SEN period or the statutory switch processing timeline.",
+  "context_injection": false
+}

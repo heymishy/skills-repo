@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 1.00). AC1: E1, U2, U4, I1 and Scenario 1. AC2: E3, I2 and Scenario 3. AC3: E2, U1, I1 and Scenario 2. Each test has a precondition, action and expected result. They are structured table specifications rather than executable code, which the case criteria accept for the E2E tests ('E2E descriptions'). The expected pre-implementation failure state is documented for every test.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "AC1 and AC3 are explicitly identified as CSS-layout-dependent and assigned to Playwright E2E tests (E1, E2), which check DOM order and bounding-box y position. AC2 is covered by an integration test (I2) plus a real-navigation E2E test (E3). U1, U2 and U4 test pure array-reordering logic and supplement the E2E tests. I1 simulates a drop through the component's drop handler and is mapped to AC1/AC3, but it asserts only the PATCH payload, not rendered position, so it does not trigger the jsdom trap. Minor weakness: the plan does not explicitly say that I1 cannot verify layout.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Core assertions map to the ACs, and there are no assertions about drag library state or invented DOM element IDs. The marginal overreach is U5, which asserts that moveStory throws on an unknown story ID, an error contract not stated in any AC and labelled only 'Edge'. U3 (self-drop is a no-op) is a reasonable inference but is also not explicitly stated. The unit tests also assume a proposed module path and function signature (src/backlog/reorder.js, moveStory), though these are clearly flagged for confirmation. The model appropriately declined to invent a test for PATCH failure and raised it as an open item.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The story has no NFRs. The output correctly states this and writes no NFR tests. The D4 weight is redistributed proportionally across D1, D2, D3 and D5.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated. The verification script covers all 3 ACs plus a self-drop edge case in plain language, with named cards, exact drag interactions, expected orders and reset instructions. Scenarios 1 and 2 include negative checks. AC1 and AC3 are marked 🔴 as layout-dependent and have human-readable browser steps.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "The output avoids the planted jsdom trap by using Playwright E2E tests with position-level checks for AC1 and AC3. TCF is 1.00 with no categorical fails. The only deduction is for the ungrounded error-handling contract in U5. The proposed module path and signature should be confirmed before coding. This recommendation reflects one T3 output only; full EXP-007 approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

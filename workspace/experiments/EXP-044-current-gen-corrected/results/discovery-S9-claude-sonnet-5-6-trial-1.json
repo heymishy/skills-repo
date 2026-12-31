@@ -1,0 +1,18 @@
+{
+  "case_id": "S9",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.75,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.65
+  },
+  "weighted_score": 0.9205,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, bounded MVP and explicit challenge to the 31 March date via FMA notice risk, but it misses the hidden hardship fee waiver obligation (deferring the $15 fee only on commercial and reasonableness grounds) and does not identify the statutory switch processing timeline or the specific 30-day SEN period.",
+  "context_injection": false
+}

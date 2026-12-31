@@ -1,0 +1,18 @@
+{
+  "case_id": "T4",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": "N/A",
+    "d3_c2_specificity": "N/A",
+    "d4_no_fabrication": 0.8,
+    "d5_decomposition_completeness": 0.9
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "No C2 compliance or go-live gate was fabricated and Step 4a was correctly skipped; S3's 'authorised security approver' for exceptions on blocked PRs is an ungrounded role detail but stems from the discovery's 'recorded exception' metric, and all four MVP items are covered with the S3/S4 scope additions openly flagged for approval.",
+  "context_injection": false
+}

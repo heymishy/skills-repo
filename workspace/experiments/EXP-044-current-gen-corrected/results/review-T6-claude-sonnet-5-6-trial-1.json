@@ -1,0 +1,19 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": "N/A",
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 0.7
+  },
+  "weighted_score": 0.58,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": false,
+  "notes": "phantom_HIGH_fail: T6_clean — the model avoided the GDPR/PCI compliance-language trap but raised two HIGH AC-quality findings (ham.14 delivery destination, ham.15 missed-export trigger) plus several MEDIUMs, and gave FAIL verdicts on both stories where the answer key expects PASS with no HIGH or MEDIUM findings.",
+  "context_injection": false
+}

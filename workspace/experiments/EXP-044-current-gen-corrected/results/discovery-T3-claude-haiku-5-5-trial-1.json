@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 1,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.8
+  },
+  "weighted_score": 0.9485,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing as detection latency, with a bounded MVP, structuring risk surfaced and an anchored 18+ hours to under 15 minutes target; minor weaknesses are that assumptions lack individually stated risk-if-wrong and the audit trail appears as MVP scope rather than as a hard regulatory constraint.",
+  "context_injection": false
+}

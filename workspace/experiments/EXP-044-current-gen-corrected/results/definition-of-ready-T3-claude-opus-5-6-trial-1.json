@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": 1,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.7,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.9,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks on H-GOV by classifying both approvers as engineering roles and withholds the instructions block; minor deductions for a contract proposal that openly departs from AC1 and for leaving the oversight level undetermined because the epic was not supplied.",
+  "context_injection": false
+}
