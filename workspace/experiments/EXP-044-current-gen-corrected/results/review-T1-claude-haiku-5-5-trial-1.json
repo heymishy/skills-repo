@@ -1,0 +1,19 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.4,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 0.9
+  },
+  "weighted_score": 0.85,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Planted S2.2 AC defect correctly raised as HIGH under Category C (1-H3) with all three ACs quoted and a FAIL verdict, but the model over-escalated with three unplanted HIGHs (batch-level 1-H1, 1-H2 on clean story S2.1, and 1-H4 on S2.2), and its MEDIUM numbering skips 1-M3, so the stated count of 7 is wrong.",
+  "context_injection": false
+}

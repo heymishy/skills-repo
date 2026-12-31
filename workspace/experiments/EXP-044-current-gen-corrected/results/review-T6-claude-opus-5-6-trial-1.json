@@ -1,0 +1,19 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_high_detection": "N/A",
+    "d2_severity_calibration": 0.4,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.78,
+  "fdr_high_score": "N/A",
+  "fdr_pass": true,
+  "pass": false,
+  "compliant": true,
+  "notes": "Correctly returned PASS on both stories with zero HIGH findings and explicitly cleared the GDPR/PCI DSS surface language, but raised six MEDIUM findings on a story the answer key treats as clean (expected zero), which is over-detection at MEDIUM severity even though the findings quote real AC text and several are reasoned from it.",
+  "context_injection": false
+}

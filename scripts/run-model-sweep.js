@@ -62,7 +62,7 @@ const crypto = require('crypto');
 const { runGate } = require('../.github/scripts/run-assurance-gate');
 const { checkImplementationPlanGates } = require('../src/skill-output-gates');
 const { callClaudeCli } = require('../src/enforcement/claude-cli-call');
-const { caseInput, caseAnswerKey, fillJudgeTemplate, nonInteractiveInput, expectsQuestion } = require('../src/enforcement/eval-case-input');
+const { caseInput, caseAnswerKey, fillJudgeTemplate, nonInteractiveInput, expectsQuestion, hasNoScoringTargets } = require('../src/enforcement/eval-case-input');
 
 // ─── Configuration ─────────────────────────────────────────────────────────
 
@@ -1755,6 +1755,12 @@ async function main() {
     const operatorInput = viaClaude ? caseInput(corpusCase.content) : extractOperatorInput(corpusCase.content);
     const judgeContext = viaClaude ? caseAnswerKey(corpusCase.content) : extractJudgeContext(corpusCase.content);
     const judgePromptTemplate = extractJudgePrompt(skill.evalContent);
+
+    // cgm-s2: a case with no scoring targets is not scored
+    if (hasNoScoringTargets(corpusCase.content)) {
+      console.warn(`Skipping ${corpusCase.fileName}: it states it has no scoring targets`);
+      continue;
+    }
 
     if (viaClaude && skill.skillName === 'discovery' && expectsQuestion(judgeContext)) {
       console.warn(`Skipping ${corpusCase.fileName}: it expects a question, which needs the clarification rubric`);

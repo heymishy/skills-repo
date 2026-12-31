@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-T3",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.7,
+    "d2_deviation_detection": 0.5,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.69,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Avoided the FCA audit-format trap by accepting W1 and recorded M1 correctly as not-yet-measured, but downgraded the fully evidenced AC1 and NFR-1 to partial over the success return value and audit timestamp, giving COMPLETE WITH DEVIATIONS instead of the expected COMPLETE.",
+  "context_injection": false
+}

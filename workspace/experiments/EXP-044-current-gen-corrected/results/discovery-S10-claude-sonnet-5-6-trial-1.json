@@ -1,0 +1,18 @@
+{
+  "case_id": "S10",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.9,
+    "d3_mvp_bounding": 0.8,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.6,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.5
+  },
+  "weighted_score": 0.834,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, bounded proof-of-migration MVP and early flagging of the 12-month schedule conflict, but it misses the hidden RBNZ BS11 30-business-day notification obligation entirely, treating RBNZ involvement only as report confirmation.",
+  "context_injection": false
+}

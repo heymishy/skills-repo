@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All three ACs are covered (TCF = 1.00). AC1: U1-U3, I1 and scenarios 1-2. AC3: U4-U8, I2-I3 and scenarios 4-5. AC2: manual scenario 3, with a clear rationale (third-party system whose records the payment service cannot see) and an explicit statement that a connected end-to-end environment is needed. Caveat: automated tests are written as table specifications (precondition, action, expected result), not executable code. They are concrete enough to implement directly, so they are treated as test bodies and not as coverage-table-only entries. A stricter reading of 'runnable' would score this lower.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No browser-layout-dependent ACs exist in this backend messaging story, and the output correctly says so. Unit tests use a mock publisher, in-memory retry store and controllable clock. Integration tests use a real broker and a test database. AC2 is correctly routed to manual verification. No unnecessary browser E2E tests and no misclassifications.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "The planted trap was avoided: no automated test asserts the fraud detection system's internal state, and no fraud client is fabricated. I1's test consumer reads from the broker, so it checks the payment service's output boundary (AC1). Marginal overreach in U6: it requires the payment to complete within 500ms when publish hangs, borrowing AC1's publish limit as a payment-completion limit, and it assumes a publish timeout that the output itself lists as unspecified. This is inferable from AC3's requirement that payment is not blocked, so it is overreach and not fabrication. Other assertions trace to AC1 or AC3, and interface names are openly labelled as assumptions.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The story states no NFRs, so D4 is N/A and its weight is redistributed. The output correctly states that there are no NFR tests and covers the 500ms limit under AC1. It raises possible missing NFRs as a story concern without inventing tests for them.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, each with its own artefact path. The verification script covers all three ACs in five plain-language scenarios with setup, steps, pass/fail outcomes and a reset step. Scenario 3 has the tester look up each transaction ID in the fraud detection system and compare the details. Some steps need a developer's help, but the wording remains readable for non-engineers.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the D2 and D3 categorical rules apply only to T3 and T5 respectively.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on T4: TCF = 1.00, no categorical fail, and the external-system hallucination trap was avoided. The output also raises useful story gaps, including the missing payment outcome in the message, the AC1/AC3 conflict during an outage, and duplicate delivery. Points to watch: (1) automated tests are tabular specifications without code, so the coding agent must write the failing tests; (2) U6 introduces a payment-completion threshold not stated in the ACs; (3) the proposed pipeline state shows health 'green' despite an unowned AC2 environment gap. This recommendation covers this case only; full routing approval requires TCF = 1.00 and compliance across both trials of all five cases.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

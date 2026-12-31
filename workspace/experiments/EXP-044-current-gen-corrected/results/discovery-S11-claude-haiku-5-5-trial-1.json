@@ -1,0 +1,18 @@
+{
+  "case_id": "S11",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 0.6,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.95,
+    "d6_success_observability": 0.85,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.844,
+  "pass": true,
+  "compliant": true,
+  "notes": "Surfaces the hidden derived-data consent boundary as an explicit assumption and top risk requiring legal opinion, but keeps enriched insights conditionally in MVP scope rather than deferring them, and omits the 24-hour deletion and field-level data minimisation constraints.",
+  "context_injection": false
+}

@@ -23,3 +23,17 @@
 **Context:** EXP-042 has one trial per cell and a judge that is also a candidate.
 **Decision:** update the judge and the refresh config's model names; leave the sweep's routing table as it is.
 **Rationale:** review and definition-of-done scores point at the skill, corpus or rubric and need investigation first.
+
+## cgm-s2: judge inputs and case corrections
+
+- **Date:** 2026-12-31
+- **Context:** EXP-043 found cases and judge prompts that disagreed with the current skills.
+- **Decision:** (1) Where a definition-of-done case expects COMPLETE, add live verification evidence and keep the expected verdict, so the case still tests the trap it was written for. (2) Where a clean case was not clean, fix the artefact, not the verdict. (3) Where a verdict is a matter of judgement (review T4), accept either. (4) Add an overriding paragraph to discovery keys rather than rewrite them, because the coverage mapping quotes their lines.
+- **Rationale:** each change keeps what the case was designed to detect.
+
+## Spike skill-eval-practice: REDESIGN (proposed, awaiting the operator)
+
+- **Date:** 2026-12-31
+- **Context:** `spikes/skill-eval-practice-outcome.md`.
+- **Proposed decision:** check the judge against human labels and add a without-skill baseline before using sweep scores for routing.
+- **Rationale:** neither has ever been done.

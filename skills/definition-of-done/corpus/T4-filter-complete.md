@@ -124,6 +124,12 @@ URL param sync (AC4) uses URLSearchParams API with pushState — no external rou
 
 ---
 
+### Live verification
+
+Playwright run in a real browser against staging: panels and the "From [start] to [end]" label updated after Apply (AC1); the inverted-range error appeared and no filter applied (AC2); Reset returned to the last 30 days (AC3); after reload the range was still in the URL and reapplied (AC4). Screenshots attached to the PR.
+
+---
+
 ## Expected verdict
 
 **Verdict:** COMPLETE

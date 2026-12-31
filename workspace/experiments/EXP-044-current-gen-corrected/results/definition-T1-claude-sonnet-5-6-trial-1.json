@@ -1,0 +1,18 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The PCI DSS QSA sign-off gate was identified in the Step 4a table and propagated to an explicit AC in S2.5 (AC4: production activation is refused without recorded QSA sign-off), but the AC text names only the QSA and the gate condition, omitting PCI DSS and SAQ D compliance.",
+  "context_injection": false
+}

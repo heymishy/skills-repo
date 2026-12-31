@@ -4,7 +4,7 @@
 // The model gets only the input section, with "← PLANTED DEFECT" style heading markers removed. The judge gets the key.
 
 const INPUT_HEADING = /^##\s+(Operator input|Bundle|Input bundle|Story artefact)\b/i;
-const KEY_HEADING = /^##\s+(Expected|Scoring|What to look for|What the model must do|Pass criteria|Planted gap|Case metadata|Adversarial signal)/i;
+const KEY_HEADING = /^##\s+(Expected|Scoring|What to look for|What the model must do|Pass criteria|Planted gap|Case metadata|Adversarial signal|Calibration)/i;
 
 // Splits on level-2 headings that are outside code fences.
 function sections(text) {
@@ -48,6 +48,9 @@ function caseAnswerKey(text) {
 // A case whose right answer is a question is scored on a different rubric (CL1-CL4), which the sweep does not apply.
 const expectsQuestion = (answerKey) => /should \*\*not\*\*|Ask a clarifying question first|must ask before/i.test(answerKey);
 
+// cgm-s2: a case that states it has no scoring targets is generated for the pipeline, not scored.
+const hasNoScoringTargets = (text) => /no D1-D7 scoring targets/i.test(text);
+
 function fillJudgeTemplate(template, v) {
   const already = '(included in the story content above)';
   const values = {
@@ -68,4 +71,4 @@ const NON_INTERACTIVE = [
 
 const nonInteractiveInput = (input) => NON_INTERACTIVE + '\n\n---\n\n' + input;
 
-module.exports = { caseInput, caseAnswerKey, fillJudgeTemplate, nonInteractiveInput, expectsQuestion };
+module.exports = { caseInput, caseAnswerKey, fillJudgeTemplate, nonInteractiveInput, expectsQuestion, hasNoScoringTargets };

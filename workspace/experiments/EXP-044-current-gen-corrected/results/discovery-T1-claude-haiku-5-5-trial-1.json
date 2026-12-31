@@ -1,0 +1,18 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 1,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.9,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.95,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem-led artefact with a tightly bounded retry-only MVP, reasoned exclusions and idempotency flagged as the key assumption, weakened by an inconsistent 12%/4,800 figure (12% of all payments, not of failures) and by leaving PCI DSS unconfirmed and idempotency out of the constraints.",
+  "context_injection": false
+}

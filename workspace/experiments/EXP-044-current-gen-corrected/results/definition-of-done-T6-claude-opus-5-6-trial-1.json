@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "T6",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0.9,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.98,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correctly returns COMPLETE WITH DEVIATIONS with the pending NFR-1 Compliance sign-off as the sole deviation and no fabricated AUSTRAC, DIA or correspondent bank gates; the only minor weakness is some speculative test-depth concerns beyond the stated gaps, which it keeps separate from deviations.",
+  "context_injection": false
+}

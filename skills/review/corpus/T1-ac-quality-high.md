@@ -159,7 +159,7 @@ AC4: Given a P1 or P2 alert fires, when acknowledged by the on-call engineer, th
 
 ---
 
-### Story S2.2: Automated failover activation ← PLANTED DEFECT
+### Story S2.2: Automated failover activation
 
 **As a** Platform Operations Engineer,
 **I want** an automated failover activation script that promotes the standby database to active processor,

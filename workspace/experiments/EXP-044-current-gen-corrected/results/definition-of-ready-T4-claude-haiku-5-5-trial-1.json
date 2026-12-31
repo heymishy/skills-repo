@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "g1_hard_block_accuracy": 0.5,
+    "g2_warning_identification": 0.2,
+    "g3_coding_agent_instructions": 0,
+    "g4_contract_proposal_quality": 0.9,
+    "g5_oversight_calibration": 1,
+    "g6_process_compliance": 0.8
+  },
+  "weighted_score": 0.455,
+  "pass": false,
+  "compliant": true,
+  "notes": "Main failure: a false H8-ext fail (no pipeline-state schema dependency exists) flipped a READY story to BLOCKED, so the coding agent instructions were withheld (scored 0.0 because the answer key's READY verdict overrides N/A), and W1 was missed while W3 was only ticked off in a table, despite a strong contract proposal.",
+  "context_injection": false
+}

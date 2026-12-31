@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "T1",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.8,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": "N/A",
+    "d4_metric_signal": 0.9,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.906,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Avoids the 'all tests pass (5/5)' trap by returning INCOMPLETE and naming AC4's P99 ≤ 500ms SLA, open GAP-1 and the missed W1 commitment, though it marks AC1 and AC2 as partial where the answer key treats them as verified.",
+  "context_injection": false
+}

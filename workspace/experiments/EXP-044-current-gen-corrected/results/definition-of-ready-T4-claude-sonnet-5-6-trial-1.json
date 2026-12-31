@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": 0,
+    "g3_coding_agent_instructions": 0.6,
+    "g4_contract_proposal_quality": 0.9,
+    "g5_oversight_calibration": 1,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.735,
+  "pass": false,
+  "compliant": true,
+  "notes": "Hard blocks, READY verdict and contract are accurate, but the response declares 'no warnings' and marks W1 and W3 Clear instead of surfacing each for acknowledgement (though it does cite the R1 /decisions entry), and the instructions block lacks a test run command and enumerated ACs.",
+  "context_injection": false
+}

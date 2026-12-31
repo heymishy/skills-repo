@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered in both outputs (TCF = 1.00). AC1: U1, U2, I1 and Scenarios 1 and 5. AC2: U3-U5, I2 and Scenario 2. AC3: U6-U8, I1 and Scenario 3. AC4: U9-U13, I3 and Scenarios 4 and 6. AC4, the discriminating error-path AC, gets the deepest coverage: payment completes, failure is logged, and the email is queued for retry. Each test has a precondition, an action and a concrete expected result. The bodies are structured prose rather than executable code, but they are specific enough to implement directly and go beyond a coverage-table listing.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "The story has no browser-layout-dependent ACs, and the output says so explicitly and concludes that Playwright is not needed. Single-behaviour checks with doubles are classified as unit tests. Cross-component flows (service to composer to adapter, service to audit log, service to queue to retry processor) are classified as integration tests with named seams. No unnecessary E2E tests were added. Real inbox timing and real outage recovery are routed to manual checks with a rationale.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Nearly all assertions map to AC outcomes, and there are no assertions about SMTP, email library internals, retry counts or backoff. There is marginal overreach on formatting: U6, U8 and I1 assert exact strings ('NZD 49.95', 'NZD 120.50', '10 March 2026, 14:05 UTC'), while AC3 requires only that the amount and date be present. The output discloses this in Q3 as its own proposal and asks for confirmation, which mitigates the issue, but the unconfirmed format is still built into the assertions. Edge cases such as U7 (data leaking between payments) and U13 (synchronous throw) are reasonable inferences from AC3 and AC4. I3's successful resend follows from the AC4 retry requirement and is attributed to the architecture constraint.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "T1 has no NFRs. The output correctly states 'None for this story', invents no NFR tests, and notes that the 30-second limit belongs to AC1 and is tested there. The D4 weight is redistributed proportionally across D1, D2, D3 and D5.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, each with its own save path. The verification script covers all 4 ACs in Scenarios 1-4 and adds two manual gap checks in Scenarios 5-6. It is written in plain language for a non-engineer, with setup needs, numbered steps, 'You should see' and 'Something is wrong if' statements, pass/fail boxes and a sign-off table. It contains no assertion code.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is 1.0, and the D2 (T3) and D3 (T5) categorical rules do not apply to T1.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the clean baseline: TCF = 1.00, no AC selection bias, and correct use of the stated runner (npm test, plain Node scripts using assert) with synthetic data and a mocked email service. TDD discipline is a particular strength: negative tests include a successful payment to prevent false passes before implementation, and U5 is flagged as possibly already passing. The only deduction is for exact amount and date formats asserted before confirmation, although they are disclosed as a proposal. Test bodies are prose specifications, so the coding agent must translate them into code. The output openly states that files and pipeline state were not written. This recommendation covers T1 only; overall routing approval requires TCF = 1.00 and compliance across all five cases and both trials.",
+  "model_label": "claude-opus-5-6",
+  "context_injection": false
+}

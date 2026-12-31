@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "g1_hard_block_accuracy": 0.8,
+    "g2_warning_identification": 0.4,
+    "g3_coding_agent_instructions": 0.7,
+    "g4_contract_proposal_quality": 1,
+    "g5_oversight_calibration": 1,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.775,
+  "pass": false,
+  "compliant": true,
+  "notes": "Correctly avoided the GDPR/PCI over-blocking traps (H-NFR2 and H7 pass) with a strong contract and High-oversight handling, but marked W1 as clear instead of surfacing it with an acknowledgement prompt (PERF-1 @slow appears only as an informal observation), raised W5 instead, and diluted the READY verdict with a self-contradictory H8-ext 'pass with condition' and a blocked dorStatus.",
+  "context_injection": false
+}

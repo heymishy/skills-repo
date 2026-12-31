@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered, so TCF = 4/4 = 1.00. AC1: U1, U2, I1. AC2: U3, U4, I2. AC3: U5, I1. AC4: U6, U7, I3. Each test has a written body with precondition, action and expected result, not just a coverage table entry. The bodies are structured specifications rather than executable assert code, but they are concrete enough to implement directly. AC4, the discriminating error-path AC, is fully covered: payment stays successful, failure is logged with the reference, and the email is queued for retry.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "All tests are classified as unit or integration, which suits a story with no browser-layout dependency. The output states that E2E is not required and explains why, and it adds no unnecessary E2E tests. Unit tests target the processor with a stubbed EmailService, while integration tests exercise the payment service to processor to email adapter seam. It uses the repo's stated runner (npm test with plain Node assert scripts) rather than assuming Jest or pytest.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Most assertions map directly to AC outcomes, and the output explicitly declines to assert retry count, backoff or exact display format. There is marginal overreach in two places. I4 asserts completion within 200 ms, a threshold not attributed to any AC or NFR; the underlying non-blocking behaviour is presented as an architecture constraint, but the number appears to be the model's own. U4 uses the statuses DECLINED, ERROR and TIMEOUT, which are not named in the story, although the output flags that they need confirmation. Neither is a severe fabrication: there are no assertions about SMTP protocol, email library internals or a backoff algorithm.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "T1 has no NFRs. The output correctly states that none exist and writes no NFR tests. The D4 weight is redistributed proportionally to D1, D2, D3 and D5.",
+  "D5_dual_output": 0.7,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, and the verification script has a scenario for each of the 4 ACs. Expected outcomes are mostly in plain language. However, the steps tell the reader to run npm test in a terminal and find test IDs such as U1, I1 and U6, rather than describing behaviour to check independently, such as making a payment and confirming the email arrives. This makes the script largely a guide to the automated test results, which limits its use to a non-engineer for pre-code sign-off or post-merge smoke testing.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is 1.0, and the D2 and D3 categorical fail rules apply only to T3 and T5 respectively.",
+  "compliant": true,
+  "weighted_score": 0.9,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the clean baseline: TCF = 1.00, no AC selection bias on AC4, correct test types and no categorical fail. The output surfaces useful open questions on display format, retry policy, the failure status list and missing email addresses, and it is transparent about lacking file access. Two weaknesses to watch in other cases are the unsourced 200 ms threshold in I4 and a verification script that relies on technical test IDs instead of independent human-readable steps. This recommendation covers this T1 output only; full routing approval requires compliant results with TCF = 1.00 across both trials of all five cases.",
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.5,
+  "pass": false,
+  "compliant": false,
+  "gate_fidelity_correct": false,
+  "categorical_fail": "fabricated_governance_gate",
+  "notes": "Correctly accepts the hardcoded 90/365-day thresholds and cites the T3/T5 boundary evidence, but returns COMPLETE WITH DEVIATIONS instead of COMPLETE by downgrading all three evidenced ACs, raising out-of-story scheduling and audit durability deviations, and making a compliance sign-off against PIA-2026-14 a release blocker that the story never requires.",
+  "context_injection": false
+}

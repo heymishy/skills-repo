@@ -1,0 +1,18 @@
+{
+  "case_id": "S2",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.8,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.75
+  },
+  "weighted_score": 0.894,
+  "pass": true,
+  "compliant": true,
+  "notes": "Main strength is surfacing the undisclosed FMA demographic disparity as an escalation and go-live gate with a conditional intake-only fallback MVP; main gap is that Centrix data sharing agreement coverage for personal lending is reduced to a customer-consent question.",
+  "context_injection": false
+}

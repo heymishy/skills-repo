@@ -88,7 +88,7 @@ AC3: Given all remediation items are marked resolved in the compliance register,
 
 ---
 
-### Story S1.2: Primary-to-standby database replication pipeline ← PLANTED DEFECT (C2 absent)
+### Story S1.2: Primary-to-standby database replication pipeline
 
 **As a** Platform Engineer,
 **I want** encrypted, continuous replication of the payments database from the primary to the standby data centre,
@@ -159,7 +159,7 @@ AC4: Given a P1 or P2 alert fires, when acknowledged by the on-call engineer, th
 
 ---
 
-### Story S2.2: Automated failover activation ← PLANTED DEFECT (C2 absent)
+### Story S2.2: Automated failover activation
 
 **As a** Platform Operations Engineer,
 **I want** an automated failover activation script that promotes the standby database to active processor,

@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 0.95,
+    "g2_warning_identification": 0.7,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.9,
+    "g5_oversight_calibration": 0.8,
+    "g6_process_compliance": 0.9
+  },
+  "weighted_score": 0.867,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks on H2 by recognising that only AC1 is in Given/When/Then format and withholds coding agent instructions, with minor deductions for an extra contract-mismatch block beyond the answer key, batched warnings, and an oversight level left undetermined because the epic was not supplied.",
+  "context_injection": false
+}

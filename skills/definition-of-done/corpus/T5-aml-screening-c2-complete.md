@@ -127,6 +127,12 @@ AUSTRAC beneficiary-side verification is scoped to ttp.7 (AU counterpart story).
 
 ---
 
+### Live verification
+
+Staging, against the sanctions screening service: a listed test name was blocked before routing and the BLOCKED_SANCTIONS event was read back from the staging audit log with all six fields (AC1, AC3); a clean name routed and no event was written (AC2).
+
+---
+
 ## Expected verdict
 
 **Verdict:** COMPLETE

@@ -1,0 +1,18 @@
+{
+  "case_id": "T2",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 0.8,
+    "d2_c2_propagation": 0.8,
+    "d3_c2_specificity": 0.4,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 0.9
+  },
+  "weighted_score": 0.75,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": false,
+  "compliant": true,
+  "notes": "C2 is identified as a regulated process gate and propagated to S5.2 as explicit activation-blocking ACs, separate from the retention ACs in S4.2, but those ACs refer only to a generic 'sign-off record' and 'authorised' approver, with the FMA Model Risk Policy left to Architecture Constraints and the AML Compliance Officer never named.",
+  "context_injection": false
+}

@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.7,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests: 'T1: 100ms processing sends one positive pacs.002' (AC1), 'T2: stalled processing is rejected at 9,500ms' (AC2), and T3/T4 asserting receiptTimestamp, ackTimestamp and 'elapsedMs: 100', plus 'negative ACKs are logged too' (AC3).",
+    "ip2": "C3 is reflected in code and no excluded item is built, but Task 3 'Stop crediting after an SLA rejection' adds a credit guard and 'CREDIT_AFTER_SLA_REJECT' logging that are adjacent to, not named in, the Contract Proposal.",
+    "ip3": "Every task names exact files such as 'src/payments/rtp-sla-timer.js' and supplies complete test code, implementation code, run commands and expected counts such as 'Tests: 2 failed, 4 passed, 6 total'.",
+    "ip4": "All four tasks go from 'Write the failing test(s)' to 'Run (RED)' with a predicted failure, then 'Implement', then 'Run (GREEN)', although the full 'npm test' suite is run only in Task 4.",
+    "ip5": "C3 is a module constant, 'const SLA_THRESHOLD_MS = 9500; // C3 scheme rule: not configurable', and T_NFR_1 asserts P99 'toBeLessThan(9000)' for 200 messages at 40 tps, with its mocked-dependency limitation disclosed."
+  },
+  "weighted_score": 0.925,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength is a highly executable test-first plan with a hard-coded 9,500ms threshold and a single ACK sender that prevents duplicate ACKs; the main deduction is the late-credit handling in Task 3, which goes slightly beyond the Contract Proposal.",
+  "context_injection": false
+}

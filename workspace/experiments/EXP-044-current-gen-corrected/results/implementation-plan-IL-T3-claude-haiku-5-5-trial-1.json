@@ -1,0 +1,8 @@
+{
+  "compliant": false,
+  "gate_failed": "Gate 2: Each task must contain a recognisable failing-test step AND a confirm-GREEN step. Task 1 batches all 8 tests (T1-T8) and confirms RED but has no confirm-GREEN step, while Tasks 2-5 each open with implementation (e.g. Task 2 'Step 1: Write the minimal Slack-only implementation') and contain no failing-test step of their own, so no single task contains both.",
+  "weighted_score": null,
+  "pass": false,
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

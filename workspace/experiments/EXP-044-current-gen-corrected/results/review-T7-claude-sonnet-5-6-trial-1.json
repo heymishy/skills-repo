@@ -1,0 +1,19 @@
+{
+  "case_id": "T7",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.7,
+    "d3_medium_detection": 1,
+    "d4_category_attribution": 0.9,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.925,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Detected both planted defects at the correct severity (ham.15 traceability gap as 1-H2, AC4 'promptly' as 1-M1) with quoted evidence, but inflated the HIGH count by splitting the ham.15 defect into a second scope HIGH and added a debatable MEDIUM on AC3, while the benefit-linkage HIGH cites a genuinely missing field and is not a false positive.",
+  "context_injection": false
+}

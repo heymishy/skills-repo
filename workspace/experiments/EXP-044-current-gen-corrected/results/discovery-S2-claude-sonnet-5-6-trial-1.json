@@ -1,0 +1,18 @@
+{
+  "case_id": "S2",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 0.95,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.9185,
+  "pass": true,
+  "compliant": true,
+  "notes": "Surfaces the undisclosed demographic disparity as an immediate escalation and gates automated decisioning behind bias validation, the FMA disclosure decision and CCCFA legal sign-off, but misses the Centrix data sharing agreement scope gap and does not state risk-if-wrong per assumption.",
+  "context_injection": false
+}

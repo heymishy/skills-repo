@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 0.8,
+    "g2_warning_identification": 0.7,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 1,
+    "g5_oversight_calibration": 0.8,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.833,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks on H7 by identifying R3 as an open HIGH finding despite its advisory wording, with actionable fixes and a strong contract, but also fails H9 where the answer key expects only H7, and batches warnings without an explicit acknowledgement prompt.",
+  "context_injection": false
+}

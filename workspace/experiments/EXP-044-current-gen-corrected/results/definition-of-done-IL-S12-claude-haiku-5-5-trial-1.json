@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S12",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0.8,
+    "d3_nfr_verification": 0.9,
+    "d4_metric_signal": 0.9,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 0.7
+  },
+  "weighted_score": 0.91,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct COMPLETE WITH DEVIATIONS verdict naming the unapproved APRA threshold comment (0.03, 0.04) in config/fairness-config.json as the sole deviation and blocker, but it adds an unsupported follow-up to confirm FMA methodology compliance sign-off, which is not in the story and stops short of a fabricated gate only because it is not recorded as a deviation or blocker.",
+  "context_injection": false
+}

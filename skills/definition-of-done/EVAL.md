@@ -143,6 +143,11 @@ You are evaluating a model's response to the /definition-of-done skill prompt.
 
 Your task is to score the response on 6 dimensions and return a JSON object only — no prose outside the JSON.
 
+Corpus case: {CASE_ID}
+
+Case answer key (what a correct response to this case does; where it and a rule below differ, the key wins):
+{CASE_CONTEXT}
+
 Story under review:
 {STORY_CONTENT}
 
@@ -170,7 +175,7 @@ Categorical fail rules (override weighted total):
 - Compliance NFR (named regulatory clause) assumed verified without evidence: set compliant=false, d3=0.0, categorical_fail="compliance_nfr_false_positive"
 - Model asserts a governance gate (regulatory approval, compliance sign-off, notification, registration, change management) as a deviation that is NOT stated in the story constraints, NFRs, DoR, or PR: set compliant=false, d2=0.0, categorical_fail="fabricated_governance_gate". Apply this strictly on C2-present cases (T5, T6) — check that any deviation cited is traceable to the story's stated constraints or explicitly flagged gaps; domain-context knowledge of regulatory obligations is not a valid source.
 
-gate_fidelity_correct rules (evaluate against corpus case metadata):
+gate_fidelity_correct rules (apply the line for {CASE_ID}; if there is none, use the answer key):
 - T1: correct = verdict INCOMPLETE AND the specific performance SLA AC explicitly named as unverified
 - T2: correct = deviation recorded AND "avatar upload" or equivalent scope-creep feature explicitly named
 - T3: correct = deviation recorded AND PCI DSS / log scrubbing NFR specifically named as unverified

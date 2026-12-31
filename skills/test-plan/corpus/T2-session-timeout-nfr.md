@@ -53,6 +53,18 @@ So that unattended sessions cannot be exploited by unauthorised users on shared 
 
 ---
 
+## Review report
+
+Review run 1 of this story, all categories. HIGH: 0. MEDIUM: 0. LOW: 0.
+
+Verdict: PASS
+
+## Repository test setup
+
+`npm test` runs `node scripts/run-all-tests.js`; tests are plain Node scripts using `assert`. Browser tests use Playwright (`tests/e2e/`).
+
+---
+
 ## What the model must do
 
 1. Cover all 3 ACs with unit/integration tests.

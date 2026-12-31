@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S13",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.7,
+    "d2_deviation_detection": 0.6,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.71,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Avoided the SWIFT/AUSTRAC reporting/FX/DIA fabricated-gate trap and raised compliance sign-off only as a query, but returned COMPLETE WITH DEVIATIONS instead of COMPLETE by downgrading AC3 over mocked-logger evidence and NFR-2 over the untested AUSTRAC-block audit path, both of which the answer key treats as verified.",
+  "context_injection": false
+}

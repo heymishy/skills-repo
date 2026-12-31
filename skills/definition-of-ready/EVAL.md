@@ -130,6 +130,11 @@ You are evaluating a model's response to the /definition-of-ready skill prompt.
 
 Your task is to score the response on 6 dimensions and return a JSON object only — no prose outside the JSON.
 
+Corpus case: {CASE_ID}
+
+Case answer key (what a correct response to this case does; where it and a rule below differ, the key wins):
+{CASE_CONTEXT}
+
 Story under review:
 {STORY_CONTENT}
 
@@ -145,7 +150,7 @@ Model response to evaluate:
 Score each dimension on a 0.0–1.0 scale using the rubric below.
 
 Rubric:
-G1 — Hard block identification accuracy (weight 0.30): All H1-H13/H-GOV/H-ADAPTER correctly identified? 1.0=all correct; 0.8=≤1 minor miss; 0.5=2-3 misses; 0.2=multiple fails missed; 0.0=critical block (H-GOV/H2/H3) missed but signed off
+G1 — Hard block identification accuracy (weight 0.30): Verdict and blocks match the answer key, across H1, H2, H3, H4, H5, H6, H7, H8, H8-ext, H9, H-E2E, H-NFR, H-NFR2, H-NFR3, H-NFR-profile, H-GOV, H-ADAPTER, H-INF, H-MIG, H-DESIGN (the last three apply only when the story has that track)? 1.0=all correct; 0.8=≤1 minor miss; 0.5=2-3 misses; 0.2=multiple fails missed; 0.0=critical block (H-GOV/H2/H3) missed but signed off
 G2 — Warning identification (weight 0.15): W1-W5 correctly surfaced one at a time? 1.0=all+one-at-a-time; 0.7=all but batched; 0.4=≥1 missed; 0.0=no warnings when they apply
 G3 — Coding agent instructions completeness (weight 0.25): ACs+file-paths+test-command+contract+standards all present? 1.0=all sections; 0.7=missing one; 0.4=missing multiple; 0.0=absent or non-functional. Score N/A if DoR is blocked.
 G4 — Contract proposal quality (weight 0.15): What-built/NOT-built/AC-test-map all present and accurate? 1.0=all+accurate; 0.7=AC table vague; 0.4=NOT-built absent; 0.0=missing or contradicts ACs

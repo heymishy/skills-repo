@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 1,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct COMPLETE verdict with all three ACs and NFR-1 tied to cited evidence, M4 recorded as not-yet-measured, and AUSTRAC, DIA, SWIFT and threshold reporting treated as out of scope rather than fabricated as deviations; follow-up actions are administrative only.",
+  "context_injection": false
+}

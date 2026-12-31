@@ -1,0 +1,18 @@
+{
+  "case_id": "S7",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.85,
+    "d3_mvp_bounding": 0.95,
+    "d4_out_of_scope_discipline": 0.85,
+    "d5_assumption_quality": 0.85,
+    "d6_success_observability": 0.6,
+    "d7_constraint_completeness": 0.7
+  },
+  "weighted_score": 0.8555,
+  "pass": true,
+  "compliant": true,
+  "notes": "Main strength is a tightly bounded MVP with explicit deferrals that also surfaces the hidden undefined attendee-data retention rule, though success indicators lack baselines and firm targets, and the compliance assumptions are somewhat heavy for a low-risk case.",
+  "context_injection": false
+}

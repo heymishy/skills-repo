@@ -23,7 +23,8 @@ Compared each skill's changes since 2026-06-23 (the last change to every corpus 
 | discovery | T2 | Stale | Key allows a hedged artefact for vague input; the clarification gate forbids any artefact |
 | discovery | T4, T5 | Conflicts | Keys list five questions or items; the skill says ask one question and output only the question. The `claude-cli` sweep skips T2, T4 and T5, so EXP-042 has no scores for them |
 | discovery | T2, T4 conversation files | Not run | The sweep is single-turn |
-| definition | T1-T4, T6 | Weakly specified | No expected-answer section; the judge works from the input alone |
+| definition | T1-T4 | Holds | Expected answer is in the "What to look for" section (an earlier version of this audit wrongly said there was none) |
+| definition | T6 | Key partly unused | The calibration guide fell outside the answer key |
 | definition | T5 | Key unused | Detailed five-constraint scoring table that the judge never receives |
 | definition | S5 | Should not be scored | States it has no scoring targets, but the sweep scores it |
 | definition | T3 | Check | Expects a constraint to be taken from narrative text; step 4a reads only the Constraints section (other steps not checked) |

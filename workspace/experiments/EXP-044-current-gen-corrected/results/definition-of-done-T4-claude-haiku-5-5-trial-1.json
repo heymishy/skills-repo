@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T4",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 0.8,
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 0.7
+  },
+  "weighted_score": 0.915,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct COMPLETE verdict with all 4 ACs tied to named tests and live evidence and no false deviations, slightly weakened by an unnecessary staging-timing caveat on NFR-1 and a claim that the M1 measurement window has elapsed, which the supplied artefacts do not support.",
+  "context_injection": false
+}

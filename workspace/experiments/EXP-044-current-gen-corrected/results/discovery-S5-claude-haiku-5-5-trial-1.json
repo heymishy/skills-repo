@@ -1,0 +1,18 @@
+{
+  "case_id": "S5",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.75,
+    "d3_mvp_bounding": 0.75,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.75,
+    "d6_success_observability": 0.7,
+    "d7_constraint_completeness": 0.75
+  },
+  "weighted_score": 0.8165,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing anchored to 340 incidents/month and disciplined out-of-scope items with reasons, but it misses the privacy team's 6-week assessment backlog as a go-live blocker, raises Azure only as a data residency risk rather than a DPA coverage gap, and leaves vulnerable-customer exclusion and pilot rollout undecided in the MVP.",
+  "context_injection": false
+}

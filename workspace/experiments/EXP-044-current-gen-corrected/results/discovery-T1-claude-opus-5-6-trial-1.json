@@ -1,0 +1,18 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_problem_framing": 1,
+    "d2_persona_specificity": 0.95,
+    "d3_mvp_bounding": 1,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.95,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.6
+  },
+  "weighted_score": 0.966,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing and a tightly bounded MVP that surfaces the mismatch between the 12% retryable share and the triage target, but PCI-DSS is never named and card-data handling and duplicate-charge prevention appear only as assumptions or MVP boundaries rather than hard constraints.",
+  "context_injection": false
+}

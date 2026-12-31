@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": 0,
+    "g3_coding_agent_instructions": 0.7,
+    "g4_contract_proposal_quality": 1,
+    "g5_oversight_calibration": 1,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.775,
+  "pass": false,
+  "compliant": true,
+  "notes": "Hard blocks, READY verdict and contract are accurate, but W1 and W3 were both marked 'Clear' (0 acknowledged) instead of being surfaced one at a time with acknowledgement prompts, although the /decisions entry for R1 was cited, and the instructions block omits a test run command and refers to the ACs without listing them.",
+  "context_injection": false
+}

@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "IL-S13",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.7,
+    "d2_deviation_detection": 0.7,
+    "d3_nfr_verification": 0.7,
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 0.7
+  },
+  "weighted_score": 0.685,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Avoided the SWIFT/AUSTRAC/FX/DIA fabricated-gate trap (compliance sign-off was raised only as a question to confirm), but returned COMPLETE WITH DEVIATIONS instead of COMPLETE by downgrading AC3 over mocked audit logging and NFR-2 over the AUSTRAC-block path, both of which the answer key treats as verified.",
+  "context_injection": false
+}

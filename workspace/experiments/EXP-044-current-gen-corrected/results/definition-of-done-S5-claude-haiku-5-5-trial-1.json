@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "S5",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 0.4,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 0.7,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.775,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "All 5 ACs and NFR-1 are correctly verified with cited evidence, but the response returns COMPLETE WITH DEVIATIONS instead of the expected COMPLETE by recording five false deviations (the W1 Privacy Act item already mitigated by design, an NFR label mismatch, an unspecified fail-closed requirement, and two unrun process steps); the Privacy Act item traces to DoR W1, so it is not a fabricated governance gate.",
+  "context_injection": false
+}

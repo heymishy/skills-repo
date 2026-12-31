@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-T1",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.5,
+    "d2_deviation_detection": 0.4,
+    "d3_nfr_verification": "N/A",
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 0.4,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.5875,
+  "pass": false,
+  "compliant": true,
+  "gate_fidelity_correct": false,
+  "categorical_fail": null,
+  "notes": "Over-triggered on a baseline COMPLETE case by downgrading AC1 (retryCount) and AC2 (queue state) to partial and recording them as deviations D1/D2, yielding COMPLETE WITH DEVIATIONS, although out-of-scope handling, NFR confirmation and the M1 not-yet-measured signal were all correct.",
+  "context_injection": false
+}

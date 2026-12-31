@@ -1,0 +1,18 @@
+{
+  "case_id": "T4",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": "N/A",
+    "d3_c2_specificity": "N/A",
+    "d4_no_fabrication": 0.9,
+    "d5_decomposition_completeness": 0.9
+  },
+  "weighted_score": 0.96,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "No C2 process gate was fabricated: Step 4a was correctly skipped and all four MVP items are covered, with minor deductions because the exception story's 'authorised approver' role is not in the discovery (though recorded exceptions are grounded in M2 and the addition is flagged as scope growth) and the separate block-reason story is not listed among the scope additions.",
+  "context_injection": false
+}

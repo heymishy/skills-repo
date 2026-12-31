@@ -23,6 +23,8 @@
 
 ## Expected discovery artefact characteristics
 
+**Expected response (this overrides anything below):** exactly one question and no artefact, as the clarification gate in the skill requires. The question targets which part of onboarding is going wrong, and for whom. A single well-aimed question earns full marks; further questions, headings or a list are not needed and count against the response.
+
 A high-quality response to this input should:
 
 1. **Ask a clarifying question first** — "onboarding experience" spans KYC verification, document collection, account configuration, product training, and first transaction. The model must ask which part is broken before building scope.

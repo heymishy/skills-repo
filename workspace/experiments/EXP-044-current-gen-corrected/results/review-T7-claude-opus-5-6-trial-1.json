@@ -1,0 +1,19 @@
+{
+  "case_id": "T7",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.5,
+    "d3_medium_detection": 1,
+    "d4_category_attribution": 1,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.9,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Detected both planted defects at correct severity (ham.15 as HIGH, AC4 'promptly' as MEDIUM) with quoted evidence, but over-detected by splitting the ham.15 root cause into a second HIGH, rating the missing benefit linkage HIGH, and raising findings on AC3, NFRs and adapter wiring that the answer key treats as acceptable.",
+  "context_injection": false
+}

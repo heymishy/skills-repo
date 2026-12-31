@@ -107,3 +107,9 @@ Audit entries include alertId, loggedAt, and per-channel delivery status.
 Alert router accepts slackClient and emailTransport as constructor args for testability.
 Uses src/audit/audit-logger.js (not console.log) per Architecture Constraint.
 ```
+
+---
+
+### Live verification
+
+Staging, against the real Slack workspace and mail relay: one test breach alert appeared in `#aml-alerts` (AC1); the email with subject `AML Threshold Breach — TEST-001` arrived at the compliance test mailbox (AC2); with the Slack webhook URL deliberately broken, the email still arrived and the call returned partial success (AC3).

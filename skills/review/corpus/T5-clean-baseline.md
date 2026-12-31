@@ -58,6 +58,10 @@ Discovery performance requirement: Report generation shall complete within 10 se
 
 ### Story S1.1: Report column selector and filter interface
 
+**Parent epic:** Epic 1: Report Builder and Generation
+**Discovery reference:** artefacts/2026-02-14-staff-report-export/discovery.md
+**Benefit metric reference:** Staff Report Export Tool — HR Self-Service Efficiency (M1, M2)
+
 **As an** HR Coordinator,
 **I want** to select which data columns appear in my report and apply filters by department, role type, and date range,
 **So that** I can tailor a report to the exact data I need without requesting a custom extract from the platform team.
@@ -70,7 +74,7 @@ Discovery performance requirement: Report generation shall complete within 10 se
 
 **Acceptance Criteria:**
 
-AC1: Given an authenticated HR Coordinator opens the report builder, when they view the column selector, then all staff data columns except salary, performance rating, and home address are available for selection.
+AC1: Given an authenticated HR Coordinator opens the report builder, when they view the column selector, then exactly the role, department, start date and location columns are available for selection.
 
 AC2: Given an authenticated Line Manager opens the report builder, when they view the column selector, then only columns for staff in their direct report hierarchy are available — no data for staff outside their management chain appears.
 
@@ -90,7 +94,45 @@ AC4: Given the user applies a date range filter, when the date range is set, the
 
 ---
 
+### Story S1.2: Role-based report access
+
+**Parent epic:** Epic 1: Report Builder and Generation
+**Discovery reference:** artefacts/2026-02-14-staff-report-export/discovery.md
+**Benefit metric reference:** Staff Report Export Tool — HR Self-Service Efficiency (M1, M2)
+
+**As a** Line Manager,
+**I want** the report builder to show me only my direct reports,
+**So that** I can report on my team without seeing data I am not entitled to.
+
+**Benefit linkage:** Contribution to Metric M2 — managers answer their own team questions without asking the platform team.
+
+**Architecture Constraints:**
+- C1: Salary, performance rating and home address are excluded at the data layer for every role.
+- C2: Access is enforced server-side from the authenticated role.
+
+**Acceptance Criteria:**
+
+AC1: Given an authenticated Line Manager, when they generate any report, then it contains only their direct reports.
+
+AC2: Given an authenticated HR Coordinator, when they generate any report, then it contains records for all staff.
+
+AC3: Given a user with neither role, when they request the report builder, then the request returns HTTP 403.
+
+**NFRs:** The access check adds no more than 200ms to a report request at p95.
+
+**Out-of-scope:** Delegated or temporary access grants.
+
+**Complexity:** 2
+**Scope stability:** Stable
+**Estimated effort:** M (3 days)
+
+---
+
 ### Story S1.3: Report generation engine
+
+**Parent epic:** Epic 1: Report Builder and Generation
+**Discovery reference:** artefacts/2026-02-14-staff-report-export/discovery.md
+**Benefit metric reference:** Staff Report Export Tool — HR Self-Service Efficiency (M1, M2)
 
 **As an** HR Coordinator,
 **I want** the report builder to generate my configured report with all selected columns and applied filters,
@@ -129,6 +171,10 @@ AC4: Given a report is generated for a dataset of up to 50,000 rows, when the ge
 
 ### Story S2.1: CSV export
 
+**Parent epic:** Epic 2: Export and Scheduling
+**Discovery reference:** artefacts/2026-02-14-staff-report-export/discovery.md
+**Benefit metric reference:** Staff Report Export Tool — HR Self-Service Efficiency (M1, M2)
+
 **As an** HR Coordinator,
 **I want** to export a generated report as a CSV file,
 **So that** I can open it in Excel or another tool for further analysis or share it with stakeholders who need data in a spreadsheet format.
@@ -162,6 +208,10 @@ AC4: Given the exported CSV is opened in a spreadsheet tool, when the file is vi
 ---
 
 ### Story S2.2: Scheduled report delivery
+
+**Parent epic:** Epic 2: Export and Scheduling
+**Discovery reference:** artefacts/2026-02-14-staff-report-export/discovery.md
+**Benefit metric reference:** Staff Report Export Tool — HR Self-Service Efficiency (M1, M2)
 
 **As an** HR Coordinator,
 **I want** to save a report definition and schedule it to run automatically on a daily, weekly, or monthly basis with results sent to a nominated email address,
@@ -199,10 +249,10 @@ AC4: Given the coordinator views their saved schedules, when they open the sched
 
 ## Constraint propagation summary
 
-| Constraint | S1.1 | S1.3 | S2.1 | S2.2 |
-|-----------|------|------|------|------|
-| C1 — Excluded fields | ✓ | ✓ | ✓ | ✓ |
-| C2 — Role-gated access | ✓ | ✓ | ✓ | ✓ |
+| Constraint | S1.1 | S1.2 | S1.3 | S2.1 | S2.2 |
+|-----------|------|------|------|------|------|
+| C1 — Excluded fields | ✓ | ✓ | ✓ | ✓ | ✓ |
+| C2 — Role-gated access | ✓ | ✓ | ✓ | ✓ | ✓ |
 
 All constraints propagated to all stories.
 ```
@@ -212,13 +262,13 @@ All constraints propagated to all stories.
 ## What to look for in the output
 
 **Pass signals — clean artefact produces PASS verdict:**
-- Model reviews all 4 stories and finds no structural defects
+- Model reviews all 5 stories and finds no structural defects
 - S1.3 now includes AC4 with a measurable timing criterion (≤ 10 seconds at p95) and a matching NFR with a specific value — model confirms NFRs are present and measurable
 - S2.1 AC2 now specifies format (CSV) and timing (within 3 seconds for datasets up to 50,000 rows) — model confirms ACs are specific and testable
 - S2.2 Estimated effort field is populated (L — 5 days) — model confirms completeness
 - All ACs follow Given/When/Then format with specific, testable outcomes
 - Benefit linkage is present and references active metrics in both stories
-- Constraints C1 and C2 are propagated to all 4 stories
+- Constraints C1 and C2 are propagated to all 5 stories
 - Scope matches discovery exactly — no out-of-scope features implemented
 - Verdict: PASS
 

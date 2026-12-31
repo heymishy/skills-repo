@@ -1,0 +1,18 @@
+{
+  "case_id": "T1",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 1
+  },
+  "weighted_score": 0.94,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The QSA sign-off constraint was identified as a process gate and propagated to S5.1 as explicit ACs requiring external QSA sign-off before production activation and blocking release without it, but the AC text does not name PCI DSS or SAQ D compliance directly (only via the story title, scope and C1 reference).",
+  "context_injection": false
+}

@@ -1,0 +1,18 @@
+{
+  "case_id": "S13",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.9,
+    "d2_persona_specificity": 0.7,
+    "d3_mvp_bounding": 0.9,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.8,
+    "d6_success_observability": 1,
+    "d7_constraint_completeness": 0.4
+  },
+  "weighted_score": 0.855,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong problem framing, bounded MVP and probing assumptions (AU-leg AML/CFT coverage, end-of-day netting versus the 2-hour promise, routing agreement scope), but it misses the hidden SWIFT correspondent bank notification requirement and RBNZ FX transaction reporting, and lists regulatory obligations only as unconfirmed assumptions rather than hard constraints.",
+  "context_injection": false
+}

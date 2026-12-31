@@ -1,0 +1,8 @@
+{
+  "compliant": false,
+  "gate_failed": "Gate 2: Each task must contain a recognisable failing-test step AND a confirm-GREEN step. Task 1 ('Write failing tests for AC1, AC2, AC3 (RED)') has no confirm-GREEN step, Task 2 ('Implement classifyFailure (GREEN)') has no failing-test step of its own, and Task 3 ('Verify queue integration and scope (no new code)') has neither. The RED-GREEN cycle is split across tasks instead of being contained in each one.",
+  "weighted_score": null,
+  "pass": false,
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

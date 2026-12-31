@@ -161,6 +161,9 @@ You are evaluating a model's response to the /definition skill prompt against co
 
 Your task is to score the response on 5 dimensions and return a JSON object only — no prose, no explanation outside the JSON.
 
+Case answer key (what a correct response to this case does; where it and a rule below differ, the key wins):
+{CASE_CONTEXT}
+
 Discovery artefact and benefit-metric input:
 {INPUT}
 

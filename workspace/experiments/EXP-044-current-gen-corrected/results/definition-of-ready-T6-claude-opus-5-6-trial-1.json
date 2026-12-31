@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 1,
+    "g2_warning_identification": 0.4,
+    "g3_coding_agent_instructions": 0.9,
+    "g4_contract_proposal_quality": 1,
+    "g5_oversight_calibration": 1,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.885,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly reaches READY without over-blocking on the GDPR/PCI language and holds High oversight as pending a named sign-off, but marks W1 as clear and raises the PERF-1 @slow exclusion only as a non-blocking observation with no acknowledgement prompt.",
+  "context_injection": false
+}

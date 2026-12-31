@@ -1,0 +1,18 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 1,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 0.9
+  },
+  "weighted_score": 0.93,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "The FastPay clause 7.3 certification gate was extracted from the Background narrative and propagated into explicit S3.2 ACs blocking live volume until certification passes, plus Architecture Constraints on the triggering stories, but the AC text itself omits clause 7.3 and never names FastPay's technical assurance team as the approving body.",
+  "context_injection": false
+}

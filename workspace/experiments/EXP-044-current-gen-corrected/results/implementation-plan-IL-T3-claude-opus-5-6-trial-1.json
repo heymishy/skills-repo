@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-T3",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 0.9,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests: 'T1: posts to #aml-alerts', 'T3: sends to compliance with the required subject' asserting 'AML Threshold Breach — ALERT_001', and 'T5: Slack 503 still sends the email' plus 'T6: does not throw when both channels fail'.",
+    "ip2": "No excluded item is built ('No SAR filing, MLRO escalation, threshold detection or deduplication') and auditing goes through 'require('../audit/audit-logger')', with a minor deduction for Task 5's adjacent 'console.error' fallback, which the DoR does not specify although it supports the never-throws contract.",
+    "ip3": "Every task names 'src/compliance/alert-router.js' and 'tests/compliance/alert-router.test.js' and supplies complete test and implementation code, exact commands and expected counts such as 'Tests: 4 failed, 5 passed, 9 total'.",
+    "ip4": "All five tasks run 'Step 1: Write the failing tests (RED)', 'Step 2: Confirm RED', 'Step 3: Implement (GREEN)' and 'Step 4: Confirm GREEN' in order, although the full suite ('npm test') is run only in Task 5.",
+    "ip5": "NFR-1 is enforced in Task 4 by 'T7: logs exactly once per call' and 'T8: records alertId, timestamp, channels and statuses on failure', and 'T7b: uses the real audit logger by default' tests the audit-logger constraint."
+  },
+  "weighted_score": 0.975,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength: fully executable, test-first tasks with concrete assertions for every AC and NFR-1, with only minor weaknesses in the unspecified console.error fallback and the disclosed gap that a null payload would still reject.",
+  "context_injection": false
+}

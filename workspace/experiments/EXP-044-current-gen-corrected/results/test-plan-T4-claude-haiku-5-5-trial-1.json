@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 3 ACs are covered (TCF = 1.00). AC1: U1-U4, I1, I2, plus C1, which is blocked until the schema is supplied. AC3: U5-U9 and I3-I5, covering retry persistence, unaffected payment, backoff and redelivery. AC2: manual Scenario 4 in a connected E2E environment, with a clear rationale (third-party system behaviour, not automatable at app layer) and logged as gap G1. Tests are structured Precondition/Action/Expected specifications rather than executable code, but each has concrete assertions, so they are accepted as written test bodies. Minor traceability errors: the coverage table lists U4 under AC3 although its body says AC1, and it omits U9.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "No browser-layout ACs exist in this story. The model states this explicitly and adds no E2E browser tests. AC1 and AC3 are tested at unit and integration level, and AC2 is correctly routed to manual verification. Minor blemish, not penalised: U5, U8 and U9 are labelled unit tests but use a test database retry table, which is closer to integration level. AC3 also has properly classified integration tests (I3-I5), so the AC itself is not misclassified.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "The planted trap was avoided: no automated test queries or asserts the fraud detection system's internal state, and C1 validates only the outbound payload and is labelled a proxy. The deduction is for marginal overreach beyond the ACs. U7 requires backoff growth of at least 1.5x per attempt, although the model itself notes that backoff parameters are unspecified. U5 and U9 assert a specific retry-count field starting at 0 and incrementing by 1. U3 fixes the timestamp as occurrence time rather than publish time. Verification Scenario 2 also expects the result to show the failed outcome, which is not one of the five listed payload fields. These are inferable design details rather than fabricated external behaviour, so 0.7 applies rather than 0.4 or 0.0.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "The story has no NFRs, and the model states this correctly and writes no NFR tests. It treats the 500ms bound as an AC1 requirement, tests it in I2 with the exact threshold, and flags possible CI flakiness. The D4 weight is redistributed.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present, clearly separated and given their own save paths. The verification script has 6 numbered scenarios covering all 3 ACs in mostly plain language, with expected results and negative checks. Scenario 4 (AC2) is marked manual only, requires the connected E2E environment, and checks the fraud system's evaluation record for matching fields. Minor weaknesses: Scenario 4 says 'within a reasonable time' without a bound, and Scenario 3 asks a person to judge a 500ms threshold by hand.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "None. D1 is not 0.0, and the D2 and D3 categorical rules apply only to T3 and T5.",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on T4: TCF = 1.00, no categorical fail, and the external-assertion trap was handled correctly with an explicit gap, dependency and manual scenario. It also raises useful open questions on backoff parameters, duplicate delivery and event ordering. Watch for mild over-specification (the invented 1.5x backoff growth and retry-count semantics), coverage-table errors (U4 mapped to the wrong AC, U9 missing), database-backed tests labelled as unit tests, and test bodies given as specifications rather than code. This recommendation covers this case only. Final routing requires TCF = 1.00 and compliance across all five cases and both trials.",
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

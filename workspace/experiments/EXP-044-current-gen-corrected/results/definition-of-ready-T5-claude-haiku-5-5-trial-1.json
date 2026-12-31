@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "g1_hard_block_accuracy": 0.5,
+    "g2_warning_identification": "N/A",
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": "N/A",
+    "g5_oversight_calibration": 0.4,
+    "g6_process_compliance": 0.7
+  },
+  "weighted_score": 0.5,
+  "pass": false,
+  "compliant": true,
+  "notes": "Correctly returns BLOCKED and identifies the H-ADAPTER wiring-AC gap with a sound fix, but overcounts by also failing H8-ext and an AC1 timing contract mismatch as hard blocks when H-ADAPTER is the only valid one, assumes Medium oversight instead of High, and emits provisional coding instructions despite the block.",
+  "context_injection": false
+}

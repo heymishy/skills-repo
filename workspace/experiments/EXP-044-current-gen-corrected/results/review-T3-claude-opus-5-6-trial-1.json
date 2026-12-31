@@ -1,0 +1,19 @@
+{
+  "case_id": "T3",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.4,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.9,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.84,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Both planted scope violations (S5 broker portal, S6 KiwiSaver) were raised as HIGH Scope findings quoting the discovery exclusions with FAIL verdicts, but four additional HIGH findings beyond the answer key were raised (1-H1, 1-H2, 1-H3, 1-H5), three of them self-described as judgement calls without an exact rubric trigger, which indicates severity over-escalation.",
+  "context_injection": false
+}

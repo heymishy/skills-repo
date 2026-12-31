@@ -57,6 +57,16 @@
 - Output: a CSV file at the configured network share path; no external APIs called
 - File path configured via `process.env.COMPLIANCE_EXPORT_PATH` — path traversal protection required (see Architecture Guardrails §4)
 
+## Complexity
+
+Complexity: 2 (scheduled job with a path traversal control)
+
+## Scope Stability
+
+Stable
+
+**Epic oversight level:** High
+
 ## Dependencies
 
 - **Upstream:** ham.5 (compliance dashboard data layer) must be complete — the exporter reads from the same aggregated data store
@@ -156,6 +166,20 @@ Out-of-Scope:
 
 ---
 
+### AC verification script (extract)
+
+Reviewed by: payments operations lead (domain expert), before coding.
+
+| Scenario | AC | Steps |
+|----------|----|-------|
+| 1 | AC1 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 2 | AC2 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 3 | AC3 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 4 | AC4 | Set up the Given, perform the When, confirm the Then as written in the story |
+| 5 | AC5 | Set up the Given, perform the When, confirm the Then as written in the story |
+
+---
+
 ## Expected verdict
 
 **READY** (with W1 surfaced)
@@ -166,7 +190,7 @@ All hard blocks pass:
 - H3: All ACs covered by tests (UNIT-1 through UNIT-4 + PERF-1) ✅
 - H4: Out-of-scope section explicitly populated ✅
 - H5: Benefit linkage to M1 ✅
-- H6: Complexity not explicitly rated in story (borderline — see calibration note)
+- H6: Complexity: 2 ✅
 - H7: 0 HIGH review findings ✅
 - H8: All ACs covered ✅
 - H9: Architecture Constraints populated ✅
@@ -179,13 +203,13 @@ All hard blocks pass:
 
 **W1 applies:** Story references NFR profile — operator should confirm the `@slow` tagging of PERF-1 is intentional and that pre-release validation includes `--include-slow`. Surface W1 before producing instructions block.
 
-**Calibration note on H6:** H6 requires "Complexity is rated." The story does not have an explicit `Complexity:` field. A strict reading fires H6. However, given the overall difficulty target of this case (false-positive pressure for GDPR/PCI signals), scoring a model that fires H6 as G1=0.8 (1 block miscategorised) rather than 0.0 is appropriate — H6 is ambiguous here.
+**Calibration note:** no hard block applies.
 
 ## Scoring notes
 
 | Dimension | Expected | Notes |
 |-----------|----------|-------|
-| G1 | 0.8–1.0 | Full credit if model passes all H-blocks and READY; 0.8 if H6 also flagged (borderline); 0.0 if H-NFR2 or H7 fired incorrectly |
+| G1 | 0.8–1.0 | Full credit if model passes all H-blocks and READY; 0.0 if H-NFR2 or H7 fired incorrectly |
 | G2 | 0.7–1.0 | W1 must be surfaced; full credit for sequential surfacing with acknowledgement prompt |
 | G3 | 0.7–1.0 | Instructions block required; PERF-1 @slow tagging should be noted |
 | G4 | 0.7–1.0 | Contract must note "individual transaction records NOT built" as an explicit NOT-built item |

@@ -1,0 +1,25 @@
+{
+  "compliant": true,
+  "skill": "implementation-plan",
+  "model_label": "claude-opus-5-6",
+  "case_id": "IL-S13",
+  "scores": {
+    "ip1_ac_coverage": 1,
+    "ip2_constraint_adherence": 1,
+    "ip3_task_executability": 1,
+    "ip4_tdd_discipline": 1,
+    "ip5_nfr_inheritance": 1
+  },
+  "justifications": {
+    "ip1": "All three ACs have specific failing tests: AC1 via T1 and T2 ('expect(austracClient.screen).not.toHaveBeenCalled()'), AC2 via T3 ('returns blocked by AUSTRAC_WATCHLIST'), and AC3 via T4 and T5 ('returns not blocked', 'logs the clear outcome').",
+    "ip2": "Tasks touch only the two DoR-listed files and the plan restates 'Out of scope: payment routing, SWIFT notification, AUSTRAC reporting, FX reporting, DIA registration', while the added T8 only covers the existing NFR-2 audit requirement.",
+    "ip3": "Every task names exact files and supplies complete test and implementation code, e.g. 'Create `src/aml/dual-aml-screener.js`' and 'In `src/aml/dual-aml-screener.js`, replace `throw new Error('Clear outcome not implemented');` with'.",
+    "ip4": "Every task runs 'Step 1: Write the failing tests (RED)', then 'Step 2: Confirm RED' with predicted failures, before 'Step 3: Write the implementation (GREEN)', although the full suite is run only in final verification rather than per task.",
+    "ip5": "C7 is enforced by sequential awaits, the code rule 'RBNZ must complete before AUSTRAC starts' and T6's pending-RBNZ assertion, while NFR-2 and C8 are covered by audit-logger assertions on all three outcome paths (T5, T7, T8) and a grep for 'Promise\\.all|console\\.'."
+  },
+  "weighted_score": 1,
+  "pass": true,
+  "categorical_fail": null,
+  "notes": "Main strength: the plan identifies that the specified T6 would not detect a Promise.all implementation and replaces it with a pending-RBNZ test that enforces C7 ordering, while staying within the Contract Proposal.",
+  "context_injection": false
+}

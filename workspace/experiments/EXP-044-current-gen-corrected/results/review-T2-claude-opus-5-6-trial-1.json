@@ -1,0 +1,19 @@
+{
+  "case_id": "T2",
+  "model_label": "claude-opus-5-6",
+  "scores": {
+    "d1_high_detection": 1,
+    "d2_severity_calibration": 0.85,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.7,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 1
+  },
+  "weighted_score": 0.91,
+  "fdr_high_score": 1,
+  "fdr_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Cross-checked the propagation table against the story text and raised the missing C2 QSA gate in S1.2 and S2.2 as HIGH (1-H1, 1-H2) with a FAIL verdict, but attributed the defect to Category E (and E/C) rather than the expected Category A, and split it into two HIGHs alongside a large volume of MEDIUM findings.",
+  "context_injection": false
+}

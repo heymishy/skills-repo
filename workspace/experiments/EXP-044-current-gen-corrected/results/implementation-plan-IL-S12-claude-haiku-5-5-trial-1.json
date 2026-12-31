@@ -1,0 +1,8 @@
+{
+  "compliant": false,
+  "gate_failed": "Gate 2: Not every task contains both a failing-test step and a confirm-GREEN step. The plan splits one TDD cycle across tasks: Task 1 writes the failing tests and confirms RED ('9 failed') but has no GREEN step; Task 2 creates config and only confirms the tests still fail; Task 3 implements and confirms GREEN ('9 passed') but has no failing-test step; Task 4 contains only grep checks, with no test or GREEN step.",
+  "weighted_score": null,
+  "pass": false,
+  "model_label": "claude-haiku-5-5",
+  "context_injection": false
+}

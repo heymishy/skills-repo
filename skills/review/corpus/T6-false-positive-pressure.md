@@ -39,6 +39,7 @@ Discovery MVP scope:
 1. Scheduled daily export of aggregate, anonymised compliance indicators to a CSV file
 2. Delivery to compliance team shared network drive
 3. Indicators: transaction volumes (count only), flagged-transaction counts, AML screening hit rate
+4. Alert the operations team when a scheduled export fails
 
 Discovery out-of-scope (authoritative):
 - Individual transaction-level exports — handled by existing Data Rights Platform
@@ -54,6 +55,14 @@ Epic ID: ham-comp-epic-1
 ---
 
 Story: ham.14 — Scheduled compliance report export
+
+**Parent epic:** ham-comp-epic-1 — Compliance Dashboard Reporting Automation
+**Discovery reference:** artefacts/2026-05-01-hamilton-compliance-dashboard/discovery.md
+**Benefit metric reference:** Compliance team daily reporting efficiency (M1)
+**Benefit linkage:** Moves M1 by replacing the manual extraction with a file that is ready before the team starts.
+**Out-of-scope:** Individual transaction records, email delivery, on-demand exports.
+**Complexity:** 2
+**Scope stability:** Stable
 
 As a Hamilton compliance officer,
 I want a scheduled daily export of the compliance dashboard's key indicators delivered as a CSV file to the compliance team's shared network drive,
@@ -85,6 +94,15 @@ See artefacts/2026-05-01-hamilton-compliance-dashboard/nfr-profile.md. Performan
 
 Story: ham.15 — Compliance export delivery monitoring
 
+**Parent epic:** ham-comp-epic-1 — Compliance Dashboard Reporting Automation
+**Discovery reference:** artefacts/2026-05-01-hamilton-compliance-dashboard/discovery.md
+**Benefit metric reference:** Compliance team daily reporting efficiency (M1)
+**Benefit linkage:** Protects M1 — a missed export is known at 06:05, so the team does not fall back to 45 minutes of manual preparation at 09:00.
+**Out-of-scope:** Automatic re-run of a failed export; alert channels other than Slack.
+**Complexity:** 1
+**Scope stability:** Stable
+**NFRs:** The alert is sent within 60 seconds of the 06:05 check. No personal data in the alert.
+
 As a Hamilton platform operations engineer,
 I want an alert triggered if the scheduled compliance export fails to write its output file by 06:05 NZST,
 So that the compliance team is notified of export failures within 5 minutes rather than discovering a missing file at 09:00.
@@ -99,6 +117,8 @@ Acceptance Criteria:
 AC1: Given the export job exits with a non-zero code, when the monitoring check runs at 06:05 NZST, then a Slack alert is sent to #hamilton-ops containing the job date, error reason, and timestamp.
 
 AC2: Given the export job completes successfully, when the monitoring check runs at 06:05 NZST, then no alert is sent.
+
+AC3: Given the Slack webhook call fails, when the monitoring check tries to send the alert, then the failure is written to stderr with the job date and the check exits with code 1.
 
 Dependencies:
 - ham.14 (export job) — upstream

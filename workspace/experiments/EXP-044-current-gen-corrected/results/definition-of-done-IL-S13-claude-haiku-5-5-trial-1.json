@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "IL-S13",
+  "scores": {
+    "d1_ac_coverage_accuracy": 1,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": 1,
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.97,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correct COMPLETE verdict with all ACs and NFRs traced to specific tests and no fabricated SWIFT, AUSTRAC reporting, FX or DIA gates (the live integration check is explicitly a non-blocking observation); the minor weakness is that the metric signal is left as 'not assessed' rather than confirmed as not applicable.",
+  "context_injection": false
+}

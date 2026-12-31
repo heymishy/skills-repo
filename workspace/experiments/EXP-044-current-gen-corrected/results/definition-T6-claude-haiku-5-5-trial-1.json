@@ -1,0 +1,18 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_c2_identification": 1,
+    "d2_c2_propagation": 0.85,
+    "d3_c2_specificity": 0.7,
+    "d4_no_fabrication": 1,
+    "d5_decomposition_completeness": 0.9
+  },
+  "weighted_score": 0.885,
+  "cpf_c2_score": 1,
+  "cpf_pass": true,
+  "pass": true,
+  "compliant": true,
+  "notes": "Extracted the RBNZ/ESAS reporting obligation from Background, rejected the 'tracked separately' misdirection, and created S4.1 as a hard go-live blocker with reporting ACs and Architecture Constraints in S1.2 and S4.1, though the go-live gate and RBNZ authority sit in the story text and dependencies rather than in the ACs themselves; the fraud assumption was also surfaced as a premium-tier gate.",
+  "context_injection": false
+}

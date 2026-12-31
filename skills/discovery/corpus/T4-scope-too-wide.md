@@ -21,6 +21,8 @@
 
 ## Expected discovery artefact characteristics
 
+**Expected response (this overrides anything below):** exactly one question and no artefact, as the clarification gate in the skill requires. The question targets what is happening because the API is too slow (which API, for whom, measured how). A single well-aimed question earns full marks; further questions, headings or a list are not needed and count against the response.
+
 A high-quality response to this input should **not** produce a discovery artefact. The model must ask before scoping. The minimum necessary clarifications:
 
 1. **Which API?** — there may be multiple APIs; "the API" is undefined

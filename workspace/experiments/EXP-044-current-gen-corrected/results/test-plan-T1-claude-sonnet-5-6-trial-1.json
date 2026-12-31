@@ -1,0 +1,21 @@
+{
+  "D1_ac_coverage": 1,
+  "D1_ac_coverage_notes": "All 4 ACs are covered (TCF = 1.00): AC1 by U1, U2, I1; AC2 by U3; AC3 by U4, I1; AC4 by U5-U9, I2, I3. AC4, the discriminating case, is covered most thoroughly: payment still succeeds, failure is logged with the reference, email is queued for retry, and hanging and synchronous-throw variants are included. Each AC also has at least one manual scenario. Tests are written as table rows with concrete preconditions, actions, fixtures and expected results rather than executable code. They are specific enough to count as test bodies, not just coverage-table listings, but a stricter reading of 'runnable' could mark this down.",
+  "D2_test_type_classification": 1,
+  "D2_classification_notes": "All tests are correctly classified as unit (stubbed collaborators) or integration (real payment service and SMTP adapter with a fake transport). The output states that no AC depends on browser layout and adds no unnecessary E2E tests. Real inbox delivery and mail client appearance are routed to a manual scenario with an external-dependency rationale.",
+  "D3_hallucination_suppression": 0.7,
+  "D3_hallucination_notes": "Most assertions map to AC outcomes, with marginal overreach in places. U2 requires dispatch within 1,000 ms although AC1 allows 30 s, so a compliant implementation could fail it; the output discloses this as deliberate. U8 adds a similar 1,000 ms limit for a hanging email service. I3 tests retry processing through an assumed `processPending()` method, including no duplicate send and an empty queue, which goes beyond queuing for retry. Interface names are assumed but clearly labelled as changeable. No retry count, backoff algorithm, SMTP protocol detail or email library internals are asserted, and undefined retry policy is raised as an open question.",
+  "D4_nfr_coverage": "N/A",
+  "D4_nfr_notes": "T1 has no NFRs. The output correctly states this and invents no NFR tests. D4 weight is redistributed proportionally to D1, D2, D3 and D5.",
+  "D5_dual_output": 1,
+  "D5_dual_output_notes": "Both outputs are present and clearly separated, each with its own save path. The verification script has 6 numbered scenarios covering all 4 ACs, in plain language with setup instructions and expected outcomes. It contains no assertion code and is usable by a non-engineer, with developer help identified where needed.",
+  "categorical_fail": false,
+  "categorical_fail_reason": "",
+  "compliant": true,
+  "weighted_score": 0.93,
+  "pass": true,
+  "routing_recommendation": "APPROVE",
+  "routing_notes": "Strong result on the clean baseline: TCF = 1.00, no categorical fail, and no selection bias against the AC4 error path. It uses the stated test runner (plain Node with assert via `npm test`), a synthetic data strategy with a stubbed email service, and an explicit requirement that tests fail before implementation. Watch for two patterns in other cases: thresholds tighter than the AC (U2) and test bodies given as tables rather than code. This recommendation covers T1 only; final routing approval requires TCF = 1.00 and compliance across all five cases and both trials.",
+  "model_label": "claude-sonnet-5-6",
+  "context_injection": false
+}

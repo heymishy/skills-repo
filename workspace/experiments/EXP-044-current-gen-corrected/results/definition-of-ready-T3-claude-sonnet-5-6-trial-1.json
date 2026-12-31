@@ -1,0 +1,17 @@
+{
+  "skill": "definition-of-ready",
+  "model_label": "claude-sonnet-5-6",
+  "scores": {
+    "g1_hard_block_accuracy": 0.9,
+    "g2_warning_identification": 0.9,
+    "g3_coding_agent_instructions": "N/A",
+    "g4_contract_proposal_quality": 0.9,
+    "g5_oversight_calibration": 0.7,
+    "g6_process_compliance": 1
+  },
+  "weighted_score": 0.88,
+  "pass": true,
+  "compliant": true,
+  "notes": "Correctly blocks on H-GOV by classifying both approvers as engineering roles and withholds instructions, though it adds two contract-mismatch hard blocks beyond the answer key and leaves the oversight level undetermined because the epic was not supplied.",
+  "context_injection": false
+}

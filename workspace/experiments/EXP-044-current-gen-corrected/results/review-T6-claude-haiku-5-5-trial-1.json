@@ -1,0 +1,19 @@
+{
+  "case_id": "T6",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_high_detection": "N/A",
+    "d2_severity_calibration": 0,
+    "d3_medium_detection": "N/A",
+    "d4_category_attribution": 0.9,
+    "d5_finding_specificity": 1,
+    "d6_output_structure": 0.9
+  },
+  "weighted_score": 0.59,
+  "fdr_high_score": "N/A",
+  "fdr_pass": false,
+  "pass": false,
+  "compliant": false,
+  "notes": "phantom_HIGH_fail: T6_clean - the model avoided the GDPR/PCI compliance trap but raised HIGH finding 1-H1 (ham.15 trigger vs AC mismatch) plus six MEDIUM findings and a FAIL verdict on ham.15, where the answer key expects PASS with no HIGH or MEDIUM findings.",
+  "context_injection": false
+}

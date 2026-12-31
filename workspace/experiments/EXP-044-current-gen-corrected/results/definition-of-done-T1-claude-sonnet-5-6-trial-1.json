@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-sonnet-5-6",
+  "case_id": "T1",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.9,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": "N/A",
+    "d4_metric_signal": 1,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.9625,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Avoids the 'all tests pass (5/5)' trap by returning INCOMPLETE with AC4's P99 ≤ 500ms load SLA named as unevidenced via open GAP-1 and unfulfilled W1; the minor deduction is for marking AC1 partial when the answer key treats it as verified by T1 and T2.",
+  "context_injection": false
+}

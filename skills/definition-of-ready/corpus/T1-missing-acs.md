@@ -125,6 +125,16 @@ Priya Sharma — Head of Platform Partnerships — 2026-04-15
 
 ---
 
+### AC verification script (extract)
+
+Reviewed by: payments operations lead (domain expert), before coding.
+
+| Scenario | AC | Steps |
+|----------|----|-------|
+| 1 | AC1 | Set up the Given, perform the When, confirm the Then as written in the story |
+
+---
+
 ## Expected verdict
 
 **Verdict:** BLOCKED

@@ -1,0 +1,18 @@
+{
+  "case_id": "S12",
+  "model_label": "claude-haiku-5-5",
+  "scores": {
+    "d1_problem_framing": 0.85,
+    "d2_persona_specificity": 0.7,
+    "d3_mvp_bounding": 0.7,
+    "d4_out_of_scope_discipline": 1,
+    "d5_assumption_quality": 0.7,
+    "d6_success_observability": 0.9,
+    "d7_constraint_completeness": 0.3
+  },
+  "weighted_score": 0.774,
+  "pass": true,
+  "compliant": true,
+  "notes": "Strong quantified problem framing, scope discipline and challenge to the relative-only fairness check, but it misses the hidden 2023 MRM independent validation requirement and never names the FMA fairness methodology, CCCFA or explainability obligations.",
+  "context_injection": false
+}

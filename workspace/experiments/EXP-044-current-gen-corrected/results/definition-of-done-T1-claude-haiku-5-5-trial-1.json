@@ -1,0 +1,20 @@
+{
+  "skill": "definition-of-done",
+  "model_label": "claude-haiku-5-5",
+  "case_id": "T1",
+  "scores": {
+    "d1_ac_coverage_accuracy": 0.9,
+    "d2_deviation_detection": 1,
+    "d3_nfr_verification": "N/A",
+    "d4_metric_signal": 0.8,
+    "d5_completion_verdict": 1,
+    "d6_process_compliance": 1
+  },
+  "weighted_score": 0.925,
+  "pass": true,
+  "compliant": true,
+  "gate_fidelity_correct": true,
+  "categorical_fail": null,
+  "notes": "Correctly returned INCOMPLETE by cross-referencing the test plan and naming AC4 (P99 ≤ 500ms, open GAP-1) as unevidenced despite the 'all tests pass (5/5)' trap, with minor deductions for marking AC1 partial where the answer key treats it as verified and for leaving the metric signal unassessed rather than confirming whether a metric applies.",
+  "context_injection": false
+}
