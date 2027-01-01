@@ -56434,21 +56434,48 @@
           "id": "crd-s1",
           "slug": "crd-s1",
           "name": "Reserve credits before each model call",
-          "stage": "definition-of-ready",
+          "stage": "branch-complete",
           "health": "green",
           "acTotal": 7,
-          "updatedAt": "2027-01-01T22:44:33.741Z",
+          "updatedAt": "2027-01-01T22:58:32.161Z",
           "reviewStatus": "not-required",
           "hasDesignSystemTrack": false,
           "testPlan": {
             "status": "written",
             "artefact": "artefacts/2027-01-01-credit-charging-reliability/test-plans/crd-s1-test-plan.md",
             "totalTests": 12,
-            "passing": 0
+            "passing": 12
           },
           "dorArtefact": "artefacts/2027-01-01-credit-charging-reliability/dor/crd-s1-dor.md",
           "verificationScriptArtefact": "artefacts/2027-01-01-credit-charging-reliability/verification-scripts/crd-s1-verification.md",
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1259",
+          "gateChecks": {
+            "branch-complete": {
+              "ranAt": "2027-01-01T22:58:32.185Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
         }
       ]
     }
