@@ -56356,10 +56356,10 @@
           "id": "pas-s1",
           "slug": "pas-s1",
           "name": "Separate the platform operator from the tenant admin",
-          "stage": "definition-of-ready",
+          "stage": "branch-complete",
           "health": "green",
           "acTotal": 10,
-          "updatedAt": "2027-01-01T09:30:53.040Z",
+          "updatedAt": "2027-01-01T09:31:27.169Z",
           "reviewStatus": "not-required",
           "dorStatus": "signed-off",
           "hasDesignSystemTrack": false,
@@ -56370,7 +56370,34 @@
             "passing": 14
           },
           "dorArtefact": "artefacts/2027-01-01-platform-admin-separation/dor/pas-s1-dor.md",
-          "verificationScriptArtefact": "artefacts/2027-01-01-platform-admin-separation/verification-scripts/pas-s1-verification.md"
+          "verificationScriptArtefact": "artefacts/2027-01-01-platform-admin-separation/verification-scripts/pas-s1-verification.md",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1256",
+          "gateChecks": {
+            "branch-complete": {
+              "ranAt": "2027-01-01T09:31:27.400Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
         }
       ]
     }
