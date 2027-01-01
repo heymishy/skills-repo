@@ -36,7 +36,7 @@
 // benefit from this alone.
 const crypto = require('crypto');
 const { getBalance } = require('../modules/credits');
-const { isEffectivelyAdmin } = require('../modules/impersonation');
+const { isOperator } = require('../modules/platform-operator');
 
 const _BYPASS_SECRET_ENV_VAR = 'E2E_STAGING_AUTH_STUB_SECRET';
 const _BYPASS_HEADER_NAME    = 'x-e2e-test-endpoint-bypass';
@@ -63,10 +63,9 @@ function _creditsGuardBypassRequested(req, tenantId) {
  * @param {Function} next
  */
 async function creditsGuard(req, res, next) {
-  // arl-s2: admin users bypass the credits check entirely. d4: reads the
-  // EFFECTIVE role (never the real admin's own role while impersonating a
-  // non-admin target) via the same canonical helper used everywhere else.
-  if (req.session && isEffectivelyAdmin(req.session)) {
+  // pas-s1: only the platform operator skips the credit check (arl-s2 let any admin, which is every new account).
+  // An impersonating operator is not the operator here, so the target's credits apply (d4).
+  if (isOperator(req.session)) {
     return next();
   }
   const tenantId = req.session && req.session.tenantId;

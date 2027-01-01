@@ -10,7 +10,7 @@ const path = require('path');
 const _posthog = require('../modules/posthog-server');
 const { renderShell, escHtml } = require('../utils/html-shell');
 const { renderShellWithNav } = require('./products');
-const { isEffectivelyAdmin } = require('../modules/impersonation');
+const { isOperator } = require('../modules/platform-operator'); // pas-s1
 const _csrf = require('../middleware/csrf');
 const { buildPicture } = require('../modules/gates-picture');
 const { drawWide, drawNarrow, drawMarkKey, DIAGRAM_CSS, MARK_CSS, KIND_LABEL } = require('../modules/gates-svg');
@@ -258,7 +258,7 @@ async function shellOptions(req, session, pool, title, crumbs, bodyContent) {
     active: 'gates',
     user: { login: session.login || '' },
     crumbs,
-    isAdmin: !!isEffectivelyAdmin(session),
+    isAdmin: isOperator(session), // pas-s1: gates the platform menu entries
     impersonation: (imp && imp.active && imp.target)
       ? { active: true, targetLogin: imp.target.login, targetTenantId: imp.target.tenantId, csrfToken: await _csrf.generateCsrfToken(req) }
       : null,

@@ -1,4 +1,6 @@
 'use strict';
+// pas-s1: platform powers belong to the configured operator, not to any tenant admin.
+process.env.PLATFORM_OPERATORS = 'github:admin-f';
 
 // flr-s2 — the Settings Credits tab costs the same however many tenants exist.
 // Story: artefacts/2026-12-06-flake-ledger-review/stories/flr-s2-settings-credits-tab-scales.md
@@ -55,7 +57,7 @@ async function load(n, query, role) {
   var settings = freshRequire(SETTINGS);
   var handlers = settings.createSettingsHandlers({ query: function () { return Promise.resolve({ rows: [] }); } });
   var req = {
-    session: { tenantId: 'tenant-f', login: 'admin-f', role: role || 'admin', accessToken: 'tok' },
+    session: { userId: 1, authProvider: 'github', tenantId: 'tenant-f', login: role && role !== 'admin' ? 'member-f' : 'admin-f', role: role || 'admin', accessToken: 'tok' },
     sessionId: 'sid-' + Math.random().toString(36).slice(2),
     query: query || {}, headers: {}, body: undefined
   };

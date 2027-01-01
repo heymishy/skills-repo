@@ -35,6 +35,7 @@ var _reactivePodRollup = require('../modules/reactive-pod-rollup'); // urpv-s4 -
 var _artefactFetcher = require('../adapters/artefact-fetcher'); // wugs-s2 — reuses wugs-s1's fetchRepoPath (ADR-012)
 var _guardrailPrAdapter = require('../adapters/guardrail-pr-adapter'); // wugs-s6 review fix — GuardrailPrConflictError for the write-adapter try/catch
 var { isEffectivelyAdmin } = require('../modules/impersonation'); // wugs-s9 — DoR-specified effective-role check, matching credits-guard.js's exact pattern
+var { isOperator } = require('../modules/platform-operator'); // pas-s1
 var _journeyStoreModule = require('../modules/journey-store'); // wnl-s3 — reused (not requiring routes/journey.js at module scope, which would be circular) to list existing journeys for _hasUnbackfilledCliFeatures
 var { setProductDefaultPod, getProductDefaultPod, setFeatureDefaultPod, assignPodsToFeature, getFeaturePodAssignments } = require('../modules/pod-assignment-store'); // ep1-s2, ep1-s3, ep4-s1
 var { populateFeatureCollaboratorsFromPod, populateFeatureCollaboratorsFromPods, getFeatureCollaborators, removeFeatureCollaborator } = require('../modules/feature-collaborator-store'); // ep1-s3, ep4-s1
@@ -1780,7 +1781,7 @@ async function handleGetProductRoadmap(req, res, _next, pool) {
   var productId = req.params && req.params.id;
   var tenantId = req.session && req.session.tenantId;
   var login = req.session && req.session.login;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
 
   var prodRow = (await _pool.query(
     'SELECT name, tenant_id FROM products WHERE product_id = $1',
@@ -2114,7 +2115,7 @@ async function handleGetGuardrailsForm(req, res, _next, pool) {
   var productId = req.params && req.params.id;
   var tenantId = req.session && req.session.tenantId;
   var token = req.session && req.session.accessToken;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
   var path = (req.query && req.query.path) || '';
 
   var prodRow = (await _pool.query(
@@ -2767,7 +2768,7 @@ async function handleGetProductGuardrailsView(req, res, _next, pool) {
     products: navSummary.products,
     activeProductId: productId,
     noProductJourneyCount: navSummary.noProductJourneyCount,
-    isAdmin: isAdmin
+    isAdmin: isOperator(req.session) // pas-s1: platform menu entries
   });
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
   res.end(html);
@@ -2999,7 +3000,7 @@ async function handleGetDashboard(req, res, _next, pool) {
   var _pool = pool;
   var tenantId = req.session && req.session.tenantId;
   var login = req.session && req.session.login;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
   // ibg-s1 (AC1): forward the active impersonation state (if any) so
   // renderShell can surface the persistent banner on /dashboard, matching
   // dashboard.js's handleDashboard -- this route previously never read
@@ -3147,7 +3148,7 @@ function _renderProductsList(products) {
 async function handleGetProductsList(req, res, _next, pool) {
   var tenantId = req.session && req.session.tenantId;
   var login = req.session && req.session.login;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
   // Same tenant-scoped helper the sidebar and dashboard use; renderShellWithNav fetches it again for the sidebar
   // (a handful of products, same cost every page already pays).
   var navSummary = await getProductsNavSummary(pool, tenantId);
@@ -3165,7 +3166,7 @@ async function handleGetProductsList(req, res, _next, pool) {
 async function handleGetProductNew(req, res, pool) {
   var login = req.session && req.session.login;
   var tenantId = req.session && req.session.tenantId;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
   var errorParam = req.query && req.query.error;
   var error = errorParam === 'plan_limit' ? 'Your plan allows 1 product. Upgrade to create more.' : null;
   var navSummary = await getProductsNavSummary(pool, tenantId);
@@ -3179,7 +3180,7 @@ async function handleGetProductView(req, res, _next, pool) {
   var productId = req.params && req.params.id;
   var tenantId = req.session && req.session.tenantId;
   var login = req.session && req.session.login;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
   // bri-s3.4: this lookup previously had no tenant_id filter at all -- any
   // authenticated user of any tenant could view any other tenant's product
   // (and its feature list) by guessing/knowing the product ID. 404 (not 403)
@@ -3741,7 +3742,7 @@ async function handleGetProductKanban(req, res, _next, pool, posthog) {
   var _ph = posthog || _posthog;
   var productId = req.params && req.params.id;
   var tenantId = req.session && req.session.tenantId;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
 
   // bri-s1.5 AC2 — gate before the DB call; D37: only the shared isEnabled() helper,
   // no bespoke per-flag evaluation logic.
@@ -3803,7 +3804,7 @@ async function handleGetOrgKanban(req, res, _next, pool, posthog) {
   var _pool = pool;
   var _ph = posthog || _posthog;
   var tenantId = req.session && req.session.tenantId;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
   var productFilter = req.query && req.query.product;
 
   // bri-s1.5 AC3 — gate before any DB call, keyed by tenantId so PostHog's tenant-
@@ -4059,7 +4060,7 @@ async function handlePostProductFeature(req, res, _next, pool, posthog) {
   var _ph = posthog || _posthog;
   var tenantId = req.session && req.session.tenantId;
   var productId = req.params && req.params.id;
-  var isAdmin = !!(req.session && isEffectivelyAdmin(req.session));
+  var isAdmin = isOperator(req.session);
 
   // pnfc-s1: branch on the submitted startSkill exactly as handlePostJourney
   // (routes/journey.js, POST /api/journey) already does -- 'ideate' for the

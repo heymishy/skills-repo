@@ -59,6 +59,9 @@ module.exports = {
       // limit is still fully exercised by tests/check-lab-s2.2-email-password.js,
       // which does not go through this config.
       E2E_RATE_LIMIT_BYPASS: 'true',
+      // pas-s1: platform pages (/admin/credits and similar) are for the platform operator only. These are the test
+      // identities that act as the operator: bri-s3.3's alice and the shared e2e admin account.
+      PLATFORM_OPERATORS: 'github:e2e-alice,password:e2e-test-admin@example.test',
       // bri-s3.3: Enable GitHub-org-allowlist mode for multi-user tenant testing.
       // nis-s1: renamed with an e2e- prefix to match bri-s3.3's own SHARED_ORG
       // constant and /test/seed-multi-user-roles's required sharedOrg prefix

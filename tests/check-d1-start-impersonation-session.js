@@ -630,7 +630,7 @@ async function main() {
       assert.ok(src.includes("'/api/admin/impersonate/start'"), 'expected server.js to register POST /api/admin/impersonate/start');
       var startIdx = src.indexOf("'/admin/impersonate' && req.method === 'GET'");
       var snippet = src.slice(startIdx, startIdx + 400);
-      assert.ok(snippet.includes('requireAdmin'), 'GET /admin/impersonate must be gated by requireAdmin');
+      assert.ok(snippet.includes('requireOperator'), 'GET /admin/impersonate must be gated by requireOperator (pas-s1)');
     });
   });
 

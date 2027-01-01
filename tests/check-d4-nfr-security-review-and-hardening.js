@@ -183,7 +183,8 @@ async function main() {
     console.log('\n[d4] AC1 -- exhaustive requireAdmin(req...) call-site enumeration (server.js)');
     return test('server.js: exactly the 14 known requireAdmin(req...) call sites exist, all still present (8 pre-existing + amgt-s1\'s GET /admin/mock-gateway + POST /api/admin/mock-gateway/toggle routes + tpac-s1\'s new POST /api/admin/plan/set route + wugs-s3\'s new POST /settings/org-repo route + wsi-s1\'s new POST /api/team/invites route + wsi-s6\'s new GET /team/invites/new route)', function() {
       var src = fs.readFileSync(SERVER_PATH, 'utf8');
-      var matches = src.match(/requireAdmin\(req/g) || [];
+      var matches = src.match(/require(Admin|Operator)\(req/g) || [];
+      assert.strictEqual((src.match(/requireOperator\(req/g) || []).length, 8, 'pas-s1: exactly 8 of them are platform-wide (requireOperator)');
       assert.strictEqual(matches.length, 14, 'expected exactly 14 requireAdmin(req...) call sites (exhaustive per this story\'s AC1 audit) -- a changed count means a new admin-gated route was added without going through this same enumeration. Went from 8 to 10 when amgt-s1\'s mock-gateway toggle routes merged, then 10 to 11 when tpac-s1\'s POST /api/admin/plan/set route merged, then 11 to 12 when wugs-s3\'s POST /settings/org-repo route merged, then 12 to 13 when wsi-s1\'s POST /api/team/invites route merged, then 13 to 14 when wsi-s6\'s GET /team/invites/new route merged (verified to call requireAdmin the same standard way as every other gated route).');
 
       var expectedRoutes = [
@@ -230,14 +231,14 @@ async function main() {
 
   queue.push(function() {
     console.log('\n[d4] AC1 -- every renderShell(isAdmin:...) caller computes isAdmin via the canonical isEffectivelyAdmin() helper');
-    return test('dashboard.js, journey.js, settings.js all import and call isEffectivelyAdmin', function() {
+    return test('dashboard.js, journey.js, settings.js all import and call isOperator (pas-s1)', function() {
       [
         path.resolve(ROOT, 'src/web-ui/routes/dashboard.js'),
         path.resolve(ROOT, 'src/web-ui/routes/journey.js'),
         path.resolve(ROOT, 'src/web-ui/routes/settings.js')
       ].forEach(function(f) {
         var src = fs.readFileSync(f, 'utf8');
-        assert.ok(/isEffectivelyAdmin/.test(src), 'expected ' + f + ' to use isEffectivelyAdmin()');
+        assert.ok(/isOperator\(/.test(src), 'expected ' + f + ' to use isOperator()');
       });
     });
   });
@@ -256,23 +257,24 @@ async function main() {
 
   queue.push(function() {
     console.log('\n[d4] AC5 -- credits-guard.js routes the admin bypass through isEffectivelyAdmin() (Task 1 finding, Task 4 fix)');
-    return test('credits-guard.js: imports and calls isEffectivelyAdmin(...)', function() {
+    return test('credits-guard.js: imports and calls isOperator(...) (pas-s1)', function() {
       var src = fs.readFileSync(CREDITS_GUARD_PATH, 'utf8');
-      assert.ok(/require\(.*modules\/impersonation.*\)/.test(src), 'expected credits-guard.js to require modules/impersonation');
-      assert.ok(/isEffectivelyAdmin\(/.test(src), 'expected a call to isEffectivelyAdmin(...)');
+      assert.ok(/require\(.*modules\/platform-operator.*\)/.test(src), 'expected credits-guard.js to require modules/platform-operator');
+      assert.ok(/isOperator\(/.test(src), 'expected a call to isOperator(...)');
     });
   });
 
   queue.push(function() {
     console.log('\n[d4] AC5 -- credits-guard.js behaviour unchanged for a non-impersonating admin session (regression)');
-    return test('creditsGuard: session.role === "admin" (no impersonation) still bypasses the balance check', async function() {
+    return test('creditsGuard: the platform operator (no impersonation) still bypasses the balance check', async function() {
       var creditsPath = require.resolve(path.resolve(ROOT, 'src/web-ui/modules/credits'));
       delete require.cache[creditsPath];
       var credits = require(creditsPath);
       credits.setCreditsAdapter({ query: async function() { return { rows: [{ balance: 0 }] }; } });
 
       var guard = freshRequire(CREDITS_GUARD_PATH);
-      var req = { session: { tenantId: 'tenant-admin', role: 'admin' } };
+      process.env.PLATFORM_OPERATORS = 'github:root';
+      var req = { session: { userId: 1, login: 'root', authProvider: 'github', tenantId: 'tenant-admin', role: 'admin' } };
       var res = { writeHead: function() {}, end: function() {} };
       var nextCalled = false;
       await guard.creditsGuard(req, res, function() { nextCalled = true; });
@@ -467,7 +469,7 @@ async function main() {
       assert.ok(idx !== -1, 'expected the audit route to be registered');
       var nextBlockIdx = src.indexOf('} else if (', idx + 10);
       var snippet = src.slice(idx, nextBlockIdx > -1 ? nextBlockIdx : idx + 800);
-      assert.ok(/requireAdmin\(req/.test(snippet), 'expected requireAdmin(req...) inside the audit route\'s own dispatch block');
+      assert.ok(/requireOperator\(req/.test(snippet), 'expected requireOperator(req...) inside the audit route\'s own dispatch block (pas-s1)');
     });
   });
 

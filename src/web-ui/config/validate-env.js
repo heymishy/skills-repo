@@ -4,6 +4,8 @@
 // All required runtime configuration must be present before the server binds to a port.
 // Throws a descriptive error naming ALL missing variables in one message.
 
+const { parseOperators } = require('../modules/platform-operator');
+
 const REQUIRED_ENV_VARS = [
   'GITHUB_CLIENT_ID',
   'GITHUB_CLIENT_SECRET',
@@ -46,6 +48,13 @@ function warnOnOptionalEnvVars(envVars, logger) {
     log.warn(
       '[validate-env] PLATFORM_TENANT_ID is not set — platform self-registration will be skipped ' +
       '(registerSelfAsProduct() silently no-ops).'
+    );
+  }
+
+  if (parseOperators(envVars.PLATFORM_OPERATORS).length === 0) {
+    log.warn(
+      '[validate-env] PLATFORM_OPERATORS names no operator -- the platform admin pages are closed to everyone. ' +
+      'Use entries such as github:<login> or email:<address>.'
     );
   }
 

@@ -26,6 +26,7 @@ var _tenantPlan = require('../modules/tenant-plan'); // c2
 var _credits = require('../modules/credits');
 var _csrf = require('../middleware/csrf'); // c2 / c3
 var _impersonation = require('../modules/impersonation'); // d2
+var _platformOperator = require('../modules/platform-operator'); // pas-s1
 // d3 — reuses D1's read-only impersonation-audit-adapter.js exactly as c3
 // reuses modules/credits.js; no new adapter (DoR H-ADAPTER).
 var _impersonationAudit = require('../adapters/impersonation-audit-adapter');
@@ -696,12 +697,8 @@ function createSettingsHandlers(pool) {
       login: req.session && req.session.login,
       authProvider: currentProvider
     };
-    // d2: replaces the inline req.session.role check with isEffectivelyAdmin()
-    // (modules/impersonation.js), which keys off the EFFECTIVE role (the
-    // impersonation target's role while impersonating, never the real
-    // admin's own role) -- AC2/AC3. Unchanged boolean value for a
-    // non-impersonating session.
-    var isAdmin = _impersonation.isEffectivelyAdmin(req.session);
+    // pas-s1: `isAdmin` below gates the credits, impersonation and audit tabs, which all span tenants.
+    var isAdmin = _platformOperator.isOperator(req.session);
     // d2 (AC1): forward the active impersonation state (if any) so the shell
     // can render the persistent banner.
     var imp = req.session && req.session.impersonation;

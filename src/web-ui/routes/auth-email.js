@@ -324,6 +324,7 @@ async function handleEmailSignup(req, res) {
   req.session.userId      = newUser.id;
   req.session.tenantId    = email;
   req.session.login       = email;
+  req.session.authProvider = 'password'; // pas-s1: set with login on every sign-in, never inherited
   // lab-s2.3: a fresh signup is a first-time user — flag the session so the /welcome
   // redirect below renders the plan-selection page instead of bouncing to /dashboard.
   // Set BEFORE session rotation so it is carried into the rotated (persisted) session.
@@ -410,6 +411,7 @@ async function handleEmailLogin(req, res) {
   req.session.userId      = user.id;
   req.session.tenantId    = email;
   req.session.login       = email;
+  req.session.authProvider = 'password'; // pas-s1: set with login on every sign-in, never inherited
 
   // story-1-organisation-entity (follow-up, 2026-07-31): no-op for a
   // returning tenant (resolve-or-create, ON CONFLICT DO NOTHING) -- safe to

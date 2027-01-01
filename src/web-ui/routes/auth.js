@@ -517,6 +517,7 @@ async function handleAuthGoogleCallback(req, res) {
     // c1: bookkeeping only (not new auth logic) -- see the matching comment in
     // handleAuthCallback above.
     req.session.authProvider = 'google';
+    req.session.emailVerified = userInfo.emailVerified === true; // pas-s1
 
     // ftcg-s1: this auth path has no isFirstLogin/first-login detection at
     // all, unlike the GitHub callback -- the atomic grant (no-op for a

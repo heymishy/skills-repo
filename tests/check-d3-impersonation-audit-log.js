@@ -183,7 +183,7 @@ async function main() {
     var idx = src.indexOf("'/api/admin/impersonate/audit' && req.method === 'GET'");
     assert.ok(idx !== -1, 'expected the exact route registration condition');
     var snippet = src.slice(idx, idx + 400);
-    assert.ok(snippet.includes('requireAdmin'), 'GET /api/admin/impersonate/audit must be gated by requireAdmin');
+    assert.ok(snippet.includes('requireOperator'), 'GET /api/admin/impersonate/audit must be gated by requireOperator (pas-s1)');
   });
 
   // ===========================================================================

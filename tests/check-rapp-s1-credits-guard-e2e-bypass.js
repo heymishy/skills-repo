@@ -171,7 +171,8 @@ function freshCreditsGuard() {
     delete process.env.E2E_STAGING_AUTH_STUB_SECRET;
     try {
       const creditsGuard = freshCreditsGuard();
-      const { req, res } = mockReqRes({ req: { session: { accessToken: 'tok', tenantId: 'a-real-customer-tenant', role: 'admin' }, headers: {} } });
+      const { req, res } = mockReqRes({ req: { session: { accessToken: 'tok', userId: 1, login: 'root', authProvider: 'github', tenantId: 'a-real-customer-tenant', role: 'admin' }, headers: {} } });
+      process.env.PLATFORM_OPERATORS = 'github:root'; // pas-s1
       let nextCalled = false;
       await creditsGuard(req, res, function() { nextCalled = true; });
       check('AC6: the pre-existing admin bypass still works, unaffected by this fix', nextCalled);

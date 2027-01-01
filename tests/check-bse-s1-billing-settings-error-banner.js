@@ -12,6 +12,8 @@
 // AC4: Billing-tab banner and Credits-tab banner are structurally/behaviourally isolated
 
 'use strict';
+// pas-s1: platform powers belong to the configured operator, not to any tenant admin.
+process.env.PLATFORM_OPERATORS = 'github:admin-f';
 
 var assert = require('assert');
 var path = require('path');
@@ -215,7 +217,7 @@ async function testAC4BillingAndCreditsBannersAreIsolatedForAdminUser() {
     var pool = makeFakePool();
     var handlers = settings.createSettingsHandlers(pool);
     var req = mockReq({
-      session: { tenantId: 'tenant-f', login: 'admin-f', role: 'admin', accessToken: 'tok' },
+      session: { userId: 1, authProvider: 'github', tenantId: 'tenant-f', login: 'admin-f', role: 'admin', accessToken: 'tok' },
       query: { error: 'no_billing_account' }
     });
     var res = mockRes();

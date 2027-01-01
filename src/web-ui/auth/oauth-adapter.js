@@ -213,7 +213,7 @@ async function _realFetchGoogleUserInfo(code, redirectUri) {
   });
 
   const userinfo = await userinfoResponse.json();
-  return { sub: userinfo.sub, email: userinfo.email, accessToken };
+  return { sub: userinfo.sub, email: userinfo.email, emailVerified: userinfo.email_verified === true, accessToken };
 }
 
 // ── Provider registry (lab-s1.3 / D37) ───────────────────────────────────────

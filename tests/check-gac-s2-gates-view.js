@@ -524,7 +524,8 @@ test('AC2 each CI note is shown, and Trace does not read as failing CI', async (
 });
 
 test('the shell gets the admin role and the impersonation banner', async () => {
-  const admin = () => Object.assign(alice(), { role: 'admin' });
+  process.env.PLATFORM_OPERATORS = 'github:alice'; // pas-s1: the Admin credits link is the operator's
+  const admin = () => Object.assign(alice(), { role: 'admin', userId: 1, authProvider: 'github' });
   const plain = (await open(alice())).res.body;
   const asAdmin = (await open(admin())).res.body;
   assert.ok(plain.indexOf('href="/admin/credits"') === -1 && asAdmin.indexOf('href="/admin/credits"') !== -1);

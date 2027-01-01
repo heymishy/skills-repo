@@ -6,7 +6,7 @@ var fs = require('fs'); var _stateLookup = require('../../enforcement/state-arch
 var { renderShell, escHtml } = require('../utils/html-shell');
 var { requireJourneyAccess, asHttpResponse, POLICY } = require('../middleware/journey-access');
 var { renderChat } = require('../views/chat-view'); // dsh-s3
-var { isEffectivelyAdmin } = require('../modules/impersonation'); // d2
+var { isOperator } = require('../modules/platform-operator'); // pas-s1
 var _csrf = require('../middleware/csrf'); // d2 -- impersonation exit banner CSRF token
 var _gateChecks = require('../modules/gate-check-results'); // gac-s4
 var { updateJourneyReferenceFiles } = require('../modules/journey-state-persistence');
@@ -476,10 +476,10 @@ async function handleGetJourney(req, res, _next, pool) {
   var body = _renderJourneyHome({ profiles: profiles, activeProfile: activeProfile, journeys: journeys, showNewForm: showNewForm, mockScenario: mockScenario, csrfToken: await _csrf.generateCsrfToken(req) });
   // d2: this page previously never computed/passed isAdmin at all (defaulted
   // to false even for a genuine, non-impersonating admin) -- wired here using
-  // the same isEffectivelyAdmin() helper as dashboard.js/settings.js so the
+  // the same check as dashboard.js/settings.js (pas-s1: isOperator) so the
   // Admin credits nav entry and the impersonation banner (AC1/AC2/AC3) are
   // consistent across this page too, not just the two pages b2 originally wired.
-  var isAdmin = isEffectivelyAdmin(req.session);
+  var isAdmin = isOperator(req.session); // pas-s1: gates the platform menu entries
   var imp = req.session.impersonation;
   var impersonation = (imp && imp.active && imp.target)
     ? { active: true, targetLogin: imp.target.login, targetTenantId: imp.target.tenantId, csrfToken: await _csrf.generateCsrfToken(req) }
