@@ -34,3 +34,10 @@
 - **Context:** The final full run also failed `check-pcr-s1-test-runner` and `check-tfhc-s9-run-all-tests-parallelization`, with a load average near 14 on a 4-core machine shared with other work.
 - **Decision:** Treated as load-related. `check-tfhc-s9` passed when run alone; `check-pcr-s1` still exceeded its time budget (1160ms per file against 750ms) with the load unchanged.
 - **Rationale:** Both assert elapsed time only. The pull request's continuous-integration run is the independent check.
+
+## The multi-user browser test no longer expects a tenant admin to open a platform page
+
+- **Date:** 2027-01-02
+- **Context:** The staging smoke run after merge failed: `bri-s3.3` expected the test user `e2e-alice` to open `/admin/credits`, and that user is not an operator on staging. It had been made one only in the local test setup.
+- **Decision:** The test now expects 403 for the tenant admin, the engineer and the viewer alike. `check-sfx-s1` was updated to match.
+- **Rationale:** `e2e-alice` is not a registered GitHub name, so listing it as a staging operator would let whoever registers it later run the platform there. No browser test now shows a tenant admin succeeding where an engineer is refused; that stays covered by the Node checks.

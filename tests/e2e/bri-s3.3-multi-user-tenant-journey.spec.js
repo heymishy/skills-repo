@@ -147,7 +147,7 @@ test.describe('bri-s3.3 multi-user within one tenant journey @mocked @multi-tena
     expect(typeof body.count).toBe('number');
   });
 
-  test('AC1: admin (alice) succeeds on role-gated feature, engineer (bob) is denied', async ({ request }) => {
+  test('AC1: admin (alice) and engineer (bob) are both denied the platform admin page', async ({ request }) => {
     test.setTimeout(60000);
 
     const beforeCountRes = await request.get('/test/real-llm-call-count', { headers: testEndpointBypassHeaders() });
@@ -157,8 +157,9 @@ test.describe('bri-s3.3 multi-user within one tenant journey @mocked @multi-tena
     const alice = await githubLogin('e2e-alice');
     const bob = await githubLogin('e2e-bob');
 
-    // AC1: a genuinely admin-gated route (requireAdmin middleware) must
-    // differentiate by role -- alice (admin) succeeds, bob (engineer) is denied.
+    // pas-s1: /admin/credits spans every tenant and is the platform operator's only. Being admin of a tenant (alice)
+    // gives no access to it, and neither does any other role (bob). Tenant-role differences on tenant-admin routes
+    // are covered by the Node checks; those routes need a database the local test server does not have.
     // sfx-s1: this call has failed intermittently against staging (status not 200, or an aborted connection after a 200).
     // Print how long it took and how many tenants it rendered, then assert exactly as before; a thrown error is logged and
     // rethrown so a failure still fails the test.
@@ -173,7 +174,7 @@ test.describe('bri-s3.3 multi-user within one tenant journey @mocked @multi-tena
       throw e;
     }
     console.log(summariseAdminCreditsCall({ who: 'alice', status: aliceAdminRes.status(), elapsedMs: Date.now() - aliceStart, body: aliceBody }));
-    expect(aliceAdminRes.status()).toBe(200);
+    expect(aliceAdminRes.status()).toBe(403);
 
     const bobStart = Date.now();
     const bobAdminRes = await bob.ctx.get('/admin/credits');
@@ -241,9 +242,8 @@ test.describe('bri-s3.3 multi-user within one tenant journey @mocked @multi-tena
     // ── Setup: viewer-role user (e2e-viewer, seeded by beforeAll) ──
     const viewer = await githubLogin('e2e-viewer');
 
-    // AC2 (corrected scope): viewer is denied on the one admin-gated route that
-    // actually exists and is gated (requireAdmin), same mechanism as AC1's bob
-    // check. This does NOT assert viewer is blocked from every possible write
+    // AC2 (corrected scope): viewer is denied on the platform admin page, as in
+    // AC1. This does NOT assert viewer is blocked from every possible write
     // action -- no such enforcement exists anywhere in the codebase today (see
     // artefacts/2026-08-21-viewer-role-no-enforcement/discovery.md).
     const viewerAdminRes = await viewer.ctx.get('/admin/credits');
