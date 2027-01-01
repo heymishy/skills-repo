@@ -43,6 +43,8 @@ function makeRes() {
 
 async function main() {
   var queue = [];
+  // pas-s1: only the configured platform operator skips the credit check.
+  process.env.PLATFORM_OPERATORS = 'github:root';
 
   // ── creditsGuard tests ──────────────────────────────────────────────────────
 
@@ -72,7 +74,7 @@ async function main() {
       delete require.cache[require.resolve(CREDITS_GUARD_PATH)];
       var guard = require(CREDITS_GUARD_PATH);
 
-      var req = { session: { role: 'admin', tenantId: 'admin-tenant' } };
+      var req = { session: { userId: 1, login: 'root', authProvider: 'github', role: 'admin', tenantId: 'admin-tenant' } };
       var res = makeRes();
       var nextCalled = false;
       await guard.creditsGuard(req, res, function() { nextCalled = true; });

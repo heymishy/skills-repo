@@ -289,8 +289,8 @@ async function main() {
       // and assert requireAdmin is referenced within it.
       const getBlockMatch = src.match(/pathname === '\/admin\/mock-gateway'[\s\S]{0,400}/);
       const postBlockMatch = src.match(/pathname === '\/api\/admin\/mock-gateway\/toggle'[\s\S]{0,400}/);
-      assert.ok(getBlockMatch && getBlockMatch[0].includes('requireAdmin'), 'GET /admin/mock-gateway route block must call requireAdmin');
-      assert.ok(postBlockMatch && postBlockMatch[0].includes('requireAdmin'), 'POST /api/admin/mock-gateway/toggle route block must call requireAdmin');
+      assert.ok(getBlockMatch && getBlockMatch[0].includes('requireOperator'), 'GET /admin/mock-gateway route block must call requireOperator (pas-s1)');
+      assert.ok(postBlockMatch && postBlockMatch[0].includes('requireOperator'), 'POST /api/admin/mock-gateway/toggle route block must call requireOperator (pas-s1)');
     });
   });
 

@@ -97,6 +97,7 @@ const { runMigrationOnce } = require('./modules/migration-tracker'); // smt-s1
 const { wireGateCheckResults } = require('./modules/gate-check-results'); // gac-s4
 const { handleStartGoogleLink, handleStartGithubLink, createLinkCallbackHandlers } = require('./routes/account-linking'); // tir-s2
 const { createSettingsHandlers, handlePostThemeToggleClicked } = require('./routes/settings'); // c1 / si-s1
+const { requireOperator }                                            = require('./middleware/require-operator'); // pas-s1
 const { requireAdmin, setGetCurrentRole }                            = require('./middleware/require-admin'); // arl-s2 / sec-perf-s2
 const { requireNonViewer, setLogger: setViewerGateLogger }           = require('./middleware/require-non-viewer'); // vrne-s1
 const { adminCreditsGet, adminCreditsPost, adminSetPlanPost }        = require('./routes/admin-credits');     // arl-s3 / tpac-s1
@@ -4529,41 +4530,41 @@ async function router(req, res) {
     await handleWelcome(req, res);
 
   } else if (pathname === '/admin/credits' && req.method === 'GET') {
-    // arl-s2/arl-s3 — admin credits view (requireAdmin gate)
+    // arl-s2/arl-s3 — admin credits view (requireOperator gate, pas-s1)
     // sec-perf-s2: requireAdmin is now async (live role re-check) — must be awaited or
     // _raOk would be read before the live DB lookup resolves.
     let _raOk = false;
-    await requireAdmin(req, res, () => { _raOk = true; });
+    await requireOperator(req, res, () => { _raOk = true; });
     if (!_raOk) return;
     await adminCreditsGet(req, res, _pshPool);
 
   } else if (pathname === '/api/admin/credits/adjust' && req.method === 'POST') {
-    // arl-s3 — admin credits adjustment (requireAdmin gate)
+    // arl-s3 — admin credits adjustment (requireOperator gate, pas-s1)
     let _raOk = false;
-    await requireAdmin(req, res, () => { _raOk = true; });
+    await requireOperator(req, res, () => { _raOk = true; });
     if (!_raOk) return;
     await adminCreditsPost(req, res);
 
   } else if (pathname === '/api/admin/plan/set' && req.method === 'POST') {
-    // tpac-s1 — admin-only tenant plan-state control (requireAdmin gate, same
+    // tpac-s1 — admin-only tenant plan-state control (requireOperator gate, pas-s1, same
     // pattern as the credits adjust route immediately above). Additive to the
     // credits system, not a replacement -- see routes/admin-credits.js.
     let _raOk = false;
-    await requireAdmin(req, res, () => { _raOk = true; });
+    await requireOperator(req, res, () => { _raOk = true; });
     if (!_raOk) return;
     await adminSetPlanPost(req, res);
 
   } else if (pathname === '/admin/mock-gateway' && req.method === 'GET') {
-    // amgt-s1 — admin mock LLM gateway toggle view (requireAdmin gate)
+    // amgt-s1 — admin mock LLM gateway toggle view (requireOperator gate, pas-s1)
     let _raOk = false;
-    await requireAdmin(req, res, () => { _raOk = true; });
+    await requireOperator(req, res, () => { _raOk = true; });
     if (!_raOk) return;
     await adminMockGatewayGet(req, res, _pshPool);
 
   } else if (pathname === '/api/admin/mock-gateway/toggle' && req.method === 'POST') {
-    // amgt-s1 — admin mock LLM gateway toggle flip (requireAdmin gate)
+    // amgt-s1 — admin mock LLM gateway toggle flip (requireOperator gate, pas-s1)
     let _raOk = false;
-    await requireAdmin(req, res, () => { _raOk = true; });
+    await requireOperator(req, res, () => { _raOk = true; });
     if (!_raOk) return;
     await adminMockGatewayPost(req, res);
 
@@ -4637,25 +4638,25 @@ async function router(req, res) {
     }
 
   } else if (pathname === '/admin/impersonate' && req.method === 'GET') {
-    // d1 — admin impersonation search page (requireAdmin gate)
+    // d1 — admin impersonation search page (requireOperator gate, pas-s1)
     if (!_impersonationHandlers) {
       res.writeHead(503, { 'Content-Type': 'text/plain' });
       res.end('Impersonation unavailable');
     } else {
       let _raOk = false;
-      await requireAdmin(req, res, () => { _raOk = true; });
+      await requireOperator(req, res, () => { _raOk = true; });
       if (!_raOk) return;
       await _impersonationHandlers.handleGetImpersonatePage(req, res);
     }
 
   } else if (pathname === '/api/admin/impersonate/start' && req.method === 'POST') {
-    // d1 — reason-gated impersonation session start (requireAdmin gate + CSRF)
+    // d1 — reason-gated impersonation session start (requireOperator gate, pas-s1 + CSRF)
     if (!_impersonationHandlers) {
       res.writeHead(503, { 'Content-Type': 'text/plain' });
       res.end('Impersonation unavailable');
     } else {
       let _raOk = false;
-      await requireAdmin(req, res, () => { _raOk = true; });
+      await requireOperator(req, res, () => { _raOk = true; });
       if (!_raOk) return;
       await _impersonationHandlers.handlePostImpersonateStart(req, res);
     }
@@ -4676,14 +4677,14 @@ async function router(req, res) {
     }
 
   } else if (pathname === '/api/admin/impersonate/audit' && req.method === 'GET') {
-    // d3 — read-only impersonation audit list (requireAdmin gate; AC3: rejected
+    // d3 — read-only impersonation audit list (requireOperator gate, pas-s1; AC3: rejected
     // at the API layer directly, not just hidden by the Settings UI tab)
     if (!_impersonationHandlers) {
       res.writeHead(503, { 'Content-Type': 'text/plain' });
       res.end('Impersonation unavailable');
     } else {
       let _raOk = false;
-      await requireAdmin(req, res, () => { _raOk = true; });
+      await requireOperator(req, res, () => { _raOk = true; });
       if (!_raOk) return;
       await _impersonationHandlers.handleGetImpersonationAuditList(req, res);
     }

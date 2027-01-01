@@ -273,6 +273,8 @@ jobs:
           # only sends a Secure cookie back over plain http to a localhost name.
           echo "E2E_STAGING_BASE_URL=http://localhost:3000" >> "$GITHUB_ENV"
           export E2E_STAGING_AUTH_STUB_SECRET="${STUB_SECRET}"
+          # pas-s1: the e2e admin account that tops up credits and sets the mock gateway is this server's operator.
+          export PLATFORM_OPERATORS="password:e2e-test-admin@example.test"
           # A throwaway Postgres WITH ssl on (a self-signed cert made here): the app always connects to Postgres
           # over SSL, as production's does, so a database without SSL fails its durable-session writes.
           # Anonymous pulls from one registry can be refused on shared runners, so try three, three times,
@@ -491,6 +493,8 @@ jobs:
           # only sends a Secure cookie back over plain http to a localhost name.
           echo "E2E_STAGING_BASE_URL=http://localhost:3000" >> "$GITHUB_ENV"
           export E2E_STAGING_AUTH_STUB_SECRET="${STUB_SECRET}"
+          # pas-s1: the e2e admin account that tops up credits and sets the mock gateway is this server's operator.
+          export PLATFORM_OPERATORS="password:e2e-test-admin@example.test"
           # A throwaway Postgres WITH ssl on (a self-signed cert made here): the app always connects to Postgres
           # over SSL, as production's does, so a database without SSL fails its durable-session writes.
           # Anonymous pulls from one registry can be refused on shared runners, so try three, three times,

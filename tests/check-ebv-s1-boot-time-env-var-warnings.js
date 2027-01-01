@@ -30,6 +30,7 @@ function includesAll(warnings, substrings) {
 }
 
 const FULLY_CONFIGURED = {
+  PLATFORM_OPERATORS: 'github:owner', // pas-s1
   PLATFORM_TENANT_ID: 'tenant-abc',
   ANTHROPIC_API_KEY: 'sk-real-value',
 };

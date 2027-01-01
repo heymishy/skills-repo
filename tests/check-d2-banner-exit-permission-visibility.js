@@ -443,7 +443,7 @@ async function main() {
 
   queue.push(function() {
     console.log('\n[d2] T16 -- handleDashboard: impersonating an admin shows Admin credits accurately (AC3)');
-    return test('handleDashboard: admin target -> Admin credits link IS present', async function() {
+    return test('handleDashboard: admin target -> no Admin credits link (pas-s1: impersonation gives no operator powers)', async function() {
       var dashboard = freshRequire(DASHBOARD_PATH);
       var session = {
         accessToken: 'tok', userId: 1, login: 'carol', tenantId: 'tenant-carol', role: 'admin',
@@ -453,7 +453,7 @@ async function main() {
       var res = makeRes();
       await dashboard.handleDashboard(req, res);
 
-      assert.ok(res._body.includes('/admin/credits'), 'expected Admin credits nav link when impersonating an admin');
+      assert.ok(!res._body.includes('/admin/credits'), 'expected no Admin credits nav link while impersonating, even an admin target');
     });
   });
 
@@ -481,7 +481,7 @@ async function main() {
 
   queue.push(function() {
     console.log('\n[d2] T18 -- handleGetSettings: admin target shows Credits + Impersonate tabs accurately (AC3)');
-    return test('handleGetSettings: admin target -> Credits and Impersonate tabs both present', async function() {
+    return test('handleGetSettings: admin target -> no Credits or Impersonate tab (pas-s1: they span tenants)', async function() {
       var credits = freshRequire(path.resolve(__dirname, '../src/web-ui/modules/credits.js'));
       credits.setCreditsAdapter({ query: async function() { return { rows: [] }; } });
       var settings = freshRequire(SETTINGS_PATH);
@@ -495,8 +495,8 @@ async function main() {
       var res = makeRes();
       await handlers.handleGetSettings(req, res);
 
-      assert.ok(res._body.includes('id="tab-credits"'), 'expected Credits tab when impersonating an admin');
-      assert.ok(res._body.includes('Impersonate</'), 'expected Impersonate tab when impersonating an admin');
+      assert.ok(!res._body.includes('id="tab-credits"'), 'expected no Credits tab while impersonating an admin');
+      assert.ok(!res._body.includes('Impersonate</'), 'expected no Impersonate tab while impersonating an admin');
     });
   });
 
@@ -594,21 +594,22 @@ async function main() {
 
   queue.push(function() {
     console.log('\n[d2] T24 -- Security NFR: every existing requireAdmin-gated route already reflects the effective role (enumeration checklist)');
-    return test('server.js: exactly 14 requireAdmin( gate call sites, all tenantId-keyed via D1\'s session swap (8 pre-existing + amgt-s1\'s GET /admin/mock-gateway + POST /api/admin/mock-gateway/toggle routes + tpac-s1\'s new POST /api/admin/plan/set route + wugs-s3\'s new POST /settings/org-repo route + wsi-s1\'s new POST /api/team/invites route + wsi-s6\'s new GET /team/invites/new route, merged after this count was last written)', function() {
+    return test('server.js: 6 requireAdmin( and 8 requireOperator( gate call sites (14 before pas-s1), all tenantId-keyed via D1\'s session swap (8 pre-existing + amgt-s1\'s GET /admin/mock-gateway + POST /api/admin/mock-gateway/toggle routes + tpac-s1\'s new POST /api/admin/plan/set route + wugs-s3\'s new POST /settings/org-repo route + wsi-s1\'s new POST /api/team/invites route + wsi-s6\'s new GET /team/invites/new route, merged after this count was last written)', function() {
       var src = fs.readFileSync(SERVER_PATH, 'utf8');
       var matches = src.match(/await requireAdmin\(/g) || [];
-      assert.strictEqual(matches.length, 14, 'expected exactly 14 requireAdmin( gate call sites in server.js -- if this changes again, D4\'s security review checklist must be re-run against the new route. Went from 8 to 10 when amgt-s1\'s GET /admin/mock-gateway and POST /api/admin/mock-gateway/toggle routes merged, then 10 to 11 when tpac-s1\'s POST /api/admin/plan/set route merged, then 11 to 12 when wugs-s3\'s POST /settings/org-repo route merged, then 12 to 13 when wsi-s1\'s POST /api/team/invites route merged, then 13 to 14 when wsi-s6\'s GET /team/invites/new route merged (verified to call requireAdmin the same standard way as every other gated route -- no route-specific bypass, so it automatically inherits D1\'s tenantId-keyed effective-role behaviour).');
+      assert.strictEqual((src.match(/await requireOperator\(/g) || []).length, 8, 'pas-s1: exactly 8 platform-wide routes use requireOperator');
+      assert.strictEqual(matches.length, 6, 'pas-s1 moved 8 of the 14 to requireOperator, leaving 6 tenant-scoped requireAdmin( gate call sites in server.js -- if this changes again, D4\'s security review checklist must be re-run against the new route. Went from 8 to 10 when amgt-s1\'s GET /admin/mock-gateway and POST /api/admin/mock-gateway/toggle routes merged, then 10 to 11 when tpac-s1\'s POST /api/admin/plan/set route merged, then 11 to 12 when wugs-s3\'s POST /settings/org-repo route merged, then 12 to 13 when wsi-s1\'s POST /api/team/invites route merged, then 13 to 14 when wsi-s6\'s GET /team/invites/new route merged (verified to call requireAdmin the same standard way as every other gated route -- no route-specific bypass, so it automatically inherits D1\'s tenantId-keyed effective-role behaviour).');
       // Confirm the new routes specifically are among the 13, and call requireAdmin
       // the identical way every other gated route does (no special-cased logic
       // that could bypass the effective-role behaviour D1 already established).
       var auditRouteBlock = src.slice(src.indexOf("pathname === '/api/admin/impersonate/audit'"), src.indexOf("pathname === '/api/admin/impersonate/audit'") + 600);
-      assert.ok(/await requireAdmin\(req, res, \(\) => \{ _raOk = true; \}\)/.test(auditRouteBlock), 'expected d3\'s audit route to call requireAdmin the same standard way as every other gated route');
+      assert.ok(/await requireOperator\(req, res, \(\) => \{ _raOk = true; \}\)/.test(auditRouteBlock), 'expected d3\'s audit route to call requireOperator the same standard way as every other gated route');
       var mockGatewayGetBlock = src.slice(src.indexOf("pathname === '/admin/mock-gateway'"), src.indexOf("pathname === '/admin/mock-gateway'") + 400);
-      assert.ok(/await requireAdmin\(req, res, \(\) => \{ _raOk = true; \}\)/.test(mockGatewayGetBlock), 'expected amgt-s1\'s GET /admin/mock-gateway route to call requireAdmin the same standard way as every other gated route');
+      assert.ok(/await requireOperator\(req, res, \(\) => \{ _raOk = true; \}\)/.test(mockGatewayGetBlock), 'expected amgt-s1\'s GET /admin/mock-gateway route to call requireOperator the same standard way as every other gated route');
       var mockGatewayPostBlock = src.slice(src.indexOf("pathname === '/api/admin/mock-gateway/toggle'"), src.indexOf("pathname === '/api/admin/mock-gateway/toggle'") + 400);
-      assert.ok(/await requireAdmin\(req, res, \(\) => \{ _raOk = true; \}\)/.test(mockGatewayPostBlock), 'expected amgt-s1\'s POST /api/admin/mock-gateway/toggle route to call requireAdmin the same standard way as every other gated route');
+      assert.ok(/await requireOperator\(req, res, \(\) => \{ _raOk = true; \}\)/.test(mockGatewayPostBlock), 'expected amgt-s1\'s POST /api/admin/mock-gateway/toggle route to call requireOperator the same standard way as every other gated route');
       var planSetBlock = src.slice(src.indexOf("pathname === '/api/admin/plan/set'"), src.indexOf("pathname === '/api/admin/plan/set'") + 400);
-      assert.ok(/await requireAdmin\(req, res, \(\) => \{ _raOk = true; \}\)/.test(planSetBlock), 'expected tpac-s1\'s POST /api/admin/plan/set route to call requireAdmin the same standard way as every other gated route');
+      assert.ok(/await requireOperator\(req, res, \(\) => \{ _raOk = true; \}\)/.test(planSetBlock), 'expected tpac-s1\'s POST /api/admin/plan/set route to call requireOperator the same standard way as every other gated route');
       var orgRepoBlock = src.slice(src.indexOf("pathname === '/settings/org-repo'"), src.indexOf("pathname === '/settings/org-repo'") + 800);
       assert.ok(/await requireAdmin\(req, res, \(\) => \{ _raOk = true; \}\)/.test(orgRepoBlock), 'expected wugs-s3\'s POST /settings/org-repo route to call requireAdmin the same standard way as every other gated route');
       var teamInvitesBlock = src.slice(src.indexOf("pathname === '/api/team/invites'"), src.indexOf("pathname === '/api/team/invites'") + 600);

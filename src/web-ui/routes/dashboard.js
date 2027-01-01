@@ -9,6 +9,7 @@
 const { getPendingActions: defaultGetPendingActions } = require('../adapters/action-queue');
 const { renderShell, escHtml }                        = require('../utils/html-shell');
 const { isEffectivelyAdmin }                          = require('../modules/impersonation'); // d2
+const { isOperator } = require('../modules/platform-operator'); // pas-s1
 const csrf                                            = require('../middleware/csrf'); // d2 -- impersonation exit banner CSRF token
 const { renderDashboard }                             = require('../views/dashboard-view');
 const { listJourneys }                                = require('../modules/journey-store'); // dsa-s2 Task 3 (AC7)
@@ -213,7 +214,7 @@ async function handleDashboard(req, res) {
   // underlying boolean value is unchanged for a non-impersonating session
   // (still req.session.role === 'admin', kept self-healed by requireAdmin's
   // own live role-check, sec-perf-s2).
-  const isAdmin = isEffectivelyAdmin(req.session);
+  const isAdmin = isOperator(req.session); // pas-s1: gates the platform menu entries
   // d2 (AC1): forward the active impersonation state (if any) so renderShell
   // can surface the persistent banner -- the shell decides whether to render
   // it; this route only supplies the data.
