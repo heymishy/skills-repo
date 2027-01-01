@@ -82,7 +82,7 @@ const { handlePostErrorBridge, setGithubIssueAdapter, setStorePool } = require('
 const { createGithubAdapter } = require('./modules/error-bridge-github'); // coha-s6
 const _errorBridgeStore = require('./modules/error-bridge-store'); // coha-s6
 const { setStripeAdapter }                                           = require('./modules/stripe-client');  // lab-s3.2
-const { creditsGuard }                                               = require('./middleware/credits-guard'); // lab-s3.3
+const { creditsGuard, settleCredits }                                = require('./middleware/credits-guard'); // lab-s3.3 / crd-s1
 const { handleEmailSignup, handleEmailLogin, setUserDb, setOrganisationsPool: setEmailOrganisationsPool } = require('./routes/auth-email'); // lab-s2.2 / story-1-organisation-entity follow-up
 const { handleAuthStubGithub, handleAuthStubAudit }                  = require('./routes/auth-stub');         // a1-staging-safe-auth-stub
 const { handleJourneySyncResolve, handleJourneySyncUpdate }         = require('./routes/internal-sync');     // css-s1
@@ -2116,8 +2116,9 @@ if (process.env.NODE_ENV === 'test') {
     });
   });
 
-  // lab-s3.3: wire unlimited credits in test mode so existing E2E tests are not blocked by the guard
-  setCreditsAdapter({ query: async () => ({ rows: [{ balance: 9999 }] }) });
+  // lab-s3.3: plenty of credit in test mode so existing E2E tests are not blocked by the guard
+  // crd-s1: a store that really counts, so charging and refusal behave as they do against Postgres
+  setCreditsAdapter(require('./modules/test-credit-store').createTestCreditStore(9999));
 
   // lab-s3.4: no-op webhook DB in test mode — rowCount=1 so each event appears as new (not a duplicate)
   // The check-lab-s3.4-stripe-webhook.js unit tests inject their own mock directly via setWebhookDbAdapter().
@@ -3952,7 +3953,8 @@ async function router(req, res) {
       let _cgOk = false;
       await creditsGuard(req, res, () => { _cgOk = true; });
       if (!_cgOk) return;
-      await handlePostTurnHtml(req, res);
+      // crd-s1: refunds the reserved credit on every way out that did not keep a model response
+      try { await handlePostTurnHtml(req, res); } finally { await settleCredits(req); }
     });
 
   } else if (pathname.match(/^\/api\/skills\/[^/]+\/sessions\/[^/]+\/turn-stream$/) && req.method === 'POST') {
@@ -3970,9 +3972,12 @@ async function router(req, res) {
       await creditsGuard(req, res, () => { _cgOk = true; });
       if (!_cgOk) return;
       let _rlOk = false;
-      _turnStreamRateLimiter(req, res, () => { _rlOk = true; });
-      if (!_rlOk) return;
-      await handlePostTurnStreamHtml(req, res);
+      // crd-s1: as above; a rate-limited request is refunded too
+      try {
+        _turnStreamRateLimiter(req, res, () => { _rlOk = true; });
+        if (!_rlOk) return;
+        await handlePostTurnStreamHtml(req, res);
+      } finally { await settleCredits(req); }
     });
 
   } else if (pathname.match(/^\/api\/skills\/[^/]+\/sessions\/[^/]+\/canvas-edit$/) && req.method === 'POST') {

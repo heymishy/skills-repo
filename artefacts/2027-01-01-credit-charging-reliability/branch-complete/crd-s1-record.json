@@ -1,0 +1,9 @@
+{
+  "storyId": "crd-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1259",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2027-01-01-credit-charging-reliability/plans/crd-s1-plan.md",
+    "review-record": "artefacts/2027-01-01-credit-charging-reliability/review/crd-s1-implementation-review.md"
+  }
+}

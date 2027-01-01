@@ -176,6 +176,12 @@ function fail(name, err) { console.error('  [FAIL] ' + name + ': ' + (err && err
     setCreditsAdapter({
       query: async function (sql, params) {
         const s = String(sql);
+        if (/^UPDATE credits SET balance = balance - \$2/i.test(s)) { // crd-s1: the reservation
+          const [tenantId, cost] = params;
+          if (!(balances[tenantId] >= cost)) return { rows: [] };
+          balances[tenantId] -= cost;
+          return { rows: [{ balance: balances[tenantId] }] };
+        }
         if (/SELECT balance FROM credits/i.test(s)) {
           return { rows: [{ balance: balances[params[0]] }] };
         }
@@ -196,7 +202,7 @@ function fail(name, err) { console.error('  [FAIL] ' + name + ': ' + (err && err
     let nextCalled = false;
     await creditsGuard(reqA, { writeHead: function () {}, end: function () {} }, function () { nextCalled = true; });
     assert.ok(nextCalled, 'tenant A with positive balance should be allowed through');
-    await adjustBalance(reqA.session.tenantId, -1);
+    // crd-s1: the guard itself takes the credit (a reservation); there is no later deduction to make here.
     assert.strictEqual(balances['tenant-a'], 4, 'only tenant A\'s balance should have changed');
     assert.strictEqual(balances['tenant-b'], 5, 'tenant B\'s balance must be untouched by tenant A\'s action');
     pass('AC1/AC3 (credits): credit reads/writes are always keyed by the caller\'s own session tenantId, never a request-supplied ID');

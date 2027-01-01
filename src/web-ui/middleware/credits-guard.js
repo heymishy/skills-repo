@@ -1,7 +1,7 @@
 'use strict';
 
 // credits-guard.js — middleware to enforce credit balance before each turn (lab-s3.3).
-// Checks tenant credit balance via credits.js; returns HTTP 402 when balance <= 0.
+// crd-s1: reserves the turn's credits via credits.js; returns HTTP 402 when the balance does not cover them.
 // Audit-logs every blocked request with `credits_balance_check` event (AC6).
 // Must be mounted AFTER session auth so req.session.tenantId is available (AC5).
 //
@@ -35,7 +35,7 @@
 // real signup. A real user signing up with an e2e--prefixed email gets no
 // benefit from this alone.
 const crypto = require('crypto');
-const { getBalance } = require('../modules/credits');
+const { getBalance, reserveCredits, refundCredits } = require('../modules/credits');
 const { isOperator } = require('../modules/platform-operator');
 
 const _BYPASS_SECRET_ENV_VAR = 'E2E_STAGING_AUTH_STUB_SECRET';
@@ -52,11 +52,18 @@ function _creditsGuardBypassRequested(req, tenantId) {
   return crypto.timingSafeEqual(suppliedBuf, secretBuf);
 }
 
+/** The credits one turn costs. Read per request, not cached at module load. */
+function turnCost() {
+  const cost = parseInt(process.env.TURN_CREDIT_COST || '1', 10);
+  return cost >= 0 ? cost : 1;
+}
+
 /**
- * creditsGuard — check tenant credit balance before the turn handler runs.
- * Returns 402 with topUpUrl when balance <= 0; calls next() when balance > 0.
- * The 402 body is exactly { "error": "Insufficient credits", "topUpUrl": "/settings/billing" }.
- * No grace period: any balance <= 0 blocks the turn (AC1, AC2, AC5 — lab-s3.3).
+ * creditsGuard — reserve the turn's credits before the turn handler runs (crd-s1).
+ * Returns 402 with topUpUrl when the balance does not cover the turn; the 402 body is exactly
+ * { "error": "Insufficient credits", "topUpUrl": "/settings/billing" }. On success the reservation is left on
+ * req.creditReservation: the turn handler sets `used` when it keeps a model response, and the caller must call
+ * settleCredits(req) when the handler has finished, which refunds a reservation that was not used.
  *
  * @param {object} req
  * @param {object} res
@@ -72,14 +79,38 @@ async function creditsGuard(req, res, next) {
   if (_creditsGuardBypassRequested(req, tenantId)) {
     return next();
   }
-  const balance = await getBalance(tenantId);
-  if (balance <= 0) {
-    console.info('credits_balance_check', { tenantId, balance, result: 'blocked' });
+  const cost = turnCost();
+  let reserved;
+  try {
+    reserved = await reserveCredits(tenantId, cost);
+  } catch (err) {
+    console.error('credits_reserve_failed', { tenantId, amount: cost, error: err.message });
+    res.writeHead(503, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Could not check your credits. Please try again.' }));
+    return;
+  }
+  if (!reserved) {
+    const balance = await getBalance(tenantId).catch(() => null); // for the log only, on refused turns only
+    console.info('credits_balance_check', { tenantId, balance, cost, result: 'blocked' });
     res.writeHead(402, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Insufficient credits', topUpUrl: '/settings/billing' }));
     return;
   }
+  req.creditReservation = { tenantId, cost, used: false, settled: false };
   next();
 }
 
-module.exports = { creditsGuard };
+/** Refund the request's reservation unless the turn used it. Never throws. */
+async function settleCredits(req) {
+  const held = req.creditReservation;
+  if (!held || held.used || held.settled) return;
+  held.settled = true;
+  try {
+    await refundCredits(held.tenantId, held.cost);
+    console.info('credits_refunded', { tenantId: held.tenantId, amount: held.cost });
+  } catch (err) {
+    console.error('credits_refund_failed', { tenantId: held.tenantId, amount: held.cost, error: err.message });
+  }
+}
+
+module.exports = { creditsGuard, settleCredits };

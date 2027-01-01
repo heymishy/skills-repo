@@ -70,7 +70,8 @@ async function unitTests() {
     assert.strictEqual(op().isOperator(s, LIST), false);
   });
   await test('T4/T7 credits: a tenant admin or impersonating operator at zero is blocked, the operator is not', async () => {
-    load('modules/credits').setCreditsAdapter({ query: async () => ({ rows: [{ balance: 0 }] }) });
+    // crd-s1: the reservation (an UPDATE) matches no row when the balance does not cover it, as in Postgres.
+    load('modules/credits').setCreditsAdapter({ query: async (sql) => ({ rows: /^UPDATE/.test(sql) ? [] : [{ balance: 0 }] }) });
     const { creditsGuard } = load('middleware/credits-guard');
     const run = async (s) => { const res = fakeRes(); let next = false; await creditsGuard({ session: s, headers: {} }, res, () => { next = true; }); return next ? 'next' : res.status; };
     process.env.PLATFORM_OPERATORS = 'github:heymishy';
