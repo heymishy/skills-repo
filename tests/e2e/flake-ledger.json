@@ -2,7 +2,7 @@
   "description": "The only list of flaky browser tests. An entry needs test, firstSeen, owner, issue and reviewBy; reviewBy must be no more than 14 days after firstSeen, or after lastReviewed once the entry has been reviewed (lastReviewed and reviewReason go together). See tests/FLAKE-POLICY.md. Quarantined specs are in capability-matrix.json, not here.",
   "entries": [
     {
-      "test": "bri-s3.3-multi-user-tenant-journey.spec.js > AC1: admin (alice) succeeds on role-gated feature, engineer (bob) is denied",
+      "test": "bri-s3.3-multi-user-tenant-journey.spec.js > AC1: admin (alice) and engineer (bob) are both denied the platform admin page",
       "owner": "heymishy",
       "issue": "https://github.com/heymishy/skills-repo/issues/1181",
       "firstSeen": "2026-11-21",

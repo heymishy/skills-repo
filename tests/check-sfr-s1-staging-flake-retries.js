@@ -96,7 +96,7 @@ function specTitle(file, re) {
   return file + ' > ' + m[1];
 }
 const EXPECTED_TESTS = () => [
-  specTitle('bri-s3.3-multi-user-tenant-journey.spec.js', /test\('(AC1: admin \(alice\) succeeds[^']*)'/),
+  specTitle('bri-s3.3-multi-user-tenant-journey.spec.js', /test\('(AC1: admin \(alice\) and engineer[^']*)'/),
   specTitle('a1-staging-auth-stub.spec.js', /test\('(AC1: GitHub OAuth stub[^']*)'/)
 ];
 test('S5 the ledger holds the bri-s3.3 flake (the a1 entry was removed by flr-s1) with owner, tracking issue #1181 and a valid review; flake-check passes and shows it as tracked under --strict', () => {

@@ -75,8 +75,8 @@ const dg = load('tests/e2e/fixtures/admin-credits-diagnostics.js');
   const b1 = bri.slice(bri.indexOf("test('AC1: admin (alice)"), bri.indexOf("test('AC2:"));
   ok(/require\('\.\/fixtures\/admin-credits-diagnostics'\)/.test(bri) && (b1.match(/console\.log\(summariseAdminCreditsCall\(/g) || []).length === 3 && /who: 'alice'/.test(b1) && /who: 'bob'/.test(b1),
     'F14 (AC3): bri-s3.3 AC1 logs a diagnostics line for alice (success and error paths) and for bob');
-  ok(/expect\(aliceAdminRes\.status\(\)\)\.toBe\(200\)/.test(b1) && /expect\(bobAdminRes\.status\(\)\)\.toBe\(403\)/.test(b1) && /expect\(afterCount\)\.toBe\(beforeCount\)/.test(b1),
-    'F15 (AC3): its assertions (alice 200, bob 403, no real LLM calls) are unchanged');
+  ok(/expect\(aliceAdminRes\.status\(\)\)\.toBe\(403\)/.test(b1) && /expect\(bobAdminRes\.status\(\)\)\.toBe\(403\)/.test(b1) && /expect\(afterCount\)\.toBe\(beforeCount\)/.test(b1),
+    'F15 (AC3): its assertions (alice 403 since pas-s1, bob 403, no real LLM calls) are present');
   ok(/catch \(e\)[\s\S]{0,300}throw e/.test(b1), 'F16 (AC3): a thrown error is logged and then rethrown, so a failure still fails the test');
 }
 
