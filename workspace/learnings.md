@@ -3636,3 +3636,7 @@ Every skill that writes `pipeline-state.json` at a checkpoint documents the same
 - `claude -p` puts the account email into context even with no settings sources, and a model wrote it into a run output. Redact replies before committing them.
 - A wrapper that stops on a usage limit must match the real wording ("You've hit your 5-hour limit"); a near miss let the sweep run on, record errors and exit 0.
 - Single-turn evaluation scores a correct stop-and-ask as a failure unless the run is told it is one-shot.
+
+## 2027-01-02 — pas-s1: `@mocked` browser specs also run against real staging
+
+A change to who may open a page was verified with the local browser suite and the pull request checks, then failed the staging smoke step after merge and held back production. The smoke step runs every `@mocked` spec against wuce-staging, with staging's own configuration. Test-only settings added to `playwright.config.js` do not exist there. **How to apply:** when a change alters permissions or needs a new setting, list the `@mocked` specs that touch the affected routes and ask what each one sees with staging's settings.
