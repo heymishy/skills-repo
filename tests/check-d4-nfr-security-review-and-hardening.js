@@ -288,7 +288,7 @@ async function main() {
       var creditsPath = require.resolve(path.resolve(ROOT, 'src/web-ui/modules/credits'));
       delete require.cache[creditsPath];
       var credits = require(creditsPath);
-      credits.setCreditsAdapter({ query: async function() { return { rows: [{ balance: 0 }] }; } });
+      credits.setCreditsAdapter({ query: async function(sql) { return { rows: /^UPDATE/.test(sql) ? [] : [{ balance: 0 }] }; } /* crd-s1: no row, as Postgres */ });
 
       var guard = freshRequire(CREDITS_GUARD_PATH);
       // Shape matches modules/impersonation.js's real post-swap session: role

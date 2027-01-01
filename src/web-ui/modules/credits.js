@@ -66,6 +66,27 @@ async function adjustBalance(tenantId, delta) {
 }
 
 /**
+ * crd-s1: take `cost` credits if, and only if, the balance covers them. One statement, so simultaneous requests
+ * cannot all pass on the same credit.
+ * @param {string} tenantId
+ * @param {number} cost
+ * @returns {Promise<boolean>} true if the credits were taken
+ */
+async function reserveCredits(tenantId, cost) {
+  const db = requireAdapter();
+  const result = await db.query(
+    'UPDATE credits SET balance = balance - $2, updated_at = now() WHERE tenant_id = $1 AND balance >= $2 RETURNING balance',
+    [tenantId, cost]
+  );
+  return result.rows.length > 0;
+}
+
+/** crd-s1: give back credits reserved for a turn that produced no response. */
+async function refundCredits(tenantId, cost) {
+  await adjustBalance(tenantId, cost);
+}
+
+/**
  * ftcg-s1: Grant a one-time free-tier credit balance to a tenant, IF (and only
  * if) they have no existing credits row yet. Atomic and race-free -- uses
  * ON CONFLICT DO NOTHING rather than a check-then-write, so this is safe to
@@ -247,6 +268,8 @@ async function getAuditLog(tenantId) {
 module.exports = {
   getBalance,
   adjustBalance,
+  reserveCredits,
+  refundCredits,
   setCreditsAdapter,
   getAllTenantBalances,
   getTenantBalancesPage,

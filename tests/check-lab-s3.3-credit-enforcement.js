@@ -3,8 +3,9 @@
 // Tests AC1–AC7 (per story lab-s3.3-credit-enforcement.md):
 //   AC1: balance = 0 → 402, Anthropic adapter not called
 //   AC2: balance = -10 → 402, Anthropic adapter not called
-//   AC3: balance = 50 → Anthropic adapter called, adjustBalance(-1) called, response passes through
-//   AC4: TURN_CREDIT_COST=2 env → adjustBalance(-2)
+//   AC3: balance = 50 → Anthropic adapter called, 1 credit taken and kept, response passes through (crd-s1: taken
+//        before the model call, not deducted after it)
+//   AC4: TURN_CREDIT_COST=2 env → 2 credits taken
 //   AC5: balance check is first operation after session auth (verified via source inspection)
 //   AC6: credits_balance_check audit log emitted on 402
 //   AC7: Anthropic adapter invocation count = 0 on 402
@@ -75,14 +76,26 @@ function mockCreditsDb(balance, adjustCalls) {
       if (sql.includes('SELECT')) {
         return { rows: balance === null ? [] : [{ balance: balance }] };
       }
-      // UPDATE (adjustBalance)
+      // A write: the reservation (params [tenantId, cost]) or a refund
       if (adjustCalls) {
         adjustCalls.push({ sql: sql, params: params });
       }
+      if (/^UPDATE/.test(sql) && balance !== null && balance >= params[1]) return { rows: [{ balance: balance - params[1] }] };
       return { rows: [] };
     }
   };
 }
+
+/** As the route does it: reserve, run the handler, then settle (which refunds an unused reservation). */
+async function takeTurn(skillsMod, req, res) {
+  delete require.cache[guardPathForTurns];
+  const guard = require(guardPathForTurns);
+  let allowed = false;
+  await guard.creditsGuard(req, res, function() { allowed = true; });
+  if (!allowed) return;
+  try { await skillsMod.handlePostTurnHtml(req, res); } finally { await guard.settleCredits(req); }
+}
+const guardPathForTurns = path.join(ROOT, 'src', 'web-ui', 'middleware', 'credits-guard.js');
 
 // ── T1: creditsGuard module exists and exports creditsGuard ───────────────
 
@@ -241,7 +254,7 @@ async function runAC3Integration() {
   delete process.env.TURN_CREDIT_COST; // default = 1
 
   try {
-    await skillsMod.handlePostTurnHtml(req, res);
+    await takeTurn(skillsMod, req, res);
   } catch (e) {
     check('AC3 integration: handlePostTurnHtml does not throw', false);
     console.error('  Error:', e.message);
@@ -257,15 +270,8 @@ async function runAC3Integration() {
   }
 
   check('AC3: Anthropic adapter was called', anthropicCallCount > 0);
-  check('AC3: adjustBalance was called', adjustCalls.length > 0);
-  if (adjustCalls.length > 0) {
-    var adjustDelta = adjustCalls[0].params && adjustCalls[0].params[0];
-    check('AC3: adjustBalance called with negative delta', adjustDelta < 0);
-    check('AC3: adjustBalance delta = -1 (default TURN_CREDIT_COST)', adjustDelta === -1);
-  } else {
-    failed++; console.error('FAIL: AC3: adjustBalance delta = -1 (no call recorded)');
-    failed++; console.error('FAIL: AC3: adjustBalance called with negative delta (no call recorded)');
-  }
+  check('AC3: exactly one write: the reservation, with no refund', adjustCalls.length === 1 && /^UPDATE/.test(adjustCalls[0].sql));
+  check('AC3: 1 credit taken (default TURN_CREDIT_COST)', adjustCalls.length === 1 && adjustCalls[0].params[1] === 1);
 
   await runAC4();
 }
@@ -325,7 +331,7 @@ async function runAC4() {
   process.env.TURN_CREDIT_COST = '2';
 
   try {
-    await skillsMod.handlePostTurnHtml(req, res);
+    await takeTurn(skillsMod, req, res);
   } catch (e) {
     check('AC4: handlePostTurnHtml does not throw with TURN_CREDIT_COST=2', false);
     console.error('  Error:', e.message);
@@ -336,13 +342,8 @@ async function runAC4() {
 
   process.env.TURN_CREDIT_COST = originalCost;
 
-  check('AC4: adjustBalance called when TURN_CREDIT_COST=2', adjustCalls.length > 0);
-  if (adjustCalls.length > 0) {
-    var adjustDelta = adjustCalls[0].params && adjustCalls[0].params[0];
-    check('AC4: adjustBalance delta = -2', adjustDelta === -2);
-  } else {
-    failed++; console.error('FAIL: AC4: adjustBalance delta = -2 (no call recorded)');
-  }
+  check('AC4: one write when TURN_CREDIT_COST=2', adjustCalls.length === 1);
+  check('AC4: 2 credits taken', adjustCalls.length === 1 && adjustCalls[0].params[1] === 2);
 
   await runAC6();
 }
@@ -410,18 +411,10 @@ function runSourceChecks() {
     turnRouteBlockStart !== -1 && cgInTurnBlock !== -1 && turnRouteBlockEnd !== -1 && cgInTurnBlock < turnRouteBlockEnd);
 
   var skillsSrc = fs.readFileSync(path.join(ROOT, 'src', 'web-ui', 'routes', 'skills.js'), 'utf8');
-  check('skills.js calls adjustBalance after successful turn',
-    skillsSrc.includes('adjustBalance') && skillsSrc.includes('TURN_CREDIT_COST'));
-  check('skills.js reads TURN_CREDIT_COST from process.env at request time (not module load)',
-    skillsSrc.includes("process.env.TURN_CREDIT_COST"));
-  // adjustBalance must NOT appear at module top level (must be inside a function)
-  var adjIdx = skillsSrc.indexOf('adjustBalance');
-  var moduleHeaderEnd = skillsSrc.indexOf('\nasync function handlePostTurnHtml');
-  check('skills.js: adjustBalance is inside a handler function (not module top level)',
-    adjIdx !== -1 && moduleHeaderEnd !== -1 && adjIdx > moduleHeaderEnd);
-  // Delta must be negative
-  check('skills.js: adjustBalance delta is negative',
-    skillsSrc.includes('-_guardCost') || skillsSrc.includes('-_streamGuardCost') || skillsSrc.includes('adjustBalance(_') && skillsSrc.includes(',-'));
+  // crd-s1: the charge is taken by the guard before the turn; skills.js only marks it used
+  check('skills.js marks the reservation used after a successful turn', skillsSrc.includes('req.creditReservation.used = true'));
+  check('skills.js no longer deducts after the model call', !skillsSrc.includes('adjustBalance'));
+  check('credits-guard.js reads TURN_CREDIT_COST from process.env at request time', /function turnCost\(\) \{[^}]*process\.env\.TURN_CREDIT_COST/.test(fs.readFileSync(guardPath, 'utf8')));
 
   // credits-guard.js touchpoints
   var guardSrc = fs.readFileSync(guardPath, 'utf8');

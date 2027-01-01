@@ -91,7 +91,7 @@ async function main() {
     return test('creditsGuard: non-admin with 0 balance returns 402', async function() {
       var creditsMod = freshRequire(CREDITS_PATH);
       creditsMod.setCreditsAdapter({
-        query: async function() { return { rows: [{ balance: 0 }] }; }
+        query: async function(sql) { return { rows: /^UPDATE/.test(sql) ? [] : [{ balance: 0 }] }; } /* crd-s1: no row, as Postgres */
       });
 
       delete require.cache[require.resolve(CREDITS_PATH)];

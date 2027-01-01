@@ -56417,6 +56417,40 @@
           "releaseReady": true
         }
       ]
+    },
+    {
+      "slug": "2027-01-01-credit-charging-reliability",
+      "id": "2027-01-01-credit-charging-reliability",
+      "name": "Reserve credits before each model call",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "releaseReady": false,
+      "regulated": false,
+      "discoveryStatus": "not-required",
+      "updatedAt": "2027-01-01T22:28:45.470Z",
+      "stories": [
+        {
+          "id": "crd-s1",
+          "slug": "crd-s1",
+          "name": "Reserve credits before each model call",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 7,
+          "updatedAt": "2027-01-01T22:44:33.741Z",
+          "reviewStatus": "not-required",
+          "hasDesignSystemTrack": false,
+          "testPlan": {
+            "status": "written",
+            "artefact": "artefacts/2027-01-01-credit-charging-reliability/test-plans/crd-s1-test-plan.md",
+            "totalTests": 12,
+            "passing": 0
+          },
+          "dorArtefact": "artefacts/2027-01-01-credit-charging-reliability/dor/crd-s1-dor.md",
+          "verificationScriptArtefact": "artefacts/2027-01-01-credit-charging-reliability/verification-scripts/crd-s1-verification.md",
+          "dorStatus": "signed-off"
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
