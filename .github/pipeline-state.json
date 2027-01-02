@@ -56632,10 +56632,10 @@
           "id": "oiso-s2",
           "slug": "oiso-s2",
           "name": "Another tenant is refused on routes that take a feature name",
-          "stage": "definition-of-ready",
+          "stage": "branch-complete",
           "health": "green",
           "acTotal": 8,
-          "updatedAt": "2027-01-02T10:19:13.725Z",
+          "updatedAt": "2027-01-02T10:19:28.463Z",
           "reviewStatus": "not-required",
           "hasDesignSystemTrack": false,
           "testPlan": {
@@ -56647,7 +56647,33 @@
           "dorArtefact": "artefacts/2027-01-02-cross-tenant-access-checks/dor/oiso-s2-dor.md",
           "verificationScriptArtefact": "artefacts/2027-01-02-cross-tenant-access-checks/verification-scripts/oiso-s2-verification.md",
           "dorStatus": "signed-off",
-          "prStatus": "none"
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1266",
+          "gateChecks": {
+            "branch-complete": {
+              "ranAt": "2027-01-02T10:19:28.490Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
         }
       ]
     }

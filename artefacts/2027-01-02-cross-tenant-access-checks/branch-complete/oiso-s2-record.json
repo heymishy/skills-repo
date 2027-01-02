@@ -1,0 +1,9 @@
+{
+  "storyId": "oiso-s2",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1266",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2027-01-02-cross-tenant-access-checks/plans/oiso-s2-plan.md",
+    "review-record": "artefacts/2027-01-02-cross-tenant-access-checks/review/oiso-s2-implementation-review.md"
+  }
+}
