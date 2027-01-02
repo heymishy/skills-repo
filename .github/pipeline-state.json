@@ -56499,7 +56499,7 @@
       "slug": "2027-01-02-first-users-goals",
       "id": "2027-01-02-first-users-goals",
       "name": "Goals for first outside users",
-      "track": "standard",
+      "track": "short",
       "stage": "spike",
       "health": "green",
       "releaseReady": false,
