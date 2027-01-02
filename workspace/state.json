@@ -1,6 +1,6 @@
 {
-  "currentPhase": "2027-01-02: goals for first outside users set (product/roadmap.md); security fixes pas-s1, crd-s1 and shot-s1 merged; three research spikes open (artefacts/2027-01-02-first-users-goals)",
-  "lastUpdated": "2027-01-02T06:20:06.570Z",
+  "currentPhase": "2027-01-02: goals for first outside users set (product/roadmap.md); security fixes pas-s1, crd-s1, shot-s1 and oiso-s1 (other tenants refused by journey or session ID, pull request 1264) merged; research spikes A and C open (artefacts/2027-01-02-first-users-goals)",
+  "lastUpdated": "2027-01-02T08:31:20.899Z",
   "activeFeature": "2026-11-04-inner-loop-cycle-efficiency",
   "previousFeature": "2026-10-19-real-playback-capture-automation",
   "cycle": {
@@ -53,9 +53,11 @@
   },
   "checkpoint": {
     "writtenAt": "2027-01-02",
-    "contextAtWrite": "shot-s1 merged in pull request 1262 and its production deploy approved by the owner; production checks not yet reported. pas-s1 and crd-s1 are at definition of done. Spike B (tenant isolation and unpaid model use) found further work that is kept out of this public repository, in /home/t3/private-notes/README.md on the development machine. Spikes A (first-time user) and C (UX and CX redesign) have not had their walkthrough: the shared browser needs libraries added to the container image.",
-    "resumeInstruction": "Read this checkpoint, then /home/t3/private-notes/README.md. Ask the owner for the shot-s1 production check results, write its definition of done, then continue the security stories in the order the private notes give.",
+    "contextAtWrite": "oiso-s1 merged in pull request 1264. Production deploy and the owner checks for oiso-s1 and shot-s1 are not yet reported. Further security work is tracked outside this public repository, in /home/t3/private-notes/README.md on the development machine. Spikes A (first-time user) and C (UX and CX redesign) have not had their walkthrough.",
+    "resumeInstruction": "Read this checkpoint, then /home/t3/private-notes/README.md. Ask the owner for the oiso-s1 and shot-s1 production check results, write both definitions of done, then continue the security stories in the order the private notes give.",
     "pendingActions": [
+      "Owner: for oiso-s1 (other tenants refused by journey or session ID), confirm PLATFORM_TENANT_ID on the production app is your own tenant, approve the production deploy, then run artefacts/2027-01-02-cross-tenant-access-checks/verification-scripts/oiso-s1-verification.md.",
+      "Small test fixes, not started: the dashboard skill-card browser spec (dsa-s2) has been out of date since pull request 1248; the missing-artefact browser test (artefact-read AC3) failed in one continuous-integration run with no cause found.",
       "Owner: on production, check that the signals data is refused when signed out, the Signals page still loads for the owner, a sign-up that is not an email address is refused, and normal sign-in is unchanged. Then write the definition of done for shot-s1 (signup, upload and signals hardening).",
       "Next security work: see /home/t3/private-notes/README.md (not in the repository). Story drafts need rewriting from their reviews and then the owner's sign-off.",
       "Spikes A and C: add the browser libraries to the container image on the host (or the owner sends screenshots of each new-user step), then walk the journey from landing page to signed-off story. Check first that the browser sandbox can start inside the container.",
