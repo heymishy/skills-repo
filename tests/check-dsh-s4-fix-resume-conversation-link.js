@@ -25,6 +25,7 @@
 // AC2 test coverage unmodified. This file does not touch journey.js.
 
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 
 process.env.NODE_ENV = 'test';
 
@@ -79,7 +80,7 @@ features.setJourneyStoreModule(journeyStore);
 
 function mockReq(overrides) {
   return Object.assign({
-    session: { accessToken: 'tok-alice', userId: '1', login: 'alice' },
+    session: { tenantId: 'test-tenant', accessToken: 'tok-alice', userId: '1', login: 'alice' },
     headers: { accept: 'text/html' },
     params: {},
     body: {},

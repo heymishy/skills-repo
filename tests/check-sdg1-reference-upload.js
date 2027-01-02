@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-sdg1-reference-upload.js — TDD unit tests for sdg.1 (Reference upload modal UI)
 // Tests: T1–T8
 // All tests FAIL until src/web-ui/modules/reference-validator.js is implemented
@@ -40,7 +41,7 @@ function makeRes() {
 }
 
 function makeReq(overrides) {
-  return Object.assign({ session: { accessToken: 'tok', login: 'tester' }, params: {}, body: undefined }, overrides);
+  return Object.assign({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'tester' }, params: {}, body: undefined }, overrides);
 }
 
 function freshRequireJourney() {

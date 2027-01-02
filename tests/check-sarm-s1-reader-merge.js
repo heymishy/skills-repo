@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-sarm-s1-reader-merge.js -- sarm-s1: every reader of the pipeline state file sees archived
 // features and stories as well. Covers the shared loader (scripts/lib/pipeline-state-loader.js),
 // the guard that lists every reader of the active file that does not use the loader, and the

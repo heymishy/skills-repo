@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 
 // check-res-s4-operator-acts-on-materiality-suggestion.js
 // Verifies res-s4: the operator can flag downstream stages or leave a
@@ -298,7 +299,7 @@ await (async function() {
 
   var res = fakeRes();
   await journeyRoute.handleGetJourneyStageView(
-    fakeReq({ accessToken: 'tok' }, { journeyId: jid, stageName: 'discovery' }),
+    fakeReq({ tenantId: 'test-tenant', accessToken: 'tok' }, { journeyId: jid, stageName: 'discovery' }),
     res
   );
 
@@ -335,7 +336,7 @@ await (async function() {
 
   var res = fakeRes();
   await journeyRoute.handleGetStageReview(
-    fakeReq({ accessToken: 'tok' }, { journeyId: jid }),
+    fakeReq({ tenantId: 'test-tenant', accessToken: 'tok' }, { journeyId: jid }),
     res,
     fakePool()
   );
@@ -395,7 +396,7 @@ await (async function() {
 
   var res = fakeRes();
   await journeyRoute.handleGetJourneyStageReopen(
-    fakeReq({ accessToken: 'tok' }, { journeyId: jid, skillName: 'discovery' }),
+    fakeReq({ tenantId: 'test-tenant', accessToken: 'tok' }, { journeyId: jid, skillName: 'discovery' }),
     res
   );
 
@@ -421,7 +422,7 @@ await (async function() {
 
   var res = fakeRes();
   await journeyRoute.handleGetJourneyStageReopen(
-    fakeReq({ accessToken: 'tok' }, { journeyId: jid, skillName: 'discovery' }),
+    fakeReq({ tenantId: 'test-tenant', accessToken: 'tok' }, { journeyId: jid, skillName: 'discovery' }),
     res
   );
 
@@ -449,7 +450,7 @@ await (async function() {
   });
 
   var res = fakeRes();
-  await routes.handleGetChatHtml(fakeReq({ accessToken: 'tok' }, { name: 'discovery', id: sid }), res);
+  await routes.handleGetChatHtml(fakeReq({ tenantId: 'test-tenant', accessToken: 'tok' }, { name: 'discovery', id: sid }), res);
 
   var html = res._chunks.join('');
   ok('F1: the chat page\'s own step-nav strip (a third render site) shows the flag marker', /sn-step--flagged/.test(html) && /May need review/.test(html));

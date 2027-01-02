@@ -59,6 +59,7 @@
 // this same story's own Task 1/2 files) -- no Jest/Mocha, Node.js built-ins only.
 
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 
 process.env.NODE_ENV = 'test';
 

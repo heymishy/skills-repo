@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-gac-s10b2b2-refresh-link-and-memo.js
 // gac-s10b2b2: a refused move on (the confirm, the stories route and the board relay) points at the refresh control on the gates
 // view for eight classes of unreadable or malformed rule file, and the gates view is bounded: a 1700 millisecond race on the
@@ -693,7 +694,7 @@ function wireReader(current) {
 }
 async function refresh(productValue, opts) {
   const o = opts || {};
-  const session = o.noSession ? { accessToken: undefined } : { userId: 'u1', login: 'alice', tenantId: 't1', accessToken: TOKEN, role: 'user', csrfToken: 'c' };
+  const session = o.noSession ? { tenantId: 'test-tenant', accessToken: undefined } : { userId: 'u1', login: 'alice', tenantId: 't1', accessToken: TOKEN, role: 'user', csrfToken: 'c' };
   const body = { _csrf: o.badCsrf ? 'wrong' : 'c' };
   if (productValue !== undefined) body.product = productValue;
   const req = journeyFixture({ session, body, url: '/gates/rules/refresh' });

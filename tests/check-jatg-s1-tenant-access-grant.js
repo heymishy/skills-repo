@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-jatg-s1-tenant-access-grant.js
 // AC verification for jatg-s1 (AC1, AC2, AC3, AC4's existing-behaviour guards).
 // AC5 is covered by re-running the existing, unmodified check-wsm2-collaborative-sessions.js.
@@ -57,10 +58,12 @@ test('AC4: the journey owner is still granted access under both policies', () =>
   assert.doesNotThrow(() => requireJourneyAccess(journey, session, POLICY.OWNER));
 });
 
-test('AC4: an unowned (ownerId null) journey still grants access under POLICY.TENANT', () => {
+// oiso-s1: changed on purpose. An unowned journey used to be open to any tenant; it is now its own tenant's only.
+test('AC4: an unowned (ownerId null) journey still grants access to its own tenant under POLICY.TENANT', () => {
   const journey = { ownerId: null, tenantId: 'acme' };
-  const session = { accessToken: 'tok', login: 'anyone', tenantId: 'other-tenant' };
+  const session = { accessToken: 'tok', login: 'anyone', tenantId: 'acme' };
   assert.doesNotThrow(() => requireJourneyAccess(journey, session, POLICY.TENANT));
+  assert.throws(() => requireJourneyAccess(journey, { ...session, tenantId: 'other-tenant' }, POLICY.TENANT), { code: 'FORBIDDEN' });
 });
 
 test('AC4: a null journey still throws NOT_FOUND', () => {
@@ -85,7 +88,7 @@ test('AC4: a non-owner with NEITHER side having a tenantId is still denied (deny
   // that need real tenant sharing (wsm2, s3.4, kcrs-s1) had incomplete
   // fixtures -- fixed at the fixture level, not by weakening this guard.
   const journey = { ownerId: 'bob' };
-  const session = { accessToken: 'tok-test', userId: '1', login: 'alice' };
+  const session = { tenantId: 'test-tenant', accessToken: 'tok-test', userId: '1', login: 'alice' };
   assert.throws(() => requireJourneyAccess(journey, session, POLICY.TENANT), { code: 'FORBIDDEN' });
 });
 

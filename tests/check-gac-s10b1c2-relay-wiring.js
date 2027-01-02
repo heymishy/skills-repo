@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-gac-s10b1c2-relay-wiring.js
 // gac-s10b1c2: the refusal built in gac-s10b1c1 reaches the board and the journey page, the relay needs no database pool of
 // its own, and the real rule file reader is wired for each organisation's own repository. Plain Node, no framework.

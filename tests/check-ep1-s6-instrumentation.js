@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 't1'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-ep1-s6-instrumentation.js — ep1-s6
 //
 // Tests for the shared cross-channel instrumentation layer: the 6 named

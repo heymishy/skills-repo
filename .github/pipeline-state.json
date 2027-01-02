@@ -56568,6 +56568,67 @@
           }
         }
       ]
+    },
+    {
+      "slug": "2027-01-02-cross-tenant-access-checks",
+      "id": "2027-01-02-cross-tenant-access-checks",
+      "name": "Cross-tenant access checks",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "releaseReady": false,
+      "regulated": false,
+      "discoveryStatus": "not-required",
+      "updatedAt": "2027-01-02T07:56:20.104Z",
+      "stories": [
+        {
+          "id": "oiso-s1",
+          "slug": "oiso-s1",
+          "name": "Another tenant is refused on every route that takes a journey or session ID",
+          "stage": "branch-complete",
+          "health": "green",
+          "acTotal": 8,
+          "updatedAt": "2027-01-02T08:16:34.109Z",
+          "reviewStatus": "not-required",
+          "hasDesignSystemTrack": false,
+          "testPlan": {
+            "status": "written",
+            "artefact": "artefacts/2027-01-02-cross-tenant-access-checks/test-plans/oiso-s1-test-plan.md",
+            "totalTests": 8,
+            "passing": 8
+          },
+          "dorArtefact": "artefacts/2027-01-02-cross-tenant-access-checks/dor/oiso-s1-dor.md",
+          "verificationScriptArtefact": "artefacts/2027-01-02-cross-tenant-access-checks/verification-scripts/oiso-s1-verification.md",
+          "dorStatus": "signed-off",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1264",
+          "gateChecks": {
+            "branch-complete": {
+              "ranAt": "2027-01-02T08:16:34.139Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

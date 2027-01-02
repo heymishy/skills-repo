@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // tests/check-ep2-s1-presence-sidebar.js — Part 1
 const assert = require('assert');
 const presenceStore = require('../src/web-ui/modules/presence-store');
@@ -64,7 +65,7 @@ async function testPresenceStreamIncludesAntiBufferingHeader() {
     on: function (event, handler) { if (event === 'close') closeHandlers.push(handler); }
   };
   await journeyRoute.handleGetJourneyPresenceStream(
-    { session: { accessToken: 'tok', login: 'hamish' }, params: { journeyId: journeyId } },
+    { session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'hamish' }, params: { journeyId: journeyId } },
     res
   );
   assert.strictEqual(capturedHeaders['X-Accel-Buffering'], 'no', 'expected X-Accel-Buffering: no on the presence-stream response');

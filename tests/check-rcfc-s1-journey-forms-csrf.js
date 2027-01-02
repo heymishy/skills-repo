@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 
 // check-rcfc-s1-journey-forms-csrf.js — AC1 (story rcfc-s1)
 // Story: artefacts/2026-08-17-remaining-csrf-form-coverage/stories/rcfc-s1-extend-csrf-to-remaining-forms.md
@@ -78,7 +79,7 @@ function seedSession(label, extra) {
     accessToken: 'e2e-test-access-token',
     userId: 9500 + _sidCounter,
     login: 'rcfc-s1-tester-' + _sidCounter,
-    tenantId: null
+    tenantId: 'test-tenant'
   }, extra || {}));
   return sid;
 }

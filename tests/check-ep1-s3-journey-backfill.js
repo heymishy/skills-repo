@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 't1'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-ep1-s3-journey-backfill.js — ep1-s3
 //
 // Unit + integration tests for backfillJourneyFromPipelineState, which

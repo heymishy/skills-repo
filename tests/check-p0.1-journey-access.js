@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 const assert = require('assert');
 
 let requireJourneyAccess, asHttpResponse, isSameTenant, POLICY;
@@ -13,7 +14,7 @@ try {
   process.exit(1);
 }
 
-const session = { accessToken: 'tok-test', userId: '1', login: 'alice' };
+const session = { tenantId: 'test-tenant', accessToken: 'tok-test', userId: '1', login: 'alice' };
 
 // Test 1 — AC1: legacy journey (ownerId null) passes without error
 try {

@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-kcrs-s1-kanban-card-resume-session.js -- kcrs-s1
 // Story: artefacts/2026-07-24-kanban-card-resume-session/stories/kcrs-s1-kanban-card-resumes-live-session.md
 // Test plan: artefacts/2026-07-24-kanban-card-resume-session/test-plans/kcrs-s1-kanban-card-resumes-live-session-test-plan.md
@@ -55,7 +56,7 @@ function makeRes() {
 
 function authReq(extra) {
   return Object.assign({
-    session: { accessToken: 'test-token', login: 'operator' },
+    session: { tenantId: 'test-tenant', accessToken: 'test-token', login: 'operator' },
     params: {}, query: {}
   }, extra || {});
 }
@@ -194,7 +195,7 @@ queue.push(function() {
     var body = '';
     var statusCode = null;
     await skills.handleGetChatHtml(
-      { params: { name: 'definition', id: sid }, query: { from: '/products/prod-1/kanban' }, session: { accessToken: 'tok', login: 'operator' } },
+      { params: { name: 'definition', id: sid }, query: { from: '/products/prod-1/kanban' }, session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'operator' } },
       { writeHead: function(code) { statusCode = code; }, end: function(h) { body = h || ''; } }
     );
 
@@ -218,7 +219,7 @@ queue.push(function() {
     var body = '';
     var statusCode = null;
     await skills.handleGetChatHtml(
-      { params: { name: 'definition', id: sid }, query: {}, session: { accessToken: 'tok', login: 'operator' } },
+      { params: { name: 'definition', id: sid }, query: {}, session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'operator' } },
       { writeHead: function(code) { statusCode = code; }, end: function(h) { body = h || ''; } }
     );
 
