@@ -1,5 +1,19 @@
 # Product Roadmap
 
+## Current goals (set 2027-01-02)
+
+For the next couple of months the hosted web app for individuals and small teams comes first; enterprise adoption of the pipeline is not being worked towards in this period. UX means user experience and CX means customer experience (finding, signing up, getting value, getting help and paying). The numbers are proposals the owner accepted with the goals and may be revised by the spikes. Decisions: `artefacts/2027-01-02-first-users-goals/decisions.md`.
+
+| Goal | Done when |
+|------|-----------|
+| 1. A stranger can finish something useful | 5 outside individuals or small teams sign up, and 3 get from idea to a signed-off story without the owner's help |
+| 2. They can trust it with their work and money | No known way to see another tenant's data, or to use the model without limit |
+| 3. It feels like a well-designed product | Those users need no term explained, and the core journey matches mock-ups the owner has approved |
+
+Goals 1 and 3 run together. Parked for this period: the Effect rewrite and the Phase 6 governance workstreams.
+
+---
+
 ## Adoption path
 
 Squads adopt incrementally. Named patterns: **Subset** (current context only) → **Augment** (add as context expands) → **Progressive** (validate each addition before the next). The designs-in-hand variant applies for squads arriving with existing discovery artefacts — enter at Phase B without running Phase A.
