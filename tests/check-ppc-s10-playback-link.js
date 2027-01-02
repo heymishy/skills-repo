@@ -9,6 +9,7 @@
 // testing this exact handler.
 
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'e2e-tester'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 
 process.env.NODE_ENV             = 'test';
 process.env.SESSION_SECRET       = 'test-session-secret-minimum32chars!!';

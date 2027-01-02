@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 't1'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-ep1-s4-stage-routing.js — ep1-s4
 //
 // Unit tests for getNextSkill/getValidBackwardTargets (pure routing-table

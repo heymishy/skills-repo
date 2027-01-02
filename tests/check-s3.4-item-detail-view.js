@@ -17,6 +17,7 @@
 // (destinationShowsUsefulState, clearWayBackToBoard, crossTenantDetailAccessDenied404).
 
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 
 const assert = require('assert');
 const path = require('path');
@@ -62,7 +63,7 @@ function makeMockRes() {
 
 function makeAuthReq(login, extra) {
   return Object.assign({
-    session: { accessToken: 'test-token', login: login || 'operator' },
+    session: { tenantId: 'test-tenant', accessToken: 'test-token', login: login || 'operator' },
     params: {},
     query: {}
   }, extra || {});
@@ -194,7 +195,10 @@ async function main() {
       store.setJourneyFields(j.journeyId, { ownerId: 'owner-login@example.test', tenantId: 'owner-login@example.test' });
       journey.setJourneyStoreModule(store);
 
-      const req = makeAuthReq('owner-login@example.test', { params: { journeyId: j.journeyId } });
+      const req = makeAuthReq('owner-login@example.test', {
+        session: { accessToken: 'test-token', login: 'owner-login@example.test', tenantId: 'owner-login@example.test' },
+        params: { journeyId: j.journeyId }
+      });
       const res = makeMockRes();
       await journey.handleGetJourneyById(req, res);
 

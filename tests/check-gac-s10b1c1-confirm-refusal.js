@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-gac-s10b1c1-confirm-refusal.js
 // gac-s10b1c1: the gate confirm and the stories route refuse the move on when an organisation's rule file cannot be read or is
 // malformed. Drives the real handlers and the real resolver chain, with doubles only at the reader seams and a fake database

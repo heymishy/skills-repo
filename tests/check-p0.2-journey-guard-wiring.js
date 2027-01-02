@@ -1,11 +1,12 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 const assert = require('assert');
 const path = require('path');
 
 // ── Factory helpers ──────────────────────────────────────────────────────────
 
 const makeReq = (overrides) => Object.assign(
-  { session: { accessToken: 'tok-alice', userId: '1', login: 'alice' }, params: {}, body: {} },
+  { session: { tenantId: 'test-tenant', accessToken: 'tok-alice', userId: '1', login: 'alice' }, params: {}, body: {} },
   overrides
 );
 
@@ -181,7 +182,7 @@ await checkAsync('12 AC12: handleGetJourneyState owner alice → not 4xx', async
   const m = freshRequire();
   m.setJourneyStoreModule(mockStore(aliceJourney));
   m.setGetHtmlSession(() => () => null);
-  const req = makeReq({ params: { journeyId: 'j1' }, session: { accessToken: 'tok-alice', userId: '1', login: 'alice' } });
+  const req = makeReq({ params: { journeyId: 'j1' }, session: { tenantId: 'test-tenant', accessToken: 'tok-alice', userId: '1', login: 'alice' } });
   const res = makeRes();
   await m.handleGetJourneyState(req, res);
   const s = res._get().status;
@@ -193,7 +194,7 @@ await checkAsync('13 AC13: handleGetJourneyState ownerId null → not 4xx', asyn
   const m = freshRequire();
   m.setJourneyStoreModule(mockStore(legacyJourney));
   m.setGetHtmlSession(() => () => null);
-  const req = makeReq({ params: { journeyId: 'j1' }, session: { accessToken: 'tok-alice', userId: '1', login: 'alice' } });
+  const req = makeReq({ params: { journeyId: 'j1' }, session: { tenantId: 'test-tenant', accessToken: 'tok-alice', userId: '1', login: 'alice' } });
   const res = makeRes();
   await m.handleGetJourneyState(req, res);
   const s = res._get().status;

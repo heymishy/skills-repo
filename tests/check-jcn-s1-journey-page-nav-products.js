@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 't1'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-jcn-s1-journey-page-nav-products.js — jcn-s1
 //
 // Unit tests for jcn-s1 (the stage-history resume view and the journey-

@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // crd-s1 -- a credit is reserved before the model is called, and refunded if no response is kept. Before this, the
 // balance was read first and deducted afterwards, so simultaneous turns all passed the check and errors were ignored.
 // Drives the real router (routes, guard, handlers) with a credit store that applies the conditional update the way
@@ -64,6 +65,9 @@ function skillSession(extra) {
   return id;
 }
 async function send(who, kind, sessionId, body, headers) {
+  // oiso-s1: a session belongs to someone; here it belongs to whoever first uses it.
+  const owned = skills._getHtmlSession(sessionId);
+  if (owned && !owned.tenantId) { owned.ownerId = who.tenant; owned.tenantId = who.tenant; }
   const res = await fetch(base + '/api/skills/discovery/sessions/' + sessionId + '/' + kind, {
     method: 'POST',
     headers: Object.assign({ cookie: 'session_id=' + who.cookie, 'content-type': 'application/json' }, headers),
@@ -120,7 +124,7 @@ async function main() {
     let release; const held = new Promise((r) => { release = r; });
     model = async () => { await held; return 'late reply'; };
     calls = 0;
-    const id = skillSession();
+    const id = skillSession({ ownerId: who.tenant, tenantId: who.tenant });
     const abort = new AbortController();
     const req = http.request(base + '/api/skills/discovery/sessions/' + id + '/turn-stream', { method: 'POST', headers: { cookie: 'session_id=' + who.cookie, 'content-type': 'application/json' }, signal: abort.signal });
     req.on('error', () => {});

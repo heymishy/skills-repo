@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-jspf-s1-journey-postgres-fallback.js -- AC verification tests for jspf-s1
 // Story: artefacts/2026-08-26-journey-stage-view-postgres-fallback/stories/jspf-s1-postgres-fallback-for-stage-view.md
 // Test plan: artefacts/2026-08-26-journey-stage-view-postgres-fallback/test-plans/jspf-s1-test-plan.md
@@ -64,7 +65,7 @@ function makeRes() {
 
 function authReq(extra) {
   return Object.assign({
-    session: { accessToken: 'test-token', userId: 1, login: 'user', csrfToken: 'test-csrf-token' },
+    session: { tenantId: 'test-tenant', accessToken: 'test-token', userId: 1, login: 'user', csrfToken: 'test-csrf-token' },
     params: {}, body: { _csrf: 'test-csrf-token' }, headers: {}
   }, extra || {});
 }

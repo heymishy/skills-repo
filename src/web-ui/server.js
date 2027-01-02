@@ -29,7 +29,9 @@ const { handleGetAsBuiltDataModel }                                  = require('
 const { handleGetAsBuiltSystemArchitecture }                         = require('./routes/as-built-system-architecture'); // csd-s7
 const { handlePostAnnotation }                                       = require('./routes/annotation');   // wuce.8
 const { handleExecuteSkill }                                         = require('./routes/execute');        // wuce.9
-const { handleGetSkills, handlePostSession, handlePostAnswer, handleGetSessionState, handleCommitArtefact, handleResumeSession, handleGetSkillsHtml, handlePostSkillSessionHtml, handleGetQuestionHtml, handlePostAnswerHtml, handleAnswerRetiredHtml, handleGetCommitPreviewHtml, handlePostCommitHtml, handleGetResultHtml, registerHtmlSession, htmlGetNextQuestion, htmlGetPreview, htmlGetCommitPreviewChecked, htmlCommitSession, htmlGetCommitResult, htmlGetCompletePage, handleGetChatHtml, handlePostTurnHtml, handlePostTurnStreamHtml, handlePostAssumptionConfirm, handlePostMaterialityAction, handlePostCanvasEditHtml, setDbPool: setSkillsDbPool, _getSkillsNavContext } = require('./routes/skills'); // wuce.13 / wuce.23 / wuce.24 / wuce.25 / dsq.3 / mfc.1 / mfc.3 / iwu.4 / dic.5 / npwe-s1
+const { handleGetSkills, handlePostSession, handlePostAnswer, handleGetSessionState, handleCommitArtefact, handleResumeSession, handleGetSkillsHtml, handlePostSkillSessionHtml, handleGetQuestionHtml, handlePostAnswerHtml, handleAnswerRetiredHtml, handleGetCommitPreviewHtml, handlePostCommitHtml, handleGetResultHtml, registerHtmlSession, htmlGetNextQuestion, htmlGetPreview, htmlGetCommitPreviewChecked, htmlCommitSession, htmlGetCommitResult, htmlGetCompletePage, handleGetChatHtml, handlePostTurnHtml, handlePostTurnStreamHtml, handlePostAssumptionConfirm, handlePostMaterialityAction, handlePostCanvasEditHtml, setDbPool: setSkillsDbPool, _getSkillsNavContext, _getSessionOrRestore } = require('./routes/skills'); // wuce.13 / wuce.23 / wuce.24 / wuce.25 / dsq.3 / mfc.1 / mfc.3 / iwu.4 / dic.5 / npwe-s1
+const { refusalFor } = require('./middleware/resource-access-gate'); // oiso-s1
+const _gateJourneys = require('./modules/journey-store'); // oiso-s1
 const { setLogger, setFetchOrgs, getFetchOrgs, setFetchOrgMembers, getOrgMembers } = require('./routes/auth'); // tir-s8: getOrgMembers/setFetchOrgMembers
 const { setProviderAdapter, gitHubProviderAdapter, setGoogleUserInfoAdapter, _realFetchGoogleUserInfo } = require('./auth/oauth-adapter');  // lab-s1.3 provider registry wiring (D37 separate task)
 const { setFetchPipelineState }                                      = require('./adapters/feature-list');
@@ -2668,6 +2670,16 @@ async function router(req, res) {
 
   // Attach session before routing
   await sessionMiddleware(req, res);
+
+  // oiso-s1: refuse other tenants by journey or session ID before any handler, body read or credit reservation.
+  const _refusal = await refusalFor(pathname, req.session, { getJourney: _gateJourneys.getJourney, getSession: _getSessionOrRestore });
+  if (_refusal) {
+    console.warn(JSON.stringify({ event: 'access_refused', method: req.method, route: pathname, sessionTenantId: req.session.tenantId || null, resourceTenantId: _refusal.resourceTenantId }));
+    const _refusalJson = pathname.startsWith('/api/');
+    res.writeHead(_refusal.status, { 'Content-Type': _refusalJson ? 'application/json' : 'text/html; charset=utf-8' });
+    res.end(_refusalJson ? JSON.stringify({ error: _refusal.status === 403 ? 'FORBIDDEN' : 'Not found' }) : '<!doctype html><title>Not found</title><p>Not found.</p>');
+    return;
+  }
 
   // bri-s3.2 AC1: test-only onboarding-gate bypass (NODE_ENV=test only).
   // The real plan-selection step at /welcome requires a live Stripe Checkout

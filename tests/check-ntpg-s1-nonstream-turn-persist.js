@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-ntpg-s1-nonstream-turn-persist.js — ntpg-s1: add the missing
 // session_turns durable write to the non-streaming turn handler.
 // artefacts/2026-09-12-nonstream-turn-persist-gap/stories/ntpg-s1-add-session-turns-write-to-nonstream-handler.md
@@ -182,7 +183,7 @@ async function main() {
     fs.writeFileSync(path.join(_tmpRepoRoot, _artefactRelPath4), _completedSession4.artefactContent || 'Real content.', 'utf8');
     journeyStore.completeStage(journey4.journeyId, 'definition', _artefactRelPath4, null, sid4);
 
-    var journeyReq = { session: { accessToken: 'tok', login: 'alice' }, params: { journeyId: journey4.journeyId, stageName: 'definition' }, url: '/' };
+    var journeyReq = { session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'alice' }, params: { journeyId: journey4.journeyId, stageName: 'definition' }, url: '/' };
     var journeyRes = noopRes();
     await journeyRoutes.handleGetJourneyStageView(journeyReq, journeyRes);
     var journeyResult = journeyRes._get();

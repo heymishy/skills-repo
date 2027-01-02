@@ -19,6 +19,7 @@
 // standalone as a regression confirmation (see the story's own instruction).
 
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 
 process.env.NODE_ENV = 'test';
 
@@ -69,7 +70,7 @@ function writeArtefact(relPath, content) {
 
 function mockReq(overrides) {
   return Object.assign({
-    session: { accessToken: 'tok-alice', userId: '1', login: 'alice' },
+    session: { tenantId: 'test-tenant', accessToken: 'tok-alice', userId: '1', login: 'alice' },
     params: {},
     body: {},
     url: '/'

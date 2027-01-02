@@ -1,3 +1,4 @@
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 ﻿'use strict';
 // check-owle2-decisions-side-trip.js -- owle.2: Decisions side-trip
 // TDD: all tests FAIL before implementation, PASS after.
@@ -27,7 +28,7 @@ function makeRes() {
 }
 
 function makeReq(overrides) {
-  return Object.assign({ session: { accessToken: 'tok', login: 'user' }, params: {}, body: {}, headers: {} }, overrides);
+  return Object.assign({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user' }, params: {}, body: {}, headers: {} }, overrides);
 }
 
 var passed = 0;

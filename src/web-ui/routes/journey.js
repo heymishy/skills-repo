@@ -1791,7 +1791,7 @@ async function handleGetJourneyResume(req, res) {
   // ep1-s3: no record anywhere — if pipeline-state.json knows this feature,
   // backfill now so Continue doesn't dead-end in a 404 (ep1-s1's merged-in
   // cards depend on this).
-  if (!diskJourney && !memJourney) {
+  if (!diskJourney && !memJourney && req.session.tenantId && req.session.tenantId === process.env.PLATFORM_TENANT_ID) { // oiso-s1: operator only
     // ep1-s5: backfillJourneyFromPipelineState's own internal calls
     // (journeyStore.createJourney/completeStage/setJourneyFields) were
     // previously uncaught here -- an unexpected internal failure would have

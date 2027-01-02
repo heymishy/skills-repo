@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-das-s1-commit-artefact-git-fallback.js
 // TDD tests for das-s1: commit completed-stage artefacts to the product's
 // connected repo (dual-write), with git-fallback on "Resume conversation".
@@ -71,7 +72,7 @@ function makeRes() {
 function authReq(extra) {
   // rcfc-s1: handlePostGateConfirm now requires a valid session-scoped CSRF token.
   return Object.assign({
-    session: { accessToken: 'test-token', userId: 1, login: 'user', csrfToken: 'test-csrf-token' },
+    session: { tenantId: 'test-tenant', accessToken: 'test-token', userId: 1, login: 'user', csrfToken: 'test-csrf-token' },
     params: {},
     body: { _csrf: 'test-csrf-token' }
   }, extra || {});

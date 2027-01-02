@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-gac-s10c2-web-modes.js
 // gac-s10c2: an organisation's stricter stage modes apply on the web. The effective mode (the stricter of the platform's and the
 // organisation's, worked out in gac-s10a1) reaches runAndRecord through `rules.settings.modes[stage]`; the 422 body, the recorded rows

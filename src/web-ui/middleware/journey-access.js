@@ -25,7 +25,14 @@ function isSameTenant(journey, session) {
 function requireJourneyAccess(journey, session, policy) {
   if (journey == null) throw { code: 'NOT_FOUND' };
   if (!session || !session.accessToken) throw { code: 'UNAUTHENTICATED' };
-  if (journey.ownerId == null) return;
+  // oiso-s1: a signed-in session with no tenant, or from another tenant, is refused even when the login matches.
+  if (!session.tenantId) throw { code: 'FORBIDDEN' };
+  if (journey.tenantId != null && journey.tenantId !== session.tenantId) throw { code: 'FORBIDDEN' };
+  if (journey.ownerId == null) {
+    // A record with neither owner nor tenant belongs to the platform itself.
+    if (journey.tenantId == null && session.tenantId !== process.env.PLATFORM_TENANT_ID) throw { code: 'FORBIDDEN' };
+    return;
+  }
   if (session.login === journey.ownerId) return;
   if (policy === POLICY.TENANT &&
       journey.tenantId != null &&

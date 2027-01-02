@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-wsm2-collaborative-sessions.js — wsm.2: shareable journeys + viewer sync
 // TDD: all tests must FAIL before implementation, PASS after.
 
@@ -157,7 +158,7 @@ async function main() {
 
     // user-B tries to post a turn
     var req = makeReq({
-      session: { accessToken: 'tok', login: 'user-B' },
+      session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-B' },
       params: { name: 'discovery', id: sid },
       body: { answer: 'sneaky answer' }
     });
@@ -251,11 +252,11 @@ async function main() {
     var now1 = 1000;
     j.setNow(function() { return now1; });
 
-    var req1 = makeReq({ session: { accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
+    var req1 = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
     var res1 = makeRes();
     await j.handleGetJourneyState(req1, res1);
 
-    var req2 = makeReq({ session: { accessToken: 'tok', login: 'user-B' }, params: { journeyId: jid } });
+    var req2 = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-B' }, params: { journeyId: jid } });
     var res2 = makeRes();
     await j.handleGetJourneyState(req2, res2);
 
@@ -264,7 +265,7 @@ async function main() {
     });
 
     if (typeof j.handleGetJourneyViewers === 'function') {
-      var vReq = makeReq({ session: { accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
+      var vReq = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
       var vRes = makeRes();
       await j.handleGetJourneyViewers(vReq, vRes);
 
@@ -277,11 +278,11 @@ async function main() {
       j.setNow(function() { return now1 + 31000; });
 
       // user-A re-polls (refreshes their activity)
-      var reReq1 = makeReq({ session: { accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
+      var reReq1 = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
       var reRes1 = makeRes();
       await j.handleGetJourneyState(reReq1, reRes1);
 
-      var vReq2 = makeReq({ session: { accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
+      var vReq2 = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
       var vRes2 = makeRes();
       await j.handleGetJourneyViewers(vReq2, vRes2);
 
@@ -314,7 +315,7 @@ async function main() {
     journey.turnInProgress = true; // Simulate turn already in progress
 
     var req = makeReq({
-      session: { accessToken: 'tok', login: 'user-A' },
+      session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' },
       params: { name: 'discovery', id: sid },
       body: { answer: 'second turn' }  // tvl-s1: a turn now needs a non-empty answer
     });
@@ -360,7 +361,7 @@ async function main() {
 
       await test('T7c: journey still retrievable via GET', function() {
         j.setGetHtmlSession(function() { return { turns: [], journeyId: jid }; });
-        var req = makeReq({ session: { accessToken: 'tok', login: 'user-X' }, params: { journeyId: jid } });
+        var req = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-X' }, params: { journeyId: jid } });
         var res = makeRes();
         return j.handleGetJourneyState(req, res).then(function() {
           assert.strictEqual(res._code, 200, 'Expected 200, got ' + res._code);
@@ -391,7 +392,7 @@ async function main() {
 
     // user-B sends body with ownerId:'user-A' (attempted spoof)
     var req = makeReq({
-      session: { accessToken: 'tok', login: 'user-B' },
+      session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-B' },
       params: { name: 'discovery', id: sid },
       body: { ownerId: 'user-A', answer: 'legitimate-looking answer' }
     });

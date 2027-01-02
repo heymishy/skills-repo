@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-wsm3-non-happy-path.js — wsm.3: stage back-navigation and needs-review
 // TDD: all tests must FAIL before implementation, PASS after.
 
@@ -71,7 +72,7 @@ async function main() {
     ];
     journey.activeSkill = 'definition';
 
-    var req = makeReq({ session: { accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
+    var req = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
     var res = makeRes();
     await j.handleGetJourneyState(req, res);
 
@@ -138,7 +139,7 @@ async function main() {
     });
 
     if (typeof j.handleGetJourneyStage === 'function') {
-      var req = makeReq({ session: { accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid, stageName: 'discovery' } });
+      var req = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid, stageName: 'discovery' } });
       var res = makeRes();
       await j.handleGetJourneyStage(req, res);
 
@@ -155,7 +156,7 @@ async function main() {
         assert.strictEqual(data.reCommitAvailable, true, 'reCommitAvailable not true');
       });
       await test('T2e: non-existent stage → 404', function() {
-        var req2 = makeReq({ session: { accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid, stageName: 'test-plan' } });
+        var req2 = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid, stageName: 'test-plan' } });
         var res2 = makeRes();
         return j.handleGetJourneyStage(req2, res2).then(function() {
           assert.strictEqual(res2._code, 404, 'Expected 404 for non-existent stage, got ' + res2._code);
@@ -193,7 +194,7 @@ async function main() {
     if (typeof j.handlePostJourneyRecommit === 'function') {
       var req = makeReq({
         method: 'POST',
-        session: { accessToken: 'tok', login: 'user-A' },
+        session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' },
         params: { journeyId: jid, stageName: 'benefit-metric' },
         body: { confirmed: true }
       });
@@ -246,7 +247,7 @@ async function main() {
     if (typeof j.handlePostJourneyRecommit === 'function') {
       var req = makeReq({
         method: 'POST',
-        session: { accessToken: 'tok', login: 'user-A' },
+        session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' },
         params: { journeyId: jid, stageName: 'benefit-metric' },
         body: { confirmed: false }
       });
@@ -294,7 +295,7 @@ async function main() {
 
     if (typeof j.handleGetJourneyStageControls === 'function') {
       var req = makeReq({
-        session: { accessToken: 'tok', login: 'user-A' },
+        session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' },
         params: { journeyId: jid },
         url: '/api/journey/' + jid + '/stage-controls?stage=definition'
       });
@@ -347,7 +348,7 @@ async function main() {
     journey.activeSkill = 'discovery';
     journey.completedStages = [];
 
-    var req = makeReq({ session: { accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
+    var req = makeReq({ session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' }, params: { journeyId: jid } });
     var res = makeRes();
     await j.handleGetJourneyState(req, res);
 
@@ -408,7 +409,7 @@ async function main() {
       // Step 1: recommit benefit-metric → definition gets needs-review, data written to disk
       var recommitReq = makeReq({
         method: 'POST',
-        session: { accessToken: 'tok', login: 'user-A' },
+        session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' },
         params: { journeyId: jid, stageName: 'benefit-metric' },
         body: { confirmed: true }
       });
@@ -477,7 +478,7 @@ async function main() {
     if (typeof j.handlePostJourneyStageCommit === 'function') {
       var req = makeReq({
         method: 'POST',
-        session: { accessToken: 'tok', login: 'user-A' },
+        session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-A' },
         params: { journeyId: jid, stageName: 'definition' },
         body: { artefactPath: 'artefacts/t8/definition-v2.md' }
       });
@@ -500,7 +501,7 @@ async function main() {
       await test('T8e: non-owner commit → 403', function() {
         var req2 = makeReq({
           method: 'POST',
-          session: { accessToken: 'tok', login: 'user-B' },
+          session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'user-B' },
           params: { journeyId: jid, stageName: 'definition' },
           body: {}
         });

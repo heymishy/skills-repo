@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-bri-s3.2-journey-response-shape.js
 //
 // Integration test for bri-s3.2 AC2/AC3/AC4 — verifies GET /api/journey/:id
@@ -42,7 +43,7 @@ function makeRes() {
 
 function authReq(extra) {
   return Object.assign({
-    session: { accessToken: 'test-token', userId: 1, login: 'e2e-tester' },
+    session: { tenantId: 'test-tenant', accessToken: 'test-token', userId: 1, login: 'e2e-tester' },
     params: {}
   }, extra || {});
 }

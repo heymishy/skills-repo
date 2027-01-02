@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-gac-s10c1a-web-thresholds.js
 // gac-s10c1a: an organisation's raised acceptance criteria and Given/When/Then minimums change the verdict of the definition and
 // definition of ready checks on the web, at both call sites (site 1: the recorded checks in runAndRecord; site 2: the definition

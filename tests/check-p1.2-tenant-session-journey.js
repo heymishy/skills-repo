@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 const assert = require('assert');
 const { execSync } = require('child_process');
 
@@ -40,7 +41,7 @@ function makeRes() {
 
 function makeReq(overrides) {
   return Object.assign(
-    { session: { accessToken: 'tok', userId: '1', login: 'alice' }, params: {}, body: {} },
+    { session: { tenantId: 'test-tenant', accessToken: 'tok', userId: '1', login: 'alice' }, params: {}, body: {} },
     overrides
   );
 }

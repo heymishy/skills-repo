@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // check-cat-s6-regression-verification.js -- cat-s6: explicit regression
 // proof that journey.js's gate-confirm flow and export-data-source.js's SaaS
 // export both behave identically after cat-s5's changes to fetchArtefact's
@@ -96,7 +97,7 @@ console.log('\n[cat-s6] AC1 -- journey.js\'s real gate-confirm/stage-view call s
   };
 
   try {
-    var req = { session: { accessToken: 'test-token', userId: 1, login: 'user' }, params: { journeyId: journeyId, stageName: skillName } };
+    var req = { session: { tenantId: 'test-tenant', accessToken: 'test-token', userId: 1, login: 'user' }, params: { journeyId: journeyId, stageName: skillName } };
     var res = { _status: null, _body: '', writeHead: function(s) { res._status = s; }, setHeader: function() {}, end: function(b) { res._body += (b || ''); } };
     await journey.handleGetJourneyStageView(req, res);
 

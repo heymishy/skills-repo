@@ -493,7 +493,9 @@ async function handlePostSession(req, res) {
       sessionPath: sessionPath,
       questions:   questions,
       answers:     [],
-      userId:      userId
+      userId:      userId,
+      ownerId:     req.session.login || null,
+      tenantId:    req.session.tenantId || null
     });
 
     // Do NOT include raw SKILL.md content or CLI flags in the response (AC / T3.4).
@@ -1307,6 +1309,9 @@ async function handlePostSkillSessionHtml(req, res) {
     }
     const session = await _createSession(skillName, token, priorArtefacts);
     const id      = session && session.id;
+    // oiso-s1: a launcher session has no journey, so it carries its own owner and tenant.
+    const _created = _sessionStore.get(id);
+    if (_created) { _created.ownerId = req.session.login || null; _created.tenantId = req.session.tenantId || null; }
     res.writeHead(303, { Location: '/skills/' + encodeURIComponent(skillName) + '/sessions/' + encodeURIComponent(id) + '/chat' });
     res.end();
   } catch (err) {
@@ -2609,6 +2614,9 @@ function registerHtmlSession(sessionId, sessionPath, skillName, opts) {
     artefactPath:           null,
     done:                   false,
     journeyId:              null,
+    // oiso-s1: who the session belongs to; set from the journey or from the request that created it.
+    ownerId:                null,
+    tenantId:               null,
     assumptionCardsEnabled: true,
     featureSlug:            options.featureSlug || null,
     precomputedStep1:       _precomputedStep1,
@@ -2630,6 +2638,12 @@ function linkSessionToJourney(sessionId, journeyId) {
   var session = _sessionStore.get(sessionId);
   if (!session) return;
   session.journeyId = journeyId;
+  // oiso-s1: kept on the session too, so it is still known if the journey is later removed.
+  const _owning = _journeyStore.getJourney(journeyId);
+  if (_owning) {
+    if (!session.ownerId) session.ownerId = _owning.ownerId || null;
+    if (!session.tenantId) session.tenantId = _owning.tenantId || null;
+  }
   var journey = _journeyStore.getJourney(journeyId);
   if (journey && journey.featureSlug) session.featureSlug = journey.featureSlug;
   // wsap-s1/wsap-s2: thread the current story's ID into the session so
@@ -6703,6 +6717,8 @@ module.exports = {
   htmlSubmitTurn, buildSystemPrompt,
   // wuce.26 — test helpers + skill-turn executor adapter setter
   _getHtmlSession, _setHtmlSession, _listHtmlSessions, _getHtmlSessionsBulk, setSkillTurnExecutorAdapter,
+  // oiso-s1 — the router's access gate looks sessions up the way the handlers do
+  _getSessionOrRestore,
   // tvl-s1 — test seams for the turn body validation
   _readTurnBody, _validateTurnRequest,
   // ep2-s2 — test inspection seam for the skill-existence check used by the

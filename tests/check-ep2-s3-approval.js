@@ -1,4 +1,5 @@
 'use strict';
+process.env.PLATFORM_TENANT_ID = 'test-tenant'; // oiso-s1: journeys here have no owner or tenant, so the user is the operator
 // tests/check-ep2-s3-approval.js — Part 1
 
 // vrne-s1's own env-setup requirement for requiring server.js: must be set
@@ -210,7 +211,7 @@ const P3_CSRF_TOKEN = 'csrf-tok-p3';
 
 function makeReqP3(overrides) {
   return Object.assign({
-    session: { accessToken: 'tok', login: 'approver-user', csrfToken: P3_CSRF_TOKEN },
+    session: { tenantId: 'test-tenant', accessToken: 'tok', login: 'approver-user', csrfToken: P3_CSRF_TOKEN },
     params: {},
     body: { _csrf: P3_CSRF_TOKEN },
     headers: {}
