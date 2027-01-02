@@ -20,3 +20,10 @@
 - **Context:** `check-lab-s3.3` asserted that `routes/skills.js` deducts after a turn.
 - **Decision:** Those assertions now expect one reservation of the turn's cost and no later deduction. Fake stores in arl-s2, bri-s3.4, d4 and pas-s1 now return no row when the balance is too low.
 - **Rationale:** The story replaces the later deduction with a reservation.
+
+## Production check skipped
+
+- **Date:** 2027-01-02
+- **Context:** The verification script asks for one charged turn and one refused turn on production.
+- **Decision (owner, RISK-ACCEPT):** Skip it.
+- **Risk:** The charge has not been observed against the production database. It was checked with fake stores, and once with the real statements on a local Postgres.

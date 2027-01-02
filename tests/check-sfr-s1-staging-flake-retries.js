@@ -99,31 +99,24 @@ const EXPECTED_TESTS = () => [
   specTitle('bri-s3.3-multi-user-tenant-journey.spec.js', /test\('(AC1: admin \(alice\) and engineer[^']*)'/),
   specTitle('a1-staging-auth-stub.spec.js', /test\('(AC1: GitHub OAuth stub[^']*)'/)
 ];
-test('S5 the ledger holds the bri-s3.3 flake (the a1 entry was removed by flr-s1) with owner, tracking issue #1181 and a valid review; flake-check passes and shows it as tracked under --strict', () => {
+test('S5 the ledger no longer holds the bri-s3.3 or a1 entries; flake-check passes and, under --strict, reports those tests as untracked if they flake again', () => {
   const ledger = JSON.parse(read('tests/e2e/flake-ledger.json'));
-  // flr-s1: the a1 entry was removed once its fix merged (artefacts/2026-12-06-flake-ledger-review/decisions.md).
-  const expected = EXPECTED_TESTS().slice(0, 1);
-  assert.deepStrictEqual(ledger.entries.map((e) => e.test).sort(), expected.slice().sort(), 'ledger names must equal the spec files and titles');
-  ledger.entries.forEach((e) => {
-    assert.strictEqual(e.owner, 'heymishy');
-    assert.ok(/#1181|issues\/1181/.test(e.issue), 'issue names #1181: ' + e.issue);
-    assert.strictEqual(e.firstSeen, '2026-11-21');
-    assert.ok(e.reviewBy, 'a review date (its 14-day limit is checked by flake-check --check below)');
-    assert.ok(e.note && e.note.length > 40, 'a note with the first failure and how often');
-  });
+  // flr-s1 removed the a1 entry. The bri-s3.3 entry was removed after pas-s1 (artefacts/2026-12-06-flake-ledger-review/decisions.md).
+  const removed = EXPECTED_TESTS();
+  ledger.entries.forEach((e) => assert.ok(removed.indexOf(e.test) === -1, 'removed entry is back: ' + e.test));
   const chk = spawnSync(process.execPath, [path.join(root, 'scripts', 'flake-check.js'), '--check'], { cwd: root, encoding: 'utf8' });
   assert.strictEqual(chk.status, 0, '--check: ' + chk.stdout + chk.stderr);
   // A Playwright-shaped report in which both tests passed only on retry.
   const mk = (title, file) => ({ title: title, file: file, tests: [{ status: 'flaky', projectName: 'chromium', results: [{ status: 'failed', retry: 0, errors: [{ message: 'first attempt' }] }, { status: 'passed', retry: 1, errors: [] }] }] });
-  const report = { suites: expected.map((n) => { const i = n.indexOf(' > '); return { file: n.slice(0, i), specs: [mk(n.slice(i + 3), n.slice(0, i))] }; }) };
+  const report = { suites: removed.map((n) => { const i = n.indexOf(' > '); return { file: n.slice(0, i), specs: [mk(n.slice(i + 3), n.slice(0, i))] }; }) };
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'check-sfr-s1-'));
   const rp = path.join(tmp, 'report.json');
   fs.writeFileSync(rp, JSON.stringify(report));
   const rep = spawnSync(process.execPath, [path.join(root, 'scripts', 'flake-check.js'), '--report', rp, '--strict'], { cwd: root, encoding: 'utf8' });
   fs.rmSync(tmp, { recursive: true, force: true });
-  assert.strictEqual(rep.status, 0, '--report --strict must exit 0 when both are in the ledger: ' + rep.stdout + rep.stderr);
-  expected.forEach((n) => assert.ok(rep.stdout.indexOf(n) !== -1, 'report lists ' + n));
-  assert.ok(!/NOT IN LEDGER/.test(rep.stdout), 'neither is reported as NOT IN LEDGER: ' + rep.stdout);
+  assert.notStrictEqual(rep.status, 0, '--report --strict must fail for an untracked flake: ' + rep.stdout + rep.stderr);
+  removed.forEach((n) => assert.ok(rep.stdout.indexOf(n) !== -1, 'report lists ' + n));
+  assert.ok(/NOT IN LEDGER/.test(rep.stdout), 'reported as NOT IN LEDGER: ' + rep.stdout);
 });
 
 console.log('\nAC6 -- the policy');
