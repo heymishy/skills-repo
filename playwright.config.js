@@ -62,6 +62,8 @@ module.exports = {
       // pas-s1: platform pages (/admin/credits and similar) are for the platform operator only. These are the test
       // identity that acts as the operator: the shared e2e admin account.
       PLATFORM_OPERATORS: 'password:e2e-test-admin@example.test',
+      // oiso-s2: features with no journey open only to the platform tenant; the seeded e2e session stands in for it.
+      PLATFORM_TENANT_ID: 'e2e-tester',
       // bri-s3.3: Enable GitHub-org-allowlist mode for multi-user tenant testing.
       // nis-s1: renamed with an e2e- prefix to match bri-s3.3's own SHARED_ORG
       // constant and /test/seed-multi-user-roles's required sharedOrg prefix

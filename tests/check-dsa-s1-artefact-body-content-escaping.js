@@ -26,7 +26,7 @@ function makeFakeReq() {
   // Pre-set csrfToken so generateCsrfToken (middleware/csrf.js) takes its
   // wasNew=false branch and never calls persistSession -- keeps this a pure
   // unit test with no session-store dependency.
-  return { session: { csrfToken: 'test-csrf-token-fixed-for-unit-test' } };
+  return { session: { csrfToken: 'test-csrf-token-fixed-for-unit-test', tenantId: 't1' } }; // oiso-s2: comments are read per tenant
 }
 
 async function testCommentBodyIsEscapedNotInjected() {

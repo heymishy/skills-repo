@@ -1,7 +1,9 @@
 'use strict';
+// oiso-s2 adds the paths that name a feature.
 // oiso-s1: one check, run by the router before any handler, for every path that carries a journey or session ID, so a
 // new route under these prefixes is covered without remembering to guard it. Handlers keep their own stricter checks.
 const { requireJourneyAccess, POLICY } = require('./journey-access');
+const { canSeeFeature } = require('./feature-access');
 
 const JOURNEY_PATHS = [/^\/(?:api\/)?journey\/([^/]+)/, /^\/api\/board\/journey\/([^/]+)/, /^\/gates\/work\/([^/]+)/];
 const SESSION_PATH = /^\/(?:api\/)?skills\/[^/]+\/sessions\/([^/]+)\/([^/]+)/;
@@ -18,12 +20,41 @@ async function find(raw, lookup) {
 
 function firstSet(a, b) { return a != null ? a : (b != null ? b : null); }
 
+// The feature named by a path, or undefined for a path that names none. null means a name that is refused outright.
+async function featureNamed(pathname, lookups) {
+  let name;
+  if (pathname.startsWith('/features/')) {
+    name = pathname.slice('/features/'.length);
+    // The page shows a story's parent feature, so check the one it will show.
+    if (name && !/[\/\\]/.test(name)) return lookups.resolveFeature(name);
+  } else if (/^\/artefact\/[^/]+\/[^/]+$/.test(pathname)) {
+    name = pathname.split('/')[2];
+    if (!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) return undefined; // the handler refuses such a name without reading anything
+  } else if (pathname.startsWith('/playback/')) {
+    name = pathname.slice('/playback/'.length);
+  } else if (pathname.startsWith('/playback-media/')) {
+    let media;
+    try { media = decodeURIComponent(pathname.slice('/playback-media/'.length)); } catch (_) { return null; }
+    const m = /^artefacts\/([^/]+)\/playback\//.exec(media);
+    return m ? m[1] : undefined; // any other shape is refused by the handler's own path check
+  } else {
+    return undefined;
+  }
+  return !name || /[\/\\]/.test(name) ? null : name;
+}
+
 /**
  * @returns {Promise<null|{status: number, resourceTenantId: string|null}>} null when the request may continue: the
  * caller is signed out (the route's own sign-in check answers), the path has no ID, or nothing has that ID.
  */
 async function refusalFor(pathname, session, lookups) {
   if (!session || !session.accessToken) return null;
+  const feature = await featureNamed(pathname, lookups);
+  if (feature !== undefined) {
+    if (feature !== null && canSeeFeature(lookups.journeyStore, feature, session)) return null;
+    const other = feature === null ? null : lookups.journeyStore.getJourneyByFeatureSlug(feature);
+    return { status: 404, resourceTenantId: (other && other.tenantId) || null };
+  }
   let subject = null;
   let policy = POLICY.TENANT;
   let status = 404;

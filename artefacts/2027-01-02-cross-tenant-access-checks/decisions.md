@@ -20,3 +20,17 @@
 - **Context:** They were open to every signed-in user.
 - **Decision:** Only the `PLATFORM_TENANT_ID` tenant may open them; if it is unset, nobody can.
 - **Rationale:** Fail closed.
+
+## oiso-s2: features with no journey belong to the platform
+
+- **Date:** 2027-01-02
+- **Context:** A feature known only by name has no recorded owner unless a journey names it.
+- **Decision:** With no journey, or a journey with no tenant, only `PLATFORM_TENANT_ID` may open it. A tenant whose product lists a feature with no journey now gets "Not found" for it.
+- **Rationale:** Fail closed, as oiso-s1 does for records with no owner.
+
+## oiso-s2: comments written before this change
+
+- **Date:** 2027-01-02
+- **Context:** They carry no tenant.
+- **Decision:** Only the platform tenant reads them.
+- **Rationale:** Their writer's tenant cannot be recovered reliably.
