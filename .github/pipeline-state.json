@@ -56588,7 +56588,7 @@
           "stage": "branch-complete",
           "health": "green",
           "acTotal": 8,
-          "updatedAt": "2027-01-02T08:16:34.109Z",
+          "updatedAt": "2027-01-02T08:31:20.685Z",
           "reviewStatus": "not-required",
           "hasDesignSystemTrack": false,
           "testPlan": {
@@ -56600,7 +56600,7 @@
           "dorArtefact": "artefacts/2027-01-02-cross-tenant-access-checks/dor/oiso-s1-dor.md",
           "verificationScriptArtefact": "artefacts/2027-01-02-cross-tenant-access-checks/verification-scripts/oiso-s1-verification.md",
           "dorStatus": "signed-off",
-          "prStatus": "draft",
+          "prStatus": "merged",
           "prUrl": "https://github.com/heymishy/skills-repo/pull/1264",
           "gateChecks": {
             "branch-complete": {
