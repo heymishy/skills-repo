@@ -2486,7 +2486,7 @@ async function router(req, res) {
     const _uid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const _sessionId = 'def-e2e-' + _uid;
     _setHtmlSession(_sessionId, {
-      skillName:      'definition',
+      skillName:      'definition', ownerId: 'e2e-tester', tenantId: 'e2e-tester',
       sessionPath:    null,
       systemPrompt:   'test',
       turns:          [],
@@ -2546,7 +2546,7 @@ async function router(req, res) {
       turns.push({ role: 'assistant', content: 'Test answer ' + i + ' — ' + 'padding '.repeat(40) });
     }
     _setHtmlSession(_sessionId, {
-      skillName:      skillName,
+      skillName:      skillName, ownerId: 'e2e-tester', tenantId: 'e2e-tester',
       sessionPath:    null,
       systemPrompt:   'test',
       turns:          turns,
@@ -2577,7 +2577,7 @@ async function router(req, res) {
       const _uid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
       const _sessionId = 'ideate-e2e-' + _uid;
       _setHtmlSession(_sessionId, {
-        skillName:      'ideate',
+        skillName:      'ideate', ownerId: 'e2e-tester', tenantId: 'e2e-tester',
         sessionPath:    null,
         systemPrompt:   'test',
         turns:          [],
@@ -2615,7 +2615,7 @@ async function router(req, res) {
     const _uid = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const _defSessionId = 'def-e2e-' + _uid;
     _setHtmlSession(_defSessionId, {
-      skillName:      'definition',
+      skillName:      'definition', ownerId: 'e2e-tester', tenantId: 'e2e-tester',
       sessionPath:    null,
       systemPrompt:   'test',
       turns:          [],
@@ -3408,7 +3408,7 @@ async function router(req, res) {
     const { getRepoRoot: _getRepoRootForDurable } = require('./adapters/repo-root');
 
     const durableFeatureSlug = durableBody.featureSlug || ('dsh-s3-e2e-feature-' + Date.now());
-    const durableTenantId = durableBody.tenantId || 'e2e-test-tenant';
+    const durableTenantId = durableBody.tenantId || (req.session && req.session.tenantId) || 'e2e-test-tenant';
     const durableOwnerId = durableBody.ownerId || 'e2e-tester';
     const durableStageName = durableBody.stageName || 'discovery';
     const durableArtefactContent = durableBody.artefactContent ||

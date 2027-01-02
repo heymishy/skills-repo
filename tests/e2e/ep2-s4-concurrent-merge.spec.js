@@ -195,7 +195,7 @@ test('concurrent saves within 100ms merge and both clients receive the result (A
   await seedSession(darrenContext.request, 'd2'.repeat(32), 'e2e-ep2s4');
 
   const featureSlug = uniqueSlug('payload');
-  const seeded = await seedApprovalJourney(request, { featureSlug: featureSlug, stage: 'discovery', completedStages: [{ skillName: 'discovery' }] });
+  const seeded = await seedApprovalJourney(susanContext.request, { featureSlug: featureSlug, stage: 'discovery', completedStages: [{ skillName: 'discovery' }] });
   expect(seeded.journeyId, 'expected a real journeyId').toBeTruthy();
 
   const journeyId = seeded.journeyId;
@@ -250,7 +250,7 @@ test('a third observer (neither saver) receives the merged push over the live SS
   await seedSession(darrenContext.request, 'd4'.repeat(32), 'e2e-ep2s4');
 
   const featureSlug = uniqueSlug('sse');
-  const seeded = await seedApprovalJourney(request, { featureSlug: featureSlug, stage: 'discovery', completedStages: [{ skillName: 'discovery' }] });
+  const seeded = await seedApprovalJourney(susanContext.request, { featureSlug: featureSlug, stage: 'discovery', completedStages: [{ skillName: 'discovery' }] });
   expect(seeded.journeyId, 'expected a real journeyId').toBeTruthy();
 
   const journeyId = seeded.journeyId;
