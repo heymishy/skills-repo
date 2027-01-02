@@ -1,6 +1,6 @@
 {
   "storyId": "oiso-s1",
-  "prUrl": "PRURL",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1264",
   "verifyStatus": "passed",
   "innerLoopArtefacts": {
     "implementation-plan": "artefacts/2027-01-02-cross-tenant-access-checks/plans/oiso-s1-plan.md",
