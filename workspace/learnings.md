@@ -3640,3 +3640,10 @@ Every skill that writes `pipeline-state.json` at a checkpoint documents the same
 ## 2027-01-02 — pas-s1: `@mocked` browser specs also run against real staging
 
 A change to who may open a page was verified with the local browser suite and the pull request checks, then failed the staging smoke step after merge and held back production. The smoke step runs every `@mocked` spec against wuce-staging, with staging's own configuration. Test-only settings added to `playwright.config.js` do not exist there. **How to apply:** when a change alters permissions or needs a new setting, list the `@mocked` specs that touch the affected routes and ask what each one sees with staging's settings.
+
+## 2027-01-02 — security review of the hosted app: test as the other tenant
+
+- Single-tenant tests passed while routes lacked ownership checks. A test for a new route should also call it as a second tenant, and a test that enumerates routes from `server.js` catches the ones added later.
+- The repository is public: keep findings and reproduction scripts for unfixed flaws outside it until the fix is deployed.
+- An independent review found problems the author's own audit missed, including probes of URLs that did not exist being read as refusals. Send security stories to a separate reviewer before sign-off.
+- Some checks cite `journey.js` by line number (`gac-s10*`): an edit that changes its line count above a cited line fails them.
