@@ -56494,6 +56494,19 @@
           "dodStatus": "complete"
         }
       ]
+    },
+    {
+      "slug": "2027-01-02-first-users-goals",
+      "id": "2027-01-02-first-users-goals",
+      "name": "Goals for first outside users",
+      "track": "short",
+      "stage": "spike",
+      "health": "green",
+      "releaseReady": false,
+      "regulated": false,
+      "discoveryStatus": "not-required",
+      "updatedAt": "2027-01-02T04:40:28.331Z",
+      "stories": []
     }
   ],
   "archive": ".github/pipeline-state-archive.json",
