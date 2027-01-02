@@ -68,6 +68,9 @@ reference_dirs:
   # 2026-12-06: research and spikes for the UX/CX review; it has decisions, research and spikes but no discovery.md of its own
   # (the follow-on feature is 2026-12-06-design-mockup-generation). Remove this entry if it is ever taken to /discovery.
   - 2026-12-06-ux-cx-research-spike
+  # 2027-01-01: a spike only (spikes/), on whether to rebuild part of the web UI with Effect. Parked; no feature
+  # or stories came from it. Remove this entry if it is ever taken to /discovery.
+  - 2027-01-01-effect-rebuild-test
   - 2026-04-18-skills-platform-phase4-revised
   - 2026-04-19-skills-platform-phase4-opus
   - 2026-04-26-portfolio-sequencing
