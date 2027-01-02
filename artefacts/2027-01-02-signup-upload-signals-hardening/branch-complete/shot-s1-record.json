@@ -1,0 +1,9 @@
+{
+  "storyId": "shot-s1",
+  "prUrl": "https://github.com/heymishy/skills-repo/pull/1262",
+  "verifyStatus": "passed",
+  "innerLoopArtefacts": {
+    "implementation-plan": "artefacts/2027-01-02-signup-upload-signals-hardening/plans/shot-s1-plan.md",
+    "review-record": "artefacts/2027-01-02-signup-upload-signals-hardening/review/shot-s1-implementation-review.md"
+  }
+}

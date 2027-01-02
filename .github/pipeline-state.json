@@ -56524,10 +56524,10 @@
           "id": "shot-s1",
           "slug": "shot-s1",
           "name": "Signup takes email addresses only, uploads stay in their folder, signals are for the operator",
-          "stage": "definition-of-ready",
+          "stage": "branch-complete",
           "health": "green",
           "acTotal": 6,
-          "updatedAt": "2027-01-02T05:39:19.912Z",
+          "updatedAt": "2027-01-02T05:57:14.162Z",
           "reviewStatus": "not-required",
           "hasDesignSystemTrack": false,
           "testPlan": {
@@ -56538,7 +56538,34 @@
           },
           "dorArtefact": "artefacts/2027-01-02-signup-upload-signals-hardening/dor/shot-s1-dor.md",
           "verificationScriptArtefact": "artefacts/2027-01-02-signup-upload-signals-hardening/verification-scripts/shot-s1-verification.md",
-          "dorStatus": "signed-off"
+          "dorStatus": "signed-off",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1262",
+          "gateChecks": {
+            "branch-complete": {
+              "ranAt": "2027-01-02T05:57:14.237Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
         }
       ]
     }
