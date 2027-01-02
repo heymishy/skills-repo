@@ -2,7 +2,8 @@
 
 // artefact-comments.js -- dsa-s1
 //
-// Generic, append-only comment thread on an artefact page. Deliberately NOT
+// Generic, append-only comment thread on an artefact page. Each comment belongs
+// to its writer's tenant and is read only by that tenant (oiso-s2). Deliberately NOT
 // scoped by org_id/org_type (unlike modules/agency-client-comments.js, which
 // this module is modeled on structurally but not reused directly -- see
 // decisions.md, 2026-09-18, "the real artefact viewer has no Sign-off/
@@ -11,8 +12,9 @@
 // org_type 'agency'|'client', which this product's general users don't have).
 //
 // Data Model: comment_id PK, resource_type, resource_id, user_id, body,
-// created_at. No org_id column by design -- every signed-in user viewing
-// this artefact can read and post, no client/agency distinction applies.
+// created_at, tenant_id. No org_id column by design -- no client/agency
+// distinction applies. Rows written before tenant_id existed have none and are
+// read by the platform tenant (PLATFORM_TENANT_ID) alone.
 
 var _defaultLogger = { info: function (msg) { console.log(msg); } };
 
@@ -35,6 +37,7 @@ async function migrateArtefactCommentsSchema(pool) {
     'created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()' +
     ')'
   );
+  await pool.query('ALTER TABLE artefact_comments ADD COLUMN IF NOT EXISTS tenant_id VARCHAR');
 }
 
 function _genId(prefix) {
@@ -51,17 +54,18 @@ function _genId(prefix) {
  * @param {string} resourceId - e.g. '<featureSlug>/<artefactType>'
  * @param {string} userId - the author's user_id (session login)
  * @param {string} body - comment text
+ * @param {string} tenantId - the author's tenant
  * @param {{info: Function}} [logger]
  * @returns {Promise<{comment_id:string, resource_type:string, resource_id:string, user_id:string, body:string, created_at:string}>}
  */
-async function createComment(pool, resourceType, resourceId, userId, body, logger) {
+async function createComment(pool, resourceType, resourceId, userId, body, tenantId, logger) {
   var log = logger || _defaultLogger;
   var commentId = _genId('artefact-comment');
   var result = await pool.query(
-    'INSERT INTO artefact_comments (comment_id, resource_type, resource_id, user_id, body) ' +
-    'VALUES ($1, $2, $3, $4, $5) ' +
+    'INSERT INTO artefact_comments (comment_id, resource_type, resource_id, user_id, body, tenant_id) ' +
+    'VALUES ($1, $2, $3, $4, $5, $6) ' +
     'RETURNING comment_id, resource_type, resource_id, user_id, body, created_at',
-    [commentId, resourceType, resourceId, userId, body]
+    [commentId, resourceType, resourceId, userId, body, tenantId || null]
   );
   var row = result.rows[0];
   log.info(JSON.stringify({
@@ -81,13 +85,16 @@ async function createComment(pool, resourceType, resourceId, userId, body, logge
  * @param {object} pool
  * @param {string} resourceType
  * @param {string} resourceId
+ * @param {string} tenantId - the reader's tenant; without one nothing is returned
  * @returns {Promise<Array<object>>}
  */
-async function listCommentsForResource(pool, resourceType, resourceId) {
+async function listCommentsForResource(pool, resourceType, resourceId, tenantId) {
+  if (!tenantId) return [];
   var result = await pool.query(
     'SELECT comment_id, resource_type, resource_id, user_id, body, created_at ' +
-    'FROM artefact_comments WHERE resource_type = $1 AND resource_id = $2 ORDER BY created_at ASC',
-    [resourceType, resourceId]
+    'FROM artefact_comments WHERE resource_type = $1 AND resource_id = $2 ' +
+    'AND (tenant_id = $3 OR (tenant_id IS NULL AND $4::boolean)) ORDER BY created_at ASC',
+    [resourceType, resourceId, tenantId, tenantId === process.env.PLATFORM_TENANT_ID]
   );
   return result.rows;
 }

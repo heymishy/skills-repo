@@ -686,6 +686,7 @@ function createFakeTestDb() {
         resource_id: acResourceId,
         user_id: acUserId,
         body: acBody,
+        tenant_id: p[5],
         created_at: new Date().toISOString()
       };
       artefactComments.push(acRow);
@@ -696,7 +697,8 @@ function createFakeTestDb() {
       var lcResourceType = p[0];
       var lcResourceId = p[1];
       var lcRows = artefactComments.filter(function(r) {
-        return r.resource_type === lcResourceType && r.resource_id === lcResourceId;
+        return r.resource_type === lcResourceType && r.resource_id === lcResourceId &&
+          (r.tenant_id === p[2] || (r.tenant_id == null && p[3] === true));
       });
       // Insertion order already matches created_at-ascending (oldest first)
       // since this array is only ever appended to, single-threaded.

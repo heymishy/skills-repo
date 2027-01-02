@@ -8,6 +8,7 @@
 // POST /api/ideas          → create idea (JSON body: { title, notes? })
 // DELETE /api/ideas/:id    → remove idea
 
+const { viewerJourney } = require('../middleware/feature-access');
 const fs   = require('fs');
 const path = require('path');
 const { writeFileEnsuringDir } = require('../utils/fs-safe-write');
@@ -282,6 +283,15 @@ function _renderStoryBreadcrumb(context, displayTitle) {
     epicSegment +
     ' &rsaquo; <span style="color:var(--ink)">' + shellEscHtml(displayTitle) + '</span>' +
   '</nav>';
+}
+
+// oiso-s2: the feature this request will show, for the router's access check. Mirrors handleGetFeatureArtefacts:
+// only the HTML page maps a story name to its parent feature.
+async function resolveFeatureSlugForRequest(req, featureSlug, pool) {
+  const accept = req.headers && req.headers.accept;
+  if (!pool || typeof accept !== 'string' || !accept.includes('text/html')) return featureSlug;
+  const journey = viewerJourney(_journeyStore, featureSlug, req.session);
+  return (await _resolveFeatureContext(featureSlug, journey, pool, req.session.tenantId)).resolvedSlug;
 }
 
 /**
@@ -850,7 +860,7 @@ async function handleGetFeatureArtefacts(req, res, featureSlug, pool) {
   // journeyStore feature, so this intentionally stays null/unresolved for
   // that case, preserving the existing "shows the raw story ID" breadcrumb
   // behaviour (a separate, out-of-scope enhancement to change).
-  const journeyForPage = _journeyStore.getJourneyByFeatureSlug(featureSlug);
+  const journeyForPage = viewerJourney(_journeyStore, featureSlug, req.session); // oiso-s2
   // fal-s1: resolve the real feature slug once -- reused for both the
   // artefact fetch below and the breadcrumb render further down, so the
   // taxonomy-scan query never runs twice for one request. Only run for the
@@ -871,7 +881,7 @@ async function handleGetFeatureArtefacts(req, res, featureSlug, pool) {
   // found the real parent feature, re-fetch under that real slug so the
   // Postgres artefact fallback and "Resume conversation" links use the
   // story's real journey, not the (correctly) unresolved raw-slug lookup.
-  const artefactJourney = (resolvedSlug !== featureSlug) ? _journeyStore.getJourneyByFeatureSlug(resolvedSlug) : journeyForPage;
+  const artefactJourney = (resolvedSlug !== featureSlug) ? viewerJourney(_journeyStore, resolvedSlug, req.session) : journeyForPage;
   let pgArtefactRows = [];
   if (artefactJourney && artefactJourney.journeyId) {
     try {
@@ -1074,6 +1084,7 @@ module.exports = {
   setIdeasStore,
   setAuditLogger,
   setListArtefacts,
+  resolveFeatureSlugForRequest,
   setJourneyStoreModule,
   renderFeatureList,
   renderArtefactItem,

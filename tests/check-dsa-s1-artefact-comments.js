@@ -14,7 +14,7 @@ function makeFakePool() {
   var idCounter = 0;
   return {
     query: async function (sql, params) {
-      if (/CREATE TABLE/.test(sql)) return { rows: [] };
+      if (/CREATE TABLE|ALTER TABLE/.test(sql)) return { rows: [] };
       if (/INSERT INTO artefact_comments/.test(sql)) {
         idCounter++;
         var row = {
@@ -22,7 +22,7 @@ function makeFakePool() {
           resource_type: params[1],
           resource_id: params[2],
           user_id: params[3],
-          body: params[4],
+          body: params[4], tenant_id: params[5],
           created_at: new Date(Date.now() + idCounter).toISOString()
         };
         rows.push(row);
@@ -30,7 +30,7 @@ function makeFakePool() {
       }
       if (/SELECT .* FROM artefact_comments WHERE/.test(sql)) {
         var matched = rows.filter(function (r) {
-          return r.resource_type === params[0] && r.resource_id === params[1];
+          return r.resource_type === params[0] && r.resource_id === params[1] && r.tenant_id === params[2];
         }).sort(function (a, b) { return a.created_at < b.created_at ? -1 : (a.created_at > b.created_at ? 1 : 0); });
         return { rows: matched };
       }
@@ -42,7 +42,7 @@ function makeFakePool() {
 async function testCreateCommentPersistsRow() {
   var pool = makeFakePool();
   await migrateArtefactCommentsSchema(pool);
-  var comment = await createComment(pool, 'artefact', 'test-feature/discovery', 'e2e-tester', 'A real comment body');
+  var comment = await createComment(pool, 'artefact', 'test-feature/discovery', 'e2e-tester', 'A real comment body', 'tenant-a');
   assert.ok(comment.comment_id, 'expected a real comment_id');
   assert.strictEqual(comment.body, 'A real comment body');
   assert.strictEqual(comment.user_id, 'e2e-tester');
@@ -51,11 +51,11 @@ async function testCreateCommentPersistsRow() {
 async function testListCommentsReturnsOldestFirst() {
   var pool = makeFakePool();
   await migrateArtefactCommentsSchema(pool);
-  await createComment(pool, 'artefact', 'test-feature/discovery', 'user-a', 'First comment');
-  await createComment(pool, 'artefact', 'test-feature/discovery', 'user-b', 'Second comment');
-  await createComment(pool, 'artefact', 'test-feature/discovery', 'user-c', 'Third comment');
+  await createComment(pool, 'artefact', 'test-feature/discovery', 'user-a', 'First comment', 'tenant-a');
+  await createComment(pool, 'artefact', 'test-feature/discovery', 'user-b', 'Second comment', 'tenant-a');
+  await createComment(pool, 'artefact', 'test-feature/discovery', 'user-c', 'Third comment', 'tenant-a');
 
-  var list = await listCommentsForResource(pool, 'artefact', 'test-feature/discovery');
+  var list = await listCommentsForResource(pool, 'artefact', 'test-feature/discovery', 'tenant-a');
   assert.strictEqual(list.length, 3);
   assert.strictEqual(list[0].body, 'First comment');
   assert.strictEqual(list[1].body, 'Second comment');
@@ -65,22 +65,22 @@ async function testListCommentsReturnsOldestFirst() {
 async function testListCommentsEmptyStateReturnsEmptyArray() {
   var pool = makeFakePool();
   await migrateArtefactCommentsSchema(pool);
-  var list = await listCommentsForResource(pool, 'artefact', 'no-comments-here/discovery');
+  var list = await listCommentsForResource(pool, 'artefact', 'no-comments-here/discovery', 'tenant-a');
   assert.deepStrictEqual(list, []);
 }
 
 async function testListCommentsIsolatesByResource() {
   var pool = makeFakePool();
   await migrateArtefactCommentsSchema(pool);
-  await createComment(pool, 'artefact', 'feature-a/discovery', 'user-a', 'Comment on feature A');
-  await createComment(pool, 'artefact', 'feature-b/discovery', 'user-b', 'Comment on feature B');
-  await createComment(pool, 'artefact', 'feature-a/discovery', 'user-c', 'Second comment on feature A');
+  await createComment(pool, 'artefact', 'feature-a/discovery', 'user-a', 'Comment on feature A', 'tenant-a');
+  await createComment(pool, 'artefact', 'feature-b/discovery', 'user-b', 'Comment on feature B', 'tenant-a');
+  await createComment(pool, 'artefact', 'feature-a/discovery', 'user-c', 'Second comment on feature A', 'tenant-a');
 
-  var listA = await listCommentsForResource(pool, 'artefact', 'feature-a/discovery');
+  var listA = await listCommentsForResource(pool, 'artefact', 'feature-a/discovery', 'tenant-a');
   assert.strictEqual(listA.length, 2, 'expected only feature-a comments, got cross-resource contamination');
   assert.ok(listA.every(function (c) { return c.resource_id === 'feature-a/discovery'; }));
 
-  var listB = await listCommentsForResource(pool, 'artefact', 'feature-b/discovery');
+  var listB = await listCommentsForResource(pool, 'artefact', 'feature-b/discovery', 'tenant-a');
   assert.strictEqual(listB.length, 1, 'expected only feature-b comments, got cross-resource contamination');
   assert.strictEqual(listB[0].body, 'Comment on feature B');
 }

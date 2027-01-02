@@ -56627,6 +56627,27 @@
               ]
             }
           }
+        },
+        {
+          "id": "oiso-s2",
+          "slug": "oiso-s2",
+          "name": "Another tenant is refused on routes that take a feature name",
+          "stage": "definition-of-ready",
+          "health": "green",
+          "acTotal": 8,
+          "updatedAt": "2027-01-02T10:19:13.725Z",
+          "reviewStatus": "not-required",
+          "hasDesignSystemTrack": false,
+          "testPlan": {
+            "status": "written",
+            "artefact": "artefacts/2027-01-02-cross-tenant-access-checks/test-plans/oiso-s2-test-plan.md",
+            "totalTests": 8,
+            "passing": 8
+          },
+          "dorArtefact": "artefacts/2027-01-02-cross-tenant-access-checks/dor/oiso-s2-dor.md",
+          "verificationScriptArtefact": "artefacts/2027-01-02-cross-tenant-access-checks/verification-scripts/oiso-s2-verification.md",
+          "dorStatus": "signed-off",
+          "prStatus": "none"
         }
       ]
     }

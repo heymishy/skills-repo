@@ -182,6 +182,7 @@ await (async function () {
 
   const pool = { query: function () { return Promise.resolve({ rows: [] }); } };
   const req = { session: { accessToken: 'tok', login: 'user', tenantId: 't1' } };
+  process.env.PLATFORM_TENANT_ID = 't1'; // oiso-s2: features with no journey are listed to the platform tenant
 
   repoRootModule.setRepoRoot(tmpRoot);
   try {

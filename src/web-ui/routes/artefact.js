@@ -4,6 +4,7 @@
 // Fetches a pipeline artefact from GitHub, renders it as sanitised HTML prose.
 // ADR-012: fetching delegated to artefact-fetcher adapter — no inline API calls here.
 
+const { viewerJourney } = require('../middleware/feature-access');
 const { fetchArtefact, ArtefactNotFoundError, ArtefactFetchError } = require('../adapters/artefact-fetcher');
 const { renderArtefactToHTML, extractMetadata }                    = require('../utils/markdown-renderer');
 const { renderShell, escHtml: shellEscHtml }                       = require('../utils/html-shell');
@@ -69,7 +70,7 @@ function isPlausibleArtefactRef(slug, artefactType) {
 // paths stay in lockstep by construction.
 async function _buildArtefactBodyContent(req, pool, slug, artefactType, markdown, html) {
   const signOffStatus = detectExistingSignOff(markdown);
-  const comments = await listCommentsForResource(pool, 'artefact', slug + '/' + artefactType);
+  const comments = await listCommentsForResource(pool, 'artefact', slug + '/' + artefactType, req.session.tenantId);
   const csrfToken = await _csrf.generateCsrfToken(req);
 
   const signOffCardHtml = signOffStatus
@@ -200,10 +201,9 @@ async function handleArtefactRoute(req, res, slug, artefactType, pool) {
       // existing 404 page unchanged.
       let fallbackContent = null;
       try {
-        const journey = _journeyStore.getJourneyByFeatureSlug(slug);
-        const tenantId = req.session.tenantId;
-        // ADR-025 / mtrr-s1: never serve another tenant's artefact content.
-        if (journey && !(journey.tenantId && journey.tenantId !== tenantId)) {
+        // ADR-025 / mtrr-s1 / oiso-s2: only the viewer's own journey of this name.
+        const journey = viewerJourney(_journeyStore, slug, req.session);
+        if (journey) {
           const pgArtefacts = await _journeyStore.getArtefactsForJourney(journey.journeyId);
           const match = (pgArtefacts || []).find((a) => a.skill_name === artefactType);
           if (match && match.content) fallbackContent = match.content;

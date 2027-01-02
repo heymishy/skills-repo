@@ -21,6 +21,8 @@ const { escHtml } = require('../utils/html-shell');
 const { renderShellWithNav } = require('./products');
 const { getRepoRoot } = require('../adapters/repo-root');
 const { findFeature } = require('../../enforcement/state-archive-lookup');
+const journeyStore = require('../modules/journey-store');
+const { canSeeFeature } = require('../middleware/feature-access');
 
 // AC1, AC5: "has a package" = artefacts/[slug]/playback/walkthrough.md
 // exists on disk -- the one file every package is guaranteed to have, per
@@ -182,7 +184,8 @@ function renderPlaybackReviewHtml(featureSlug, problemStatement, metricTargets, 
 async function handleGetPlaybackList(req, res, pool) {
   const repoRoot = getRepoRoot(req);
   const state = JSON.parse(fs.readFileSync(path.join(repoRoot, '.github', 'pipeline-state.json'), 'utf8'));
-  const features = listPlaybackFeatures(repoRoot, state);
+  const features = listPlaybackFeatures(repoRoot, state)
+    .filter((f) => canSeeFeature(journeyStore, f.slug, req.session)); // oiso-s2
   const html = await renderShellWithNav(pool, req.session.tenantId, {
     title: 'Feature Playback',
     bodyContent: renderPlaybackListHtml(features),

@@ -21,7 +21,7 @@ const { versionHandler }                                             = require('
 const { validateRequiredEnvVars, warnOnOptionalEnvVars }             = require('./config/validate-env');
 const { checkModelRoutingDrift }                                     = require('./config/model-routing'); // psrc-verify-s3
 const { handleGetActions, handleDashboard }                          = require('./routes/dashboard');
-const { handleGetFeatureArtefacts, handleGetIdeas, handlePostIdea, handleDeleteIdea, setIdeasStore } = require('./routes/features');
+const { handleGetFeatureArtefacts, resolveFeatureSlugForRequest, handleGetIdeas, handlePostIdea, handleDeleteIdea, setIdeasStore } = require('./routes/features');
 const { handleGetPlaybackList, handleGetPlaybackReview, handleGetPlaybackMedia } = require('./routes/playback'); // fpd-s3, fpd-s4
 const { handleGetPlaybackEvidence, handlePostCaptureTarget, handlePostCaptureTrigger, handleGetCaptureScreenshot, handleGetCaptureVideo, handlePostCaptureAll, handlePostSignOff } = require('./routes/playback-evidence'); // ppc-s1, ppc-s2, ppc-s5, ppc-s7
 const _ideasStorePg = require('./adapters/ideas-store-pg'); // idp-s1
@@ -2672,7 +2672,10 @@ async function router(req, res) {
   await sessionMiddleware(req, res);
 
   // oiso-s1: refuse other tenants by journey or session ID before any handler, body read or credit reservation.
-  const _refusal = await refusalFor(pathname, req.session, { getJourney: _gateJourneys.getJourney, getSession: _getSessionOrRestore });
+  const _refusal = await refusalFor(pathname, req.session, {
+    getJourney: _gateJourneys.getJourney, getSession: _getSessionOrRestore, journeyStore: _gateJourneys,
+    resolveFeature: (name) => resolveFeatureSlugForRequest(req, name, _pshPool) // oiso-s2
+  });
   if (_refusal) {
     console.warn(JSON.stringify({ event: 'access_refused', method: req.method, route: pathname, sessionTenantId: req.session.tenantId || null, resourceTenantId: _refusal.resourceTenantId }));
     const _refusalJson = pathname.startsWith('/api/');
@@ -3694,7 +3697,13 @@ async function router(req, res) {
         _dsaS1SendJson(res, 400, { error: 'resourceId and body are required' });
         return;
       }
-      var comment = await createArtefactComment(_pshPool, resourceType, resourceId, userId, commentBody);
+      // oiso-s2: a comment belongs to its writer's tenant, so a session without one cannot write.
+      var tenantId = req.session && req.session.tenantId;
+      if (!tenantId) {
+        _dsaS1SendJson(res, 403, { error: 'FORBIDDEN' });
+        return;
+      }
+      var comment = await createArtefactComment(_pshPool, resourceType, resourceId, userId, commentBody, tenantId);
       _dsaS1SendJson(res, 200, {
         success: true,
         comment: {
@@ -3717,7 +3726,7 @@ async function router(req, res) {
         _dsaS1SendJson(res, 400, { error: 'resourceId is required' });
         return;
       }
-      var comments = await listArtefactComments(_pshPool, resourceType, resourceId);
+      var comments = await listArtefactComments(_pshPool, resourceType, resourceId, req.session && req.session.tenantId);
       _dsaS1SendJson(res, 200, {
         comments: comments.map(function(c) {
           return {

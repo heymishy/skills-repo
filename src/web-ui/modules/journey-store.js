@@ -208,6 +208,11 @@ function getJourneyByFeatureSlug(featureSlug) {
   return match;
 }
 
+// oiso-s2: every journey with this name, oldest first, for lookups that must pick by tenant.
+function getJourneysByFeatureSlug(featureSlug) {
+  return Array.from(_journeys.values()).filter(function(journey) { return journey.featureSlug === featureSlug; });
+}
+
 /**
  * ppc-s1 (AC1, AC6, AC7) — deliberately NOT a reuse of getJourneyByFeatureSlug
  * above, which has no tenant filtering at all (confirmed cross-tenant leak
@@ -675,6 +680,7 @@ module.exports = {
   setActiveSession,
   getJourneyBySession,
   getJourneyByFeatureSlug,
+  getJourneysByFeatureSlug,
   getJourneyByTenantProductSlug,
   isDodComplete,
   getCaptureTargetState,
