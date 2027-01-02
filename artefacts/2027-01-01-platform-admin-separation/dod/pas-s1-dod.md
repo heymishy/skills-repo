@@ -58,9 +58,9 @@ None. This is a short-track security fix with no benefit metric.
 **COMPLETE**
 
 **Follow-up actions (owner):**
-1. Check the `credit_audit_log` and impersonation audit tables in production for entries by accounts that should not be operators. The hole was open from 2026-09-29. Whether anyone used it is not known.
+1. Done 2027-01-02: the owner queried production. Neither audit log showed entries of concern, the only new email account was the owner's test signup, and the owner recognises every account with a credit record. Page views are not logged, so whether anyone looked at an admin page cannot be known.
 2. If the PostHog `ADMIN_IMPERSONATION` flag was turned off as advised, decide whether to turn it back on.
-3. Sign off story crd-s1 (charge credits reliably), which depends on this one.
+3. Done: crd-s1 was signed off and merged in #1259.
 
 ## DoD observations
 

@@ -25,3 +25,10 @@ Feature: `2026-12-06-flake-ledger-review`.
 - **Context:** flr-s1 gave `/admin/credits` its own page size and page parser. The Settings Credits tab had the same unbounded load, and a second copy would drift (ADR-028 says a derived structure has exactly one canonical builder).
 - **Decision:** `credits.getTenantBalancesView` (with `TENANT_PAGE_SIZE` and `parseTenantPage`) is the only place the page size, the parsing and the paging window are defined; both pages use it. Settings uses the query key `creditsPage` so it cannot collide with other Settings query values such as `error`. Because Settings renders all tabs in one page, the Credits panel's script reopens the Credits tab after a Previous or Next reload.
 - **Rationale:** keeps the two pages consistent, and stops the pager from dropping an admin back onto Profile.
+
+## Remove the bri-s3.3 ledger entry
+
+- **Date:** 2027-01-02
+- **Context:** The entry's review date was 2027-01-04. The tracked failure was the test user's call to /admin/credits failing or timing out. Since pas-s1 that user is refused with 403, so the test no longer loads the page.
+- **Decision (owner):** Remove the entry. check-sfr-s1 and check-sfx-s1 now expect it to be absent.
+- **Rationale:** The cause was never established, but the request that failed is no longer made. If the test flakes again it is reported as not in the ledger and gets a new entry.
