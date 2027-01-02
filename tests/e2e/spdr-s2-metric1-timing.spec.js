@@ -30,6 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const { expect } = require('@playwright/test');
 const { withAuth } = require('./fixtures/auth');
+const { signInAsOperator } = require('./fixtures/operator');
 
 const DISMISSED_SIGNALS_PATH = path.resolve(__dirname, '../../workspace/dismissed-signals.json');
 
@@ -76,6 +77,7 @@ function restoreDismissedFile(priorContent) {
 }
 
 withAuth('Metric 1: filter->sort->dismiss x10 completes correctly and under the regression-guard ceiling', async ({ page }) => {
+    await signInAsOperator(page); // shot-s1
   const fixtureSignals = buildFixtureSignals();
   const priorDismissedContent = readDismissedFileSafe();
 

@@ -56507,6 +56507,67 @@
       "discoveryStatus": "not-required",
       "updatedAt": "2027-01-02T04:40:28.331Z",
       "stories": []
+    },
+    {
+      "slug": "2027-01-02-signup-upload-signals-hardening",
+      "id": "2027-01-02-signup-upload-signals-hardening",
+      "name": "Signup, upload and signals hardening",
+      "track": "short",
+      "stage": "definition-of-ready",
+      "health": "green",
+      "releaseReady": false,
+      "regulated": false,
+      "discoveryStatus": "not-required",
+      "updatedAt": "2027-01-02T05:39:19.912Z",
+      "stories": [
+        {
+          "id": "shot-s1",
+          "slug": "shot-s1",
+          "name": "Signup takes email addresses only, uploads stay in their folder, signals are for the operator",
+          "stage": "branch-complete",
+          "health": "green",
+          "acTotal": 6,
+          "updatedAt": "2027-01-02T05:57:14.162Z",
+          "reviewStatus": "not-required",
+          "hasDesignSystemTrack": false,
+          "testPlan": {
+            "status": "written",
+            "artefact": "artefacts/2027-01-02-signup-upload-signals-hardening/test-plans/shot-s1-test-plan.md",
+            "totalTests": 6,
+            "passing": 6
+          },
+          "dorArtefact": "artefacts/2027-01-02-signup-upload-signals-hardening/dor/shot-s1-dor.md",
+          "verificationScriptArtefact": "artefacts/2027-01-02-signup-upload-signals-hardening/verification-scripts/shot-s1-verification.md",
+          "dorStatus": "signed-off",
+          "prStatus": "draft",
+          "prUrl": "https://github.com/heymishy/skills-repo/pull/1262",
+          "gateChecks": {
+            "branch-complete": {
+              "ranAt": "2027-01-02T05:57:14.237Z",
+              "ruleVersion": "b963e7589f08",
+              "actor": "t3",
+              "checks": [
+                {
+                  "name": "record-readable",
+                  "result": "pass"
+                },
+                {
+                  "name": "pr-url",
+                  "result": "pass"
+                },
+                {
+                  "name": "verify-status",
+                  "result": "pass"
+                },
+                {
+                  "name": "inner-loop-artefacts",
+                  "result": "pass"
+                }
+              ]
+            }
+          }
+        }
+      ]
     }
   ],
   "archive": ".github/pipeline-state-archive.json",

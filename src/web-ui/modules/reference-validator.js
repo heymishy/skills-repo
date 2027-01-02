@@ -36,18 +36,23 @@ function validateReferenceFile(file) {
 
 /**
  * Write a validated reference file to disk.
- * Path traversal guard: resolved path must be inside repoRoot.
+ * Path traversal guard (shot-s1): the name must be a plain file name, so the file lands in this feature's own
+ * reference folder and nowhere else.
  * @param {string} repoRoot
  * @param {string} featureSlug
  * @param {string} filename
  * @param {string} content — UTF-8 string
  * @throws if path traversal detected
  */
+function isPlainFileName(filename) {
+  return typeof filename === 'string' && filename !== '' && filename !== '.' && filename !== '..' && !/[\/\\\0]/.test(filename);
+}
+
 function writeReferenceFile(repoRoot, featureSlug, filename, content) {
   var refDir  = path.resolve(repoRoot, 'artefacts', featureSlug, 'reference');
   var outPath = path.resolve(refDir, filename);
 
-  if (!outPath.startsWith(repoRoot + path.sep)) {
+  if (!isPlainFileName(filename) || !outPath.startsWith(refDir + path.sep)) {
     throw Object.assign(new Error('Path traversal detected in filename: ' + filename), { code: 'PATH_TRAVERSAL' });
   }
 
@@ -55,4 +60,4 @@ function writeReferenceFile(repoRoot, featureSlug, filename, content) {
   fs.writeFileSync(outPath, content, 'utf8');
 }
 
-module.exports = { validateReferenceFile, writeReferenceFile };
+module.exports = { validateReferenceFile, writeReferenceFile, isPlainFileName };

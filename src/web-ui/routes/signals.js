@@ -2,10 +2,8 @@
 /**
  * signals.js -- ep1-s2: GET /api/signals route handler. Calls ep1-s1's
  * signals aggregator on every request (on-demand, no caching) and returns
- * the result as JSON. No auth guard, matching this story's own explicit
- * scope (persona: "Solo operator (you, today)"; no auth-related AC or test
- * in the story/test plan; multi-tenant isolation explicitly out of scope) --
- * see decisions.md.
+ * the result as JSON. The route in server.js admits the platform operator only
+ * (shot-s1); this handler does no check of its own.
  */
 const path = require('path');
 

@@ -177,15 +177,16 @@ async function serverTests() {
       assert.deepStrictEqual(await statuses(go), [403, 403]);
     });
     await test('T11 a password account named like an operator is refused', async () => {
+      // shot-s1: a name that is not an email address can no longer be signed up at all.
       for (const email of ['heymishy', 'e2e-alice', 'github:heymishy']) {
-        const go = client(); await go.signUp(email);
-        assert.deepStrictEqual(await statuses(go), [403, 403], email);
+        const go = client(); await assert.rejects(go.signUp(email), /sign-up/, email);
+        assert.ok(!(await statuses(go)).includes(200), email);
       }
     });
     await test('T12 GitHub then password sign-up in one session is judged on the latest sign-in', async () => {
       const go = client(); await go.github('e2e-alice'); await go.signUp('second-account@example.test');
       assert.deepStrictEqual(await statuses(go), [403, 403]);
-      await go.github('e2e-bob'); await go.signUp('heymishy2');
+      await go.github('e2e-bob'); await go.signUp('heymishy2@example.test');
       assert.deepStrictEqual(await statuses(go), [403, 403]);
     });
     await test('T14 the listed password account works on a test server', async () => {

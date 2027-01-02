@@ -101,6 +101,11 @@ function mockRes() {
 
   const router = require('../src/web-ui/server').router;
 
+  // shot-s1: the route is for the platform operator, so the two router tests sign in as one.
+  process.env.PLATFORM_OPERATORS = 'github:boss';
+  const OPERATOR_COOKIE = 'd'.repeat(64);
+  require('../src/web-ui/middleware/session').seedTestSession(OPERATOR_COOKIE, { accessToken: 'tok', userId: 1, login: 'boss', tenantId: 'boss', authProvider: 'github' });
+
   function mockReq(overrides) {
     return Object.assign({ headers: {}, method: 'GET', url: '/' }, overrides || {});
   }
@@ -118,7 +123,7 @@ function mockRes() {
     _resetSignalsAggregatorForTesting();
     const fixed = [{ id: 'a', source: 'suite', type: 'eval-scenario', text: 'x', timestamp: null, cta: { label: 'Review', skill: '/improve' } }];
     setSignalsAggregator(function() { return fixed; });
-    const req = mockReq({ url: '/api/signals' });
+    const req = mockReq({ url: '/api/signals', headers: { cookie: 'session_id=' + OPERATOR_COOKIE } });
     const res = mockResForRouter();
     await router(req, res);
     const result = res._get();
@@ -129,7 +134,7 @@ function mockRes() {
   await test('Integration: real router dispatch surfaces an aggregator exception as 500', async function() {
     _resetSignalsAggregatorForTesting();
     setSignalsAggregator(function() { throw new Error('disk read failed'); });
-    const req = mockReq({ url: '/api/signals' });
+    const req = mockReq({ url: '/api/signals', headers: { cookie: 'session_id=' + OPERATOR_COOKIE } });
     const res = mockResForRouter();
     await router(req, res);
     const result = res._get();
