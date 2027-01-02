@@ -270,6 +270,10 @@ function _readBody(req) {
   });
 }
 
+// shot-s1: the address becomes the tenant ID. A GitHub login or organisation name never contains "@", so requiring
+// an email address stops a password account from taking the name of another sign-in method's tenant.
+const EMAIL_ADDRESS = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // ── Handlers ──────────────────────────────────────────────────────────────────
 
 /**
@@ -295,6 +299,11 @@ async function handleEmailSignup(req, res) {
   if (!email || !password) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Email and password are required' }));
+    return;
+  }
+  if (!EMAIL_ADDRESS.test(email)) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Enter a valid email address' }));
     return;
   }
 
@@ -385,6 +394,13 @@ async function handleEmailLogin(req, res) {
   const body     = await _readBody(req);
   const email    = (body && body.email ? String(body.email).toLowerCase().trim() : '');
   const password = (body && body.password ? String(body.password) : '');
+
+  // shot-s1: same answer as a wrong password, so nothing is learnt about which accounts exist.
+  if (!EMAIL_ADDRESS.test(email)) {
+    res.writeHead(401, { 'Content-Type': 'text/plain' });
+    res.end('Invalid email or password');
+    return;
+  }
 
   const db     = _requireUserDb();
   const result = await db.query(

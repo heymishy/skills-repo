@@ -19,8 +19,10 @@
 
 const { expect } = require('@playwright/test');
 const { withAuth } = require('./fixtures/auth');
+const { signInAsOperator } = require('./fixtures/operator');
 
 withAuth('AC7: Tab-order across a single real, bounded page of /signals completes in normal time, using real unseeded data', async ({ page }) => {
+    await signInAsOperator(page); // shot-s1
   const resetRes = await page.request.post('/test/reset-signals-source');
   expect(resetRes.ok()).toBeTruthy();
 

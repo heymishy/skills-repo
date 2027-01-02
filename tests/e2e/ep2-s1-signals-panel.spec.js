@@ -42,10 +42,12 @@
 
 const { expect } = require('@playwright/test');
 const { withAuth } = require('./fixtures/auth');
+const { signInAsOperator } = require('./fixtures/operator');
 
 const FIXTURE_SIGNAL_COUNT = 24;
 
 withAuth('NFR-Accessibility: every signal CTA has a non-empty accessible name and is Tab-reachable', async ({ page }) => {
+    await signInAsOperator(page); // shot-s1
   const seedRes = await page.request.post('/test/seed-signals', { data: { count: FIXTURE_SIGNAL_COUNT } });
   expect(seedRes.ok()).toBeTruthy();
 

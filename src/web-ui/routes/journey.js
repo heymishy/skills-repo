@@ -2451,8 +2451,9 @@ async function handlePostReference(req, res) {
   if (!csrfOk) return;
   var journeyId = req.params && req.params.journeyId;
   var journey = _journeyStore.getJourney(journeyId);
-  if (!journey) {
-    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+  try { requireJourneyAccess(journey, req.session, POLICY.TENANT); } // shot-s1: the journey's own tenant only
+  catch (err) {
+    res.writeHead(asHttpResponse(err, POLICY.TENANT), { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(renderShell({ title: 'Not Found', bodyContent: '<p>Journey not found.</p>', user: { login: req.session.login || '' } }));
     return;
   }
@@ -2518,8 +2519,9 @@ async function handlePostReferenceUpload(req, res) {
   }
   var journeyId = req.params && req.params.journeyId;
   var journey = _journeyStore.getJourney(journeyId);
-  if (!journey) {
-    res.writeHead(404, { 'Content-Type': 'application/json' });
+  try { requireJourneyAccess(journey, req.session, POLICY.TENANT); } // shot-s1: the journey's own tenant only
+  catch (err) {
+    res.writeHead(asHttpResponse(err, POLICY.TENANT), { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ error: 'Journey not found' }));
     return;
   }
@@ -2537,18 +2539,16 @@ async function handlePostReferenceUpload(req, res) {
   var saved  = [];
   var errors = [];
 
+  // Path traversal guard (shot-s1): one name that is not a plain file name refuses the whole upload, before any write.
+  if (files.some(function(x) { var n = ((x && x.name) || '').trim(); return n !== '' && !validator.isPlainFileName(n); })) {
+    res.writeHead(400, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: 'Invalid filename: path traversal detected' }));
+    return;
+  }
+
   for (var i = 0; i < files.length; i++) {
     var f = files[i];
     var filename = (f.name || '').trim();
-
-    // Path traversal guard — check filename before any processing
-    var refDir   = path.resolve(repoRoot, 'artefacts', featureSlug, 'reference');
-    var outPath  = path.resolve(refDir, filename);
-    if (!outPath.startsWith(path.resolve(repoRoot) + path.sep)) {
-      res.writeHead(400, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ error: 'Invalid filename: path traversal detected' }));
-      return;
-    }
 
     var contentBuf;
     try {

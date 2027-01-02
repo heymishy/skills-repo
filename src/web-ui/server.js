@@ -3893,18 +3893,21 @@ async function router(req, res) {
     });
 
   } else if (pathname === '/signals' && req.method === 'GET') {
+    // shot-s1: signals include recorded decisions, so they are for the platform operator only.
     authGuard(req, res, async () => {
-      await handleGetSignalsPanelHtml(req, res);
+      await requireOperator(req, res, async () => { await handleGetSignalsPanelHtml(req, res); });
     });
 
   } else if (pathname === '/signals/dismiss' && req.method === 'POST') {
+    // shot-s1: signals include recorded decisions, so they are for the platform operator only.
     authGuard(req, res, async () => {
-      await handlePostDismissSignal(req, res);
+      await requireOperator(req, res, async () => { await handlePostDismissSignal(req, res); });
     });
 
   } else if (pathname === '/signals/undismiss' && req.method === 'POST') {
+    // shot-s1: signals include recorded decisions, so they are for the platform operator only.
     authGuard(req, res, async () => {
-      await handlePostUndismissSignal(req, res);
+      await requireOperator(req, res, async () => { await handlePostUndismissSignal(req, res); });
     });
 
   } else if (pathname.match(/^\/skills\/[^/]+\/sessions\/[^/]+\/commit-preview$/) && req.method === 'GET') {
@@ -4373,11 +4376,8 @@ async function router(req, res) {
     });
 
   } else if (pathname === '/api/signals' && req.method === 'GET') {
-    // ep1-s2 (2026-09-28-weeb-ui-learnings-and-improvements) — signals
-    // panel data source. Intentionally no authGuard, matching this story's
-    // own explicit scope (solo-operator persona; no auth-related AC/test;
-    // multi-tenant isolation explicitly out of scope) -- see decisions.md.
-    await handleGetSignals(req, res);
+    // ep1-s2 signals panel data source. shot-s1: it returns recorded decisions, so it is for the platform operator only.
+    await requireOperator(req, res, async () => { await handleGetSignals(req, res); });
 
   } else if (pathname.match(/^\/api\/journey\/[^/]+$/) && req.method === 'GET') {
     // owle.1 — journey state (excludes sideTripSessionId)
